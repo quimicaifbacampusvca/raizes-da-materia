@@ -156,16 +156,16 @@ scene.world=bpy.data.worlds.new("LibrasNeutral")
 scene.world.use_nodes=True
 scene.world.node_tree.nodes["Background"].inputs[0].default_value=(0.19,0.22,0.26,1)
 scene.world.node_tree.nodes["Background"].inputs[1].default_value=0.6
-scene.render.engine="BLENDER_EEVEE"
-scene.render.resolution_x=960;scene.render.resolution_y=540;scene.render.resolution_percentage=100
-scene.render.image_settings.file_format="PNG"
-scene.render.film_transparent=False
 # Save diagnostic metadata before rendering so failures are inspectable.
 report={"status":"prototype_unvalidated","rig":rig.name,"switches":switches,"digit_tests":digit_report,
 "wrist_displacement":(hold_wrist-rest_wrist).length,"face":{"shape":"Bothbrows_Up","peak":0.12,"blink":"not yet calibrated"},
 "camera":"waist-up frontal","preview_fps":15,"resolution":[960,540],"duration_seconds":2.2,
 "credits":"Snow Rig (CC) Blender Foundation | studio.blender.org"}
 (out/"A-metadata.json").write_text(json.dumps(report,indent=2))
+scene.render.engine="BLENDER_EEVEE_NEXT"
+scene.render.resolution_x=960;scene.render.resolution_y=540;scene.render.resolution_percentage=100
+scene.render.image_settings.file_format="PNG"
+scene.render.film_transparent=False
 scene.frame_set(16);scene.render.filepath=str(out/"A.png")
 bpy.ops.render.render(write_still=True)
 scene.render.filepath=str(out/"frame-")
