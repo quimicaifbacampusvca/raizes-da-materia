@@ -1,0 +1,39 @@
+name: Snow - letra A prototipo
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths:
+      - 'tools/libras/engine/render_snow_A.py'
+      - '.github/workflows/test-snow-A.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg mesa-vulkan-drivers
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Render letter A prototype
+        run: |
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_snow_A.py
+          ffmpeg -y -framerate 15 -i snow-A/frame-%04d.png -vf 'fps=30,format=yuv420p' -c:v libx264 -movflags +faststart snow-A/A.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-letter-A-preview
+          path: |
+            snow-A/A.mp4
+            snow-A/A.png
+            snow-A/A-metadata.json
+          if-no-files-found: warn
