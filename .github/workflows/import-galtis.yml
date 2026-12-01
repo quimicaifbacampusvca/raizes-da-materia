@@ -1,0 +1,43 @@
+name: Importar modelo Galtis
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths: ['.github/workflows/import-galtis.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e conferir modelo original
+        run: |
+          set -euo pipefail
+          mkdir -p tools/libras/models
+          file=tools/libras/models/Galtis.8.20260401.blend
+          curl --fail --location --retry 3 --max-time 180 'https://huggingface.co/datasets/StudioGaltMocap/sign-language-mocap-archive/resolve/main/packs/Galtis.8.20260401.blend' -o "$file.tmp"
+          python3 - "$file.tmp" <<'PY'
+          import sys, pathlib
+          p = pathlib.Path(sys.argv[1])
+          with p.open('rb') as f:
+              magic = f.read(12)
+          assert 20_000_000 < p.stat().st_size < 95_000_000, 'Unexpected file size'
+          assert magic.startswith((b'BLENDER', b'\x28\xb5\x2f\xfd', b'\x1f\x8b')), 'Not a recognized Blender file'
+          PY
+          mv "$file.tmp" "$file"
+          sha256sum "$file" > tools/libras/models/SHA256SUMS
+      - name: Registrar origem
+        run: |
+          printf '%s\n' '# Galtis — Studio Galt' 'Licença declarada pelo distribuidor: CC0 1.0.' 'Origem: https://github.com/StudioGalt/Sign-Language-Mocap-Archive' 'Arquivo: https://huggingface.co/datasets/StudioGaltMocap/sign-language-mocap-archive/resolve/main/packs/Galtis.8.20260401.blend' 'O avatar não implica equivalência entre ASL e Libras.' > tools/libras/models/README.md
+      - name: Salvar apenas na branch Galtis
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/libras/models
+          if ! git diff --cached --quiet; then
+            git commit -m 'Import Galtis 8 CC0 model and checksum'
+            git push origin HEAD:refs/heads/expressoes-em-libras-modelo-Galtis
+          fi
