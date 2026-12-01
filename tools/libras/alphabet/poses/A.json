@@ -1,0 +1,47 @@
+{
+  "letter": "A",
+  "version": "3",
+  "flex_deg": {
+    "Index": [
+      72,
+      72,
+      39
+    ],
+    "Middle": [
+      72,
+      73,
+      42
+    ],
+    "Ring": [
+      70,
+      70,
+      42
+    ],
+    "Pinky": [
+      64,
+      67,
+      39
+    ]
+  },
+  "thumb_directions": [
+    [
+      0.72,
+      0.22,
+      0.12
+    ],
+    [
+      0.95,
+      -0.08,
+      0.04
+    ],
+    [
+      0.9,
+      -0.1,
+      -0.04
+    ]
+  ],
+  "target": "Punho compacto, polegar lateral junto ao indicador; revisar contato e silhueta.",
+  "status": "experimental",
+  "units": "degrees, palm-relative direction weights",
+  "reference": "tools/libras/alphabet/specs/A.json"
+}

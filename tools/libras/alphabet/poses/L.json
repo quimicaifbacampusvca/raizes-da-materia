@@ -1,0 +1,47 @@
+{
+  "letter": "L",
+  "version": "1",
+  "flex_deg": {
+    "Index": [
+      0,
+      0,
+      0
+    ],
+    "Middle": [
+      72,
+      73,
+      42
+    ],
+    "Ring": [
+      70,
+      70,
+      42
+    ],
+    "Pinky": [
+      64,
+      67,
+      39
+    ]
+  },
+  "thumb_directions": [
+    [
+      0.2,
+      0.95,
+      0.04
+    ],
+    [
+      0.05,
+      0.98,
+      0
+    ],
+    [
+      0.02,
+      0.98,
+      0
+    ]
+  ],
+  "target": "Indicador e polegar estendidos em ângulo; outros dedos fechados.",
+  "status": "experimental",
+  "units": "degrees, palm-relative direction weights",
+  "reference": "tools/libras/alphabet/specs/L.json"
+}
