@@ -74,7 +74,7 @@ function PeriodicAtlas({claims,players}: {claims:Claim[];players:Player[]}) {
   </div>
 }
 
-export default function OnlineRoom(){
+export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const [userId,setUserId]=useState<string|null>(null)
   const [code,setCode]=useState(inviteCode)
   const [name,setName]=useState('Pesquisador')
@@ -317,9 +317,10 @@ export default function OnlineRoom(){
       </p>}
       {!configured&&<div className={skin.card+' mx-auto max-w-2xl'}>
         <h2 className="mb-2 font-serif text-xl">Conexão não configurada</h2>
-        <p className="text-sm">Esta publicação precisa da URL pública e da chave publishable do projeto Supabase. O modo local foi temporariamente desativado para priorizar o multiplayer.</p>
+        <p className="text-sm">Esta publicação precisa da URL pública e da chave publishable do projeto Supabase. Você pode iniciar uma partida local sem conexão.</p>
       </div>}
 
+      {!room&&onLocal&&<section className={skin.card+' mx-auto mt-4 max-w-4xl'}><h2 className="font-serif text-xl text-[#eedaad]">Partida local experimental</h2><p className="my-2 text-sm text-[#c1cbbd]">Yggdrasil v2, dois dados, 32 cartas de efeito e três santuários. Jogue no mesmo dispositivo sem configurar o Supabase.</p><button type="button" className={skin.gold+' w-full sm:w-auto'} onClick={onLocal}>Partida local</button></section>}
       {configured&&!room&&<div className="mx-auto grid max-w-4xl gap-4 pt-4 sm:grid-cols-2">
         <section className={skin.card}>
           <p className="mb-2 text-xs uppercase tracking-[.14em] text-[#c8ae7e]">Painel do mestre</p>
