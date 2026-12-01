@@ -1,3 +1,4 @@
+import {byId,cardArt} from '../game/effectCards'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
@@ -66,6 +67,8 @@ export default function ChallengeCard({
           .select('id,sender_id,body,created_at').eq('challenge_id',next.id).order('id',{ascending:true}).limit(125),
       ])
       if(c.error)throw c.error
+      setChallenge(next)
+      setCard(c.data as Card)
       if(s.error)throw s.error
       if(m.error)throw m.error
       let answerKey:Key|null=null
@@ -74,8 +77,6 @@ export default function ChallengeCard({
         if(response.error)throw response.error
         answerKey=response.data as Key
       }
-      setChallenge(next)
-      setCard(c.data as Card)
       setSubmission(s.data as Submission|null)
       setMessages(m.data as Message[])
       setKey(answerKey)
@@ -184,6 +185,7 @@ export default function ChallengeCard({
           {error&&<p role="alert" className="mb-3 rounded-lg border border-[#a04f3b] bg-[#f1c7b5] p-2 text-sm">{error}</p>}
 
           {card&&challenge&&<>
+            {byId[card.id] && <img src={cardArt(card.id)} alt={card.title} width={827} height={1417} className="mx-auto mb-4 block h-auto w-full max-w-xs rounded-lg"/>}
             <p className="mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{card.prompt}</p>
             {card.mode==='choice'?<div className="space-y-2" role="radiogroup" aria-label="Alternativas da carta">
               {card.options.map((option,i)=><label key={i}

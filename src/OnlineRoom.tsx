@@ -455,7 +455,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
       </>}
     </div>}
 
-    {room&&room.phase==='challenge'&&supabase&&!cardHidden&&<ChallengeCard
+    {room&&room.phase==='challenge'&&supabase&&!cardHidden&&<ChallengeCard key={room.id+':'+room.turn_index}
       client={supabase} roomId={room.id} turnIndex={room.turn_index}
       userId={userId} host={host} isCurrentPlayer={myTurn}
       participants={activePlayers} playerName={current?.nickname||'Jogador'}
