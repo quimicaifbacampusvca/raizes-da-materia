@@ -1,0 +1,110 @@
+name: Snow - correcao localizada rodada 2
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths:
+      - 'tools/libras/engine/render_correction_round2.py'
+      - 'tools/libras/engine/adaptive_motion.py'
+      - 'tools/libras/engine/test_adaptive_motion.py'
+      - 'tools/libras/alphabet/revision-3/**'
+      - '.github/workflows/test-snow-correction-round2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd tools/libras/engine
+          python3 -m unittest -v test_adaptive_motion
+          python3 -m py_compile render_correction_round2.py
+  render:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {letter: A, side: R}
+          - {letter: B, side: R}
+          - {letter: I, side: R}
+          - {letter: L, side: R}
+          - {letter: SPREAD, side: R}
+          - {letter: SPREAD, side: L}
+    name: Snow / ${{ matrix.letter }} / ${{ matrix.side }}
+    env:
+      LETTER: ${{ matrix.letter }}
+      HAND_SIDE: ${{ matrix.side }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Local solver and adaptive motion
+        run: xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_correction_round2.py
+      - name: Encode and inspect video
+        if: always()
+        run: |
+          root="snow-correction-2/$LETTER"
+          if [ "$LETTER" = SPREAD ]; then root="$root-$HAND_SIDE"; fi
+          if [ -f "$root/frame-000.png" ]; then
+            bash tools/libras/engine/encode_srgb_bt709.sh 30 "$root/frame-%03d.png" "$root/motion.mp4"
+            ffprobe -v error -show_streams -show_format -of json "$root/motion.mp4" > "$root/video.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-round2-${{ matrix.letter }}-${{ matrix.side }}
+          path: snow-correction-2/
+          if-no-files-found: warn
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install capture dependencies
+        run: pip install mediapipe==0.10.21 'numpy<2' opencv-contrib-python==4.11.0.86
+      - name: Fetch public tutorial clip and pinned model
+        run: |
+          curl -fL --retry 3 https://github.com/takayama-rado/trado_samples/raw/main/test_data/finger_near0.mp4 -o /tmp/reference.mp4
+          curl -fL --retry 3 https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task -o /tmp/hand.task
+      - name: Extract actual reference trajectory
+        run: python tools/libras/engine/capture_reference.py /tmp/reference.mp4 /tmp/hand.task snow-reference --source https://takayama-rado.com/articles/mpothers_1.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-human-reference
+          path: snow-reference/
+          if-no-files-found: warn
+  compare:
+    needs: [render,capture]
+    if: always() && needs.capture.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: snow-round2-*
+          path: snow-comparison
+      - uses: actions/download-artifact@v4
+        with:
+          name: snow-human-reference
+          path: human
+      - run: python tools/libras/engine/compare_reference.py human/reference.json snow-comparison comparison.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snow-human-comparison
+          path: comparison.json
