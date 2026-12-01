@@ -1,0 +1,54 @@
+name: Snow - laboratorio de iluminacao e cores
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths:
+      - 'tools/libras/engine/test_snow_color.py'
+      - 'tools/libras/engine/encode_srgb_bt709.sh'
+      - '.github/workflows/test-snow-color.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  color:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    name: Snow / cor / ${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        profile: [original, neutral-agx, neutral-standard]
+    env:
+      LETTER: B
+      COLOR_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Render controlled color samples
+        run: |
+          python3 -m py_compile tools/libras/engine/test_snow_color.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/test_snow_color.py
+      - name: Compare encoders and inspect color metadata
+        run: |
+          root="snow-color/$COLOR_PROFILE"
+          ffmpeg -v error -y -framerate 6 -i "$root/frame-%03d.png" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$root/legacy.mp4"
+          bash tools/libras/engine/encode_srgb_bt709.sh 6 "$root/frame-%03d.png" "$root/bt709.mp4"
+          ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_range,color_space,color_transfer,color_primaries -of json "$root/bt709.mp4" > "$root/video-color.json"
+          ffmpeg -v error -y -i "$root/bt709.mp4" -vf 'select=eq(n\,6),zscale=matrixin=709:transferin=709:primariesin=709:rangein=limited:matrix=gbr:transfer=iec61966-2-1:primaries=709:range=full,format=gbrp,format=rgb24' -frames:v 1 "$root/decoded-srgb.png"
+          ffmpeg -v error -y -i "$root/legacy.mp4" -vf 'select=eq(n\,6)' -frames:v 1 "$root/decoded-legacy.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-color-${{ matrix.profile }}
+          path: snow-color/${{ matrix.profile }}/
+          if-no-files-found: warn
