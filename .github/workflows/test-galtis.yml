@@ -1,0 +1,48 @@
+name: Teste de movimentacao Galtis
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths:
+      - '.github/workflows/test-galtis.yml'
+      - 'tools/libras/engine/inspect_rig.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar integridade
+        run: sha256sum -c tools/libras/models/SHA256SUMS
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Inspecionar e testar deformacoes
+        run: |
+          xvfb-run -a /tmp/blender/blender -b tools/libras/models/Galtis.8.20260401.blend --disable-autoexec --python-exit-code 1 --python tools/libras/engine/inspect_rig.py
+      - name: Gerar previa comparativa
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('galtis-test')
+          names=['00-neutral','arm','00-neutral','finger','00-neutral','head','00-neutral','face','00-neutral']
+          with (p/'frames.txt').open('w') as f:
+              for name in names:
+                  if (p/(name+'.png')).exists():
+                      f.write("file '"+name+".png'\nduration 1\n")
+              f.write("file '00-neutral.png'\n")
+          PY
+          ffmpeg -y -f concat -safe 0 -i galtis-test/frames.txt -vf 'fps=30,format=yuv420p' -c:v libx264 -movflags +faststart galtis-test/poses-diagnostic.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: galtis-movement-diagnostics
+          path: galtis-test/
+          if-no-files-found: warn
