@@ -1,0 +1,61 @@
+name: Snow - laboratorio biomecanico
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths:
+      - 'tools/libras/engine/biomechanics.py'
+      - 'tools/libras/engine/landmark_reference.py'
+      - 'tools/libras/engine/test_biomechanics.py'
+      - 'tools/libras/engine/render_biomechanics.py'
+      - '.github/workflows/test-snow-biomechanics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd tools/libras/engine
+          python3 -m unittest -v test_biomechanics
+          python3 -m py_compile render_biomechanics.py
+  motion:
+    needs: unit
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    name: Snow / biomecanica / ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [hook, tabletop, full, opposition]
+    env:
+      BIO_CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Evaluate biomechanical trajectories
+        run: xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_biomechanics.py
+      - name: Encode diagnostic preview
+        if: always()
+        run: |
+          root="snow-biomechanics/$BIO_CASE"
+          if [ -f "$root/frame-000.png" ]; then
+            ffmpeg -v error -y -framerate 30 -i "$root/frame-%03d.png" -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart "$root/motion.mp4"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-bio-${{ matrix.case }}
+          path: snow-biomechanics/${{ matrix.case }}/
+          if-no-files-found: warn
