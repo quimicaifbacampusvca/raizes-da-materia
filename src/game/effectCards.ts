@@ -1,0 +1,37 @@
+export type Card={id:string;name:string;description:string;keep:boolean}
+const raw:Array<[string,string,string,boolean?]>=[
+['C01','Nova descoberta','Siga até a próxima casa de identificação no sentido do deslocamento e identifique.'],
+['C02','Caminho conhecido','Retorne à próxima identificação em direção às raízes.'],
+['C03','Segunda chance','Após errar, tente identificar outro elemento.',true],
+['C04','Oportunidade','Na próxima identificação, sorteie duas cartas e escolha uma.',true],
+['C05','Passos adicionais','Avance três casas e ative o destino.'],
+['C06','Livre-arbítrio','Escolha o sentido no próximo lançamento.',true],
+['C07','Afinidade química','Escolha a família do próximo elemento.',true],
+['C08','Novo percurso','Avance até a próxima bifurcação, sem ativá-la.'],
+['C09','Retorno produtivo','Volte ao início e faça uma identificação.'],
+['C10','Impulso','Acrescente dois movimentos ao próximo lançamento.',true],
+['D01','Tudo ou nada','Identifique dois elementos. Conquiste ambos somente se acertar os dois.'],
+['D02','Duelo','Você e um adversário tentam identificar um elemento cada. Se só um acertar, ele recebe uma tentativa extra.'],
+['D03','Jornada arriscada','Lance os dois dados e percorra o dobro da distância.'],
+['D04','Sem pistas','Identifique usando somente a datilologia.'],
+['D05','Ascensão','Siga até o santuário mais próximo em direção à copa.'],
+['D06','Escolha decisiva','Faça uma identificação ou avance seis casas e ative o destino.'],
+['D07','Desafio coletivo','Todos recebem uma tentativa de identificação.'],
+['D08','Domínio periódico','Escolha um período e tente identificar dois elementos dele.'],
+['D09','Persistência','Guarde. Ao usar, encerre o turno; no próximo, faça duas identificações em vez de lançar dados.',true],
+['D10','Colheita abundante','Receba uma tentativa adicional no próximo santuário.',true],
+['A01','Catalisador','Avance três casas e ative o destino.'],
+['A02','Inibidor','Retorne três casas e ative o destino.'],
+['A03','Reversibilidade','Inverta a direção no próximo lançamento.',true],
+['A04','Permutação','Troque de posição com outro jogador, sem ativar destinos.'],
+['A05','Passivação','Anule um efeito desfavorável direcionado a você.',true],
+['A06','Retorno às origens','Retorne imediatamente ao início, sem identificação.'],
+['A07','Interdição','Bloqueie uma casa especial até seu próximo turno.'],
+['A08','Instabilidade','O próximo jogador deverá retroceder no próximo lançamento.'],
+['A09','Reorganização','Todos avançam três casas sem ativar os destinos.'],
+['A10','Passagem secreta','Desloque-se diretamente até uma casa neutra.'],
+['A11','Proteção','Fique protegido de efeitos desfavoráveis direcionados até seu próximo turno.'],
+['A12','Jornada interrompida','Encerre imediatamente o turno.']]
+export const cards:Card[]=raw.map(([id,name,description,keep])=>({id,name,description,keep:!!keep}))
+export const byId=Object.fromEntries(cards.map(c=>[c.id,c])) as Record<string,Card>
+export const shuffle=<T,>(a:readonly T[]):T[]=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
