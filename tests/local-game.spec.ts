@@ -4,7 +4,7 @@ import {cards} from '../src/game/effectCards'
 import {atoms} from '../src/game/localAtoms'
 test('grafo v2, baralhos e atlas',()=>{
  expect(houses.filter(h=>h.kind==='T')).toHaveLength(3)
- expect(cards).toHaveLength(32)
+ expect(cards).toHaveLength(36)
  expect(atoms).toHaveLength(118)
  expect(new Set(atoms.map(a=>a.row+':'+a.col)).size).toBe(118)
  for(const [a,b] of routes){expect(adjacent(a,1)).toContain(b);expect(adjacent(b,-1)).toContain(a)}

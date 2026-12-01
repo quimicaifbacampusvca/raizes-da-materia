@@ -1,3 +1,4 @@
+import EffectDecks from "./components/EffectDecks"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YggdrasilBoard from './components/YggdrasilBoard'
 import RuneDie from './components/RuneDie'
@@ -320,7 +321,8 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         <p className="text-sm">Esta publicação precisa da URL pública e da chave publishable do projeto Supabase. Você pode iniciar uma partida local sem conexão.</p>
       </div>}
 
-      {!room&&onLocal&&<section className={skin.card+' mx-auto mt-4 max-w-4xl'}><h2 className="font-serif text-xl text-[#eedaad]">Partida local experimental</h2><p className="my-2 text-sm text-[#c1cbbd]">Yggdrasil v2, dois dados, 32 cartas de efeito e três santuários. Jogue no mesmo dispositivo sem configurar o Supabase.</p><button type="button" className={skin.gold+' w-full sm:w-auto'} onClick={onLocal}>Partida local</button></section>}
+      <EffectDecks/>
+      {!room&&onLocal&&<section className={skin.card+' mx-auto mt-4 max-w-4xl'}><h2 className="font-serif text-xl text-[#eedaad]">Partida local experimental</h2><p className="my-2 text-sm text-[#c1cbbd]">Yggdrasil v2, dois dados, 36 cartas de efeito e três santuários. Jogue no mesmo dispositivo sem configurar o Supabase.</p><button type="button" className={skin.gold+' w-full sm:w-auto'} onClick={onLocal}>Partida local</button></section>}
       {configured&&!room&&<div className="mx-auto grid max-w-4xl gap-4 pt-4 sm:grid-cols-2">
         <section className={skin.card}>
           <p className="mb-2 text-xs uppercase tracking-[.14em] text-[#c8ae7e]">Painel do mestre</p>
