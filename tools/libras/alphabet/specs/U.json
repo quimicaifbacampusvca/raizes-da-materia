@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "U",
+  "letter": "U",
+  "order": 22,
+  "language": "Libras",
+  "type": "datilologia",
+  "avatar": "Snow v4.2",
+  "status": "draft_reference_pending_calibration",
+  "reference": {
+    "url": "https://www.gov.br/turismo/pt-br/centrais-de-conteudo-/publicacoes/turismo-acessivel/VOLUME_III_Bem_Atender_no_Turismo_Acessivel.pdf/@@display-file/file#page=44",
+    "page": 44,
+    "project_approved_card": "pending_comparison"
+  },
+  "dominant_hand": "right",
+  "non_dominant_hand": "rest",
+  "facial_expression": "neutral",
+  "configuration": "Indicador e médio estendidos juntos; demais recolhidos.",
+  "movement": {
+    "type": "static",
+    "target": "Conferir alinhamento.",
+    "keyframes": null
+  },
+  "timing": {
+    "fps": 30,
+    "entry_seconds": 0.3,
+    "hold_or_motion_seconds": 1,
+    "exit_seconds": 0.3
+  },
+  "rig_binding": null,
+  "validation": {
+    "visual_review": false,
+    "linguistic_review": false,
+    "collision_review": false
+  },
+  "deliverables": {
+    "video": "letters/U.mp4",
+    "front": "stills/U.png"
+  }
+}
