@@ -1,0 +1,51 @@
+name: Snow - transicoes entre configuracoes
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths:
+      - 'tools/libras/engine/render_hand_transitions.py'
+      - '.github/workflows/test-snow-transitions.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transitions:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    name: Snow / transicao / ${{ matrix.edge }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        edge: [A-B, B-I, I-L]
+    env:
+      HAND_EDGE: ${{ matrix.edge }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Evaluate transition candidates
+        run: |
+          python3 -m py_compile tools/libras/engine/render_hand_transitions.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_hand_transitions.py
+      - name: Encode diagnostic preview
+        if: always()
+        run: |
+          root="snow-transitions/$HAND_EDGE"
+          if [ -f "$root/frame-000.png" ]; then
+            ffmpeg -v error -y -framerate 30 -i "$root/frame-%03d.png" -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart "$root/transition.mp4"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-transition-${{ matrix.edge }}
+          path: snow-transitions/${{ matrix.edge }}/
+          if-no-files-found: warn
