@@ -1,0 +1,46 @@
+{
+  "letter": "A",
+  "version": "4",
+  "flex_deg": {
+    "Index": [
+      65,
+      77,
+      35
+    ],
+    "Middle": [
+      68,
+      80,
+      40
+    ],
+    "Ring": [
+      66,
+      76,
+      40
+    ],
+    "Pinky": [
+      61,
+      71,
+      37
+    ]
+  },
+  "thumb_directions": [
+    [
+      0.62,
+      0.48,
+      0.2
+    ],
+    [
+      0.8,
+      -0.17,
+      0.22
+    ],
+    [
+      0.72,
+      -0.28,
+      0.18
+    ]
+  ],
+  "target": "Punho fechado e polegar junto à lateral do indicador",
+  "status": "experimental",
+  "reference": "tools/libras/alphabet/specs/A.json"
+}

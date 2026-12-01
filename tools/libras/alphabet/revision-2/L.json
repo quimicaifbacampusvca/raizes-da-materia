@@ -1,0 +1,46 @@
+{
+  "letter": "L",
+  "version": "2",
+  "flex_deg": {
+    "Index": [
+      0,
+      0,
+      0
+    ],
+    "Middle": [
+      68,
+      80,
+      40
+    ],
+    "Ring": [
+      66,
+      76,
+      40
+    ],
+    "Pinky": [
+      61,
+      71,
+      37
+    ]
+  },
+  "thumb_directions": [
+    [
+      0.14,
+      0.97,
+      0.04
+    ],
+    [
+      0.03,
+      0.99,
+      0.04
+    ],
+    [
+      0.01,
+      0.99,
+      0.03
+    ]
+  ],
+  "target": "Indicador e polegar estendidos",
+  "status": "experimental",
+  "reference": "tools/libras/alphabet/specs/L.json"
+}

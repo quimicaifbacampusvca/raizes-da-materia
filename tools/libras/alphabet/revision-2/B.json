@@ -1,0 +1,46 @@
+{
+  "letter": "B",
+  "version": "2",
+  "flex_deg": {
+    "Index": [
+      0,
+      0,
+      0
+    ],
+    "Middle": [
+      0,
+      0,
+      0
+    ],
+    "Ring": [
+      0,
+      0,
+      0
+    ],
+    "Pinky": [
+      0,
+      0,
+      0
+    ]
+  },
+  "thumb_directions": [
+    [
+      0.18,
+      -0.78,
+      0.6
+    ],
+    [
+      0.15,
+      -0.85,
+      0.35
+    ],
+    [
+      0.2,
+      -0.95,
+      0.12
+    ]
+  ],
+  "target": "Dedos estendidos, polegar na frente da palma",
+  "status": "experimental",
+  "reference": "tools/libras/alphabet/specs/B.json"
+}

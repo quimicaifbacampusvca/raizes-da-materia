@@ -1,0 +1,46 @@
+{
+  "letter": "I",
+  "version": "2",
+  "flex_deg": {
+    "Index": [
+      65,
+      77,
+      35
+    ],
+    "Middle": [
+      68,
+      80,
+      40
+    ],
+    "Ring": [
+      66,
+      76,
+      40
+    ],
+    "Pinky": [
+      0,
+      0,
+      0
+    ]
+  },
+  "thumb_directions": [
+    [
+      0.23,
+      -0.75,
+      0.61
+    ],
+    [
+      0.1,
+      -0.85,
+      0.4
+    ],
+    [
+      0.18,
+      -0.92,
+      0.14
+    ]
+  ],
+  "target": "Mínimo estendido e polegar recolhido",
+  "status": "experimental",
+  "reference": "tools/libras/alphabet/specs/I.json"
+}
