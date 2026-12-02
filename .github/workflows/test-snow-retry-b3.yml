@@ -1,4 +1,4 @@
-name: Snow - repetir B3 R
+name: Snow - repetir B3 R (validador revisado)
 on:
   push:
     branches: [expressoes-em-libras-modelo-Galtis]

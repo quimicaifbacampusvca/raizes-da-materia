@@ -44,4 +44,11 @@ verify || { echo 'Blender archive unavailable or SHA-256 mismatch'; exit 1; }
 # Preserve the installation path already used by Snow workflows.
 mkdir -p /tmp/blender
 tar -xJf "$archive" -C /tmp/blender --strip-components=1
-/tmp/blender/blender --version | sed -n '1p' | grep -Fx "Blender $version"
+version_output=$(/tmp/blender/blender --version)
+printf '%s\n' "$version_output"
+first_line=${version_output%%
+\n'*}
+if [[ ! "$first_line" =~ ^Blender[[:space:]]+4\.5\.3([[:space:]]|$) ]]; then
+  echo "Unexpected Blender version: $first_line" >&2
+  exit 1
+fi

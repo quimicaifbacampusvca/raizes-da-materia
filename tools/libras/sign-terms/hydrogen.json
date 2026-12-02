@@ -1,0 +1,47 @@
+{
+  "element": "Hidrogênio",
+  "atomic_number": 1,
+  "kind": "sign_term",
+  "not_fingerspelling": true,
+  "source": {
+    "title": "Sinalário de Química",
+    "publisher": "EdUECE",
+    "year": 2023,
+    "page": 56,
+    "entry": 46,
+    "regional_variant": "Crateús",
+    "url": "https://www.uece.br/eduece/wp-content/uploads/sites/88/2023/05/Sinal%C3%A1rio-de-Qu%C3%ADmica.pdf#page=56",
+    "text_copy": "https://pt.scribd.com/document/793117306/Sinalario-de-Quimica-1"
+  },
+  "documented": {
+    "hands": 2,
+    "base": "CM01",
+    "active": [
+      "CM01",
+      "CM55"
+    ],
+    "location": "espaço neutro à frente",
+    "movement": "deslizamento atrás da mão base; giro leve do punho ao final"
+  },
+  "unresolved": [
+    "photographs and annex CM01/55",
+    "arrow direction",
+    "palm orientation",
+    "contact and exact wrist rotation",
+    "nonmanual parameters"
+  ],
+  "pilot": {
+    "status": "motion_only_not_libras",
+    "dominant": "R",
+    "base": "L",
+    "direction_candidates": [
+      "lateral",
+      "upward"
+    ],
+    "handshape": "neutral placeholder",
+    "terminal_turn_degrees": 12,
+    "fps": 30,
+    "duration_seconds": 3
+  },
+  "approval": false
+}
