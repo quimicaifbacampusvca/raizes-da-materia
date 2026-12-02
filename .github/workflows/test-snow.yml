@@ -28,13 +28,8 @@ jobs:
           echo "80fd0a81bca90f0efdcdcb98422df0e198ae57f4a1c239e13fb795922779b1fc  $model" | sha256sum -c -
           test "$(find Snow_v4.2/Snow/textures -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 33
           echo "path=$model" >> "$GITHUB_OUTPUT"
-      - name: Instalar Blender
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg
-          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          mkdir -p /tmp/blender
-          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Install Blender (shared)
+        uses: ./.github/actions/setup-snow-blender
       - name: Testar rig sem executar scripts embutidos
         env:
           MODEL: ${{ steps.model.outputs.path }}
