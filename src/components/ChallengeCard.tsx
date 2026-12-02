@@ -9,7 +9,7 @@ type Card = {
 }
 type Challenge={
   id:string;room_id:string;turn_index:number;card_id:string
-  player_id:string;node_id:number;verdict:'correct'|'incorrect'|null
+  effect_choices:{label:string}[];effect_result:string|null;player_id:string;node_id:number;verdict:'correct'|'incorrect'|null
 }
 type Submission={player_id:string;mode:'choice'|'text';option_index:number|null;answer_text:string|null}
 type Message={id:number;sender_id:string;body:string;created_at:string}
@@ -50,7 +50,7 @@ export default function ChallengeCard({
   const load=useCallback(async()=>{
     try{
       const result=await client.from('game_room_challenges')
-        .select('id,room_id,turn_index,card_id,player_id,node_id,verdict')
+        .select('id,room_id,turn_index,card_id,player_id,node_id,verdict,effect_choices,effect_result')
         .eq('room_id',roomId).eq('turn_index',turnIndex).maybeSingle()
       if(result.error)throw result.error
       if(!result.data){
@@ -64,23 +64,23 @@ export default function ChallengeCard({
         client.from('game_challenge_submissions')
           .select('player_id,mode,option_index,answer_text').eq('challenge_id',next.id).maybeSingle(),
         client.from('game_challenge_messages')
-          .select('id,sender_id,body,created_at').eq('challenge_id',next.id).order('id',{ascending:true}).limit(125),
+          .select('id,sender_id,body,created_at').eq('challenge_id',next.id).order('id',{ascending:false}).limit(125),
       ])
       if(c.error)throw c.error
       setChallenge(next)
       setCard(c.data as Card)
       if(s.error)throw s.error
       if(m.error)throw m.error
+      setSubmission(s.data as Submission|null)
+      setMessages((m.data as Message[]).reverse())
+      setLoaded(true)
       let answerKey:Key|null=null
       if(host){
         const response=await client.rpc('game_get_card_key',{p_room:roomId,p_challenge:next.id})
         if(response.error)throw response.error
         answerKey=response.data as Key
       }
-      setSubmission(s.data as Submission|null)
-      setMessages(m.data as Message[])
       setKey(answerKey)
-      setLoaded(true)
       setError(null)
     }catch(e){
       setError(e instanceof Error?e.message:'Não foi possível carregar esta carta.')
@@ -95,6 +95,8 @@ export default function ChallengeCard({
     const timer=window.setInterval(sync,2500)
     const channel=client.channel('carta-'+roomId+'-'+turnIndex)
       .on('postgres_changes',{event:'*',schema:'public',table:'game_room_challenges',filter:'room_id=eq.'+roomId},sync)
+      .on('postgres_changes',{event:'*',schema:'public',table:'game_challenge_submissions',filter:'room_id=eq.'+roomId},sync)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'game_challenge_messages',filter:'room_id=eq.'+roomId},sync)
       .subscribe()
     const foreground=()=>{if(document.visibilityState==='visible')sync()}
     document.addEventListener('visibilitychange',foreground)
@@ -146,7 +148,8 @@ export default function ChallengeCard({
 
   const theme=card?themes[card.category]:null
   const status=challenge?.verdict
-  const canRespond=isCurrentPlayer&&!status&&!submission
+  const pending=!!challenge?.effect_choices?.length
+  const canRespond=isCurrentPlayer&&!status&&!submission&&!pending
   const submitReady=card?.mode==='choice'?choice!==null:answer.trim().length>=2
   const respondent=participants.find(p=>p.user_id===challenge?.player_id)?.nickname||playerName
   const chosenText=submission?.mode==='choice'&&submission.option_index!==null
@@ -166,7 +169,7 @@ export default function ChallengeCard({
         <button type="button" onClick={onClose} className={button+' shrink-0 bg-[#342d21] text-xs text-[#f1ddbc]'}>Ver tabuleiro</button>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto overscroll-contain p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] lg:gap-4 lg:p-5">
+      <div className="grid auto-rows-max min-h-0 flex-1 gap-3 overflow-y-auto overscroll-contain p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] lg:gap-4 lg:p-5">
         <article className="min-w-0 overflow-hidden rounded-2xl border-[3px] border-[#b7915b] bg-[#cfb487] p-3 text-[#211810] shadow-[inset_0_0_35px_#6d482a55] sm:p-5">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -187,7 +190,7 @@ export default function ChallengeCard({
           {card&&challenge&&<>
             {byId[card.id] && <img src={cardArt(card.id)} alt={card.title} width={827} height={1417} className="mx-auto mb-4 block h-auto w-full max-w-xs rounded-lg"/>}
             <p className="mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{card.prompt}</p>
-            {card.mode==='choice'?<div className="space-y-2" role="radiogroup" aria-label="Alternativas da carta">
+            {!pending&&(card.mode==='choice'?<div className="space-y-2" role="radiogroup" aria-label="Alternativas da carta">
               {card.options.map((option,i)=><label key={i}
                 className={'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold sm:text-base '+
                   (choice===i?'border-[#795224] bg-[#f4dfb6]':'border-[#80613d]/50 bg-[#e2c79a]/65')+
@@ -202,9 +205,11 @@ export default function ChallengeCard({
               <textarea id="card-answer" className={textField+' min-h-[104px]'} value={answer}
                 onChange={e=>setAnswer(e.target.value)} maxLength={600}
                 placeholder="Explique sua resposta ao mestre…" disabled={!canRespond}/>
-            </div>}
+            </div>)}
             {canRespond&&<button className="mt-4 min-h-12 w-full rounded-xl bg-[#513a23] px-4 font-semibold text-[#f9e5bf] disabled:opacity-40"
               disabled={busy||!submitReady} onClick={sendAnswer}>Enviar resposta ao mestre</button>}
+            {pending&&<section aria-live="polite"><strong>{challenge.effect_result==='Reserva disponível'?'Reserva de sementes':status?'Aplicar movimento':'Resolver acontecimento'}</strong>{isCurrentPlayer?challenge.effect_choices.map((option,index)=><button key={index} className={button+' block my-2'} disabled={busy} onClick={()=>perform(()=>client.rpc('game_choose_effect',{p_room:roomId,p_challenge:challenge.id,p_choice:index}),'validated')}>{option.label}</button>):<p>Aguardando a escolha de {respondent}.</p>}</section>}
+            {status&&!pending&&challenge.effect_result&&<p role="status">{challenge.effect_result}</p>}
             {submission&&<div className="mt-4 rounded-xl border border-[#6f6e45] bg-[#e6d4a9] p-3 text-sm">
               <p className="font-semibold">Resposta enviada ao mestre</p>
               <p className="mt-1 whitespace-pre-wrap break-words">{chosenText}</p>
@@ -213,13 +218,13 @@ export default function ChallengeCard({
             {card.instructions&&<p className="mt-4 border-t border-[#8b714e] pt-3 text-sm italic">{card.instructions}</p>}
             {status&&<p role="status" className={'mt-4 rounded-lg border-2 p-3 font-bold '+
               (status==='correct'?'border-[#426e48] bg-[#b6d5a9]':'border-[#924f3a] bg-[#e6ad9b]')}>
-              {status==='correct'?'✓ Resposta validada como correta pelo mestre.':'× Resposta marcada como incorreta pelo mestre.'}
+              {card.category==='acontecimento'?'Acontecimento resolvido.':status==='correct'?'✓ Resposta validada como correta pelo mestre.':'× Resposta marcada como incorreta pelo mestre.'}
             </p>}
           </>}
         </article>
 
         <aside className="flex min-w-0 flex-col gap-3">
-          {host&&challenge&&<section className="rounded-xl border border-[#a68655] bg-[#2b2e21] p-3 text-[#efdfbc]">
+          {host&&challenge&&!pending&&<section className="rounded-xl border border-[#a68655] bg-[#2b2e21] p-3 text-[#efdfbc]">
             <h3 className="font-serif text-lg font-semibold">Validador do mestre</h3>
             <p className="my-2 text-xs text-[#b9c2aa]">O gabarito permanece reservado. O mestre decide após avaliar a resposta e o diálogo.</p>
             {key&&<div className="rounded-lg border border-[#b59a6d]/40 bg-[#101a13] p-3 text-sm">
@@ -245,7 +250,7 @@ export default function ChallengeCard({
             </div>}
             {status&&<p className="mt-3 text-sm font-semibold">Veredito registrado. Agora o turno pode ser encerrado.</p>}
           </section>}
-          {status&&(host||isCurrentPlayer)&&<button type="button" onClick={onEndTurn}
+          {status&&!pending&&(host||isCurrentPlayer)&&<button type="button" onClick={onEndTurn}
             className={button+' min-h-12 bg-[#d2ad70] text-[#261c11]'}>Encerrar turno e continuar</button>}
 
           <section className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-[#9a7a4d]/45 bg-[#17251c] text-[#f0e0bb]">
