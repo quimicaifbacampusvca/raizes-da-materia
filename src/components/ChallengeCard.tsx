@@ -1,3 +1,4 @@
+import './cardMotion.css'
 import {byId,cardArt} from '../game/effectCards'
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -188,7 +189,13 @@ export default function ChallengeCard({
           {error&&<p role="alert" className="mb-3 rounded-lg border border-[#a04f3b] bg-[#f1c7b5] p-2 text-sm">{error}</p>}
 
           {card&&challenge&&<>
-            {byId[card.id] && <img src={cardArt(card.id)} alt={card.title} width={827} height={1417} className="mx-auto mb-4 block h-auto w-full max-w-xs rounded-lg"/>}
+            {byId[card.id] && <figure className="encounter-stage" key={challenge.id}>
+              <div className={status&&!pending?'encounter-card settled':'encounter-card'}>
+                <img className="encounter-back" src={cardArt(card.id[0]+'-back')} alt="" />
+                <img className="encounter-front" src={cardArt(card.id)} alt={card.title} width={827} height={1417}/>
+              </div>
+              {status&&!pending&&<figcaption role="status">{card.id==='A04'&&challenge.effect_result==='Guardar para outro turno'?'Na reserva de '+respondent:'Carta resolvida'}</figcaption>}
+            </figure>}
             <p className="mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{card.prompt}</p>
             {!pending&&(card.mode==='choice'?<div className="space-y-2" role="radiogroup" aria-label="Alternativas da carta">
               {card.options.map((option,i)=><label key={i}

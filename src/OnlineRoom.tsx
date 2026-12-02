@@ -1,3 +1,4 @@
+import {cardArt} from './game/effectCards'
 import EffectDecks from "./components/EffectDecks"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YggdrasilBoard from './components/YggdrasilBoard'
@@ -10,7 +11,7 @@ type Phase='lobby'|'ready'|'moving'|'challenge'|'finished'
 type Room={
   id:string;code:string;name:string;host_id:string;phase:Phase;
   current_seat:number|null;die_roll:number|null;remaining_steps:number;
-  award_used:boolean;revision:number;turn_index:number
+  reserve_owner:string|null;award_used:boolean;revision:number;turn_index:number
 }
 type Player={user_id:string;seat:number;nickname:string;node_id:number;active:boolean}
 type Claim={symbol:string;owner_id:string}
@@ -84,6 +85,26 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const [room,setRoom]=useState<Room|null>(null)
   const [players,setPlayers]=useState<Player[]>([])
   const [claims,setClaims]=useState<Claim[]>([])
+  const previousHoldings=useRef<{room:string;claims:Claim[];reserve:string|null}|null>(null)
+  const [receipt,setReceipt]=useState<{text:string;symbol:string;reserve:boolean}|null>(null)
+  useEffect(()=>{
+    if(!room){previousHoldings.current=null;setReceipt(null);return}
+    const previous=previousHoldings.current
+    previousHoldings.current={room:room.id,claims,reserve:room.reserve_owner}
+    if(previous?.room!==room.id){setReceipt(null);return}
+    const acquired=claims.find(c=>!previous.claims.some(old=>old.symbol===c.symbol&&old.owner_id===c.owner_id))
+    const nameOf=(id:string)=>players.find(p=>p.user_id===id)?.nickname??'Jogador'
+    if(acquired)setReceipt({text:nameOf(acquired.owner_id)+' conquistou '+acquired.symbol,symbol:acquired.symbol,reserve:false})
+    else if(previous.reserve!==room.reserve_owner){
+      const owner=room.reserve_owner||previous.reserve
+      if(owner)setReceipt({text:nameOf(owner)+(room.reserve_owner?' guardou a carta de Acontecimento':' usou a carta de reserva'),symbol:'A04',reserve:true})
+    }
+  },[room,claims,players])
+  useEffect(()=>{
+    if(!receipt)return
+    const timer=window.setTimeout(()=>setReceipt(null),3600)
+    return ()=>window.clearTimeout(timer)
+  },[receipt])
   const [cardHidden,setCardHidden]=useState(false)
   const [board,setBoard]=useState<Board>('arvore')
   const [panel,setPanel]=useState<Panel>(null)
@@ -117,7 +138,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const refresh=useCallback(async(id:string)=>{
     if(!supabase)return
     const [r,p,c]=await Promise.all([
-      supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,award_used,revision,turn_index').eq('id',id).single(),
+      supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
       supabase.from('game_players').select('user_id,seat,nickname,node_id,active').eq('room_id',id).order('seat'),
       supabase.from('game_claims').select('symbol,owner_id').eq('room_id',id),
     ])
@@ -284,6 +305,10 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const panelTitle=panel==='pessoas'?'Participantes e conquistas':'Ações da partida'
 
   return <main className="min-h-dvh min-w-0 bg-[#0b1712] pb-[calc(6.6rem+env(safe-area-inset-bottom))] text-[#eee0c2]">
+    {room&&receipt&&<div key={receipt.text} className="holding-receipt" role="status">
+      {receipt.reserve?<img src={cardArt('A04')} alt=""/>:<b>{receipt.symbol}</b>}
+      <span>{receipt.text}</span>
+    </div>}
     <header ref={headerRef} className="sticky top-0 z-[60] border-b border-[#98784e]/30 bg-[#13251b]/95 px-3 py-2 shadow-xl backdrop-blur-md sm:px-5">
       <div className="mx-auto flex min-w-0 max-w-[1680px] flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
@@ -410,7 +435,11 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         {activePlayers.length===0?<p className="text-sm">Aguardando jogadores.</p>:
           activePlayers.map(p=><div key={p.user_id} className="mb-2 flex items-center gap-2 rounded-xl border border-[#826f47]/35 bg-[#263227] px-3 py-3">
             <span className="text-2xl" style={{color:playerColors[p.seat-1]}}>{playerMarks[p.seat-1]}</span>
-            <span className="min-w-0 flex-1 truncate text-sm">{p.nickname}{p.user_id===userId?' (você)':''}</span>
+            <div className="min-w-0 flex-1"><span className="text-sm">{p.nickname}{p.user_id===userId?' (você)':''}</span>
+              <div className="flex flex-wrap gap-1">{claims.filter(c=>c.owner_id===p.user_id).map(c=><span key={c.symbol}
+                className="mt-1 grid h-9 w-7 place-items-center rounded border border-[#b99c60] bg-[#172019] font-serif text-xs"
+                title={'Elemento conquistado: '+c.symbol}>{c.symbol}</span>)}</div></div>
+            {room.reserve_owner===p.user_id&&<img src={cardArt('A04')} className="w-9 rounded" alt="Carta de Acontecimento em reserva" title="Reserva de sementes"/>}
             <span className="text-xs text-[#cbb895]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
           </div>)}
         <div className="mt-4 rounded-xl bg-[#0e1913] p-3">
