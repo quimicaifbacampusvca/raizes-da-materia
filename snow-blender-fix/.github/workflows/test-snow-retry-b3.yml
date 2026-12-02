@@ -1,0 +1,40 @@
+name: Snow - repetir B3 R
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths: ['.github/workflows/test-snow-retry-b3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  b3:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      LETTER: B
+      HAND_SIDE: R
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender (shared)
+        uses: ./.github/actions/setup-snow-blender
+      - name: Render B3
+        run: |
+          python3 -m py_compile tools/libras/engine/render_correction_round2.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_correction_round2.py
+      - name: Encode and inspect video
+        if: always()
+        run: |
+          root="snow-correction-2/B"
+          if [ -f "$root/frame-000.png" ]; then
+            bash tools/libras/engine/encode_srgb_bt709.sh 30 "$root/frame-%03d.png" "$root/motion.mp4"
+            ffprobe -v error -show_streams -show_format -of json "$root/motion.mp4" > "$root/video.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-round2-B-R-retry
+          path: snow-correction-2/B/
+          if-no-files-found: warn

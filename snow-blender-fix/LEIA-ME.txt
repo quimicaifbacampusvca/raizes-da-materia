@@ -1,0 +1,15 @@
+Aplicar no clone local do Raízes da Matéria, na branch expressoes-em-libras-modelo-Galtis.
+Extraia este pacote FORA do repositório. Abra terminal na raiz do repositório, com working tree limpa.
+1. python /caminho/snow-blender-fix/aplicar.py
+2. Confira a lista de workflows encontrados e os avisos sobre instalações diferentes.
+3. python /caminho/snow-blender-fix/aplicar.py --apply
+4. git diff -- .github/workflows
+5. git add .github/actions/setup-snow-blender
+6. git add -u .github/workflows
+7. git commit -m "Centralize Snow Blender setup [skip ci]"
+8. git push origin expressoes-em-libras-modelo-Galtis
+9. git add .github/workflows/test-snow-retry-b3.yml
+10. git commit -m "Retry B3 with shared Blender setup"
+11. git push origin expressoes-em-libras-modelo-Galtis
+O segundo push dispara apenas o novo workflow por filtro de caminho, sujeito a outros workflows do repositório. Não use force push. Confira os resultados na aba Actions. A comparação humano x Snow do run original não é atualizada automaticamente; o novo artefato B3 fica separado.
+A ação mantém Blender 4.5.3, usa os dois endereços oficiais HTTPS, armazena o arquivo e o manifesto no cache, e verifica SHA-256. O digest não foi fixado independentemente: é obtido do manifesto oficial. Instalações com formato diferente precisam revisão manual. Sintaxe verificada localmente; execução real no GitHub não verificada.
