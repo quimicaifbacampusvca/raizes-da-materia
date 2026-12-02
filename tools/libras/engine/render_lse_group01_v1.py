@@ -148,7 +148,9 @@ def fingers(side,weight):
         aim(bone,target)
 def smooth(t):
     t=max(0.,min(1.,t));return t*t*t*(10+t*(-15+6*t))
-rows=config["rows"]
+keyframes=tuple(tuple(row) for row in config["rows"])
+if not keyframes or any(len(row)!=5 for row in keyframes):raise ValueError("Invalid source keyframe record")
+if any(a[0]>=b[0] for a,b in zip(keyframes,keyframes[1:])):raise ValueError("Source keyframes not strictly ordered")
 fps=30;count=math.ceil(config["frames"]*fps/spec["source_fps"])
 rest={side:relative(.65*side_sign[side],-.23,-1.17) for side in ("L","R")}
 def point(side,xy):
@@ -160,11 +162,11 @@ def point(side,xy):
 def sample(f):
     restore(initial)
     t=f/fps*spec["source_fps"]
-    i=next((j for j in range(len(rows)-1) if rows[j][0]<=t<=rows[j+1][0]),None)
+    i=next((j for j in range(len(keyframes)-1) if keyframes[j][0]<=t<=keyframes[j+1][0]),None)
     if i is None:
-        a=b=rows[0] if t<rows[0][0] else rows[-1];u=0.
+        a=b=keyframes[0] if t<keyframes[0][0] else keyframes[-1];u=0.
     else:
-        a,b=rows[i],rows[i+1];u=smooth((t-a[0])/(b[0]-a[0]))
+        a,b=keyframes[i],keyframes[i+1];u=smooth((t-a[0])/(b[0]-a[0]))
     weight=a[4]*(1-u)+b[4]*u
     lt=point("L",a[2]).lerp(point("L",b[2]),u)
     rt=point("R",a[1]).lerp(point("R",b[1]),u)
@@ -201,8 +203,8 @@ for s in ("L","R"):
     for a,b in segments:
         aa=np.array(a);v=np.array(b)-aa;t=np.clip(((xyz-aa)@v)/max(float(v@v),1e-12),0,1)
         best=np.minimum(best,np.linalg.norm(xyz-aa-t[:,None]*v,axis=1))
-    rows=tri[(best[tri]<hl*.23).all(axis=1)]
-    ids=np.unique(rows);patches[s]=(ids,np.searchsorted(ids,rows).tolist())
+    patch_triangles=tri[(best[tri]<hl*.23).all(axis=1)]
+    ids=np.unique(patch_triangles);patches[s]=(ids,np.searchsorted(ids,patch_triangles).tolist())
 def probe():
     x,_,dg=mesh()
     if dg!=digest or len(x)!=len(xyz) or any(not ts for _,ts in patches.values()):return {"available":False}
@@ -220,6 +222,18 @@ cam=bpy.data.objects.new("HydrogenMotionCamera",bpy.data.cameras.new("HydrogenMo
 scene.collection.objects.link(cam);scene.camera=cam;cam.data.type="ORTHO"
 head=bpy.data.objects["GEO-snow-head"]
 pts=[]
+# Check every sampled pose before any costly render; preserve diagnostic on failure.
+preflight={"element":case,"frames_checked":0,"planned_frames":count,"status":"running"}
+try:
+    for f in range(count):
+        phase,l,r,turn=sample(f)
+        if not all(math.isfinite(v) for hand in (l,r) for v in hand["actual"]):raise ValueError("Non-finite wrist position")
+        preflight["frames_checked"]+=1
+    preflight["status"]="passed"
+except Exception:
+    preflight["status"]="failed";preflight["traceback"]=traceback.format_exc();raise
+finally:
+    (out/"preflight.json").write_text(json.dumps(preflight,indent=2),encoding="utf-8")
 for f in range(0,count,5):
     sample(f)
     pts.extend(head.matrix_world@Vector(p) for p in head.bound_box)
@@ -261,12 +275,12 @@ def render(path,angle=0):
     r=math.radians(angle);cam.location=center+Vector((math.sin(r),-math.cos(r),0))*cam.data.ortho_scale*3
     cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
     scene.render.filepath=str(path);bpy.ops.render.render(write_still=True)
-report={"status":"lse_reference_experimental_not_libras","element":case,"identity":config["identity"],"source":spec["source"],"case":case,"fps":fps,"planned_frames":count,"handshape":"estimated flexions and L base; unvalidated","direction":"manually annotated source 2D wrist path; depth and rotations estimated","source_keyframes":rows,"source_fps":spec["source_fps"],"skin_patch_triangles":{s:len(ts) for s,(_,ts) in patches.items()},"frames":[],"visual_revision":"natural-v1","render_engine":scene.render.engine,"lights":lights,"view_transform":"AgX","exposure_ev":-.10,"eyelid_measured_world_z_offsets":lid_deltas,"eyelid_requested_upper":-.0035,"eyelid_requested_lower":.0010,"materials":"original node materials; no recoloring"}
+report={"status":"lse_reference_experimental_not_libras","element":case,"identity":config["identity"],"source":spec["source"],"case":case,"fps":fps,"planned_frames":count,"handshape":"estimated flexions and L base; unvalidated","direction":"manually annotated source 2D wrist path; depth and rotations estimated","source_keyframes":keyframes,"source_fps":spec["source_fps"],"skin_patch_triangles":{s:len(ts) for s,(_,ts) in patches.items()},"frames":[],"visual_revision":"natural-v1","render_engine":scene.render.engine,"lights":lights,"view_transform":"AgX","exposure_ev":-.10,"eyelid_measured_world_z_offsets":lid_deltas,"eyelid_requested_upper":-.0035,"eyelid_requested_lower":.0010,"materials":"original node materials; no recoloring"}
 def save():(out/"report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 prev=None
 for f in range(count):
     phase,l,r,turn=sample(f);w=Vector(r["actual"]);vel=(w-prev).length*fps/sw if prev is not None else None;prev=w
     report["frames"].append({"frame":f,"time_s":f/fps,"phase":phase,"base":l,"active":r,"estimated_hand_axis_angle_deg":turn,"active_speed_shoulder_widths_s":vel,"active_behind_base_depth_shoulder_widths":(r["actual"][1]-l["actual"][1])/sw,**probe()})
     save();render(out/("frame-%03d.png"%f))
-    if f in {round(r[0]*fps/spec["source_fps"]) for r in rows}:render(out/("oblique-%03d.png"%f),45)
+    if f in {round(r[0]*fps/spec["source_fps"]) for r in keyframes}:render(out/("oblique-%03d.png"%f),45)
 report["rendered_frames"]=count;report["available_frames"]=sum(bool(f["available"]) for f in report["frames"]);report["overlap_frames"]=sum(bool(f.get("inter_hand_triangle_overlaps")) for f in report["frames"]);save()
