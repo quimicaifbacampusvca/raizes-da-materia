@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
-      - name: Install Blender (shared)
+      - name: Install Blender (shared, revised version check)
         uses: ./.github/actions/setup-snow-blender
       - name: Render motion-only pilot
         run: |

@@ -46,8 +46,7 @@ mkdir -p /tmp/blender
 tar -xJf "$archive" -C /tmp/blender --strip-components=1
 version_output=$(/tmp/blender/blender --version)
 printf '%s\n' "$version_output"
-first_line=${version_output%%
-\n'*}
+first_line=$(printf '%s\n' "$version_output" | sed -n '1p')
 if [[ ! "$first_line" =~ ^Blender[[:space:]]+4\.5\.3([[:space:]]|$) ]]; then
   echo "Unexpected Blender version: $first_line" >&2
   exit 1
