@@ -1,0 +1,50 @@
+name: Snow - calibracao corporal paralela
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths:
+      - 'tools/libras/engine/calibrate_snow.py'
+      - '.github/workflows/test-snow-calibration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibration:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    name: Snow / ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        group: [fingers, thumb, wrists, arms, head-trunk, eyes, face]
+    env:
+      SNOW_TEST_GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Probe and render
+        run: |
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/calibrate_snow.py
+      - name: Encode interpolated movement preview
+        if: always()
+        run: |
+          dir="snow-calibration/$SNOW_TEST_GROUP"
+          if [ -f "$dir/motion-016.png" ]; then
+            ffmpeg -y -framerate 12 -i "$dir/motion-%03d.png" -vf 'fps=24,format=yuv420p' -c:v libx264 -movflags +faststart "$dir/movement.mp4"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-calibration-${{ matrix.group }}
+          path: snow-calibration/${{ matrix.group }}/
+          if-no-files-found: warn

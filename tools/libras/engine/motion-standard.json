@@ -1,0 +1,73 @@
+{
+  "version": "0.1",
+  "status": "draft_pending_calibration",
+  "avatar": "Snow v4.2",
+  "units": {
+    "time": "seconds",
+    "angle": "degrees",
+    "position": "wrist-relative or body-relative; world scale to be verified"
+  },
+  "tracks": [
+    "body",
+    "left_arm",
+    "right_arm",
+    "left_hand",
+    "right_hand",
+    "head",
+    "gaze",
+    "eyelids",
+    "brows",
+    "mouth"
+  ],
+  "hand": {
+    "joint_reference": "logical predecessor or wrist; record FK, mechanism and DEF independently",
+    "collision": "evaluate final mesh topology; unavailable is a blocked gate, not pass",
+    "limits": "per digit, per joint, per axis; unset until calibrated",
+    "contact": "desired contacts explicit; overlap distinct from contact"
+  },
+  "timing": {
+    "interpolation": "continuous bounded rotation and synchronized tracks",
+    "preview_fps": 24,
+    "final_fps": 30,
+    "require_unique_rendered_frames": true
+  },
+  "validation": [
+    {
+      "id": "rig",
+      "require": "control response and deform response measured separately"
+    },
+    {
+      "id": "anatomy",
+      "require": "articular limits and local surface checks available"
+    },
+    {
+      "id": "trajectory",
+      "require": "sample entry, hold, exit and transitions; validate path not only endpoint"
+    },
+    {
+      "id": "bimanual",
+      "require": "hand-hand and hand-body contacts reviewed"
+    },
+    {
+      "id": "face",
+      "require": "neutral calibration and independent nonmanual tracks"
+    },
+    {
+      "id": "linguistic",
+      "require": "human Libras review using approved source before publication"
+    }
+  ],
+  "complex_motion_test_queue": [
+    "independent MCP/PIP/DIP flexion and recovery",
+    "thumb opposition and contact with each finger",
+    "four finger progressive closure",
+    "finger crossing and separation",
+    "wrist orientation while preserving handshape",
+    "unilateral paths around face and chest",
+    "symmetric and asymmetric two-hand trajectories",
+    "controlled hand-hand contact and release",
+    "simultaneous facial and manual tracks",
+    "continuous transitions between validated handshapes"
+  ],
+  "notes": "This is a production contract, not a completed motion engine. No numeric safety limits are asserted."
+}

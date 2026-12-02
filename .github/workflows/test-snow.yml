@@ -3,7 +3,8 @@ on:
   push:
     branches: [expressoes-em-libras-modelo-Galtis]
     paths:
-      - 'tools/libras/models/snow/**'
+      - 'Snow_v4.2/Snow/**'
+      - 'tools/libras/engine/inspect_rig.py'
       - '.github/workflows/test-snow.yml'
   workflow_dispatch:
 permissions:
@@ -22,13 +23,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' models < <(find tools/libras/models/snow -type f -iname '*.blend' -print0)
-          if [ "${#models[@]}" -ne 1 ]; then
-            echo "::error::Adicionar exatamente um arquivo blend oficial do Snow, com suas texturas, via Git LFS."
-            exit 1
-          fi
-          sha256sum "${models[0]}"
-          echo "path=${models[0]}" >> "$GITHUB_OUTPUT"
+          model=Snow_v4.2/Snow/snow_v4.2.blend
+          test -f "$model"
+          echo "80fd0a81bca90f0efdcdcb98422df0e198ae57f4a1c239e13fb795922779b1fc  $model" | sha256sum -c -
+          test "$(find Snow_v4.2/Snow/textures -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 33
+          echo "path=$model" >> "$GITHUB_OUTPUT"
       - name: Instalar Blender
         run: |
           sudo apt-get update

@@ -1,0 +1,58 @@
+name: Snow - diagnostico articular V2
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths:
+      - 'tools/libras/engine/calibrate_finger_joints_v2.py'
+      - '.github/workflows/test-snow-joints-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  joints:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    name: Snow / ${{ matrix.side }} / ${{ matrix.digit }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        side: [R]
+        digit: [Thumb, Ring]
+    env:
+      HAND_SIDE: ${{ matrix.side }}
+      HAND_DIGIT: ${{ matrix.digit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libegl1 ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Individual joint calibration
+        run: |
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/calibrate_finger_joints_v2.py
+      - name: Encode clips
+        if: always()
+        run: |
+          root="snow-joints-v2/$HAND_SIDE-$HAND_DIGIT"
+          for dir in "$root"/*/; do
+            if [ -f "$dir/frame-012.png" ]; then
+              ffmpeg -y -framerate 12 -i "$dir/frame-%03d.png" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$dir/movement.mp4"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-joints-v2-${{ matrix.side }}-${{ matrix.digit }}
+          path: |
+            snow-joints-v2/**/report.json
+            snow-joints-v2/**/neutral.png
+            snow-joints-v2/**/movement.mp4
+            snow-joints-v2/**/peak-*.png
+          if-no-files-found: warn

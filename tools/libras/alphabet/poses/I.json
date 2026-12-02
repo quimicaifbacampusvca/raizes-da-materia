@@ -1,0 +1,47 @@
+{
+  "letter": "I",
+  "version": "1",
+  "flex_deg": {
+    "Index": [
+      72,
+      72,
+      39
+    ],
+    "Middle": [
+      72,
+      73,
+      42
+    ],
+    "Ring": [
+      70,
+      70,
+      42
+    ],
+    "Pinky": [
+      0,
+      0,
+      0
+    ]
+  },
+  "thumb_directions": [
+    [
+      0.3,
+      -0.7,
+      0.35
+    ],
+    [
+      0.25,
+      -0.8,
+      0.3
+    ],
+    [
+      0.2,
+      -0.65,
+      0.25
+    ]
+  ],
+  "target": "Mínimo estendido; demais dedos recolhidos; revisar polegar.",
+  "status": "experimental",
+  "units": "degrees, palm-relative direction weights",
+  "reference": "tools/libras/alphabet/specs/I.json"
+}

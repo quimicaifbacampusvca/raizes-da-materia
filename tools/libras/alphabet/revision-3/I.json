@@ -1,0 +1,50 @@
+{
+  "version": "3",
+  "flex_deg": {
+    "Index": [
+      68,
+      77,
+      50
+    ],
+    "Middle": [
+      64,
+      76,
+      46
+    ],
+    "Ring": [
+      61,
+      72,
+      42
+    ],
+    "Pinky": [
+      0,
+      0,
+      0
+    ]
+  },
+  "spread_deg": {
+    "Index": 2,
+    "Middle": 2,
+    "Ring": -3,
+    "Pinky": 2
+  },
+  "thumb_directions": [
+    [
+      0.18,
+      -0.45,
+      0.87
+    ],
+    [
+      0.38,
+      -0.76,
+      0.53
+    ],
+    [
+      0.57,
+      -0.77,
+      0.28
+    ]
+  ],
+  "contact_region": "Index1",
+  "status": "experimental"
+}

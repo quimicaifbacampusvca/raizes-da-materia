@@ -1,0 +1,47 @@
+{
+  "letter": "B",
+  "version": "1",
+  "flex_deg": {
+    "Index": [
+      0,
+      0,
+      0
+    ],
+    "Middle": [
+      0,
+      0,
+      0
+    ],
+    "Ring": [
+      0,
+      0,
+      0
+    ],
+    "Pinky": [
+      0,
+      0,
+      0
+    ]
+  },
+  "thumb_directions": [
+    [
+      0.3,
+      -0.8,
+      0.25
+    ],
+    [
+      0.3,
+      -0.75,
+      0.3
+    ],
+    [
+      0.25,
+      -0.55,
+      0.3
+    ]
+  ],
+  "target": "Quatro dedos estendidos; polegar recolhido à frente da palma.",
+  "status": "experimental",
+  "units": "degrees, palm-relative direction weights",
+  "reference": "tools/libras/alphabet/specs/B.json"
+}
