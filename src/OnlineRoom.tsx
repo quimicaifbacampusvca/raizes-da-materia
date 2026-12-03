@@ -1,17 +1,19 @@
 import {cardArt} from './game/effectCards'
+import {PhysicalTree,PhysicalAtlas,Guardian} from './components/PhysicalBoards'
+import {adjacent} from './game/yggdrasilV2'
 import EffectDecks from "./components/EffectDecks"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YggdrasilBoard from './components/YggdrasilBoard'
 import RuneDie from './components/RuneDie'
 import ChallengeCard from './components/ChallengeCard'
-import { neighbors, playableElements, playerColors, playerMarks } from './game/board'
+import { neighbors, playerColors } from './game/board'
 import { getSupabaseClient, isSupabaseConfigured } from './lib/supabase'
 
 type Phase='lobby'|'ready'|'moving'|'challenge'|'finished'
 type Room={
   id:string;code:string;name:string;host_id:string;phase:Phase;
   current_seat:number|null;die_roll:number|null;remaining_steps:number;
-  reserve_owner:string|null;award_used:boolean;revision:number;turn_index:number
+  board_version:number;reserve_owner:string|null;award_used:boolean;revision:number;turn_index:number
 }
 type Player={user_id:string;seat:number;nickname:string;node_id:number;active:boolean}
 type Claim={symbol:string;owner_id:string}
@@ -33,47 +35,6 @@ function phaseLabel(p:Phase):string{
 }
 function errorText(e:unknown):string{
   return e instanceof Error?e.message:'Erro de comunicação. Verifique a conexão.'
-}
-
-function PeriodicAtlas({claims,players}: {claims:Claim[];players:Player[]}) {
-  const seats=new Map(claims.map(c=>[c.symbol,players.find(p=>p.user_id===c.owner_id)?.seat??0]))
-  return <div className={skin.card+' w-full min-w-0'}>
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <div><h2 className="font-serif text-xl tracking-wide text-[#f0d8a6]">Atlas Periódico</h2>
-        <p className="text-xs text-[#b9bbad]">50 elementos disputáveis · referência às 118 posições</p></div>
-      <span className="rounded-lg border border-[#91764b]/45 px-3 py-1 text-sm text-[#f2dcac]">{claims.length}/50 conquistados</span>
-    </div>
-    <div className="overflow-x-auto overscroll-x-contain pb-3" role="region" aria-label="Tabela Periódica com rolagem lateral" tabIndex={0}>
-      <div className="min-w-[630px] max-w-[1080px]">
-        <div className="mb-2 grid grid-cols-18 gap-1 text-center text-[10px] text-[#a9946b]">
-          {Array.from({length:18},(_,i)=><span key={i}>{i+1}</span>)}
-        </div>
-        {Array.from({length:7},(_,p)=><div key={p} className="mb-1 grid grid-cols-18 gap-1">
-          {Array.from({length:18},(_,g)=>{
-            const item=playableElements.find(e=>e.period===p+1&&e.group===g+1)
-            const seat=item?seats.get(item.symbol):undefined
-            return <div key={g} title={item?.name}
-              className={'flex h-10 min-w-0 items-center justify-center rounded-md border text-xs font-bold sm:h-12 '+
-                (item?'border-[#c2a16c]':'border-[#4d4d3a]/35 bg-[#0d1c16]/60')}
-              style={item?{background:seat?playerColors[seat-1]:'#354939',color:seat?'#121d15':'#f2ddb4'}:undefined}>
-              {item?.symbol??''}
-            </div>
-          })}
-        </div>)}
-        {[{title:'Lantanídeos',start:58},{title:'Actinídeos',start:90}].map(group=>
-          <div key={group.title} className="mt-2 flex items-center gap-2 text-[#b6a47e]">
-            <span className="w-[110px] shrink-0 text-xs">{group.title}</span>
-            <div className="grid flex-1 grid-cols-14 gap-1">
-              {Array.from({length:14},(_,i)=><div key={i}
-                className="flex h-9 items-center justify-center rounded border border-[#66563f]/45 bg-[#121d17] text-[10px]">
-                {group.start+i}
-              </div>)}
-            </div>
-          </div>)}
-      </div>
-    </div>
-    <p className="mt-2 text-xs leading-relaxed text-[#b8bdad]">Os símbolos coloridos pertencem aos jogadores. Os demais campos indicam regiões da tabela ainda indisponíveis nesta edição.</p>
-  </div>
 }
 
 export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
@@ -138,7 +99,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const refresh=useCallback(async(id:string)=>{
     if(!supabase)return
     const [r,p,c]=await Promise.all([
-      supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
+      supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,board_version,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
       supabase.from('game_players').select('user_id,seat,nickname,node_id,active').eq('room_id',id).order('seat'),
       supabase.from('game_claims').select('symbol,owner_id').eq('room_id',id),
     ])
@@ -193,7 +154,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const self=activePlayers.find(p=>p.user_id===userId)
   const current=activePlayers.find(p=>p.seat===room?.current_seat)
   const myTurn=!!room&&room.current_seat===self?.seat
-  const targets=myTurn&&room?.phase==='moving'&&self?neighbors(self.node_id):[]
+  const targets=myTurn&&room?.phase==='moving'&&self?(room.board_version===2?[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]:neighbors(self.node_id)):[]
   const activeSeat=room?.current_seat??null
 
   // Todos voltam ao mapa quando o dado é lançado. Quem clicou
@@ -391,9 +352,9 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         </div>
         <div className="relative min-w-0">
           {board==='arvore'
-            ?<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.seat,nodeId:p.node_id}))}
+            ?room.board_version===2?<PhysicalTree pawns={activePlayers.map(p=>({seat:p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.seat,nodeId:p.node_id}))}
               focusedNodeId={current?.node_id??0} reachableIds={targets} onMove={move} busy={busy}/>
-            :<PeriodicAtlas claims={claims} players={players}/>}
+            :<PhysicalAtlas marks={claims.map(c=>({symbol:c.symbol,seat:players.find(p=>p.user_id===c.owner_id)?.seat??0}))}/>}
           {room.phase==='finished'&&<div className="mt-3 rounded-xl border border-[#bb9263]/55 bg-[#352b20] p-3 text-sm text-[#f5d9a6]">
             A sala foi encerrada. Seus dados permanecem no histórico até a futura implementação de arquivamento. Utilize “Sair da sala” para voltar à entrada.
           </div>}
@@ -434,7 +395,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         <p className="mb-3 text-sm text-[#bcc9b8]">Mestre: {host?'você':'conectado'} · {activePlayers.length}/4 participantes ativos</p>
         {activePlayers.length===0?<p className="text-sm">Aguardando jogadores.</p>:
           activePlayers.map(p=><div key={p.user_id} className="mb-2 flex items-center gap-2 rounded-xl border border-[#826f47]/35 bg-[#263227] px-3 py-3">
-            <span className="text-2xl" style={{color:playerColors[p.seat-1]}}>{playerMarks[p.seat-1]}</span>
+            <span className="text-2xl" style={{color:playerColors[p.seat-1]}}>{<Guardian seat={p.seat}/>}</span>
             <div className="min-w-0 flex-1"><span className="text-sm">{p.nickname}{p.user_id===userId?' (você)':''}</span>
               <div className="flex flex-wrap gap-1">{claims.filter(c=>c.owner_id===p.user_id).map(c=><span key={c.symbol}
                 className="mt-1 grid h-9 w-7 place-items-center rounded border border-[#b99c60] bg-[#172019] font-serif text-xs"
@@ -443,11 +404,11 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
             <span className="text-xs text-[#cbb895]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
           </div>)}
         <div className="mt-4 rounded-xl bg-[#0e1913] p-3">
-          <h3 className="font-semibold text-[#f0d6a8]">Domínios ({claims.length}/50)</h3>
+          <h3 className="font-semibold text-[#f0d6a8]">Domínios ({new Set(claims.map(c=>c.symbol)).size}/50)</h3>
           <div className="mt-2 flex flex-wrap gap-2">
             {claims.map(c=>{
               const seat=players.find(p=>p.user_id===c.owner_id)?.seat??0
-              return <span key={c.symbol} className="rounded-lg border border-white/25 px-2 py-1 text-xs font-bold"
+              return <span key={c.symbol+c.owner_id} className="rounded-lg border border-white/25 px-2 py-1 text-xs font-bold"
                 style={{backgroundColor:seat?playerColors[seat-1]:'#493f2b',color:'#151a13'}}>{c.symbol}</span>
             })}
             {!claims.length&&<p className="text-sm text-[#b1bfaa]">Nenhum elemento conquistado.</p>}
