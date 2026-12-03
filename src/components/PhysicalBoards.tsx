@@ -1,5 +1,6 @@
 import BoardViewport from './BoardViewport'
 import {houses,labels} from '../game/yggdrasilV2'
+import {atoms} from '../game/localAtoms'
 import {playableElements} from '../game/board'
 import art from '../assets/yggdrasil-v2.png'
 
@@ -23,9 +24,27 @@ export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId}:{pawns:{s
  })}{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const stack=pawns.filter(q=>q.nodeId===p.nodeId);const i=stack.findIndex(q=>q.seat===p.seat);return <g key={p.seat} pointerEvents="none" transform={`translate(${h.x-13+(stack.length>1?(i%2?9:-9):0)} ${h.y-15+(stack.length>1?(i<2?-7:8):0)})`}><Guardian seat={p.seat} size={27}/></g>})}</svg></BoardViewport>{targets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{targets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}</section>
 }
 export function PhysicalAtlas({marks}:{marks:{symbol:string;seat:number}[]}){
- return <BoardViewport label="Atlas" width={1250}><svg viewBox="0 0 800 566" role="img" aria-label={'Atlas periódico de conquistas, '+marks.length+' fichas registradas'}><image href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} width="800" height="566"/>{marks.map(m=>{
- const e=playableElements.find(a=>a.symbol===m.symbol);if(!e||m.seat<1||m.seat>4)return null
- const i=m.seat-1,x=45+(e.group-1)*41.92+(i%2)*13,y=92+(e.period-1)*46.4+Math.floor(i/2)*13
- return <g key={m.symbol+'-'+m.seat}><title>{e.name} · {guardians[i]}</title><rect x={x-6} y={y-6} width="12" height="12" rx="1" fill={pigments[i]}/><text x={x} y={y+3} textAnchor="middle" fontSize="8" fill="white">{['●','▲','■','◆'][i]}</text></g>
- })}</svg></BoardViewport>
+ const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
+ const playable=new Set(playableElements.map(e=>e.symbol))
+ return <BoardViewport label="Atlas" width={1250}><svg viewBox="0 0 800 490" role="img" aria-label={'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
+   <rect width="800" height="490" rx="6" fill="#f8f2e4"/>
+   <rect width="800" height="54" fill="#14251e"/>
+   <text x="18" y="34" fontSize="21" fontFamily="Georgia,serif" fill="#f4dfb3">Atlas periódico de domínios</text>
+   <text x="777" y="32" textAnchor="end" fill="#f4dfb3" fontSize="13">{owners.size} / 50</text>
+   {Array.from({length:18},(_,i)=><text key={i} x={44+i*42} y="73" textAnchor="middle" fill="#60523d" fontSize="10">{i+1}</text>)}
+   {atoms.map(a=>{
+     const x=24+(a.col-1)*42,y=80+(a.row-1)*39
+     const seat=owners.get(a.symbol),available=playable.has(a.symbol)
+     return <g key={a.symbol} transform={`translate(${x} ${y})`}><title>{a.symbol} · {seat?guardians[seat-1]:available?'Livre':'Referência'}</title>
+       <rect width="40" height="37" rx="3" fill={seat?'#fcf2dc':available?'#fffbf1':'#e3e6e2'} stroke={seat?pigments[seat-1]:available?'#b79866':'#c8cec6'}/>
+       {seat&&<rect width="40" height="5" fill={pigments[seat-1]}/>}
+       <text x="3" y="13" fontSize="8" fill="#595448">{a.z}</text>
+       <text x="4" y="30" fontFamily="Georgia,serif" fontSize="15" fill="#15231c">{a.symbol}</text>
+       {seat&&<g transform="translate(22 10)"><Guardian seat={seat} size={16}/></g>}
+     </g>
+   })}
+   <text x="160" y="120" fill="#263d2e" fontSize="15">Cada elemento jogável pertence a um único jogador.</text>
+   <text x="160" y="143" fill="#574f3f" fontSize="11">Creme · livre　　Cor e peão · conquistado　　Cinza · referência</text>
+   {guardians.map((name,i)=><g key={name} transform={`translate(${30+i*190} 446)`}><Guardian seat={i+1}/><text x="30" y="17" fill="#293729" fontSize="13">{name}</text></g>)}
+ </svg></BoardViewport>
 }
