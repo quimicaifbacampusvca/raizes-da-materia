@@ -4,7 +4,7 @@ import {atoms} from '../game/localAtoms'
 import {playableElements} from '../game/board'
 import art from '../assets/yggdrasil-v2.png'
 
-export const guardians=['Cervo','Águia','Esquilo','Serpente']
+export const guardians=['Dáinn · cervo','Veðrfölnir · falcão','Ratatoskr · esquilo','Níðhöggr · serpente']
 export const pigments=['#226da5','#288164','#c35345','#7957a6']
 const silhouettes=[
  'M5 21l2-8 4-3 3-4-2-3 3 2 1-4 1 5 3-4-1 5 3-1-3 4-3 1-2 5 1 5h-2l-2-5-3 1-2 4z',
@@ -14,7 +14,7 @@ const silhouettes=[
 ]
 export function Guardian({seat,size=24}:{seat:number;size?:number}){
  const i=seat-1
- return <svg width={size} height={size} viewBox="-2 -2 28 28" aria-label={guardians[i]} role="img"><path d={silhouettes[i]} fill={pigments[i]} stroke="#fff3d4" strokeWidth="2.5" paintOrder="stroke" strokeLinejoin="round"/></svg>
+ return <svg width={size} height={size} viewBox="-2 -2 28 28" aria-label={guardians[i]} role="img"><title>{guardians[i]}</title><path d={silhouettes[i]} fill={pigments[i]} stroke="#fff3d4" strokeWidth="2.5" paintOrder="stroke" strokeLinejoin="round"/></svg>
 }
 export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId}:{pawns:{seat:number;nodeId:number}[];targets:number[];onMove:(id:number)=>void;busy:boolean;focusedNodeId:number}){
  const node=houses[focusedNodeId]??houses[0]
