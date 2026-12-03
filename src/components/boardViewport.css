@@ -1,0 +1,8 @@
+.board-view,.board-window,.board-paper{min-width:0;max-width:100%}
+.board-zoom,.board-destinations button{min-height:44px;border:1px solid currentColor;border-radius:.5rem;padding:.45rem .75rem;margin-bottom:.4rem}
+.board-window{overflow:auto}
+.board-window.expanded{max-height:65dvh;overscroll-behavior:contain}
+.board-window .board-paper>svg{display:block;width:100%;height:auto;max-height:none}
+.board-window:not(.expanded) .board-paper>svg{max-height:78dvh}
+.board-destinations{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+@media(min-width:801px) and (min-height:501px){.board-destinations{display:none}}

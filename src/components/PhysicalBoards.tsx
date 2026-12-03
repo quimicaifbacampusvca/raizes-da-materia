@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import BoardViewport from './BoardViewport'
 import {houses,labels} from '../game/yggdrasilV2'
 import {playableElements} from '../game/board'
 import art from '../assets/yggdrasil-v2.png'
@@ -15,17 +15,17 @@ export function Guardian({seat,size=24}:{seat:number;size?:number}){
  const i=seat-1
  return <svg width={size} height={size} viewBox="-2 -2 28 28" aria-label={guardians[i]} role="img"><path d={silhouettes[i]} fill={pigments[i]} stroke="#fff3d4" strokeWidth="2.5" paintOrder="stroke" strokeLinejoin="round"/></svg>
 }
-export function PhysicalTree({pawns,targets,onMove,busy}:{pawns:{seat:number;nodeId:number}[];targets:number[];onMove:(id:number)=>void;busy:boolean}){
- const [zoom,setZoom]=useState(false)
- return <section><button className="mb-2 rounded border px-3 py-2" onClick={()=>setZoom(!zoom)}>{zoom?'Ver mapa inteiro':'Ampliar para jogar'}</button><div className="overflow-auto"><svg viewBox="0 0 600 637" style={{display:'block',width:'100%',minWidth:zoom?850:0,maxHeight:zoom?undefined:'80vh'}} aria-label="Tabuleiro de exploração Yggdrasil"><image href={art} width="600" height="637"/>{houses.map(h=>{
+export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId}:{pawns:{seat:number;nodeId:number}[];targets:number[];onMove:(id:number)=>void;busy:boolean;focusedNodeId:number}){
+ const node=houses[focusedNodeId]??houses[0]
+ return <section><BoardViewport label="árvore" width={960} focus={{x:node.x/600,y:node.y/637}}><svg role="group" viewBox="0 0 600 637" aria-label="Tabuleiro de exploração Yggdrasil"><image href={art} width="600" height="637"/>{houses.map(h=>{
  const active=!busy&&targets.includes(h.id)
  return <g key={h.id} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={'Casa '+(h.id+1)+' · '+(h.name||labels[h.kind])} onClick={()=>active&&onMove(h.id)} onKeyDown={e=>{if(active&&['Enter',' '].includes(e.key)){e.preventDefault();onMove(h.id)}}} style={{cursor:active?'pointer':undefined}}><title>{h.id+1} · {h.name||labels[h.kind]}</title><circle cx={h.x} cy={h.y} r={active?15:11} fill={active?'#fff5b644':'transparent'} stroke={active?'#175544':'none'} strokeWidth="3"/></g>
- })}{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const stack=pawns.filter(q=>q.nodeId===p.nodeId);const i=stack.findIndex(q=>q.seat===p.seat);return <g key={p.seat} pointerEvents="none" transform={`translate(${h.x-13+(stack.length>1?(i%2?9:-9):0)} ${h.y-15+(stack.length>1?(i<2?-7:8):0)})`}><Guardian seat={p.seat} size={27}/></g>})}</svg></div></section>
+ })}{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const stack=pawns.filter(q=>q.nodeId===p.nodeId);const i=stack.findIndex(q=>q.seat===p.seat);return <g key={p.seat} pointerEvents="none" transform={`translate(${h.x-13+(stack.length>1?(i%2?9:-9):0)} ${h.y-15+(stack.length>1?(i<2?-7:8):0)})`}><Guardian seat={p.seat} size={27}/></g>})}</svg></BoardViewport>{targets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{targets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}</section>
 }
 export function PhysicalAtlas({marks}:{marks:{symbol:string;seat:number}[]}){
- return <div className="overflow-x-auto" tabIndex={0} aria-label="Atlas periódico de conquistas"><svg viewBox="0 0 800 566" style={{display:'block',width:'100%',minWidth:760}} role="img" aria-label={'Atlas periódico de conquistas, '+marks.length+' fichas registradas'}><image href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} width="800" height="566"/>{marks.map(m=>{
+ return <BoardViewport label="Atlas" width={1250}><svg viewBox="0 0 800 566" role="img" aria-label={'Atlas periódico de conquistas, '+marks.length+' fichas registradas'}><image href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} width="800" height="566"/>{marks.map(m=>{
  const e=playableElements.find(a=>a.symbol===m.symbol);if(!e||m.seat<1||m.seat>4)return null
  const i=m.seat-1,x=45+(e.group-1)*41.92+(i%2)*13,y=92+(e.period-1)*46.4+Math.floor(i/2)*13
  return <g key={m.symbol+'-'+m.seat}><title>{e.name} · {guardians[i]}</title><rect x={x-6} y={y-6} width="12" height="12" rx="1" fill={pigments[i]}/><text x={x} y={y+3} textAnchor="middle" fontSize="8" fill="white">{['●','▲','■','◆'][i]}</text></g>
- })}</svg></div>
+ })}</svg></BoardViewport>
 }

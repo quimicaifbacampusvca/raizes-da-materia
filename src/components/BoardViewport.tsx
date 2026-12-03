@@ -1,0 +1,26 @@
+import {useLayoutEffect,useRef,useState,type ReactNode} from 'react'
+import './boardViewport.css'
+
+export default function BoardViewport({children,label,focus,width}:{children:ReactNode;label:string;focus?:{x:number;y:number};width:number}){
+  const [expanded,setExpanded]=useState(false)
+  const scroll=useRef<HTMLDivElement>(null)
+  const x=focus?.x??0
+  const y=focus?.y??0
+  useLayoutEffect(()=>{
+    const el=scroll.current
+    if(!el||!expanded)return
+    const center=()=>el.scrollTo({left:x*el.scrollWidth-el.clientWidth/2,top:y*el.scrollHeight-el.clientHeight/2})
+    center()
+    const observer=new ResizeObserver(center)
+    observer.observe(el)
+    return ()=>observer.disconnect()
+  },[expanded,x,y])
+  return <section className="board-view">
+    <button className="board-zoom" type="button" aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>
+      {expanded?'Ver mapa inteiro':'Ampliar '+label}
+    </button>
+    <div ref={scroll} className={'board-window'+(expanded?' expanded':'')} role="region" aria-label={label} tabIndex={0}>
+      <div className="board-paper" style={{minWidth:expanded?width:undefined}}>{children}</div>
+    </div>
+  </section>
+}
