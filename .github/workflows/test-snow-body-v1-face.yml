@@ -1,0 +1,39 @@
+name: Snow Body V1 - Controles faciais
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths: ['.github/workflows/test-snow-body-v1-face.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibration:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        element: [Cs]
+    env:
+      ELEMENT: ${{ matrix.element }}
+      SUITE: face
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: ./.github/actions/setup-snow-blender
+      - name: Calibrate evaluated mesh and movement
+        run: |
+          python3 -m py_compile tools/libras/engine/render_snow_body_calibration_v1.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_snow_body_calibration_v1.py
+      - name: Validate calibration report and previews
+        run: |
+          python3 -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); r=json.loads((p/"report.json").read_text()); assert r["status"]=="completed"; assert all((p/n).is_file() for v in r["variants"] for n in v["renders"]); assert all(len(v["frames"])==r["planned_frames"] for v in r["variants"] if "frames" in v); print("Unresolved controls:",r.get("unresolved_categories",[]))' "snow-body-calibration-v1/$SUITE/$ELEMENT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-body-v1-face-${{ matrix.element }}
+          path: snow-body-calibration-v1/face/${{ matrix.element }}/
+          if-no-files-found: warn
