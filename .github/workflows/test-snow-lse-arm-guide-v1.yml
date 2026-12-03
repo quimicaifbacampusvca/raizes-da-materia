@@ -1,0 +1,38 @@
+name: Snow - Flexao dos bracos e guia de cotovelo V1
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths: ['tools/libras/engine/render_lse_arm_guide_v1.py', 'tools/libras/sign-terms/lse/group01/elbow_guide_v1.json', '.github/workflows/test-snow-lse-arm-guide-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arm:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        element: [H, Li, Na, K, Rb, Cs, Fr]
+    env:
+      ELEMENT: ${{ matrix.element }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: ./.github/actions/setup-snow-blender
+      - name: Compare fixed elbow, guided plane and guided plane plus depth
+        run: |
+          python3 -m py_compile tools/libras/engine/render_lse_arm_guide_v1.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_lse_arm_guide_v1.py
+      - name: Verify three complete comparisons
+        run: |
+          python3 -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); r=json.loads((p/"report.json").read_text()); assert r["status"]=="completed" and len(r["variants"])==3; assert all(len(v["renders"])==6 and all((p/n).is_file() for n in v["renders"]) for v in r["variants"]); assert len({len(v["frames"]) for v in r["variants"]})==1' "snow-lse-arm-guide-v1/$ELEMENT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-arm-guide-${{ matrix.element }}
+          path: snow-lse-arm-guide-v1/${{ matrix.element }}/
+          if-no-files-found: warn
