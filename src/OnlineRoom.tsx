@@ -1,5 +1,5 @@
 import {cardArt} from './game/effectCards'
-import {PhysicalTree,PhysicalAtlas,Guardian} from './components/PhysicalBoards'
+import {PhysicalTree,PhysicalAtlas,Guardian,GuardianPicker} from './components/PhysicalBoards'
 import {adjacent} from './game/yggdrasilV2'
 import EffectDecks from "./components/EffectDecks"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -15,7 +15,7 @@ type Room={
   current_seat:number|null;die_roll:number|null;remaining_steps:number;
   board_version:number;reserve_owner:string|null;award_used:boolean;revision:number;turn_index:number
 }
-type Player={user_id:string;seat:number;nickname:string;node_id:number;active:boolean}
+type Player={user_id:string;seat:number;guardian?:number;nickname:string;node_id:number;active:boolean}
 type Claim={symbol:string;owner_id:string}
 type RpcResult={id:string;code:string;seat?:number;kind?:'host'}
 type Panel='pessoas'|'acoes'|null
@@ -38,6 +38,7 @@ function errorText(e:unknown):string{
 }
 
 export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
+  const [guardian,setGuardian]=useState(0)
   const [userId,setUserId]=useState<string|null>(null)
   const [code,setCode]=useState(inviteCode)
   const [name,setName]=useState('Pesquisador')
@@ -100,7 +101,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
     if(!supabase)return
     const [r,p,c]=await Promise.all([
       supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,board_version,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
-      supabase.from('game_players').select('user_id,seat,nickname,node_id,active').eq('room_id',id).order('seat'),
+      supabase.from('game_players').select('user_id,seat,guardian,nickname,node_id,active').eq('room_id',id).order('seat'),
       supabase.from('game_claims').select('symbol,owner_id').eq('room_id',id),
     ])
     if(r.error)throw r.error
@@ -197,7 +198,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
       const own=await supabase.from('game_rooms').select('id').eq('code',normalized).eq('host_id',userId).maybeSingle()
       if(own.error)return{data:null,error:own.error}
       if(own.data)return{data:{id:own.data.id,kind:'host'},error:null}
-      return supabase.rpc('game_join_room',{p_code:normalized,p_nickname:name.trim()})
+      return supabase.rpc('game_join_with_guardian',{p_code:normalized,p_nickname:name.trim(),p_guardian:guardian||null})
     },data=>{
       const isHost=!!data&&typeof data==='object'&&'kind' in data&&data.kind==='host'
       return isHost?'Sala recuperada: você é o mestre. Para testar como jogador, use outra sessão.':'Você entrou na sala!'
@@ -331,6 +332,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
           <label htmlFor="nickname" className="mb-1 mt-3 block text-sm">Apelido</label>
           <input id="nickname" className={skin.field} value={name} maxLength={32}
             onChange={e=>setName(e.target.value)}/>
+          <GuardianPicker label="Seu personagem" value={guardian} onChange={setGuardian}/>
           <button type="button" className={skin.gold+' mt-3 w-full'}
             disabled={!userId||busy||code.length<8||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
         </section>
@@ -352,9 +354,9 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         </div>
         <div className="relative min-w-0">
           {board==='arvore'
-            ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.seat,nodeId:p.node_id}))}
+            ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))}
               focusedNodeId={current?.node_id??0} reachableIds={targets} onMove={move} busy={busy}/>
-            :<PhysicalAtlas marks={claims.map(c=>({symbol:c.symbol,seat:players.find(p=>p.user_id===c.owner_id)?.seat??0}))}/>}
+            :<PhysicalAtlas marks={claims.map(c=>({symbol:c.symbol,seat:players.find(p=>p.user_id===c.owner_id)?.guardian??players.find(p=>p.user_id===c.owner_id)?.seat??0}))}/>}
           {room.phase==='finished'&&<div className="mt-3 rounded-xl border border-[#bb9263]/55 bg-[#352b20] p-3 text-sm text-[#f5d9a6]">
             A sala foi encerrada. Seus dados permanecem no histórico até a futura implementação de arquivamento. Utilize “Sair da sala” para voltar à entrada.
           </div>}
@@ -395,7 +397,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         <p className="mb-3 text-sm text-[#bcc9b8]">Mestre: {host?'você':'conectado'} · {activePlayers.length}/4 participantes ativos</p>
         {activePlayers.length===0?<p className="text-sm">Aguardando jogadores.</p>:
           activePlayers.map(p=><div key={p.user_id} className="mb-2 flex items-center gap-2 rounded-xl border border-[#826f47]/35 bg-[#263227] px-3 py-3">
-            <span className="text-2xl" style={{color:playerColors[p.seat-1]}}>{<Guardian seat={p.seat}/>}</span>
+            <span className="text-2xl" style={{color:playerColors[p.seat-1]}}>{<Guardian seat={p.guardian??p.seat}/>}</span>
             <div className="min-w-0 flex-1"><span className="text-sm">{p.nickname}{p.user_id===userId?' (você)':''}</span>
               <div className="flex flex-wrap gap-1">{claims.filter(c=>c.owner_id===p.user_id).map(c=><span key={c.symbol}
                 className="mt-1 grid h-9 w-7 place-items-center rounded border border-[#b99c60] bg-[#172019] font-serif text-xs"
@@ -407,7 +409,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
           <h3 className="font-semibold text-[#f0d6a8]">Domínios ({new Set(claims.map(c=>c.symbol)).size}/50)</h3>
           <div className="mt-2 flex flex-wrap gap-2">
             {claims.map(c=>{
-              const seat=players.find(p=>p.user_id===c.owner_id)?.seat??0
+              const seat=players.find(p=>p.user_id===c.owner_id)?.guardian??players.find(p=>p.user_id===c.owner_id)?.seat??0
               return <span key={c.symbol+c.owner_id} className="rounded-lg border border-white/25 px-2 py-1 text-xs font-bold"
                 style={{backgroundColor:seat?playerColors[seat-1]:'#493f2b',color:'#151a13'}}>{c.symbol}</span>
             })}
