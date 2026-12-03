@@ -1,0 +1,64 @@
+name: Snow V4 - Biomecanica e sequencia 1A
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths: ['.github/workflows/test-snow-lse-biomechanics-v4.yml', 'tools/libras/engine/render_lse_group01_biomechanics_v4.py', 'tools/libras/sign-terms/lse/group01/biomechanics_v4.json', 'tools/libras/engine/assemble_group01_v4.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        element: [H, Li, Na, K, Rb, Cs, Fr]
+    env:
+      ELEMENT: ${{ matrix.element }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: ./.github/actions/setup-snow-blender
+      - name: Evaluate baseline and render constrained movement
+        run: |
+          python3 -m py_compile tools/libras/engine/render_lse_group01_biomechanics_v4.py tools/libras/engine/assemble_group01_v4.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_lse_group01_biomechanics_v4.py
+      - name: Encode and verify complete clip
+        run: |
+          root="snow-lse-group01-v4/$ELEMENT"
+          test -s "$root/frame-000.png"
+          bash tools/libras/engine/encode_srgb_bt709.sh 30 "$root/frame-%03d.png" "$root/motion.mp4"
+          ffprobe -v error -count_frames -show_streams -of json "$root/motion.mp4" > "$root/video.json"
+          python3 -c 'import json,sys,pathlib; p=pathlib.Path(sys.argv[1]); r=json.loads((p/"report.json").read_text()); v=json.loads((p/"video.json").read_text()); n=r["planned_frames"]; assert r["status"]=="completed" and r["rendered_frames"]==n==len(list(p.glob("frame-*.png"))); assert int(next(s for s in v["streams"] if s["codec_type"]=="video")["nb_read_frames"])==n' "$root"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-v4-${{ matrix.element }}
+          path: |
+            snow-lse-group01-v4/${{ matrix.element }}/report.json
+            snow-lse-group01-v4/${{ matrix.element }}/video.json
+            snow-lse-group01-v4/${{ matrix.element }}/motion.mp4
+            snow-lse-group01-v4/${{ matrix.element }}/oblique-*.png
+          if-no-files-found: warn
+  sequence:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: snow-v4-*
+          path: v4-downloads
+      - name: Install encoding tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Assemble and validate seven signs
+        run: python3 tools/libras/engine/assemble_group01_v4.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snow-v4-sequence
+          path: snow-v4-sequence/
+          if-no-files-found: error

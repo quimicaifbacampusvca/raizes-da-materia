@@ -1,0 +1,93 @@
+{
+  "schema": "snow.lse.biomechanics.v4",
+  "status": "experimental_not_libras",
+  "notes": "Offsets and bounds are engineering hypotheses, not population normative values. H palm -16 and trajectory -0.04 independently removed sampled inter-hand overlaps in V3; H thumb +0.08 reduced intra-hand sampled overlap count; K flex -8 improved sampled count. Combining offsets requires independent full-frame check. All others use V3 zero-offset control pending visual validation.",
+  "offsets": {
+    "H": {
+      "palm": -16,
+      "flex": 0,
+      "spread": 0,
+      "thumb": 0.08,
+      "base": 0,
+      "trajectory": -0.04
+    },
+    "Li": {
+      "palm": 0,
+      "flex": 0,
+      "spread": 0,
+      "thumb": 0,
+      "base": 0,
+      "trajectory": 0
+    },
+    "Na": {
+      "palm": 0,
+      "flex": 0,
+      "spread": 0,
+      "thumb": 0,
+      "base": 0,
+      "trajectory": 0
+    },
+    "K": {
+      "palm": 0,
+      "flex": -8,
+      "spread": 0,
+      "thumb": 0,
+      "base": 0,
+      "trajectory": 0
+    },
+    "Rb": {
+      "palm": 0,
+      "flex": 0,
+      "spread": 0,
+      "thumb": 0,
+      "base": 0,
+      "trajectory": 0
+    },
+    "Cs": {
+      "palm": 0,
+      "flex": 0,
+      "spread": 0,
+      "thumb": 0,
+      "base": 0,
+      "trajectory": 0
+    },
+    "Fr": {
+      "palm": 0,
+      "flex": 0,
+      "spread": 0,
+      "thumb": 0,
+      "base": 0,
+      "trajectory": 0
+    }
+  },
+  "limits": {
+    "mcp": 85,
+    "pip": 100,
+    "dip": 70,
+    "dip_pip_ratio": 0.82,
+    "dip_slack_deg": 12,
+    "ring_middle_coupling": 0.1,
+    "mcp_spread_open": 15,
+    "mcp_spread_closed": 5
+  },
+  "thumb": {
+    "candidate_offsets_deg": [
+      -12,
+      -6,
+      0,
+      6,
+      12
+    ],
+    "tip_clearance_SW": 0.012,
+    "base_elevation_deg": 0
+  },
+  "clearance": {
+    "candidate_depth_SW": [
+      -0.025,
+      0.025,
+      -0.05,
+      0.05
+    ],
+    "weight_threshold": 0.4
+  }
+}
