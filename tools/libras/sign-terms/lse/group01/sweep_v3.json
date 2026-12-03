@@ -1,0 +1,2339 @@
+{
+  "schema": "snow.lse.group01.sweep.v3",
+  "language": "LSE",
+  "approved_for_libras": false,
+  "source_fps": 25,
+  "notes": "Source-informed baseline, not measured 3D. One factor per sweep relative to a common new V3 baseline. Seven levels incl zero; fixed other factors. Diagnostic stills and sparse pose/mesh checks, not full animations.",
+  "factors": {
+    "palm": {
+      "label": "Palma e rotacao axial",
+      "values": [
+        -24,
+        -16,
+        -8,
+        0,
+        8,
+        16,
+        24
+      ],
+      "unit": "deg",
+      "description": "Offset active palm roll only; forearm follows bounded twist"
+    },
+    "flex": {
+      "label": "Flexao por falange",
+      "values": [
+        -12,
+        -8,
+        -4,
+        0,
+        4,
+        8,
+        12
+      ],
+      "unit": "deg",
+      "description": "Weighted flex offsets for active non-thumb digits, different by joint and digit"
+    },
+    "spread": {
+      "label": "Abducao e aducao",
+      "values": [
+        -6,
+        -4,
+        -2,
+        0,
+        2,
+        4,
+        6
+      ],
+      "unit": "deg",
+      "description": "Active MCP lateral spread, radial to ulnar"
+    },
+    "thumb": {
+      "label": "Oposicao do polegar",
+      "values": [
+        -0.24,
+        -0.16,
+        -0.08,
+        0,
+        0.08,
+        0.16,
+        0.24
+      ],
+      "unit": "direction blend",
+      "description": "Active thumb target direction toward flexed fingers or pinch; no force simulation"
+    },
+    "base": {
+      "label": "Mao de base em L",
+      "values": [
+        -12,
+        -8,
+        -4,
+        0,
+        4,
+        8,
+        12
+      ],
+      "unit": "deg",
+      "description": "Left thumb elevation relative to radial direction; base wrist motion profile retained"
+    },
+    "trajectory": {
+      "label": "Trajetoria e profundidade",
+      "values": [
+        -0.12,
+        -0.08,
+        -0.04,
+        0,
+        0.04,
+        0.08,
+        0.12
+      ],
+      "unit": "shoulder width",
+      "description": "Active wrist offset along element-specific direction; positive moves forward for K/Na/H or upward for face gestures"
+    }
+  },
+  "profiles": {
+    "H": {
+      "keys": [
+        {
+          "frame": 24,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 33,
+          "axis": -35,
+          "roll": -105,
+          "depth": -0.65,
+          "height": 0.07,
+          "flex": [
+            [
+              18,
+              17,
+              12
+            ],
+            [
+              5,
+              8,
+              4
+            ],
+            [
+              77,
+              96,
+              60
+            ],
+            [
+              82,
+              99,
+              64
+            ],
+            [
+              84,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            -2,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 100,
+          "baseRoll": 0
+        },
+        {
+          "frame": 42,
+          "axis": -22,
+          "roll": -105,
+          "depth": -0.52,
+          "height": 0.12,
+          "flex": [
+            [
+              24,
+              24,
+              15
+            ],
+            [
+              29,
+              43,
+              28
+            ],
+            [
+              35,
+              50,
+              27
+            ],
+            [
+              44,
+              60,
+              38
+            ],
+            [
+              50,
+              65,
+              39
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 100,
+          "baseRoll": 0
+        },
+        {
+          "frame": 52,
+          "axis": 40,
+          "roll": 65,
+          "depth": -0.51,
+          "height": 0.05,
+          "flex": [
+            [
+              18,
+              17,
+              12
+            ],
+            [
+              5,
+              8,
+              4
+            ],
+            [
+              77,
+              96,
+              60
+            ],
+            [
+              82,
+              99,
+              64
+            ],
+            [
+              84,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            1,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 100,
+          "baseRoll": 0
+        },
+        {
+          "frame": 61,
+          "axis": 12,
+          "roll": 75,
+          "depth": -0.5,
+          "height": 0.01,
+          "flex": [
+            [
+              19,
+              16,
+              12
+            ],
+            [
+              5,
+              9,
+              4
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              78,
+              96,
+              62
+            ],
+            [
+              82,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 100,
+          "baseRoll": 0
+        },
+        {
+          "frame": 71,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        }
+      ],
+      "thumbMode": "opposition",
+      "reference_baseline": "Manual visual estimates from V1/source comparison; Cs informed by V2"
+    },
+    "Li": {
+      "keys": [
+        {
+          "frame": 30,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 38,
+          "axis": 90,
+          "roll": 7.5,
+          "depth": -0.29000000000000004,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -36,
+          "baseRoll": 0
+        },
+        {
+          "frame": 46,
+          "axis": 70,
+          "roll": 118,
+          "depth": -0.4,
+          "height": 0.18,
+          "flex": [
+            [
+              19,
+              16,
+              12
+            ],
+            [
+              5,
+              9,
+              4
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              78,
+              96,
+              62
+            ],
+            [
+              82,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 55,
+          "axis": 82,
+          "roll": 120,
+          "depth": -0.4,
+          "height": 0.18,
+          "flex": [
+            [
+              19,
+              16,
+              12
+            ],
+            [
+              5,
+              9,
+              4
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              78,
+              96,
+              62
+            ],
+            [
+              82,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 63,
+          "axis": 72,
+          "roll": 115,
+          "depth": -0.4,
+          "height": 0.18,
+          "flex": [
+            [
+              19,
+              16,
+              12
+            ],
+            [
+              5,
+              9,
+              4
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              78,
+              96,
+              62
+            ],
+            [
+              82,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 71,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        }
+      ],
+      "thumbMode": "opposition",
+      "reference_baseline": "Manual visual estimates from V1/source comparison; Cs informed by V2"
+    },
+    "Na": {
+      "keys": [
+        {
+          "frame": 21,
+          "axis": -20,
+          "roll": 7.5,
+          "depth": -0.29000000000000004,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -36,
+          "baseRoll": 0
+        },
+        {
+          "frame": 30,
+          "axis": -20,
+          "roll": -100,
+          "depth": -0.52,
+          "height": 0.04,
+          "flex": [
+            [
+              15,
+              18,
+              10
+            ],
+            [
+              27,
+              44,
+              25
+            ],
+            [
+              36,
+              49,
+              28
+            ],
+            [
+              44,
+              53,
+              32
+            ],
+            [
+              46,
+              55,
+              34
+            ]
+          ],
+          "spread": [
+            2,
+            1,
+            -1,
+            -2
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 38,
+          "axis": -33,
+          "roll": -110,
+          "depth": -0.49,
+          "height": 0.04,
+          "flex": [
+            [
+              24,
+              24,
+              15
+            ],
+            [
+              29,
+              43,
+              28
+            ],
+            [
+              35,
+              50,
+              27
+            ],
+            [
+              44,
+              60,
+              38
+            ],
+            [
+              50,
+              65,
+              39
+            ]
+          ],
+          "spread": [
+            2,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 46,
+          "axis": -43,
+          "roll": -100,
+          "depth": -0.51,
+          "height": 0.03,
+          "flex": [
+            [
+              15,
+              18,
+              10
+            ],
+            [
+              27,
+              44,
+              25
+            ],
+            [
+              36,
+              49,
+              28
+            ],
+            [
+              44,
+              53,
+              32
+            ],
+            [
+              46,
+              55,
+              34
+            ]
+          ],
+          "spread": [
+            2,
+            1,
+            -1,
+            -2
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 54,
+          "axis": 15,
+          "roll": -85,
+          "depth": -0.5,
+          "height": 0.05,
+          "flex": [
+            [
+              15,
+              18,
+              10
+            ],
+            [
+              27,
+              44,
+              25
+            ],
+            [
+              36,
+              49,
+              28
+            ],
+            [
+              44,
+              53,
+              32
+            ],
+            [
+              46,
+              55,
+              34
+            ]
+          ],
+          "spread": [
+            3,
+            2,
+            -1,
+            -2
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 62,
+          "axis": -15,
+          "roll": 7.5,
+          "depth": -0.29000000000000004,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -36,
+          "baseRoll": 0
+        },
+        {
+          "frame": 70,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        }
+      ],
+      "thumbMode": "pinch",
+      "reference_baseline": "Manual visual estimates from V1/source comparison; Cs informed by V2"
+    },
+    "K": {
+      "keys": [
+        {
+          "frame": 22,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 30,
+          "axis": -25,
+          "roll": -95,
+          "depth": -0.46,
+          "height": 0.05,
+          "flex": [
+            [
+              24,
+              24,
+              15
+            ],
+            [
+              29,
+              43,
+              28
+            ],
+            [
+              35,
+              50,
+              27
+            ],
+            [
+              44,
+              60,
+              38
+            ],
+            [
+              50,
+              65,
+              39
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 99,
+          "baseRoll": 8
+        },
+        {
+          "frame": 38,
+          "axis": -38,
+          "roll": -105,
+          "depth": -0.43,
+          "height": 0.05,
+          "flex": [
+            [
+              24,
+              24,
+              15
+            ],
+            [
+              29,
+              43,
+              28
+            ],
+            [
+              35,
+              50,
+              27
+            ],
+            [
+              44,
+              60,
+              38
+            ],
+            [
+              50,
+              65,
+              39
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 99,
+          "baseRoll": 8
+        },
+        {
+          "frame": 46,
+          "axis": -5,
+          "roll": -80,
+          "depth": -0.37,
+          "height": -0.07,
+          "flex": [
+            [
+              24,
+              26,
+              18
+            ],
+            [
+              57,
+              76,
+              43
+            ],
+            [
+              72,
+              92,
+              57
+            ],
+            [
+              78,
+              98,
+              62
+            ],
+            [
+              82,
+              100,
+              65
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -1,
+            -2
+          ],
+          "baseAxis": 112,
+          "baseRoll": 8
+        },
+        {
+          "frame": 55,
+          "axis": -25,
+          "roll": -95,
+          "depth": -0.45,
+          "height": 0.05,
+          "flex": [
+            [
+              24,
+              24,
+              15
+            ],
+            [
+              29,
+              43,
+              28
+            ],
+            [
+              35,
+              50,
+              27
+            ],
+            [
+              44,
+              60,
+              38
+            ],
+            [
+              50,
+              65,
+              39
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 99,
+          "baseRoll": 8
+        },
+        {
+          "frame": 63,
+          "axis": -5,
+          "roll": -80,
+          "depth": -0.35,
+          "height": -0.07,
+          "flex": [
+            [
+              24,
+              26,
+              18
+            ],
+            [
+              57,
+              76,
+              43
+            ],
+            [
+              72,
+              92,
+              57
+            ],
+            [
+              78,
+              98,
+              62
+            ],
+            [
+              82,
+              100,
+              65
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -1,
+            -2
+          ],
+          "baseAxis": 112,
+          "baseRoll": 8
+        },
+        {
+          "frame": 71,
+          "axis": -33,
+          "roll": -95,
+          "depth": -0.45,
+          "height": 0.06,
+          "flex": [
+            [
+              24,
+              24,
+              15
+            ],
+            [
+              29,
+              43,
+              28
+            ],
+            [
+              35,
+              50,
+              27
+            ],
+            [
+              44,
+              60,
+              38
+            ],
+            [
+              50,
+              65,
+              39
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 99,
+          "baseRoll": 8
+        },
+        {
+          "frame": 79,
+          "axis": 5,
+          "roll": -80,
+          "depth": -0.35,
+          "height": -0.06,
+          "flex": [
+            [
+              24,
+              26,
+              18
+            ],
+            [
+              57,
+              76,
+              43
+            ],
+            [
+              72,
+              92,
+              57
+            ],
+            [
+              78,
+              98,
+              62
+            ],
+            [
+              82,
+              100,
+              65
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -1,
+            -2
+          ],
+          "baseAxis": 112,
+          "baseRoll": 8
+        },
+        {
+          "frame": 88,
+          "axis": 3,
+          "roll": -70,
+          "depth": -0.4,
+          "height": -0.04,
+          "flex": [
+            [
+              24,
+              26,
+              18
+            ],
+            [
+              57,
+              76,
+              43
+            ],
+            [
+              72,
+              92,
+              57
+            ],
+            [
+              78,
+              98,
+              62
+            ],
+            [
+              82,
+              100,
+              65
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -1,
+            -2
+          ],
+          "baseAxis": 112,
+          "baseRoll": 8
+        },
+        {
+          "frame": 96,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        }
+      ],
+      "thumbMode": "pinch",
+      "reference_baseline": "Manual visual estimates from V1/source comparison; Cs informed by V2"
+    },
+    "Rb": {
+      "keys": [
+        {
+          "frame": 21,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 29,
+          "axis": 10,
+          "roll": 165,
+          "depth": -0.36,
+          "height": 0.03,
+          "flex": [
+            [
+              10,
+              10,
+              5
+            ],
+            [
+              3,
+              7,
+              4
+            ],
+            [
+              12,
+              18,
+              10
+            ],
+            [
+              26,
+              32,
+              19
+            ],
+            [
+              32,
+              38,
+              21
+            ]
+          ],
+          "spread": [
+            7,
+            3,
+            -3,
+            -6
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 37,
+          "axis": 15,
+          "roll": 170,
+          "depth": -0.36,
+          "height": 0.03,
+          "flex": [
+            [
+              10,
+              10,
+              5
+            ],
+            [
+              3,
+              7,
+              4
+            ],
+            [
+              12,
+              18,
+              10
+            ],
+            [
+              26,
+              32,
+              19
+            ],
+            [
+              32,
+              38,
+              21
+            ]
+          ],
+          "spread": [
+            8,
+            4,
+            -4,
+            -7
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 45,
+          "axis": 15,
+          "roll": 170,
+          "depth": -0.37,
+          "height": 0.01,
+          "flex": [
+            [
+              10,
+              10,
+              5
+            ],
+            [
+              3,
+              7,
+              4
+            ],
+            [
+              12,
+              18,
+              10
+            ],
+            [
+              26,
+              32,
+              19
+            ],
+            [
+              32,
+              38,
+              21
+            ]
+          ],
+          "spread": [
+            7,
+            3,
+            -3,
+            -6
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 54,
+          "axis": -12,
+          "roll": 165,
+          "depth": -0.36,
+          "height": -0.02,
+          "flex": [
+            [
+              10,
+              10,
+              5
+            ],
+            [
+              3,
+              7,
+              4
+            ],
+            [
+              12,
+              18,
+              10
+            ],
+            [
+              26,
+              32,
+              19
+            ],
+            [
+              32,
+              38,
+              21
+            ]
+          ],
+          "spread": [
+            7,
+            3,
+            -3,
+            -6
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 62,
+          "axis": -12,
+          "roll": 165,
+          "depth": -0.36,
+          "height": -0.02,
+          "flex": [
+            [
+              10,
+              10,
+              5
+            ],
+            [
+              3,
+              7,
+              4
+            ],
+            [
+              12,
+              18,
+              10
+            ],
+            [
+              26,
+              32,
+              19
+            ],
+            [
+              32,
+              38,
+              21
+            ]
+          ],
+          "spread": [
+            7,
+            3,
+            -3,
+            -6
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 70,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 78,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        }
+      ],
+      "thumbMode": "open",
+      "reference_baseline": "Manual visual estimates from V1/source comparison; Cs informed by V2"
+    },
+    "Cs": {
+      "keys": [
+        {
+          "frame": 13,
+          "axis": -90,
+          "roll": 25,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              12,
+              8,
+              8
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 21,
+          "axis": 68,
+          "roll": 68,
+          "depth": -0.48,
+          "height": 0.06,
+          "flex": [
+            [
+              28,
+              25,
+              22
+            ],
+            [
+              7,
+              9,
+              5
+            ],
+            [
+              73,
+              91,
+              58
+            ],
+            [
+              80,
+              99,
+              65
+            ],
+            [
+              84,
+              100,
+              67
+            ]
+          ],
+          "spread": [
+            1,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 30,
+          "axis": 78,
+          "roll": 75,
+          "depth": -0.49,
+          "height": 0.06,
+          "flex": [
+            [
+              32,
+              26,
+              22
+            ],
+            [
+              3,
+              8,
+              3
+            ],
+            [
+              76,
+              96,
+              60
+            ],
+            [
+              82,
+              100,
+              64
+            ],
+            [
+              85,
+              102,
+              68
+            ]
+          ],
+          "spread": [
+            2,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 38,
+          "axis": 72,
+          "roll": 67,
+          "depth": -0.48,
+          "height": 0.06,
+          "flex": [
+            [
+              30,
+              25,
+              20
+            ],
+            [
+              5,
+              12,
+              5
+            ],
+            [
+              70,
+              92,
+              56
+            ],
+            [
+              80,
+              98,
+              62
+            ],
+            [
+              84,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            1,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 46,
+          "axis": 70,
+          "roll": 73,
+          "depth": -0.48,
+          "height": 0.2,
+          "flex": [
+            [
+              32,
+              28,
+              23
+            ],
+            [
+              9,
+              11,
+              5
+            ],
+            [
+              76,
+              97,
+              60
+            ],
+            [
+              82,
+              101,
+              64
+            ],
+            [
+              85,
+              104,
+              67
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 54,
+          "axis": 63,
+          "roll": 77,
+          "depth": -0.47,
+          "height": 0.2,
+          "flex": [
+            [
+              36,
+              30,
+              25
+            ],
+            [
+              18,
+              22,
+              11
+            ],
+            [
+              78,
+              96,
+              58
+            ],
+            [
+              82,
+              101,
+              64
+            ],
+            [
+              85,
+              103,
+              67
+            ]
+          ],
+          "spread": [
+            1,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 82,
+          "baseRoll": 12
+        },
+        {
+          "frame": 62,
+          "axis": -90,
+          "roll": 25,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              12,
+              8,
+              8
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        }
+      ],
+      "thumbMode": "opposition",
+      "reference_baseline": "Manual visual estimates from V1/source comparison; Cs informed by V2"
+    },
+    "Fr": {
+      "keys": [
+        {
+          "frame": 22,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 30,
+          "axis": 50,
+          "roll": 100,
+          "depth": -0.4,
+          "height": 0.12,
+          "flex": [
+            [
+              19,
+              16,
+              12
+            ],
+            [
+              5,
+              9,
+              4
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              78,
+              96,
+              62
+            ],
+            [
+              82,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 38,
+          "axis": 75,
+          "roll": 115,
+          "depth": -0.4,
+          "height": 0.22,
+          "flex": [
+            [
+              19,
+              16,
+              12
+            ],
+            [
+              5,
+              9,
+              4
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              78,
+              96,
+              62
+            ],
+            [
+              82,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 46,
+          "axis": 12,
+          "roll": 90,
+          "depth": -0.4,
+          "height": 0.19,
+          "flex": [
+            [
+              19,
+              16,
+              12
+            ],
+            [
+              5,
+              9,
+              4
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              78,
+              96,
+              62
+            ],
+            [
+              82,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 55,
+          "axis": 8,
+          "roll": 85,
+          "depth": -0.4,
+          "height": 0.15,
+          "flex": [
+            [
+              19,
+              16,
+              12
+            ],
+            [
+              5,
+              9,
+              4
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              78,
+              96,
+              62
+            ],
+            [
+              82,
+              100,
+              66
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            -2,
+            -3
+          ],
+          "baseAxis": 90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 63,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        },
+        {
+          "frame": 71,
+          "axis": -90,
+          "roll": 0,
+          "depth": -0.23,
+          "height": 0,
+          "flex": [
+            [
+              8,
+              8,
+              5
+            ],
+            [
+              8,
+              12,
+              8
+            ],
+            [
+              12,
+              16,
+              10
+            ],
+            [
+              15,
+              20,
+              12
+            ],
+            [
+              18,
+              23,
+              15
+            ]
+          ],
+          "spread": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "baseAxis": -90,
+          "baseRoll": 0
+        }
+      ],
+      "thumbMode": "opposition",
+      "reference_baseline": "Manual visual estimates from V1/source comparison; Cs informed by V2"
+    }
+  },
+  "baseFlex": [
+    [
+      0,
+      3,
+      2
+    ],
+    [
+      2,
+      4,
+      2
+    ],
+    [
+      75,
+      92,
+      56
+    ],
+    [
+      79,
+      96,
+      63
+    ],
+    [
+      83,
+      100,
+      65
+    ]
+  ],
+  "baseSpread": [
+    1,
+    0,
+    -2,
+    -3
+  ],
+  "relax": [
+    [
+      8,
+      8,
+      5
+    ],
+    [
+      8,
+      12,
+      8
+    ],
+    [
+      12,
+      16,
+      10
+    ],
+    [
+      15,
+      20,
+      12
+    ],
+    [
+      18,
+      23,
+      15
+    ]
+  ]
+}

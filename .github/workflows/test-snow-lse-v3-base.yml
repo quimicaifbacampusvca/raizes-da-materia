@@ -1,0 +1,39 @@
+name: Snow V3 - Mao de base em L
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths: ['.github/workflows/test-snow-lse-v3-base.yml', 'tools/libras/engine/render_lse_group01_sweep_v3.py', 'tools/libras/sign-terms/lse/group01/sweep_v3.json', 'tools/libras/engine/validate_lse_sweep_v3.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sweep:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        element: [H, Li, Na, K, Rb, Cs, Fr]
+    env:
+      ELEMENT: ${{ matrix.element }}
+      FACTOR: base
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Blender (shared verified setup)
+        uses: ./.github/actions/setup-snow-blender
+      - name: Screen seven levels (six perturbations plus control)
+        run: |
+          python3 -m py_compile tools/libras/engine/render_lse_group01_sweep_v3.py tools/libras/engine/validate_lse_sweep_v3.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_lse_group01_sweep_v3.py
+      - name: Validate all preview and diagnostic files
+        run: python3 tools/libras/engine/validate_lse_sweep_v3.py "snow-lse-group01-v3-sweep/$FACTOR/$ELEMENT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-v3-base-${{ matrix.element }}
+          path: snow-lse-group01-v3-sweep/base/${{ matrix.element }}/
+          if-no-files-found: warn
