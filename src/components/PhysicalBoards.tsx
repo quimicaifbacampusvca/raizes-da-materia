@@ -23,6 +23,15 @@ export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId}:{pawns:{s
  return <g key={h.id} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={'Casa '+(h.id+1)+' · '+(h.name||labels[h.kind])} onClick={()=>active&&onMove(h.id)} onKeyDown={e=>{if(active&&['Enter',' '].includes(e.key)){e.preventDefault();onMove(h.id)}}} style={{cursor:active?'pointer':undefined}}><title>{h.id+1} · {h.name||labels[h.kind]}</title><circle cx={h.x} cy={h.y} r={active?15:11} fill={active?'#fff5b644':'transparent'} stroke={active?'#175544':'none'} strokeWidth="3"/></g>
  })}{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const stack=pawns.filter(q=>q.nodeId===p.nodeId);const i=stack.findIndex(q=>q.seat===p.seat);return <g key={p.seat} pointerEvents="none" transform={`translate(${h.x-13+(stack.length>1?(i%2?9:-9):0)} ${h.y-15+(stack.length>1?(i<2?-7:8):0)})`}><Guardian seat={p.seat} size={27}/></g>})}</svg></BoardViewport>{targets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{targets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}</section>
 }
+const portraits=['dainn','vedrfolnir','ratatoskr','nidhoggr']
+function DomainMarker({seat,size}:{seat:number;size:number}){
+ const i=seat-1
+ return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={guardians[i]}>
+   <title>{guardians[i]}</title>
+   <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" style={{clipPath:'circle(48%)'}}/>
+   <circle cx="50" cy="50" r="47" fill="none" stroke={pigments[i]} strokeWidth="6"/>
+ </svg>
+}
 export function PhysicalAtlas({marks}:{marks:{symbol:string;seat:number}[]}){
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
  const playable=new Set(playableElements.map(e=>e.symbol))
@@ -39,12 +48,12 @@ export function PhysicalAtlas({marks}:{marks:{symbol:string;seat:number}[]}){
        <rect width="40" height="37" rx="3" fill={seat?'#fcf2dc':available?'#fffbf1':'#e3e6e2'} stroke={seat?pigments[seat-1]:available?'#b79866':'#c8cec6'}/>
        {seat&&<rect width="40" height="5" fill={pigments[seat-1]}/>}
        <text x="3" y="13" fontSize="8" fill="#595448">{a.z}</text>
-       <text x="4" y="30" fontFamily="Georgia,serif" fontSize="15" fill="#15231c">{a.symbol}</text>
-       {seat&&<g transform="translate(22 10)"><Guardian seat={seat} size={16}/></g>}
+       <text x="3" y="34" fontFamily="Georgia,serif" fontSize={seat?12:15} fill="#15231c">{a.symbol}</text>
+       {seat&&<g transform="translate(18 5)"><DomainMarker seat={seat} size={21}/></g>}
      </g>
    })}
    <text x="160" y="120" fill="#263d2e" fontSize="15">Cada elemento jogável pertence a um único jogador.</text>
    <text x="160" y="143" fill="#574f3f" fontSize="11">Creme · livre　　Cor e peão · conquistado　　Cinza · referência</text>
-   {guardians.map((name,i)=><g key={name} transform={`translate(${30+i*190} 446)`}><Guardian seat={i+1}/><text x="30" y="17" fill="#293729" fontSize="13">{name}</text></g>)}
+   {guardians.map((name,i)=><g key={name} transform={`translate(${30+i*190} 446)`}><DomainMarker seat={i+1} size={30}/><text x="35" y="20" fill="#293729" fontSize="13">{name}</text></g>)}
  </svg></BoardViewport>
 }
