@@ -275,11 +275,68 @@ test('clique no próprio dado aciona RPC e retorna ao mapa após a animação',a
   await expect(die).toBeVisible()
   await expect(die).toBeEnabled()
   await die.click()
-  await expect(page.getByText('Resultado:',{exact:false})).toBeVisible()
+  const diceModal=page.getByRole('dialog',{name:'Lançamento dos dados'})
+  await expect(diceModal).toBeVisible()
+  await expect(diceModal.getByRole('status')).toContainText('3 casas')
+  await expect(diceModal.locator('[data-die="number"]')).toHaveAttribute('data-face','3')
+  await expect(diceModal).toHaveCount(0,{timeout:10000})
   await expect.poll(()=>rollCalls).toBe(1)
   await expect(page.getByRole('region',{name:/Painel flutuante: Ações/})).toHaveCount(0,{timeout:10000})
   await expect(page.getByRole('group',{name:/Yggdrasil/})).toBeVisible()
   await expect(page.getByRole('region',{name:/Área navegável da árvore/})).toHaveAttribute('data-map-mode','fit')
+  await expect(page.getByText('Dado: 3. Seu caminho está iluminado na árvore.')).toBeVisible()
+  await assertNoOverflow(page,390)
+})
+
+test('dados online: resultado direcional do servidor e seis faces',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.addInitScript((id:string)=>sessionStorage.setItem('raizes-room-id',id),roomId)
+  let phase:'ready'|'moving'='ready'
+  let rollCalls=0
+  const currentUser={...user,id:playerId}
+  const header=Buffer.from(JSON.stringify({alg:'none',typ:'JWT'})).toString('base64url')
+  const payload=Buffer.from(JSON.stringify({sub:playerId,role:'authenticated',aud:'authenticated',exp:4070908800})).toString('base64url')
+  const token=header+'.'+payload+'.mock'
+  await page.route('https://mock.supabase.co/**',async route=>{
+    const path=new URL(route.request().url()).pathname
+    let data:unknown=null
+    if(path.includes('/auth/v1/signup')||path.includes('/auth/v1/token')){
+      data={access_token:token,refresh_token:'mock-refresh',token_type:'bearer',expires_in:3600,user:currentUser}
+    }else if(path.includes('/auth/v1/user'))data=currentUser
+    else if(path.includes('/rest/v1/game_rooms'))data={
+      id:roomId,code:'1A2B3C4D5E',name:'Jogo remoto',host_id:masterId,phase,
+      current_seat:1,board_version:2,travel_dir:phase==='ready'?null:0,die_roll:phase==='ready'?null:3,remaining_steps:phase==='ready'?0:3,
+      award_used:false,revision:phase==='ready'?1:2,
+    }
+    else if(path.includes('/rest/v1/game_players'))data=[
+      {user_id:playerId,seat:1,nickname:'Jogador A',node_id:5,active:true},
+    ]
+    else if(path.includes('/rest/v1/game_claims'))data=[]
+    else if(path.includes('/rest/v1/rpc/game_roll_die')){
+      rollCalls++
+      phase='moving'
+      data=3
+    }
+    await route.fulfill({status:200,contentType:'application/json',
+      headers:{'access-control-allow-origin':'*','content-range':'0-0/1'},body:JSON.stringify(data)})
+  })
+  await page.goto('./')
+  await page.getByRole('button',{name:'Ações',exact:true}).click()
+  const die=page.getByRole('button',{name:'Lançar dado'})
+  await expect(die).toBeVisible()
+  await expect(die).toBeEnabled()
+  await die.click()
+  const diceModal=page.getByRole('dialog',{name:'Lançamento dos dados'})
+  await expect(diceModal).toBeVisible()
+  await expect(diceModal.getByRole('status')).toContainText('3 casas')
+  await expect(diceModal.locator('[data-die="number"]')).toHaveAttribute('data-face','3')
+  await expect(diceModal.locator('[data-die="direction"] .dice-face')).toHaveCount(6)
+  await expect(diceModal.locator('[data-die="direction"]')).toHaveAttribute('data-face','6')
+  await expect(diceModal.getByRole('status')).toContainText('Livre escolha')
+  await expect(diceModal).toHaveCount(0,{timeout:10000})
+  await expect.poll(()=>rollCalls).toBe(1)
+  await expect(page.getByRole('region',{name:/Painel flutuante: Ações/})).toHaveCount(0,{timeout:10000})
+  await expect(page.getByRole('region',{name:'Arena de Yggdrasil'})).toBeVisible()
   await expect(page.getByText('Dado: 3. Seu caminho está iluminado na árvore.')).toBeVisible()
   await assertNoOverflow(page,390)
 })

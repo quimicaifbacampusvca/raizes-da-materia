@@ -189,3 +189,23 @@ for(const width of [390,1440]){
   await page.screenshot({path:testInfo.outputPath('workspace-local-'+width+'.png'),fullPage:true,animations:'disabled'})
  })
 }
+
+test('dados locais: seis faces, raiz, resultado e bloqueio durante a animação',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('./?modo=local')
+ await page.getByRole('button',{name:'Iniciar partida'}).click()
+ await page.getByRole('button',{name:'Lançar dado numérico'}).click()
+ const modal=page.getByRole('dialog',{name:'Lançamento dos dados'})
+ await expect(modal).toBeVisible()
+ await expect(modal.locator('[data-die="number"] .dice-face')).toHaveCount(6)
+ await expect(modal.locator('[data-die="direction"]')).toHaveCount(0)
+ await expect(modal.getByText('Avanço obrigatório na raiz').first()).toBeVisible()
+ await expect(page.getByRole('button',{name:'Lançar dado numérico'})).toHaveCount(0)
+ const raw=Number(await modal.locator('[data-die="number"]').getAttribute('data-face'))
+ expect(raw).toBeGreaterThanOrEqual(1);expect(raw).toBeLessThanOrEqual(6)
+ await expect(modal.getByRole('status')).toContainText(raw+' '+(raw===1?'casa':'casas'))
+ await page.screenshot({path:testInfo.outputPath('dados-raiz.png')})
+ await expect(modal).toHaveCount(0)
+ await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ await expect(page.getByRole('region',{name:'Ações do turno'})).toContainText(raw+' movimento(s)')
+})
