@@ -8,6 +8,7 @@ import EffectDecks from "./components/EffectDecks"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YggdrasilBoard from './components/YggdrasilBoard'
 import RuneDie from './components/RuneDie'
+import {DiceRollOverlay,diceDuration,type DiceResult} from './components/DiceTray'
 import ChallengeCard from './components/ChallengeCard'
 import { neighbors, playableElements, playerColors } from './game/board'
 import { getSupabaseClient, isSupabaseConfigured } from './lib/supabase'
@@ -79,6 +80,11 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [headerHeight,setHeaderHeight]=useState(128)
   const [busy,setBusy]=useState(false)
   const [pendingRoll,setPendingRoll]=useState(false)
+  const [diceEvent,setDiceEvent]=useState<{result:DiceResult|null;player:string;showDirection:boolean}|null>(null)
+  const [lastDice,setLastDice]=useState<DiceResult|null>(null)
+  const diceInitiator=useRef(false)
+  const previousDiceRoom=useRef<Room|null>(null)
+  const previousDicePlayers=useRef<Player[]>([])
   const [notice,setNotice]=useState('')
   const [authError,setAuthError]=useState<string|null>(null)
   const supabase=useMemo(getSupabaseClient,[])
@@ -114,6 +120,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     setRoom(r.data as Room)
     setPlayers(p.data as Player[])
     setClaims(c.data as Claim[])
+    return r.data as Room
   },[supabase])
 
   useEffect(()=>{
@@ -161,17 +168,39 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const myTurn=!!room&&room.current_seat===self?.seat
   const winningFamily=room?.phase==='finished'&&current&&[1,2,13,14,15,16,17,18].find(group=>
     playableElements.filter(e=>e.group===group).every(e=>claims.some(c=>c.symbol===e.symbol&&c.owner_id===current.user_id)))
-  const targets=myTurn&&room?.phase==='moving'&&self?(room.board_version===2?(room.travel_dir?adjacent(self.node_id,room.travel_dir):[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]):neighbors(self.node_id)):[]
+  const targets=!diceEvent&&myTurn&&room?.phase==='moving'&&self?(room.board_version===2?(room.travel_dir?adjacent(self.node_id,room.travel_dir):[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]):neighbors(self.node_id)):[]
   const activeSeat=room?.current_seat??null
 
-  // Todos voltam ao mapa quando o dado é lançado. Quem clicou
-  // permanece no painel até a animação terminar.
+  // A direção recebida do servidor é efetiva; não inventamos uma face física que ele não informou.
+  function diceFromRoom(r:Room,origin:number|undefined):DiceResult{
+    const directional=r.board_version===2
+    const root=directional&&origin===0
+    const end=directional&&origin!==undefined&&!root&&!adjacent(origin,1).length
+    const direction=directional?(r.travel_dir??null):null
+    return {value:r.die_roll??1,direction,distance:r.remaining_steps,showDirection:directional&&!root&&!end&&direction!==null,forced:root?'Avanço obrigatório na raiz':end?'Retorno obrigatório no fim do caminho':!directional?'Tabuleiro anterior: apenas distância':undefined}
+  }
   useEffect(()=>{
-    if(room?.phase==='moving'&&!pendingRoll){
+    const prev=previousDiceRoom.current,priorPlayers=previousDicePlayers.current
+    previousDiceRoom.current=room;previousDicePlayers.current=players
+    if(!room||room.phase==='ready'||room.phase==='lobby'){setLastDice(null);return}
+    if(room.phase==='moving'&&room.die_roll!=null&&prev?.id===room.id&&prev.phase==='ready'&&!diceInitiator.current){
+      const prior=priorPlayers.find(p=>p.seat===room.current_seat)
+      const result=diceFromRoom(room,prior?.node_id)
+      setLastDice(result)
+      setDiceEvent({result,player:prior?.nickname||current?.nickname||'Guardião',showDirection:result.showDirection})
+    }
+  },[room,players])
+  useEffect(()=>{
+    if(!diceEvent?.result||diceInitiator.current)return
+    const timer=window.setTimeout(()=>{setDiceEvent(null);setBoard('arvore');setPanel(null)},diceDuration())
+    return()=>window.clearTimeout(timer)
+  },[diceEvent])
+  useEffect(()=>{
+    if(room?.phase==='moving'&&!pendingRoll&&!diceEvent){
       setBoard('arvore')
       setPanel(null)
     }
-  },[room?.phase,pendingRoll])
+  },[room?.phase,pendingRoll,diceEvent])
 
   async function execute(action:()=>PromiseLike<{data:unknown;error:{message:string}|null}>,message:string|((data:unknown)=>string)){
     if(!supabase||busy)return
@@ -211,25 +240,24 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     })
   }
   async function rollDie(){
-    if(!supabase||!roomId||busy||pendingRoll||!myTurn||room?.phase!=='ready')return
-    setBusy(true)
-    setPendingRoll(true)
+    if(!supabase||!roomId||busy||pendingRoll||diceInitiator.current||!myTurn||room?.phase!=='ready')return
+    diceInitiator.current=true
+    setBusy(true);setPendingRoll(true)
+    const player=current?.nickname||'Guardião',origin=self?.node_id
+    const showDirection=room.board_version===2&&origin!==0&&(origin===undefined||adjacent(origin,1).length>0)
+    setDiceEvent({result:null,player,showDirection})
     try{
-      // O servidor é quem sorteia: a animação não escolhe nem modifica o resultado.
       const {data,error}=await supabase.rpc('game_roll_die',{p_room:roomId})
       if(error)throw new Error(error.message)
-      await refresh(roomId)
+      const updated=await refresh(roomId)
+      if(!updated||updated.die_roll==null)throw new Error('Resultado não confirmado pelo servidor.')
+      const result=diceFromRoom(updated,origin)
+      setLastDice(result);setDiceEvent({result,player,showDirection:result.showDirection})
       setNotice('Dado: '+data+'. Seu caminho está iluminado na árvore.')
-      // Mantém o dado visível durante o giro antes de revelar os galhos alcançáveis.
-      await new Promise<void>(resolve=>window.setTimeout(resolve,1050))
-      setBoard('arvore')
-      setPanel(null)
-    }catch(e){
-      setNotice('Não foi possível lançar o dado: '+errorText(e))
-    }finally{
-      setPendingRoll(false)
-      setBusy(false)
-    }
+      await new Promise<void>(resolve=>window.setTimeout(resolve,diceDuration()))
+      setBoard('arvore');setPanel(null)
+    }catch(e){setNotice('Não foi possível lançar o dado: '+errorText(e))}
+    finally{diceInitiator.current=false;setDiceEvent(null);setPendingRoll(false);setBusy(false)}
   }
   function act(fn:'game_start_room'|'game_roll_die'|'game_end_turn'){
     if(!supabase||!roomId)return
@@ -273,6 +301,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const panelTitle=panel==='pessoas'?'Participantes e conquistas':'Ações da partida'
 
   return <main className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"bg-[#0b1712] pb-[calc(6.6rem+env(safe-area-inset-bottom))]")}>
+    {diceEvent&&<DiceRollOverlay result={diceEvent.result} pending={!diceEvent.result} player={diceEvent.player} showDirection={diceEvent.showDirection}/>}
     {room&&receipt&&<div key={receipt.text} className="holding-receipt" role="status">
       {receipt.reserve?<img src={cardArt('A04')} alt=""/>:<b>{receipt.symbol}</b>}
       <span>{receipt.text}</span>
@@ -444,7 +473,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </>}
       {panel==='acoes'&&<>
 
-          <RuneDie value={room.die_roll} pending={pendingRoll} canRoll={myTurn&&room.phase==='ready'}
+          <RuneDie value={room.die_roll} result={lastDice} showDirection={room.board_version===2&&current?.node_id!==0} pending={pendingRoll} canRoll={myTurn&&room.phase==='ready'}
             disabled={busy} onRoll={()=>act('game_roll_die')}/>
           <p className="mt-3 text-sm">Passos restantes: <strong className="text-[#f6d99e]">{room.remaining_steps}</strong></p>
           {room.phase==='moving'&&<p className="mt-2 text-sm text-[#cad5c6]">
