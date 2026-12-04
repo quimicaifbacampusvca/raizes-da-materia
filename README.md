@@ -2,17 +2,11 @@
 
 **Jogo educativo web multiplayer de Química e Libras**, para uso principalmente em celulares na sala de aula. Um mestre organiza a expedição e até quatro estudantes participam por código/link. A versão impressa será complementar.
 
-## Experiência
-- **Árvore da Descoberta:** Yggdrasil ornamental em SVG; as 48 casas estão localizadas em raízes, tronco e galhos. As 62 conexões de madeira são os caminhos, sem grade independente.
-- **Atlas Periódico:** domínio de 50 elementos jogáveis das famílias A, em sua posição na Tabela Periódica. O painel ainda está em refinamento gráfico.
-- **Doca responsiva:** Árvore, Tabela, Jogadores e Ações. Os dois últimos abrem painéis flutuantes sem abandonar o mapa.
-- **Dado 3D:** animação autoral com CSS e bronze; o **resultado é sorteado e validado pelo servidor**, não pelo navegador.
-- **Cartas digitais compartilhadas:** o servidor abre uma carta ao final da movimentação; todos os participantes a veem. O jogador da vez responde por alternativas ou texto, e o chat da carta permite diálogo.
-- **Validação do mestre:** gabarito científico reservado, julgamento como correto/incorreto e registro automático de conquista de elemento quando aplicável.
-- **Saída da sala:** jogadores podem liberar suas vagas sem perder o histórico; encerrar a sala é uma ação confirmada pelo mestre.
-- **Libras:** o mestre apresenta e valida desafios presencialmente. Sinais-termo e os baralhos completos continuam pendentes de validação pedagógica.
+## Como jogar
 
-O modo de jogo local foi removido da interface por enquanto. A prioridade é a experiência **multiplayer real**.
+[Regras do jogo digital — mesa local e sala online](docs/regras-do-jogo-digital.md)
+
+O objetivo é dominar uma família completa. No online, o mestre abre a sala por convite e até quatro jogadores acompanham os encontros em seus aparelhos. No modo local, dois a quatro participantes compartilham a tela. A árvore atual tem 75 casas e 80 conexões. O Atlas registra um único dono por elemento.
 
 ## Arquitetura
 - React, TypeScript, Vite, Tailwind CSS e SVG.
@@ -40,9 +34,8 @@ O teste usa um backend **mockado**, verifica ausência de rolagem horizontal glo
 
 ## Estado de implementação
 - A infraestrutura Supabase está provisionada, a autenticação anônima foi habilitada e as rotas/ações de saída foram migradas para o banco.
-- O mapa responsivo e o dado clicável fazem parte da base de produção. O fluxo de cartas digitais está em homologação no [PR #1](https://github.com/quimicaifbacampusvca/raizes-da-materia/pull/1).
 - Persistência e sincronização dependem de conexão de rede.
-- Baralho inicial com 61 cartas (50 de identificação e 11 de propriedades/aplicações) disponível no banco, com respostas preservadas fora do navegador; conteúdos em Libras e mecânicas de eventos/disputas ainda precisam de validação pedagógica e aprofundamento.
+- As cartas de identificação e os 36 efeitos de Cotidiano, Desafio e Acontecimento fazem parte da partida online.
 - A versão atual ainda **não é um jogo completo homologado**.
 
 As imagens e a programação do tabuleiro são autorais. A técnica de dado CSS 3D foi escolhida após avaliar projetos abertos, sem incorporar bibliotecas ou código de terceiros.
