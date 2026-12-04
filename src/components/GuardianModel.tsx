@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 
-const ids=['dainn','vedrfolnir','ratatoskr','nidhoggr']
+import {guardianIds as ids,guardianColors} from './guardianLayout'
+const metalColors=['#438ac0','#41a77e','#c76d4e','#a17bce']
 type Asset=Awaited<ReturnType<GLTFLoader['loadAsync']>>
 const cache=new Map<string,Promise<Asset>>()
 function getModel(id:string){
@@ -11,9 +12,80 @@ function getModel(id:string){
  if(!task){task=new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'guardioes-3d/'+id+'.glb');cache.set(id,task);task.catch(()=>cache.delete(id))}
  return task
 }
+// Use the same normalized, colored miniature in live 3D and the flat-board sprite.
+function lights(scene:THREE.Scene){
+ scene.add(new THREE.HemisphereLight(0xfff0da,0x46505a,1.45))
+ const key=new THREE.DirectionalLight(0xfff1d9,2.1);key.position.set(3,5,4);scene.add(key)
+ const fill=new THREE.DirectionalLight(0xd8e8ff,1.0);fill.position.set(-4,2,-3);scene.add(fill)
+ const rim=new THREE.DirectionalLight(0xffffff,0.75);rim.position.set(0,4,-4);scene.add(rim)
+}
+function miniature(asset:Asset,seat:number){
+ const geometry=clone(asset.scene),pivot=new THREE.Group(),offset=new THREE.Group(),swing=new THREE.Group()
+ const materials:THREE.Material[]=[]
+ geometry.traverse(o=>{
+  const mesh=o as THREE.Mesh
+  if(!mesh.isMesh)return
+  const tint=(source:THREE.Material)=>{
+   const mat=source.clone();materials.push(mat)
+   if(mat instanceof THREE.MeshStandardMaterial){
+    mat.color.set(metalColors[seat-1]||'#b58f58').lerp(new THREE.Color('#c9a36a'),.22)
+    mat.metalness=.24;mat.roughness=.58;mat.vertexColors=false
+    mat.emissive.set(0x000000)
+   }
+   return mat
+  }
+  mesh.material=Array.isArray(mesh.material)?mesh.material.map(tint):tint(mesh.material)
+ })
+ offset.add(geometry);pivot.add(offset);swing.add(pivot)
+ geometry.updateMatrixWorld(true)
+ const box=new THREE.Box3().setFromObject(geometry),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3())
+ const extent=Math.max(size.x,size.y,size.z)
+ if(!Number.isFinite(extent)||extent<=0)throw Error('Malha sem dimensão')
+ pivot.scale.setScalar(1.48/extent)
+ offset.position.set(-center.x,-box.min.y,-center.z)
+ const baseGeometry=new THREE.CylinderGeometry(.74,.78,.105,48)
+ const baseMaterial=new THREE.MeshStandardMaterial({color:guardianColors[seat-1]||'#b9a16b',metalness:.12,roughness:.6})
+ const base=new THREE.Mesh(baseGeometry,baseMaterial);base.position.y=-.055
+ const rimGeometry=new THREE.TorusGeometry(.73,.025,8,48),rimMaterial=new THREE.MeshStandardMaterial({color:0xd9c293,roughness:.5})
+ const rim=new THREE.Mesh(rimGeometry,rimMaterial);rim.rotation.x=-Math.PI/2;rim.position.y=.012
+ const group=new THREE.Group();group.add(swing,base,rim)
+ return {geometry,group,swing,dispose:()=>{materials.forEach(m=>m.dispose());baseGeometry.dispose();rimGeometry.dispose();baseMaterial.dispose();rimMaterial.dispose()}}
+}
+function configureRenderer(renderer:THREE.WebGLRenderer){
+ renderer.setClearColor(0x000000,0)
+ renderer.outputColorSpace=THREE.SRGBColorSpace
+ renderer.toneMapping=THREE.ACESFilmicToneMapping
+ renderer.toneMappingExposure=1.05
+}
+function pointCamera(camera:THREE.OrthographicCamera,yaw:number,pitch:number){
+ const az=THREE.MathUtils.degToRad(36-yaw),polar=THREE.MathUtils.degToRad(Math.max(25,Math.min(80,pitch)))
+ camera.position.set(4*Math.sin(polar)*Math.sin(az),.5+4*Math.cos(polar),4*Math.sin(polar)*Math.cos(az));camera.lookAt(0,.5,0)
+}
+const tokenCache=new Map<number,Promise<string>>()
+let tokenQueue=Promise.resolve()
+// Render once at 384×384, not a screenshot of a low-resolution on-board canvas.
+// Sequential rendering avoids allocating dozens of GPU contexts on the Atlas or map.
+export function renderGuardianToken(seat:number):Promise<string>{
+ const cached=tokenCache.get(seat);if(cached)return cached
+ const task=tokenQueue.then(async()=>{
+  const asset=await getModel(ids[seat-1]),renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
+  let figure:ReturnType<typeof miniature>|undefined
+  try{
+   configureRenderer(renderer);renderer.setPixelRatio(1);renderer.setSize(384,384,false)
+   const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1.15,1.15,1.15,-1.15,.01,20)
+   lights(scene);figure=miniature(asset,seat);scene.add(figure.group);pointCamera(camera,0,54)
+   const idle=asset.animations.find(c=>/idle|rest|stand/i.test(c.name))
+   if(idle){const mixer=new THREE.AnimationMixer(figure.geometry);mixer.clipAction(idle).play();mixer.update(.08);renderer.render(scene,camera);mixer.stopAllAction();mixer.uncacheRoot(figure.geometry)}
+   else renderer.render(scene,camera)
+   return renderer.domElement.toDataURL('image/png')
+  }finally{figure?.dispose();renderer.dispose();renderer.forceContextLoss()}
+ })
+ tokenQueue=task.then(()=>{},()=>{});tokenCache.set(seat,task);task.catch(()=>tokenCache.delete(seat))
+ return task
+}
 type Props={seat:number;yaw?:number;pitch?:number;nodeId?:number;preview?:boolean}
 export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}:Props){
- const host=useRef<HTMLDivElement>(null),live=useRef({yaw,pitch,nodeId})
+ const host=useRef<HTMLSpanElement>(null),live=useRef({yaw,pitch,nodeId})
  const [status,setStatus]=useState<'loading'|'ready'|'fallback'>('loading')
  const id=ids[seat-1]
  useEffect(()=>{live.current={yaw,pitch,nodeId}},[yaw,pitch,nodeId])
@@ -21,40 +93,28 @@ export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}
   const el=host.current;if(!el||!id)return
   let cancelled=false,frame=0,renderer:THREE.WebGLRenderer|undefined,geometry:THREE.Object3D|undefined,mixer:THREE.AnimationMixer|undefined
   let observer:ResizeObserver|undefined
-  let detach:(()=>void)|undefined
+  let detach:(()=>void)|undefined,disposeFigure:(()=>void)|undefined
   setStatus('loading')
   const init=async()=>{
    try{
     const asset=await getModel(id);if(cancelled)return
     renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5))
-    renderer.setClearColor(0x000000,0)
-    renderer.outputColorSpace=THREE.SRGBColorSpace
-    renderer.toneMapping=THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure=1.5
+    configureRenderer(renderer)
     renderer.domElement.setAttribute('aria-hidden','true')
     renderer.domElement.addEventListener('webglcontextlost',lost)
     detach=()=>renderer?.domElement.removeEventListener('webglcontextlost',lost)
     el.appendChild(renderer.domElement)
     const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,20)
-    scene.add(new THREE.HemisphereLight(0xffe8c1,0x394d37,2.6))
-    const key=new THREE.DirectionalLight(0xffe1a3,3.1);key.position.set(2,4,3);scene.add(key)
-    const fill=new THREE.DirectionalLight(0xd3e3ff,1.6);fill.position.set(-3,2,-2);scene.add(fill)
-    geometry=clone(asset.scene)
-    const pivot=new THREE.Group(),swing=new THREE.Group();scene.add(swing);swing.add(pivot);pivot.add(geometry)
-    geometry.updateMatrixWorld(true)
-    const box=new THREE.Box3().setFromObject(geometry),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3())
-    const extent=Math.max(size.x,size.y,size.z)
-    if(!Number.isFinite(extent)||extent<=0)throw Error('Malha sem dimensão')
-    pivot.scale.setScalar(1.42/extent)
-    geometry.position.sub(center)
+    lights(scene)
+    const figure=miniature(asset,seat);geometry=figure.geometry;const swing=figure.swing
+    disposeFigure=figure.dispose;scene.add(figure.group)
     // Keep source skeleton and clip names. Only select clips known to be appropriate.
     mixer=new THREE.AnimationMixer(geometry)
     const idle=asset.animations.find(c=>/idle|rest|stand/i.test(c.name))
     const move=asset.animations.find(c=>/walk|run|slither|crawl/i.test(c.name))
     const idleAction=idle?mixer.clipAction(idle):undefined,moveAction=move?mixer.clipAction(move):undefined
     idleAction?.play()
-    const resize=()=>{if(!renderer||cancelled)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight),aspect=w/h;renderer.setSize(w,h,false);camera.left=-Math.max(1,aspect);camera.right=Math.max(1,aspect);camera.top=Math.max(1,1/aspect);camera.bottom=-camera.top;camera.updateProjectionMatrix()}
+    const resize=()=>{if(!renderer||cancelled)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight),aspect=w/h;renderer.setPixelRatio(Math.min(3,Math.max(2,window.devicePixelRatio||1),768/Math.max(w,h)));renderer.setSize(w,h,false);camera.left=-1.15*Math.max(1,aspect);camera.right=-camera.left;camera.top=1.15*Math.max(1,1/aspect);camera.bottom=-camera.top;camera.updateProjectionMatrix()}
     observer=new ResizeObserver(resize);observer.observe(el);resize()
     const reduce=matchMedia('(prefers-reduced-motion: reduce)')
     let last=performance.now(),lastRender=0,lastNode=live.current.nodeId,until=0,moving=false
@@ -70,8 +130,7 @@ export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}
      // Static meshes receive only a rigid-body hop, not simulated limb animation.
      swing.position.y=active&&!moveAction?Math.sin(Math.PI*Math.max(0,1-(until-time)/450))*(seat===2?.16:seat===3?.12:.04):0
      if(!reduce.matches)mixer.update(dt)
-     const az=THREE.MathUtils.degToRad(-current.yaw+(preview?25:0)),polar=THREE.MathUtils.degToRad(Math.max(1,Math.min(89,preview?65:current.pitch)))
-     camera.position.set(4*Math.sin(polar)*Math.sin(az),4*Math.cos(polar),4*Math.sin(polar)*Math.cos(az));camera.lookAt(0,0,0)
+     pointCamera(camera,current.yaw,preview?54:current.pitch)
      renderer.render(scene,camera)
     }
     function lost(e:Event){e.preventDefault();cancelAnimationFrame(frame);setStatus('fallback')}
@@ -79,7 +138,7 @@ export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}
    }catch{if(!cancelled)setStatus('fallback')}
   }
   void init()
-  return()=>{cancelled=true;cancelAnimationFrame(frame);observer?.disconnect();detach?.();mixer?.stopAllAction();if(geometry)mixer?.uncacheRoot(geometry);renderer?.dispose();renderer?.domElement.remove()}
+  return()=>{cancelled=true;cancelAnimationFrame(frame);observer?.disconnect();detach?.();mixer?.stopAllAction();if(geometry)mixer?.uncacheRoot(geometry);disposeFigure?.();renderer?.dispose();renderer?.domElement.remove()}
  },[id,seat,preview])
- return <div className="guardian-model" data-model={id} data-model-status={status} aria-hidden="true"><img className={status==='ready'?'guardian-model-fallback is-hidden':'guardian-model-fallback'} alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+id+'.webp'}/><div className="guardian-model-canvas" ref={host}/></div>
+ return <span className="guardian-model" data-model={id} data-model-status={status} aria-hidden="true"><img className={status==='ready'?'guardian-model-fallback is-hidden':'guardian-model-fallback'} alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+id+'.webp'}/><span className="guardian-model-canvas" ref={host}/></span>
 }
