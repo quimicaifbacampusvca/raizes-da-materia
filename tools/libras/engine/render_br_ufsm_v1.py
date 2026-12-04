@@ -88,10 +88,13 @@ for s in ("L","R"):
     lon=(pb("Finger_Middle1."+s).head-w.head).normalized()
     normal=rigvec((0,0,-1)).normalized()
     local[s]=basis(q.inverted()@lon,q.inverted()@normal)
+FRONTAL_ROLL_DEG=180.0
 def target_wrist_quat(angle,yaw):
     a=math.radians(angle)
     y=rigvec((side_sign["L"]*math.cos(a),0,math.sin(a))).normalized()
-    normal=Quaternion(y,math.radians(yaw))@rigvec((0,-1,0)).normalized()
+    # BR V1.1: reverse the frontal palm normal by 180 degrees around
+    # the longitudinal hand axis; preserve direction, reach and handedness.
+    normal=Quaternion(y,math.radians(yaw+FRONTAL_ROLL_DEG))@rigvec((0,-1,0)).normalized()
     return basis(y,normal).to_quaternion()
 def wrist_orientation(s,orientation):
     b=pb("FK-Wrist."+s);loc,_,sc=b.matrix.decompose()
@@ -201,6 +204,10 @@ def sample(f):
         p1,p2=spec["shapes"][h[5]],spec["shapes"][k[5]]
         fingers_br(side,mix(p1["flex"],p2["flex"],u),mix(p1["spread"],p2["spread"],u),p1["thumb"] if u<.5 else p2["thumb"])
         result[side].update(orientation_metrics(side))
+        target_normal=(rig.matrix_world.to_3x3()@(q@Vector((0,0,1)))).normalized()
+        actual_normal=Vector(result[side]["palm_normal_world"])
+        result[side]["target_palm_normal_world"]=list(target_normal)
+        result[side]["palm_target_error_deg"]=math.degrees(actual_normal.angle(target_normal))
     return a[3] if u<.5 else b[3],result["L"],result["R"]
 # Capture a stable evaluated-surface segmentation in separated neutral pose.
 # Fixed indices and connectivity hash; excludes adjacent body and finger self-contact.
@@ -329,7 +336,7 @@ def render(path,angle=0):
     cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
     scene.render.filepath=str(path);bpy.ops.render.render(write_still=True)
 
-report={"schema":"snow.br.ufsm.report.v1","status":"running","element":case,"language":"Libras","approved_for_libras":False,"fps":fps,"planned_frames":count,"source":spec["source"],"source_interval_s":[config["source_start_s"],config["source_end_s"]],"source_observation":config["observacao"],"limitations":spec["coordinate_system"]+"; partial surface checks only, no automatic approval; thumb mode transitions may need smoothing.","frames":[]}
+report={"schema":"snow.br.ufsm.report.v1.1","frontal_roll_correction_deg":FRONTAL_ROLL_DEG,"status":"running","element":case,"language":"Libras","approved_for_libras":False,"fps":fps,"planned_frames":count,"source":spec["source"],"source_interval_s":[config["source_start_s"],config["source_end_s"]],"source_observation":config["observacao"],"limitations":spec["coordinate_system"]+"; partial surface checks only, no automatic approval; thumb mode transitions may need smoothing.","frames":[]}
 def save():(out/"report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 save()
 try:
