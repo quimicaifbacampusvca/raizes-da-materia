@@ -284,7 +284,7 @@ test('clique no próprio dado aciona RPC e retorna ao mapa após a animação',a
   await expect(page.getByRole('region',{name:/Painel flutuante: Ações/})).toHaveCount(0,{timeout:10000})
   await expect(page.getByRole('group',{name:/Yggdrasil/})).toBeVisible()
   await expect(page.getByRole('region',{name:/Área navegável da árvore/})).toHaveAttribute('data-map-mode','fit')
-  await expect(page.getByText('Dado: 3. Seu caminho está iluminado na árvore.')).toBeVisible()
+  await expect(page.getByText('Resultado: 3. Confira o sentido e selecione uma casa iluminada em Yggdrasil.')).toBeVisible()
   await assertNoOverflow(page,390)
 })
 
@@ -337,7 +337,7 @@ test('dados online: resultado direcional do servidor e seis faces',async({page})
   await expect.poll(()=>rollCalls).toBe(1)
   await expect(page.getByRole('region',{name:/Painel flutuante: Ações/})).toHaveCount(0,{timeout:10000})
   await expect(page.getByRole('region',{name:'Arena de Yggdrasil'})).toBeVisible()
-  await expect(page.getByText('Dado: 3. Seu caminho está iluminado na árvore.')).toBeVisible()
+  await expect(page.getByText('Resultado: 3. Confira o sentido e selecione uma casa iluminada em Yggdrasil.')).toBeVisible()
   await assertNoOverflow(page,390)
 })
 
