@@ -35,3 +35,14 @@ A navegação de modos ganhou descrições, e a mesa local passou a compartilhar
 ## Menu V3 — revisão de composição
 A estrutura de dashboard da etapa anterior foi substituída: duas entradas ilustradas dominantes (Baralhos e Jogar), atalhos de Coleção, Inventário, Descobertas e Amigos, perfil no topo e menu expansível em vez de barra lateral permanente. Jogar e Casual usam uma seleção visual de modalidades. Contra bot aparece somente como indisponível; não há simulação de funcionalidade.
 A referência externa não abriu nesta sessão, inclusive a URL de login. O relato público do autor confirma tutorial, bot, história, ranked, casual e mesas 2D/3D, mas não comprova a composição da tela inicial. A V3 é uma proposta baseada no mapa registrado e na rejeição do dashboard anterior, ainda sujeita à comparação com captura autenticada do original. Não houve mudanças nas regras nem no backend.
+
+## Revisão V4 — objetivos do Raízes, não propriedade de cartas
+O objetivo normativo é completar uma família de elementos jogáveis durante a partida (grupos 1, 2 e 13–18). O Atlas tem 118 elementos, dos quais 50 estão em disputa. A biblioteca atual contém 136 cartas: 50 A, 50 B e 12 de cada conjunto de Cotidiano, Desafio e Acontecimento. O catálogo é exclusivamente de consulta; não há criação, cópia, favoritos, compra, inventário de cartas nem progresso de propriedade. Dados locais antigos de conjuntos não são apagados, mas não são usados na interface. A reserva de A04 durante a partida é mantida pelas regras existentes.
+- Início: Jogar e Baralhos, com objetivo explícito; atalhos Atlas, Libras, Materiais e Regras.
+- Jogar: mesa local, sala online, treino e tutorial. Bot e classificação competitiva não aparecem como modos disponíveis.
+- Baralhos: cinco categorias oficiais, consulta individual, busca e leitura das artes. Antigas rotas de baralho pessoal apontam para consulta.
+- Atlas: tabela de referência sem domínios persistentes; oito famílias jogáveis listadas.
+- Libras: consulta da carta B e prática de identificação com revelação da carta A correspondente. Sinais-termo independentes ainda não integrados.
+- Materiais: tabuleiros e guardiões para consulta. Perfil local e configuração permanecem separados.
+- Regras: condição de vitória, preparação, movimento, identificação, efeitos, santuários e encerramento.
+As telas internas da partida e o backend não foram modificados nesta etapa; os testes de consulta, Atlas, Libras e navegação substituem os testes de criação de baralhos pessoais.
