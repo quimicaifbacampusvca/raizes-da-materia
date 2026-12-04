@@ -341,17 +341,27 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         <p className="text-center text-xs text-[#a9b6a2] sm:col-span-2">A partida é compartilhada em tempo real. O mestre apresenta os desafios em Libras; seus resultados ficam registrados no Supabase.</p>
       </div>}
 
-      {configured&&room&&<>
+      {configured&&room&&<div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
+        <section aria-label="Jogadores na mesa" className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+          {activePlayers.map(player=>{
+            const playing=room.phase!=='lobby' && room.phase!=='finished' && player.user_id===current?.user_id
+            const domains=claims.filter(claim=>claim.owner_id===player.user_id).length
+            return <div key={player.user_id} className={'min-w-0 rounded-xl border px-3 py-2 '+(playing?'border-[#d3ad69] bg-[#394332]':'border-[#746548] bg-[#18291f]')}>
+              <strong className="block truncate text-[#f3dfb7]">{player.nickname}</strong>
+              <span className="text-xs">{playing?'Na vez · ':''}{domains} {domains===1?'domínio':'domínios'}</span>
+            </div>
+          })}
+        </section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#846b47]/40 bg-[#1b2b20] px-3 py-2">
           <div><p className="text-sm font-semibold text-[#f0daad]">{room.name}</p>{winningFamily&&<p role="status">Vitória de {current?.nickname} · família {winningFamily} completa</p>}
             <p className="text-xs text-[#b6c0ac]">{phaseLabel(room.phase)} · {activePlayers.length}/4 jogadores</p></div>
           <div className="flex flex-wrap items-center gap-2">
             {current&&<span className="text-xs">Vez: <strong className="text-[#f8dda5]">{current.nickname}</strong></span>}
             {room.phase==='lobby'&&host&&<button className={skin.gold+' text-xs'} disabled={busy||activePlayers.length===0} onClick={()=>act('game_start_room')}>Iniciar</button>}
-            <button className={skin.secondary+' text-xs'} onClick={()=>{
+            {!room.shrine_choosing&&<button className={skin.secondary+' text-xs'} onClick={()=>{
               if(room.phase==='challenge'){setPanel(null);setCardHidden(false)}
               else setPanel('acoes')
-            }}>{room.phase==='challenge'?'Abrir carta':'Abrir ações'}</button>
+            }}>{room.phase==='challenge'?'Abrir carta':'Abrir ações'}</button>}
           </div>
         </div>
         {room.phase==='moving'&&room.travel_dir!=null&&<p role="status" className="mb-2">Dado: {room.die_roll} · {room.travel_dir===1?'Avanço':room.travel_dir===-1?'Retorno':'Escolha o sentido no primeiro passo'} · {room.remaining_steps} passo(s) restante(s)</p>}
@@ -359,7 +369,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         <p>{myTurn?'Escolha para iniciar a identificação.':'Aguardando a escolha de '+current?.nickname+'.'}</p>
         {room.shrine_options?.map(value=><button key={value} className={skin.secondary} disabled={!myTurn||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Identificação aberta.')}>
         {room.sanctuary===13||room.shrine_attempts?'Carta Z':room.sanctuary===22?'Família':'Período'} {value}</button>)}</section>}
-        <div className="relative min-w-0">
+        </aside><div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
           {board==='arvore'
             ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))}
               focusedNodeId={current?.node_id??0} reachableIds={targets} onMove={move} busy={busy}/>
@@ -371,7 +381,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
             Aguardando o mestre iniciar a partida. Você já está conectado à sala.
           </p>}
         </div>
-      </>}
+      </div>}
     </div>
 
     {room&&<nav aria-label="Doca de navegação" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009] backdrop-blur-xl">
