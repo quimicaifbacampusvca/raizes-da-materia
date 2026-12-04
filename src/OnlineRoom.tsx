@@ -13,7 +13,7 @@ type Phase='lobby'|'ready'|'moving'|'challenge'|'finished'
 type Room={
   id:string;code:string;name:string;host_id:string;phase:Phase;
   current_seat:number|null;die_roll:number|null;remaining_steps:number;
-  board_version:number;reserve_owner:string|null;award_used:boolean;revision:number;turn_index:number
+  travel_dir:1|-1|0|null;sanctuary:number|null;shrine_choosing:boolean;shrine_options:number[]|null;shrine_attempts:number;board_version:number;reserve_owner:string|null;award_used:boolean;revision:number;turn_index:number
 }
 type Player={user_id:string;seat:number;guardian?:number;nickname:string;node_id:number;active:boolean}
 type Claim={symbol:string;owner_id:string}
@@ -100,7 +100,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const refresh=useCallback(async(id:string)=>{
     if(!supabase)return
     const [r,p,c]=await Promise.all([
-      supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,board_version,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
+      supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,travel_dir,sanctuary,shrine_choosing,shrine_options,shrine_attempts,board_version,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
       supabase.from('game_players').select('user_id,seat,guardian,nickname,node_id,active').eq('room_id',id).order('seat'),
       supabase.from('game_claims').select('symbol,owner_id').eq('room_id',id),
     ])
@@ -157,7 +157,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const myTurn=!!room&&room.current_seat===self?.seat
   const winningFamily=room?.phase==='finished'&&current&&[1,2,13,14,15,16,17,18].find(group=>
     playableElements.filter(e=>e.group===group).every(e=>claims.some(c=>c.symbol===e.symbol&&c.owner_id===current.user_id)))
-  const targets=myTurn&&room?.phase==='moving'&&self?(room.board_version===2?[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]:neighbors(self.node_id)):[]
+  const targets=myTurn&&room?.phase==='moving'&&self?(room.board_version===2?(room.travel_dir?adjacent(self.node_id,room.travel_dir):[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]):neighbors(self.node_id)):[]
   const activeSeat=room?.current_seat??null
 
   // Todos voltam ao mapa quando o dado é lançado. Quem clicou
@@ -354,6 +354,11 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
             }}>{room.phase==='challenge'?'Abrir carta':'Abrir ações'}</button>
           </div>
         </div>
+        {room.phase==='moving'&&room.travel_dir!=null&&<p role="status" className="mb-2">Dado: {room.die_roll} · {room.travel_dir===1?'Avanço':room.travel_dir===-1?'Retorno':'Escolha o sentido no primeiro passo'} · {room.remaining_steps} passo(s) restante(s)</p>}
+        {room.shrine_choosing&&<section className={skin.card}><h2>Santuário · {room.sanctuary===13?'Conhecimento':room.sanctuary===22?'Origem':'Transformação'}</h2>
+        <p>{myTurn?'Escolha para iniciar a identificação.':'Aguardando a escolha de '+current?.nickname+'.'}</p>
+        {room.shrine_options?.map(value=><button key={value} className={skin.secondary} disabled={!myTurn||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Identificação aberta.')}>
+        {room.sanctuary===13||room.shrine_attempts?'Carta Z':room.sanctuary===22?'Família':'Período'} {value}</button>)}</section>}
         <div className="relative min-w-0">
           {board==='arvore'
             ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))}
@@ -449,7 +454,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
       </>}
     </div>}
 
-    {room&&room.phase==='challenge'&&supabase&&!cardHidden&&<ChallengeCard key={room.id+':'+room.turn_index}
+    {room&&room.phase==='challenge'&&!room.shrine_choosing&&supabase&&!cardHidden&&<ChallengeCard key={room.id+':'+room.turn_index}
       client={supabase} roomId={room.id} turnIndex={room.turn_index}
       userId={userId} host={host} isCurrentPlayer={myTurn}
       participants={activePlayers} playerName={current?.nickname||'Jogador'}
