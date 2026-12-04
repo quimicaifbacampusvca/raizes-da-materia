@@ -3,3 +3,5 @@
 .arena-map{width:82%;position:relative;transform-style:preserve-3d}.arena-map>img:first-child{width:100%;display:block}.arena-pawn{position:absolute;width:9%;height:auto;pointer-events:none;transform-origin:bottom center;filter:drop-shadow(0 2px 2px #261b10)}
 .arena-target{position:absolute;width:5%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid gold;border-radius:50%;background:#fff7aa60}.arena-decks{width:15%;display:grid;gap:12px}.arena-decks img{width:100%;border-radius:4%;box-shadow:1px 3px #bda479,2px 5px #534632}
 .arena-tools{display:flex;justify-content:center;gap:4px;padding:6px}.arena-tools button{min-width:42px;min-height:44px;padding:0 8px;border:1px solid #796743;border-radius:6px;color:#fae1af}
+
+.arena-tools{flex-wrap:wrap}.arena-stage{min-width:0}.arena-target:focus-visible,.arena-tools button:focus-visible{outline:3px solid #ffe3a1;outline-offset:2px}
