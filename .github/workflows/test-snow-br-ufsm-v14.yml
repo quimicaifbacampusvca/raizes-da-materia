@@ -1,0 +1,48 @@
+name: Snow BR V1.4 - Familia 1A microajustes A B
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths: ['.github/workflows/test-snow-br-ufsm-v14.yml', 'tools/libras/engine/render_br_ufsm_v14.py', 'tools/libras/sign-terms/br/group01/ufsm_motion_v12.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        element: [H, Li, Na, K, Rb, Cs, Fr]
+        variant: [neutral, micro]
+    env:
+      ELEMENT: ${{ matrix.element }}
+      MICRO_VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: ./.github/actions/setup-snow-blender
+      - name: Render independent Brazilian handshapes and report collisions
+        run: |
+          python3 -m py_compile tools/libras/engine/render_br_ufsm_v14.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/render_br_ufsm_v14.py
+      - name: Encode and verify complete clip
+        run: |
+          root="snow-br-ufsm-v14/$MICRO_VARIANT/$ELEMENT"
+          test -s "$root/frame-000.png"
+          bash tools/libras/engine/encode_srgb_bt709.sh 30 "$root/frame-%03d.png" "$root/motion.mp4"
+          ffprobe -v error -count_frames -show_streams -of json "$root/motion.mp4" > "$root/video.json"
+          python3 -c 'import json,sys,pathlib; p=pathlib.Path(sys.argv[1]); r=json.loads((p/"report.json").read_text()); v=json.loads((p/"video.json").read_text()); n=r["planned_frames"]; assert r["status"]=="completed" and r["rendered_frames"]==n==len(list(p.glob("frame-*.png"))); assert int(next(s for s in v["streams"] if s["codec_type"]=="video")["nb_read_frames"])==n' "$root"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-br-v14-${{ matrix.variant }}-${{ matrix.element }}
+          path: |
+            snow-br-ufsm-v14/${{ matrix.variant }}/${{ matrix.element }}/report.json
+            snow-br-ufsm-v14/${{ matrix.variant }}/${{ matrix.element }}/video.json
+            snow-br-ufsm-v14/${{ matrix.variant }}/${{ matrix.element }}/motion.mp4
+            snow-br-ufsm-v14/${{ matrix.variant }}/${{ matrix.element }}/oblique-*.png
+          if-no-files-found: warn
