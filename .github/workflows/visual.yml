@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   visual:
     name: Capturas — ${{ matrix.browser }}
@@ -24,6 +25,23 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
+      - name: Diagnóstico da auditoria WebKit anterior
+        if: matrix.browser == 'webkit' && github.event_name == 'pull_request' && github.event.pull_request.number == 5
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/15898136518/zip > /tmp/visual-anterior.zip
+          python - <<'PY'
+          import json, zipfile
+          with zipfile.ZipFile('/tmp/visual-anterior.zip') as z:
+              for name in z.namelist():
+                  if name.endswith('online-jogadores.contrast.json'):
+                      r=json.loads(z.read(name))
+                      if r.get('violations'):
+                          print('ANTERIOR: '+json.dumps({'viewport':r['viewport'],'state':r['state'],'violations':r['violations']},ensure_ascii=False))
+          PY
+          rm -f /tmp/visual-anterior.zip
       - name: Capturas e auditoria
         run: npx playwright test --config=playwright.visual.config.ts --project=${{ matrix.browser }}
       - name: Resumo de contraste
@@ -40,6 +58,9 @@ jobs:
           summary=['## Auditoria de contraste','',f"Capturas auditadas: {len(rows)}",f"Telas com falhas: {len(failures)}",f"Elementos para revisão manual: {result['revisao_manual']}"]
           for r in failures:
               summary.append(f"- {r['state']} · {r['viewport']} · {len(r['violations'])} problemas")
+              for v in r['violations']:
+                  summary.append('  - '+str(v.get('target'))+' — '+str(v.get('summary','')).replace('\n',' '))
+                  print('FALHA CONTRASTE '+json.dumps({'state':r['state'],'viewport':r['viewport'],**v},ensure_ascii=False))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(summary)+'\n')
           # Auditoria de contraste não mascara violações, mesmo se os testes de navegação passaram.
           if not rows or failures: raise SystemExit(1)

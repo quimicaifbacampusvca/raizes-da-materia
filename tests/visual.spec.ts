@@ -164,6 +164,7 @@ async function capture(page:Page,info:TestInfo,state:string){
  const width=await page.evaluate(()=>document.documentElement.scrollWidth)
  expect.soft(width,state+' — largura global').toBeLessThanOrEqual(viewport.width+2)
  console.log('VISUAL '+state+' | contraste: '+results.violations.length+' | revisão manual: '+results.incomplete.length)
+ for(const v of results.violations)console.log('CONTRASTE '+JSON.stringify({state,viewport,selector:v.target,details:v.details,summary:v.summary,html:v.html}))
 }
 async function fit(page:Page,label:string){
  const region=page.getByRole('region',{name:label,exact:true})
@@ -280,3 +281,18 @@ for(const screen of screens){
   })
  }
 }
+
+test('contraste do painel online com domínios conquistados · celular-320',async({page},info)=>{
+ await page.setViewportSize({width:320,height:640})
+ await mockBackend(page,true,'ready')
+ await page.route('https://mock.supabase.co/rest/v1/game_players*',async route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','content-range':'0-3/4'},body:JSON.stringify(Array.from({length:4},(_,i)=>({user_id:i===0?playerId:'jogador-'+(i+1),seat:i+1,guardian:i+1,nickname:'Guardião '+(i+1),node_id:i,active:true})))}))
+ await page.route('https://mock.supabase.co/rest/v1/game_claims*',async route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','content-range':'0-3/4'},body:JSON.stringify(['H','Li','Na','K'].map((symbol,i)=>({symbol,owner_id:i===0?playerId:'jogador-'+(i+1)})))}))
+ await page.goto('./')
+ await page.getByRole('button',{name:'Jogadores',exact:true}).click()
+ const panel=page.getByRole('region',{name:'Painel flutuante: Jogadores'})
+ await expect(panel.locator('.online-player-card')).toHaveCount(4)
+ await expect(panel.getByRole('heading',{name:'Domínios (4/50)'})).toBeVisible()
+ await capture(page,info,'online-jogadores-com-dominios')
+ await panel.getByRole('button',{name:/Guardião 2/}).click()
+ await capture(page,info,'online-jogadores-selecao-alternada')
+})

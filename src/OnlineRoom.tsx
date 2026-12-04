@@ -440,7 +440,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </div>
     </nav>}
 
-    {room&&room.phase!=='lobby'&&panel&&<div className="fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 overflow-y-auto overscroll-contain rounded-2xl border border-[#c19a61]/65 bg-[#17241c]/98 p-3 shadow-[0_15px_75px_#000b] backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:w-[min(420px,calc(100vw-32px))] sm:p-4"
+    {room&&room.phase!=='lobby'&&panel&&<div data-online-panel={panel} className="online-turn-panel fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 overflow-y-auto overscroll-contain rounded-2xl border border-[#c19a61]/65 bg-[#17241c] text-[#f5e8cd] p-3 shadow-[0_15px_75px_#000b] sm:inset-x-auto sm:right-5 sm:w-[min(420px,calc(100vw-32px))] sm:p-4"
       style={{top:headerHeight+8}}
       role="region" aria-label={'Painel flutuante: '+panelTitle}>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -450,14 +450,14 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       {panel==='pessoas'&&<>
         <p className="mb-3 text-sm text-[#bcc9b8]">Mestre: {host?'você':'conectado'} · {activePlayers.length}/4 participantes ativos</p>
         {activePlayers.length===0?<p className="text-sm">Aguardando jogadores.</p>:
-          activePlayers.map(p=><div key={p.user_id} className="mb-2 flex items-center gap-2 rounded-xl border border-[#826f47]/35 bg-[#263227] px-3 py-3">
+          activePlayers.map(p=><div key={p.user_id} className="online-player-card mb-2 flex items-center gap-2 rounded-xl border border-[#ad9870] bg-[#263227] px-3 py-3">
             <span className="text-2xl" style={{color:playerColors[p.seat-1]}}>{<Guardian seat={p.guardian??p.seat}/>}</span>
-            <div className="min-w-0 flex-1"><span className="text-sm">{p.nickname}{p.user_id===userId?' (você)':''}</span>
+            <div className="min-w-0 flex-1"><span className="online-player-name text-sm font-semibold text-[#fff0d0]">{p.nickname}{p.user_id===userId?' (você)':''}</span>
               <div className="flex flex-wrap gap-1">{claims.filter(c=>c.owner_id===p.user_id).map(c=><span key={c.symbol}
-                className="mt-1 grid h-9 w-7 place-items-center rounded border border-[#b99c60] bg-[#172019] font-serif text-xs"
+                className="mt-1 grid h-9 w-7 place-items-center rounded border border-[#b99c60] bg-[#172019] font-serif text-xs text-[#fff0d0]"
                 title={'Elemento conquistado: '+c.symbol}>{c.symbol}</span>)}</div></div>
             {room.reserve_owner===p.user_id&&<img src={cardArt('A04')} className="w-9 rounded" alt="Carta de Acontecimento em reserva" title="Reserva de sementes"/>}
-            <span className="text-xs text-[#cbb895]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
+            <span className="online-player-position text-xs text-[#f6e2b7]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
           </div>)}
         <FamilyProgress players={activePlayers.map(p=>({seat:p.guardian??p.seat,name:p.nickname,symbols:claims.filter(c=>c.owner_id===p.user_id).map(c=>c.symbol)}))} activeSeat={self?(self.guardian??self.seat):current?(current.guardian??current.seat):null}/><div className="mt-4 rounded-xl bg-[#0e1913] p-3">
           <h3 className="font-semibold text-[#f0d6a8]">Domínios ({new Set(claims.map(c=>c.symbol)).size}/50)</h3>
@@ -465,7 +465,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             {claims.map(c=>{
               const seat=players.find(p=>p.user_id===c.owner_id)?.guardian??players.find(p=>p.user_id===c.owner_id)?.seat??0
               return <span key={c.symbol+c.owner_id} className="rounded-lg border border-white/25 px-2 py-1 text-xs font-bold"
-                style={{backgroundColor:seat?playerColors[seat-1]:'#493f2b',color:'#151a13'}}>{c.symbol}</span>
+                style={{backgroundColor:seat?playerColors[seat-1]:'#493f2b',color:seat?'#10150f':'#fff0d0'}}>{c.symbol}</span>
             })}
             {!claims.length&&<p className="text-sm text-[#b1bfaa]">Nenhum domínio conquistado nesta partida.</p>}
           </div>
