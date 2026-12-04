@@ -1,3 +1,4 @@
+import Arena from './components/Arena'
 import {cardArt} from './game/effectCards'
 import {PhysicalTree,PhysicalAtlas,Guardian,GuardianPicker} from './components/PhysicalBoards'
 import {adjacent} from './game/yggdrasilV2'
@@ -68,6 +69,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
     return ()=>window.clearTimeout(timer)
   },[receipt])
   const [cardHidden,setCardHidden]=useState(false)
+  const [arena,setArena]=useState(()=>localStorage.getItem('raizes-arena')!=='flat')
   const [board,setBoard]=useState<Board>('arvore')
   const [panel,setPanel]=useState<Panel>(null)
   const [exitConfirm,setExitConfirm]=useState(false)
@@ -370,7 +372,8 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
         {room.shrine_options?.map(value=><button key={value} className={skin.secondary} disabled={!myTurn||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Identificação aberta.')}>
         {room.sanctuary===13||room.shrine_attempts?'Carta Z':room.sanctuary===22?'Família':'Período'} {value}</button>)}</section>}
         </aside><div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
-          {board==='arvore'
+          {board==='arvore'&&room.board_version===2&&<button className={skin.secondary} onClick={()=>{localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}>{arena?'Ver mapa plano':'Ver mesa 3D'}</button>}
+          {board==='arvore'&&room.board_version===2&&arena?<Arena pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id,nickname:p.nickname}))} targets={targets} onMove={move} busy={busy}/>:board==='arvore'
             ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))}
               focusedNodeId={current?.node_id??0} reachableIds={targets} onMove={move} busy={busy}/>
             :<PhysicalAtlas marks={claims.map(c=>({symbol:c.symbol,seat:players.find(p=>p.user_id===c.owner_id)?.guardian??players.find(p=>p.user_id===c.owner_id)?.seat??0}))}/>}
