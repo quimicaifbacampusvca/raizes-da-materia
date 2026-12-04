@@ -189,3 +189,10 @@
  .home-shortcut-art{width:50px;height:46px}
 }
 @media(prefers-reduced-motion:reduce){.exp-game-menu .living-card:active{transform:none!important}}
+
+/* A marca principal já está na área de destaque do Início. */
+.exp-game-menu[data-page="Início"] .exp-topbar{justify-content:space-between}
+.exp-game-menu[data-page="Início"] .exp-mobile-menu{margin-left:0;flex-shrink:0}
+.exp-game-menu[data-page="Início"] .exp-top-actions{margin-left:auto}
+.exp-game-menu[data-page="Início"] .exp-sidebar{left:16px;right:auto}
+@media(max-width:590px){.exp-game-menu[data-page="Início"] .exp-topbar{min-height:54px}.exp-game-menu[data-page="Início"] .exp-mobile-menu{margin-left:0}.exp-game-menu[data-page="Início"] .exp-sidebar{left:10px;width:calc(100% - 20px)}}

@@ -14,6 +14,13 @@ for(const width of [320,390,442,768,1440]){
    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
   await expect(stage.locator('.home-identity-mark img')).toBeVisible()
+  const header=page.locator('.exp-topbar')
+  await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toHaveCount(0)
+  await expect(header.getByRole('button',{name:'Regras',exact:true})).toHaveCount(0)
+  await expect(header.getByRole('button',{name:'Menu',exact:true})).toBeVisible()
+  const alpha=await stage.locator('.raizes-brand-hero').evaluate((el:HTMLImageElement)=>{const canvas=document.createElement('canvas');canvas.width=el.naturalWidth;canvas.height=el.naturalHeight;const ctx=canvas.getContext('2d')!;ctx.drawImage(el,0,0);const center=ctx.getImageData(16,16,96,96).data;let holes=0;for(let i=3;i<center.length;i+=4)if(center[i]<240)holes++;return {corner:ctx.getImageData(0,0,1,1).data[3],holes}})
+  expect(alpha.corner).toBeLessThan(10)
+  expect(alpha.holes).toBe(0)
   await expect(stage.locator('.home-identity-copy h2')).toBeVisible()
   if(width===1440){
    const identity=(await stage.locator('.home-identity-v4').boundingBox())!,decks=(await stage.locator('.home-decks-v4').boundingBox())!,play=(await stage.locator('.home-play-v4').boundingBox())!,shortcuts=(await stage.locator('.home-shortcuts-v4').boundingBox())!
@@ -50,6 +57,7 @@ for(const width of [320,390,442,768,1440]){
   await page.getByRole('button',{name:'Fechar menu',exact:true}).click()
   await stage.getByRole('button',{name:/Jogar —/}).click()
   await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
+  await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toBeVisible()
   const modes=page.getByRole('region',{name:'Escolher modalidade'})
   await expect(modes.locator('.journey-mode-card')).toHaveCount(4)
   for(const card of await modes.locator('.journey-mode-card').all()){
