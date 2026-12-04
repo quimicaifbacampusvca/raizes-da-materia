@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YggdrasilBoard from './components/YggdrasilBoard'
 import RuneDie from './components/RuneDie'
 import ChallengeCard from './components/ChallengeCard'
-import { neighbors, playerColors } from './game/board'
+import { neighbors, playableElements, playerColors } from './game/board'
 import { getSupabaseClient, isSupabaseConfigured } from './lib/supabase'
 
 type Phase='lobby'|'ready'|'moving'|'challenge'|'finished'
@@ -155,6 +155,8 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
   const self=activePlayers.find(p=>p.user_id===userId)
   const current=activePlayers.find(p=>p.seat===room?.current_seat)
   const myTurn=!!room&&room.current_seat===self?.seat
+  const winningFamily=room?.phase==='finished'&&current&&[1,2,13,14,15,16,17,18].find(group=>
+    playableElements.filter(e=>e.group===group).every(e=>claims.some(c=>c.symbol===e.symbol&&c.owner_id===current.user_id)))
   const targets=myTurn&&room?.phase==='moving'&&self?(room.board_version===2?[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]:neighbors(self.node_id)):[]
   const activeSeat=room?.current_seat??null
 
@@ -341,7 +343,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
 
       {configured&&room&&<>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#846b47]/40 bg-[#1b2b20] px-3 py-2">
-          <div><p className="text-sm font-semibold text-[#f0daad]">{room.name}</p>
+          <div><p className="text-sm font-semibold text-[#f0daad]">{room.name}</p>{winningFamily&&<p role="status">Vitória de {current?.nickname} · família {winningFamily} completa</p>}
             <p className="text-xs text-[#b6c0ac]">{phaseLabel(room.phase)} · {activePlayers.length}/4 jogadores</p></div>
           <div className="flex flex-wrap items-center gap-2">
             {current&&<span className="text-xs">Vez: <strong className="text-[#f8dda5]">{current.nickname}</strong></span>}

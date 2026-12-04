@@ -109,7 +109,7 @@ function createGame(count:number,fast:boolean,notify:()=>void){
    default:throw new Error('Acontecimento desconhecido: '+id)
   }
  }
- function end():void{for(const pl of players)for(const k of ['group','period'] as const)for(let v=1;v<=(k==='group'?18:7);v++){const set=atoms.filter(a=>a.group!==null && (a.group<=2 || a.group>=13) && a[k]===v);if(set.length&&set.filter(a=>pl.owned.has(a.z)).length>=(fast?Math.min(3,set.length):set.length)){ended=true;return show('Vitória · '+pl.name,'Domínio '+(k==='group'?'do grupo ':'do período ')+v+(fast?' · teste rápido':''),[])}}show('Fim do turno · '+p().name,'Passe a vez.',[opt('Próximo jogador',()=>{current=(current+1)%count;if(current===0)round++;startTurn()})])}
+ function end():void{for(const pl of players)for(const v of [1,2,13,14,15,16,17,18]){const set=atoms.filter(a=>a.group!==null && (a.group<=2 || a.group>=13) && a.group===v);if(set.length&&set.filter(a=>pl.owned.has(a.z)).length>=(fast?Math.min(3,set.length):set.length)){ended=true;return show('Vitória · '+pl.name,'Domínio da família '+v+(fast?' · teste rápido':''),[])}}show('Fim do turno · '+p().name,'Passe a vez.',[opt('Próximo jogador',()=>{current=(current+1)%count;if(current===0)round++;startTurn()})])}
  return {start:startTurn,get players(){return players},get screen(){return screen},get current(){return current},get round(){return round},get rolls(){return rolls},get blocks(){return blocks},get history(){return history},get decks(){return decks},get used(){return used},get ended(){return ended}}
 }
 export default function LocalGame({onExit}:{onExit:()=>void}){
