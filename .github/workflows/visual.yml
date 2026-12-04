@@ -1,0 +1,76 @@
+name: Auditoria visual e contraste
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    name: Capturas — ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - name: Diagnóstico da auditoria WebKit anterior
+        if: matrix.browser == 'webkit' && github.event_name == 'pull_request' && github.event.pull_request.number == 5
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/15898136518/zip > /tmp/visual-anterior.zip
+          python - <<'PY'
+          import json, zipfile
+          with zipfile.ZipFile('/tmp/visual-anterior.zip') as z:
+              for name in z.namelist():
+                  if name.endswith('online-jogadores.contrast.json'):
+                      r=json.loads(z.read(name))
+                      if r.get('violations'):
+                          print('ANTERIOR: '+json.dumps({'viewport':r['viewport'],'state':r['state'],'violations':r['violations']},ensure_ascii=False))
+          PY
+          rm -f /tmp/visual-anterior.zip
+      - name: Capturas e auditoria
+        run: npx playwright test --config=playwright.visual.config.ts --project=${{ matrix.browser }}
+      - name: Resumo de contraste
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib, os
+          files=list(pathlib.Path('visual-results').rglob('*.contrast.json'))
+          rows=[json.loads(f.read_text()) for f in files]
+          failures=[r for r in rows if r['violations']]
+          result={'capturas_auditadas':len(rows),'telas_com_falhas':len(failures),'elementos_com_falhas':sum(len(r['violations']) for r in rows),'revisao_manual':sum(len(r['incomplete']) for r in rows),'telas':rows}
+          pathlib.Path('visual-results').mkdir(exist_ok=True)
+          pathlib.Path('visual-results/resumo.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          summary=['## Auditoria de contraste','',f"Capturas auditadas: {len(rows)}",f"Telas com falhas: {len(failures)}",f"Elementos para revisão manual: {result['revisao_manual']}"]
+          for r in failures:
+              summary.append(f"- {r['state']} · {r['viewport']} · {len(r['violations'])} problemas")
+              for v in r['violations']:
+                  summary.append('  - '+str(v.get('target'))+' — '+str(v.get('summary','')).replace('\n',' '))
+                  print('FALHA CONTRASTE '+json.dumps({'state':r['state'],'viewport':r['viewport'],**v},ensure_ascii=False))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write('\n'.join(summary)+'\n')
+          # Auditoria de contraste não mascara violações, mesmo se os testes de navegação passaram.
+          if not rows or failures: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-${{ matrix.browser }}
+          path: |
+            visual-report/
+            visual-results/
+          retention-days: 14
+          if-no-files-found: warn

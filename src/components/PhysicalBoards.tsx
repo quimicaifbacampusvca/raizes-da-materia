@@ -9,7 +9,7 @@ export const guardians=['Dáinn · cervo','Veðrfölnir · falcão','Ratatoskr �
 export const pigments=['#226da5','#288164','#c35345','#7957a6']
 export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId}:{pawns:{seat:number;nodeId:number}[];targets:number[];onMove:(id:number)=>void;busy:boolean;focusedNodeId:number}){
  const node=houses[focusedNodeId]??houses[0]
- return <section><BoardViewport label="árvore" width={960} focus={{x:node.x/600,y:node.y/637}}><svg role="group" viewBox="0 0 600 637" aria-label="Tabuleiro de exploração Yggdrasil"><image href={art} width="600" height="637"/>{houses.map(h=>{
+ return <section><BoardViewport label="árvore" width={960} focus={{x:node.x/600,y:node.y/637}}><svg role="group" viewBox="0 0 600 637" preserveAspectRatio="xMidYMid meet" aria-label="Tabuleiro de exploração Yggdrasil"><image href={art} width="600" height="637"/>{houses.map(h=>{
  const active=!busy&&targets.includes(h.id)
  return <g key={h.id} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={'Casa '+(h.id+1)+' · '+(h.name||labels[h.kind])} onClick={()=>active&&onMove(h.id)} onKeyDown={e=>{if(active&&['Enter',' '].includes(e.key)){e.preventDefault();onMove(h.id)}}} style={{cursor:active?'pointer':undefined}}><title>{h.id+1} · {h.name||labels[h.kind]}</title><circle cx={h.x} cy={h.y} r={active?15:11} fill={active?'#fff5b644':'transparent'} stroke={active?'#175544':'none'} strokeWidth="3"/></g>
  })}<GuardianBoardTokens pawns={pawns}/></svg></BoardViewport>{targets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{targets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}</section>
@@ -31,7 +31,7 @@ export function GuardianPicker({value,onChange,label}:{value:number;onChange:(v:
 export function PhysicalAtlas({marks}:{marks:{symbol:string;seat:number}[]}){
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
  const playable=new Set(playableElements.map(e=>e.symbol))
- return <BoardViewport label="Atlas" width={1250}><svg viewBox="0 0 800 490" role="img" aria-label={'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
+ return <BoardViewport label="Atlas" width={1250}><svg viewBox="0 0 800 490" preserveAspectRatio="xMidYMid meet" role="img" aria-label={'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
    <rect width="800" height="490" rx="6" fill="#f8f2e4"/>
    <rect width="800" height="54" fill="#14251e"/>
    <text x="18" y="34" fontSize="21" fontFamily="Georgia,serif" fill="#f4dfb3">Atlas periódico de domínios</text>

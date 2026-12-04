@@ -8,6 +8,7 @@ import EffectDecks from "./components/EffectDecks"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YggdrasilBoard from './components/YggdrasilBoard'
 import RuneDie from './components/RuneDie'
+import {DiceRollOverlay,diceDuration,type DiceResult} from './components/DiceTray'
 import ChallengeCard from './components/ChallengeCard'
 import { neighbors, playableElements, playerColors } from './game/board'
 import { getSupabaseClient, isSupabaseConfigured } from './lib/supabase'
@@ -79,6 +80,11 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [headerHeight,setHeaderHeight]=useState(128)
   const [busy,setBusy]=useState(false)
   const [pendingRoll,setPendingRoll]=useState(false)
+  const [diceEvent,setDiceEvent]=useState<{result:DiceResult|null;player:string;showDirection:boolean}|null>(null)
+  const [lastDice,setLastDice]=useState<DiceResult|null>(null)
+  const diceInitiator=useRef(false)
+  const previousDiceRoom=useRef<Room|null>(null)
+  const previousDicePlayers=useRef<Player[]>([])
   const [notice,setNotice]=useState('')
   const [authError,setAuthError]=useState<string|null>(null)
   const supabase=useMemo(getSupabaseClient,[])
@@ -114,6 +120,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     setRoom(r.data as Room)
     setPlayers(p.data as Player[])
     setClaims(c.data as Claim[])
+    return r.data as Room
   },[supabase])
 
   useEffect(()=>{
@@ -161,17 +168,39 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const myTurn=!!room&&room.current_seat===self?.seat
   const winningFamily=room?.phase==='finished'&&current&&[1,2,13,14,15,16,17,18].find(group=>
     playableElements.filter(e=>e.group===group).every(e=>claims.some(c=>c.symbol===e.symbol&&c.owner_id===current.user_id)))
-  const targets=myTurn&&room?.phase==='moving'&&self?(room.board_version===2?(room.travel_dir?adjacent(self.node_id,room.travel_dir):[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]):neighbors(self.node_id)):[]
+  const targets=!diceEvent&&myTurn&&room?.phase==='moving'&&self?(room.board_version===2?(room.travel_dir?adjacent(self.node_id,room.travel_dir):[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]):neighbors(self.node_id)):[]
   const activeSeat=room?.current_seat??null
 
-  // Todos voltam ao mapa quando o dado é lançado. Quem clicou
-  // permanece no painel até a animação terminar.
+  // A direção recebida do servidor é efetiva; não inventamos uma face física que ele não informou.
+  function diceFromRoom(r:Room,origin:number|undefined):DiceResult{
+    const directional=r.board_version===2
+    const root=directional&&origin===0
+    const end=directional&&origin!==undefined&&!root&&!adjacent(origin,1).length
+    const direction=directional?(r.travel_dir??null):null
+    return {value:r.die_roll??1,direction,distance:r.remaining_steps,showDirection:directional&&!root&&!end&&direction!==null,forced:root?'Avanço obrigatório na raiz':end?'Retorno obrigatório no fim do caminho':!directional?'Tabuleiro anterior: apenas distância':undefined}
+  }
   useEffect(()=>{
-    if(room?.phase==='moving'&&!pendingRoll){
+    const prev=previousDiceRoom.current,priorPlayers=previousDicePlayers.current
+    previousDiceRoom.current=room;previousDicePlayers.current=players
+    if(!room||room.phase==='ready'||room.phase==='lobby'){setLastDice(null);return}
+    if(room.phase==='moving'&&room.die_roll!=null&&prev?.id===room.id&&prev.phase==='ready'&&!diceInitiator.current){
+      const prior=priorPlayers.find(p=>p.seat===room.current_seat)
+      const result=diceFromRoom(room,prior?.node_id)
+      setLastDice(result)
+      setDiceEvent({result,player:prior?.nickname||current?.nickname||'Guardião',showDirection:result.showDirection})
+    }
+  },[room,players])
+  useEffect(()=>{
+    if(!diceEvent?.result||diceInitiator.current)return
+    const timer=window.setTimeout(()=>{setDiceEvent(null);setBoard('arvore');setPanel(null)},diceDuration())
+    return()=>window.clearTimeout(timer)
+  },[diceEvent])
+  useEffect(()=>{
+    if(room?.phase==='moving'&&!pendingRoll&&!diceEvent){
       setBoard('arvore')
       setPanel(null)
     }
-  },[room?.phase,pendingRoll])
+  },[room?.phase,pendingRoll,diceEvent])
 
   async function execute(action:()=>PromiseLike<{data:unknown;error:{message:string}|null}>,message:string|((data:unknown)=>string)){
     if(!supabase||busy)return
@@ -211,25 +240,24 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     })
   }
   async function rollDie(){
-    if(!supabase||!roomId||busy||pendingRoll||!myTurn||room?.phase!=='ready')return
-    setBusy(true)
-    setPendingRoll(true)
+    if(!supabase||!roomId||busy||pendingRoll||diceInitiator.current||!myTurn||room?.phase!=='ready')return
+    diceInitiator.current=true
+    setBusy(true);setPendingRoll(true)
+    const player=current?.nickname||'Guardião',origin=self?.node_id
+    const showDirection=room.board_version===2&&origin!==0&&(origin===undefined||adjacent(origin,1).length>0)
+    setDiceEvent({result:null,player,showDirection})
     try{
-      // O servidor é quem sorteia: a animação não escolhe nem modifica o resultado.
       const {data,error}=await supabase.rpc('game_roll_die',{p_room:roomId})
       if(error)throw new Error(error.message)
-      await refresh(roomId)
-      setNotice('Dado: '+data+'. Seu caminho está iluminado na árvore.')
-      // Mantém o dado visível durante o giro antes de revelar os galhos alcançáveis.
-      await new Promise<void>(resolve=>window.setTimeout(resolve,1050))
-      setBoard('arvore')
-      setPanel(null)
-    }catch(e){
-      setNotice('Não foi possível lançar o dado: '+errorText(e))
-    }finally{
-      setPendingRoll(false)
-      setBusy(false)
-    }
+      const updated=await refresh(roomId)
+      if(!updated||updated.die_roll==null)throw new Error('Resultado não confirmado pelo servidor.')
+      const result=diceFromRoom(updated,origin)
+      setLastDice(result);setDiceEvent({result,player,showDirection:result.showDirection})
+      setNotice('Resultado: '+data+'. Confira o sentido e selecione uma casa iluminada em Yggdrasil.')
+      await new Promise<void>(resolve=>window.setTimeout(resolve,diceDuration()))
+      setBoard('arvore');setPanel(null)
+    }catch(e){setNotice('Não foi possível lançar o dado: '+errorText(e))}
+    finally{diceInitiator.current=false;setDiceEvent(null);setPendingRoll(false);setBusy(false)}
   }
   function act(fn:'game_start_room'|'game_roll_die'|'game_end_turn'){
     if(!supabase||!roomId)return
@@ -273,6 +301,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const panelTitle=panel==='pessoas'?'Participantes e conquistas':'Ações da partida'
 
   return <main className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"bg-[#0b1712] pb-[calc(6.6rem+env(safe-area-inset-bottom))]")}>
+    {diceEvent&&<DiceRollOverlay result={diceEvent.result} pending={!diceEvent.result} player={diceEvent.player} showDirection={diceEvent.showDirection}/>}
     {room&&receipt&&<div key={receipt.text} className="holding-receipt" role="status">
       {receipt.reserve?<img src={cardArt('A04')} alt=""/>:<b>{receipt.symbol}</b>}
       <span>{receipt.text}</span>
@@ -320,7 +349,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <section className="prep-entry-card">
           <span className="prep-kicker">Mestre · Criar sala</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Criar uma expedição</h2>
-          <p className="mb-4 text-sm text-[#c1cbbd]">Crie uma sala e compartilhe o código com até quatro jogadores.</p>
+          <p className="mb-4 text-sm text-[#c1cbbd]">Organize a expedição como mestre. Compartilhe o código de convite com até quatro participantes.</p>
           <label htmlFor="room-name" className="mb-1 block text-sm">Nome da sala</label>
           <input id="room-name" className={skin.field} value={title} maxLength={72}
             onChange={e=>setTitle(e.target.value)}/>
@@ -331,7 +360,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <section className="prep-entry-card">
           <span className="prep-kicker">Guardião · Entrar por convite</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Entrar na árvore</h2>
-          <p className="mb-4 text-sm text-[#c1cbbd]">Entre com um convite do mestre. Um celular corresponde a um participante.</p>
+          <p className="mb-4 text-sm text-[#c1cbbd]">Informe o código recebido do mestre e escolha seu guardião. Cada participante joga no próprio dispositivo.</p>
           <label htmlFor="invite-code" className="mb-1 block text-sm">Código da sala</label>
           <input id="invite-code" className={skin.field} value={code} maxLength={12}
             autoCapitalize="characters" autoComplete="off" onChange={e=>setCode(e.target.value.toUpperCase())}/>
@@ -342,14 +371,14 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           <button type="button" className={skin.gold+' mt-3 w-full'}
             disabled={!userId||busy||code.length<8||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
         </section>
-        <p className="text-center text-xs text-[#a9b6a2] sm:col-span-2">A partida é compartilhada em tempo real. O mestre apresenta os desafios em Libras; seus resultados ficam registrados no Supabase.</p>
+        <p className="text-center text-xs text-[#a9b6a2] sm:col-span-2">A partida é compartilhada em tempo real. O mestre conduz os encontros, confere as respostas e registra os domínios conquistados no Atlas.</p>
       </div>}</section>}
       {configured&&room&&room.phase==='lobby'&&<section className="prep-waiting" aria-label="Sala de espera">
         <span className="prep-kicker">Preparação · Multiplayer</span><h2>Sala de espera</h2><p>{host?'Compartilhe o convite e inicie quando todos estiverem prontos.':'Você está conectado. Aguarde o mestre iniciar a expedição.'}</p>
         <ol className="prep-steps"><li>1. Criar ou entrar</li><li aria-current="step">2. Sala de espera</li><li>3. Exploração</li></ol>
         <div className="prep-wait-grid"><section className="prep-room-info"><span className="prep-kicker">Expedição</span><h3>{room.name}</h3><span className="prep-kicker">Código de convite</span><strong className="prep-room-code">{room.code}</strong><button className={skin.secondary} onClick={copyInvite}>Copiar convite</button><p>{activePlayers.length}/4 jogadores · Mestre {host?'(você)':'conectado'}</p>{host?<button className={skin.gold} disabled={busy||activePlayers.length===0} onClick={()=>act('game_start_room')}>Iniciar partida</button>:<p role="status">Aguardando o mestre iniciar a partida.</p>}</section>
         <div className="prep-slots" aria-label="Vagas dos guardiões">{[1,2,3,4].map(seat=>{const p=activePlayers.find(x=>x.seat===seat);return <div key={seat} className={'prep-slot'+(p?'':' prep-slot-empty')}>{p?<><Guardian seat={p.guardian??p.seat} size={68}/><strong>{p.nickname}</strong><small>{p.user_id===userId?'Você · ':''}Guardião {seat}</small></>:<><span className="prep-slot-placeholder" aria-hidden="true">+</span><strong>Vaga {seat}</strong><small>Aguardando jogador</small></>}</div>})}</div></div>
-        <div className="prep-wait-note">Objetivo: identificar elementos livres e conquistar uma família completa. O mestre valida os encontros e as respostas em Libras.</div>
+        <div className="prep-wait-note">Objetivo da expedição: identificar elementos disponíveis e completar uma família química. O mestre conduz os encontros e valida as respostas.</div>
       </section>}
 
       {configured&&room&&room.phase!=='lobby'&&<div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
@@ -376,7 +405,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         </div>
         {room.phase==='moving'&&room.travel_dir!=null&&<p role="status" className="mb-2">Dado: {room.die_roll} · {room.travel_dir===1?'Avanço':room.travel_dir===-1?'Retorno':'Escolha o sentido no primeiro passo'} · {room.remaining_steps} passo(s) restante(s)</p>}
         {room.shrine_choosing&&<section className={skin.card}><h2>Santuário · {room.sanctuary===13?'Conhecimento':room.sanctuary===22?'Origem':'Transformação'}</h2>
-        <p>{myTurn?'Escolha para iniciar a identificação.':'Aguardando a escolha de '+current?.nickname+'.'}</p>
+        <p>{myTurn?'Escolha para iniciar a identificação.':'Aguarde '+current?.nickname+' escolher uma opção do santuário.'}</p>
         {room.shrine_options?.map(value=><button key={value} className={skin.secondary} disabled={!myTurn||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Identificação aberta.')}>
         {room.sanctuary===13||room.shrine_attempts?'Carta Z':room.sanctuary===22?'Família':'Período'} {value}</button>)}</section>}
         </aside><div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
@@ -392,7 +421,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </div>}
     </div>
 
-    {room&&room.phase!=='lobby'&&<nav aria-label="Doca de navegação" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009] backdrop-blur-xl">
+    {room&&room.phase!=='lobby'&&<nav aria-label="Doca de navegação" className="online-dock fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009]">
       <div className="mx-auto grid max-w-[720px] grid-cols-4 gap-1 sm:gap-3">
         {([
           {key:'arvore',name:'Árvore',symbol:'♣'},
@@ -403,6 +432,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           const selected=tab.key==='arvore'||tab.key==='tabela'?board===tab.key&&panel===null:panel===tab.key
           return <button key={tab.key} type="button" onClick={()=>clickDock(tab.key)}
             aria-current={selected?'page':undefined}
+            data-dock-active={selected?'true':'false'}
             className={'flex min-h-[62px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold sm:text-sm '+
               (selected?'bg-[#a8844b] text-[#14170f]':'border border-[#7b6440]/25 bg-[#1e2a20] text-[#e5d8b6]')}>
             <span aria-hidden="true" className="text-xl leading-5">{tab.symbol}</span><span>{tab.name}</span>
@@ -411,7 +441,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </div>
     </nav>}
 
-    {room&&room.phase!=='lobby'&&panel&&<div className="fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 overflow-y-auto overscroll-contain rounded-2xl border border-[#c19a61]/65 bg-[#17241c]/98 p-3 shadow-[0_15px_75px_#000b] backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:w-[min(420px,calc(100vw-32px))] sm:p-4"
+    {room&&room.phase!=='lobby'&&panel&&<div data-online-panel={panel} className="online-turn-panel fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 overflow-y-auto overscroll-contain rounded-2xl border border-[#c19a61]/65 bg-[#17241c] text-[#f5e8cd] p-3 shadow-[0_15px_75px_#000b] sm:inset-x-auto sm:right-5 sm:w-[min(420px,calc(100vw-32px))] sm:p-4"
       style={{top:headerHeight+8}}
       role="region" aria-label={'Painel flutuante: '+panelTitle}>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -421,14 +451,14 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       {panel==='pessoas'&&<>
         <p className="mb-3 text-sm text-[#bcc9b8]">Mestre: {host?'você':'conectado'} · {activePlayers.length}/4 participantes ativos</p>
         {activePlayers.length===0?<p className="text-sm">Aguardando jogadores.</p>:
-          activePlayers.map(p=><div key={p.user_id} className="mb-2 flex items-center gap-2 rounded-xl border border-[#826f47]/35 bg-[#263227] px-3 py-3">
+          activePlayers.map(p=><div key={p.user_id} className="online-player-card mb-2 flex items-center gap-2 rounded-xl border border-[#ad9870] bg-[#263227] px-3 py-3">
             <span className="text-2xl" style={{color:playerColors[p.seat-1]}}>{<Guardian seat={p.guardian??p.seat}/>}</span>
-            <div className="min-w-0 flex-1"><span className="text-sm">{p.nickname}{p.user_id===userId?' (você)':''}</span>
+            <div className="min-w-0 flex-1"><span className="online-player-name text-sm font-semibold text-[#fff0d0]">{p.nickname}{p.user_id===userId?' (você)':''}</span>
               <div className="flex flex-wrap gap-1">{claims.filter(c=>c.owner_id===p.user_id).map(c=><span key={c.symbol}
-                className="mt-1 grid h-9 w-7 place-items-center rounded border border-[#b99c60] bg-[#172019] font-serif text-xs"
+                className="mt-1 grid h-9 w-7 place-items-center rounded border border-[#b99c60] bg-[#172019] font-serif text-xs text-[#fff0d0]"
                 title={'Elemento conquistado: '+c.symbol}>{c.symbol}</span>)}</div></div>
             {room.reserve_owner===p.user_id&&<img src={cardArt('A04')} className="w-9 rounded" alt="Carta de Acontecimento em reserva" title="Reserva de sementes"/>}
-            <span className="text-xs text-[#cbb895]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
+            <span className="online-player-position text-xs text-[#f6e2b7]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
           </div>)}
         <FamilyProgress players={activePlayers.map(p=>({seat:p.guardian??p.seat,name:p.nickname,symbols:claims.filter(c=>c.owner_id===p.user_id).map(c=>c.symbol)}))} activeSeat={self?(self.guardian??self.seat):current?(current.guardian??current.seat):null}/><div className="mt-4 rounded-xl bg-[#0e1913] p-3">
           <h3 className="font-semibold text-[#f0d6a8]">Domínios ({new Set(claims.map(c=>c.symbol)).size}/50)</h3>
@@ -436,15 +466,15 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             {claims.map(c=>{
               const seat=players.find(p=>p.user_id===c.owner_id)?.guardian??players.find(p=>p.user_id===c.owner_id)?.seat??0
               return <span key={c.symbol+c.owner_id} className="rounded-lg border border-white/25 px-2 py-1 text-xs font-bold"
-                style={{backgroundColor:seat?playerColors[seat-1]:'#493f2b',color:'#151a13'}}>{c.symbol}</span>
+                style={{backgroundColor:seat?playerColors[seat-1]:'#493f2b',color:seat?'#10150f':'#fff0d0'}}>{c.symbol}</span>
             })}
-            {!claims.length&&<p className="text-sm text-[#b1bfaa]">Nenhum elemento conquistado.</p>}
+            {!claims.length&&<p className="text-sm text-[#b1bfaa]">Nenhum domínio conquistado nesta partida.</p>}
           </div>
         </div>
       </>}
       {panel==='acoes'&&<>
 
-          <RuneDie value={room.die_roll} pending={pendingRoll} canRoll={myTurn&&room.phase==='ready'}
+          <RuneDie value={room.die_roll} result={lastDice} showDirection={room.board_version===2&&current?.node_id!==0} pending={pendingRoll} canRoll={myTurn&&room.phase==='ready'}
             disabled={busy} onRoll={()=>act('game_roll_die')}/>
           <p className="mt-3 text-sm">Passos restantes: <strong className="text-[#f6d99e]">{room.remaining_steps}</strong></p>
           {room.phase==='moving'&&<p className="mt-2 text-sm text-[#cad5c6]">
