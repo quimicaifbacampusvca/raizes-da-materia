@@ -4,8 +4,8 @@ import {houses,labels} from '../game/yggdrasilV2'
 import {guardians,pigments} from './PhysicalBoards'
 import './arena.css'
 import SharedDecks from './SharedDecks'
+import GuardianModel from './GuardianModel'
 
-const animals=['dainn','vedrfolnir','ratatoskr','nidhoggr']
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 type Camera={yaw:number;pitch:number;zoom:number;x:number;y:number}
 const initial:Camera={yaw:0,pitch:40,zoom:1,x:0,y:0}
@@ -36,7 +36,7 @@ export default function Arena({pawns,targets,onMove,busy,counts}:{pawns:Pawn[];t
  {pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null
  const stack=pawns.filter(q=>q.nodeId===p.nodeId),i=stack.findIndex(q=>q.seat===p.seat)
  const offsetX=stack.length>1?(i%2?3:-3):0,offsetY=stack.length>2?(i<2?-2:2):0
- return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardians[p.seat-1]||'Guardião')} style={{left:(h.x/6+offsetX)+'%',top:(h.y/6.37+offsetY)+'%','--pawn-color':pigments[p.seat-1]||'#b9a16b','--yaw':camera.yaw+'deg','--pitch':camera.pitch+'deg'} as CSSProperties}><span className="arena-pawn-base"/><span className="arena-pawn-stand"><img alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+animals[p.seat-1]+'.webp'}/></span></div>})}</div>
+ return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardians[p.seat-1]||'Guardião')} style={{left:(h.x/6+offsetX)+'%',top:(h.y/6.37+offsetY)+'%','--pawn-color':pigments[p.seat-1]||'#b9a16b','--yaw':camera.yaw+'deg','--pitch':camera.pitch+'deg'} as CSSProperties}><span className="arena-pawn-base"/><span className="arena-pawn-stand"><GuardianModel seat={p.seat} yaw={camera.yaw} pitch={camera.pitch} nodeId={p.nodeId}/></span></div>})}</div>
  <SharedDecks spatial counts={counts}/>
  </div></div></div>
  <div className="arena-tools" aria-label="Câmera da mesa">
