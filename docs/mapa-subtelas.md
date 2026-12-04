@@ -46,3 +46,6 @@ O objetivo normativo é completar uma família de elementos jogáveis durante a 
 - Materiais: tabuleiros e guardiões para consulta. Perfil local e configuração permanecem separados.
 - Regras: condição de vitória, preparação, movimento, identificação, efeitos, santuários e encerramento.
 As telas internas da partida e o backend não foram modificados nesta etapa; os testes de consulta, Atlas, Libras e navegação substituem os testes de criação de baralhos pessoais.
+
+## Preparação e sala de espera — etapa posterior à V4 aprovada
+A mesa local ganhou nomes de participantes, seleção exclusiva dos guardiões, prévia do tabuleiro e opções de teste separadas da configuração normal. A vitória rápida permanece desativada por padrão. O ingresso online mantém as RPCs existentes e distingue mestre e jogador; a sala de espera apresenta as quatro vagas, código de convite e início autorizado pelo mestre. O tabuleiro e sua doca aparecem quando a partida começa. O perfil local sugere o apelido para ingresso online. Não há confirmação individual de prontidão nem nova regra de quantidade mínima: o comportamento do servidor foi preservado. Foram adicionados testes em 320, 390 e 1440 px, com backend mockado no fluxo online. A arena 3D volumétrica continua pendente.
