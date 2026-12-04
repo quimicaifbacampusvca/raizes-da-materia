@@ -1,0 +1,2 @@
+# Tela 01 — proposta implementada
+Nome central Raízes da Matéria; subtítulo proposto Uma jornada pelo universo dos elementos. Baralhos A/B em destaque com três complementares abaixo. Jogar como ação principal e Mesa local/Mesa online em cards táteis, sem botões aninhados. Ícones próprios de tabela, mão, kit de tabuleiro e livro de regras. Mobile prioriza a partida e mantém acessos em duas colunas. Testes em 320, 390, 768 e 1440 px. Nenhuma alteração nas regras ou em outras páginas além da nomenclatura dos baralhos e do botão de menu.

@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test'
+for(const width of [320,390,768,1440]){
+ test('Início remodelado · '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:width<768?844:900})
+  await page.goto('./#In%C3%ADcio')
+  const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
+  await expect(stage.getByRole('heading',{name:'Raízes da Matéria',exact:true})).toBeVisible()
+  await expect(stage.locator('.home-main-covers img')).toHaveCount(2)
+  await expect(stage.locator('.home-effect-covers img')).toHaveCount(3)
+  await expect.poll(async()=>stage.locator('.home-main-covers img,.home-effect-covers img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
+  for(const name of [/Jogar —/,/Mesa local/,/Mesa online/,/Baralhos —/]){
+   const btn=stage.getByRole('button',{name})
+   await expect(btn).toBeVisible()
+   expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  }
+  const quick=page.getByRole('navigation',{name:'Acessos rápidos'})
+  for(const name of ['Atlas','Libras','Materiais','Regras']){
+   const button=quick.getByRole('button',{name:new RegExp(name)})
+   await expect(button).toBeVisible()
+   expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+   await expect(button.locator('.home-quick-icon svg')).toHaveCount(1)
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await page.screenshot({path:info.outputPath('inicio-v3-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await stage.getByRole('button',{name:/Mesa local/}).click()
+  await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
+  await page.goto('./#In%C3%ADcio')
+  await stage.getByRole('button',{name:/Mesa online/}).click()
+  await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
+ })
+}
