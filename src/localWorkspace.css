@@ -42,7 +42,6 @@
  .local-game.prep-theme .lg-atlas-view>p,.local-game.prep-theme .lg-atlas-view>h2{flex:none}
  .local-game.prep-theme .lg-tree-view>.arena-room{display:flex;flex-direction:column}
  .local-game.prep-theme .lg-tree-view .arena-stage{flex:1 1 0;min-height:180px;max-height:none;aspect-ratio:auto}
- .local-game.prep-theme .lg-tree-view .arena-world{width:min(82%,52dvh)}
 }
 @container (min-width:620px) {
  @media(min-width:900px) and (min-height:600px){
