@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
-for(const width of [320,390,768,1440]){
+for(const width of [320,390,442,768,1440]){
  test('Início remodelado · '+width,async({page},info)=>{
-  await page.setViewportSize({width,height:width<768?844:900})
+  await page.setViewportSize({width,height:width===442?916:width<768?844:900})
   await page.goto('./#In%C3%ADcio')
   const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
   await expect(stage.getByRole('heading',{name:'Raízes da Matéria',exact:true})).toBeVisible()
@@ -13,6 +13,13 @@ for(const width of [320,390,768,1440]){
    await expect(btn).toBeVisible()
    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
+  await expect(stage.locator('.home-identity-mark img')).toBeVisible()
+  await expect(stage.locator('.home-identity-copy h2')).toBeVisible()
+  if(width===1440){
+   const identity=(await stage.locator('.home-identity-v4').boundingBox())!,decks=(await stage.locator('.home-decks-v4').boundingBox())!,play=(await stage.locator('.home-play-v4').boundingBox())!,shortcuts=(await stage.locator('.home-shortcuts-v4').boundingBox())!
+   expect(identity.x).toBeLessThan(play.x);expect(decks.y).toBeGreaterThan(identity.y);expect(shortcuts.y).toBeGreaterThan(play.y)
+  }
+  if(width<800){const play=(await stage.locator('.home-play-v4').boundingBox())!,decks=(await stage.locator('.home-decks-v4').boundingBox())!;expect(play.y).toBeLessThan(decks.y)}
   const quick=page.getByRole('navigation',{name:'Acessos rápidos'})
   for(const name of ['Atlas','Libras','Materiais','Regras']){
    const button=quick.getByRole('button',{name:new RegExp(name)})
@@ -20,15 +27,50 @@ for(const width of [320,390,768,1440]){
    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
    await expect(button.locator('.home-quick-icon svg')).toHaveCount(1)
   }
+  await expect(quick.locator('.home-shortcut-art')).toHaveCount(4)
+  if(width<=800){
+   const rows=await quick.getByRole('button').all()
+   let previousBottom=0
+   for(const row of rows){
+    const r=(await row.boundingBox())!,art=(await row.locator('.home-shortcut-art').boundingBox())!,copy=(await row.locator('.home-quick-copy').boundingBox())!
+    expect(r.y).toBeGreaterThanOrEqual(previousBottom-1);previousBottom=r.y+r.height
+    expect(r.height).toBeGreaterThanOrEqual(48);expect(r.height).toBeLessThanOrEqual(94)
+    expect(art.x).toBeLessThan(copy.x)
+   }
+   const deck=(await stage.getByRole('button',{name:/Baralhos —/}).boundingBox())!
+   expect(deck.height).toBeLessThanOrEqual(115)
+   if(width===390||width===442)expect(previousBottom).toBeLessThanOrEqual(page.viewportSize()!.height+8)
+  }
+  await expect.poll(async()=>stage.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  await page.screenshot({path:info.outputPath('inicio-v3-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await page.screenshot({path:info.outputPath('inicio-v5-'+width+'.png'),fullPage:true,animations:'disabled'})
   await expect(page.getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
   await page.getByRole('button',{name:'Menu',exact:true}).click()
   await expect(page.getByRole('navigation',{name:'Navegação principal'}).getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
   await page.getByRole('button',{name:'Fechar menu',exact:true}).click()
   await stage.getByRole('button',{name:/Jogar —/}).click()
   await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
+  const modes=page.getByRole('region',{name:'Escolher modalidade'})
+  await expect(modes.locator('.journey-mode-card')).toHaveCount(4)
+  for(const card of await modes.locator('.journey-mode-card').all()){
+   await expect(card).toBeVisible()
+   expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(48)
+   await expect(card.locator('.journey-art')).toBeVisible()
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await expect.poll(async()=>modes.locator('img').evaluateAll(images=>images.every(img=>(img as HTMLImageElement).complete&&(img as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   await page.screenshot({path:info.outputPath('jogar-'+width+'.png'),fullPage:true,animations:'disabled'})
+  if(width===1440){
+   const first=modes.locator('.journey-mode-card').first(),r=(await first.boundingBox())!
+   await page.mouse.move(r.x+r.width*.8,r.y+r.height*.25)
+   await expect.poll(()=>first.evaluate(el=>el.style.getPropertyValue('--card-ry'))).not.toBe('0deg')
+   await page.screenshot({path:info.outputPath('jogar-hover-'+width+'.png'),fullPage:true,animations:'disabled'})
+   await page.mouse.move(1,1)
+   await expect.poll(()=>first.evaluate(el=>el.style.getPropertyValue('--card-ry'))).toBe('0deg')
+   await page.emulateMedia({reducedMotion:'reduce'})
+   await first.hover()
+   await expect(first).toHaveCSS('transform','none')
+  }
   await page.getByRole('button',{name:/Mesa local/}).click()
   await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
   await page.goto('./#In%C3%ADcio')
