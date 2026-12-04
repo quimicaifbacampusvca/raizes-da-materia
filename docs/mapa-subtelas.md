@@ -68,3 +68,6 @@ Duas geometrias CSS 3D com seis faces, pips numéricos e setas de avanço (3), r
 
 ## Encaixe da área útil do tabuleiro
 O workspace local passa a preencher a altura disponível após o cabeçalho; o mapa inteiro usa a área efetivamente livre, preservando proporções. Em mesas largas, a doca dos cinco baralhos ocupa uma coluna lateral interna, em vez de consumir altura abaixo da árvore. A ampliação continua acessível. Telas estreitas/baixas usam fluxo vertical, sem cortar casas. Contraste do tema escuro e texto dos jogadores reforçado. A auditoria visual automatizada separada gera capturas e resultados de contraste por navegador e resolução; imagens das cartas e mapas exigem revisão visual adicional.
+
+## Revisão editorial e capas oficiais
+Versos de A (Conquista) e B (Investigação) extraídos da segunda página dos PDFs oficiais Baralho_A_A4_frente_e_verso.pdf e Baralho_B_A4_frente_e_verso.pdf, na pasta 01 - Baralhos A e B do Drive. Miniaturas WebP de 128 × 219 px para a bancada e catálogo; a arte permanece a mesma, inclusive a identidade impressa. Substituem as capas provisórias em ambas as visualizações da mesa. Textos de abertura, consulta, perfil, tutorial, instruções dos dados, encontros, identificação, santuários e ingresso online foram revisados para distinguir a ação do guardião da validação pelo mestre. Não foram modificadas regras ou cartas oficiais.

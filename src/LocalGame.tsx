@@ -37,7 +37,7 @@ function createGame(count:number,fast:boolean,notify:()=>void,names:string[]){
  function consume(pid:number,id:string){const h=players[pid].hand;const i=h.indexOf(id);if(i>=0){h.splice(i,1);discard[id[0]].push(id)}}
  function startTurn():void{used=0;voluntary=false;dir=1;rolls=[0,0];lastRoll=null;p().protect=false;blocks=blocks.filter(b=>b.owner!==current);log('Rodada '+round+' · '+p().name);if(p().flags.persist){delete p().flags.persist;many(current,2,{},false,end)}else ready()}
  function ready():void {
-  show('Turno de '+p().name,'Lance os dados para percorrer a árvore.',[
+  show('Turno de '+p().name,p().pos===start?'Você está na raiz. Lance o dado numérico para descobrir quantas casas avançar.':!adjacent(p().pos,1).length?'Você chegou ao fim do caminho. Lance o dado numérico para determinar a distância do retorno.':'Lance os dados para descobrir a distância e o sentido do percurso.',[
    opt(p().pos===start?'Lançar dado numérico':'Lançar os dois dados',()=>roll(false,end))
   ])
  }
@@ -50,7 +50,7 @@ function createGame(count:number,fast:boolean,notify:()=>void,names:string[]){
   const result:DiceResult={value:raw,direction:dd,distance,showDirection:!atRoot&&!atEnd,forced,rolledDirection:atRoot||atEnd?null:rolled,directionFace:atRoot||atEnd?undefined:face}
   lastRoll=result;rolls=[raw,dd];log('Dados: '+raw+' · '+(dd===1?'avanço':dd===-1?'retorno':'escolha')+' · '+distance+' passos')
   const finish=()=>{if(dd===0)show('Escolha o sentido',distance+' casas',[opt('↑ Avançar',()=>move(current,distance,1,true,done)),opt('↓ Retroceder',()=>move(current,distance,-1,true,done))]);else move(current,distance,dd,true,done)}
-  show('Lançamento dos dados','Aguarde a animação.',[],{roll:{result,finish}})
+  show('Lançamento dos dados','Os dados estão em movimento. O caminho será liberado após o resultado.',[],{roll:{result,finish}})
  }
  function move(pid:number,left:number,d:Dir,activate:boolean,done:()=>void,visited:number[]=[]):void{const pl=players[pid],n=houses[pl.pos];if(pid===current)dir=d;const targets=adjacent(n.id,d).filter(id=>!visited.includes(id));if(left<=0||n.kind==='T'&&d===1||n.kind==='S'&&d===-1||!targets.length){return activate?arrive(pid,done):done()}show('Movimentação · '+pl.name,(d===1?'↑ Avançar':'↓ Retroceder')+' · '+left+' movimento(s) restante(s)',targets.map(id=>opt(format(id),()=>{const old=pl.pos;pl.pos=id;log(pl.name+' → '+format(id));move(pid,left-1,d,activate,done,[...visited,old])},id)))}
  function encounter(kind:string,done:()=>void):void {
@@ -65,7 +65,7 @@ function createGame(count:number,fast:boolean,notify:()=>void,names:string[]){
    const choices=['I','C','D'].filter(k=>k!==node.kind).map(k=>opt('Usar reserva: '+labels[k as Kind],()=>{
     consume(current,'A04');log('Reserva de sementes utilizada.');encounter(k,done)
    }))
-   return show('Reserva de sementes','Escolha antes de revelar o encontro.',[
+   return show('Reserva de sementes','Você pode manter o encontro desta casa ou usar sua Reserva de sementes para substituí-lo.',[
     opt('Manter '+labels[node.kind],()=>encounter(node.kind,done)),...choices])
   }
   encounter(node.kind,done)
@@ -85,15 +85,15 @@ function createGame(count:number,fast:boolean,notify:()=>void,names:string[]){
    ]
    show(card.name,card.description,choices,{card})
   }
-  show('Carta de '+labels[kind],'Vire a carta para ler o encontro.',[opt('Virar carta',open)],{back:kind})
+  show('Carta de '+labels[kind],'Revele a carta compartilhada e siga a instrução do encontro.',[opt('Virar carta',open)],{back:kind})
  }
  function eligible(_pid:number,f:Filter={},except:number[]=[]){return atoms.filter(a=>a.group!==null && (a.group<=2 || a.group>=13) && !players.some(p=>p.owned.has(a.z))&&!except.includes(a.z)&&(f.group===undefined||a.group===f.group)&&(f.period===undefined||a.period===f.period))}
- function filterChoice(pid:number,k:'group'|'period',f:Filter,cb:(f:Filter)=>void):void{const values=Array.from({length:k==='group'?18:7},(_,i)=>i+1).filter(v=>eligible(pid,{...f,[k]:v}).length);if(!values.length)return cb(f);show('Escolher '+(k==='group'?'família':'período'),'O mestre sorteia dentro da seleção.',values.map(v=>opt((k==='group'?'Grupo ':'Período ')+v,()=>cb({...f,[k]:v}))))}
+ function filterChoice(pid:number,k:'group'|'period',f:Filter,cb:(f:Filter)=>void):void{const values=Array.from({length:k==='group'?18:7},(_,i)=>i+1).filter(v=>eligible(pid,{...f,[k]:v}).length);if(!values.length)return cb(f);show('Escolher '+(k==='group'?'família':'período'),'Selecione uma opção. O mestre conduzirá a identificação entre os elementos ainda disponíveis.',values.map(v=>opt((k==='group'?'Grupo ':'Período ')+v,()=>cb({...f,[k]:v}))))}
  function identify(pid:number,f:Filter,except:number[],silent:boolean,retry:boolean,cb:(a:Atom|null,ok:boolean)=>void):void{const pl=players[pid];if(pl.flags.family&&f.group===undefined){delete pl.flags.family;return filterChoice(pid,'group',f,ff=>identify(pid,ff,except,silent,retry,cb))}const pool=shuffle(eligible(pid,f,except));if(!pool.length)return cb(null,false);const amount=pl.flags.pick||1;delete pl.flags.pick;const choices=pool.slice(0,amount);if(choices.length>1)return show('Oportunidade','O mestre apresenta duas cartas B. Escolha uma.',choices.map(a=>opt('Carta de número atômico '+a.z,()=>ask(pid,a,f,except,silent,retry,cb))));ask(pid,choices[0],f,except,silent,retry,cb)}
- function ask(pid:number,a:Atom,f:Filter,except:number[],silent:boolean,retry:boolean,cb:(a:Atom|null,ok:boolean)=>void):void{const pl=players[pid];function finish(ok:boolean){log(pl.name+(ok?' acertou ':' errou ')+a.symbol);cb(a,ok)}function display(revealed:boolean){show('Identificação · '+pl.name,silent?'O mestre apresenta somente a datilologia da carta física B.':'O mestre utiliza a carta física B e suas pistas. Valide a resposta sem expor o símbolo.',[...(revealed?[]:[opt('Mestre: revelar resposta',()=>display(true))]),opt('Acertou',()=>finish(true)),opt('Errou',()=>finish(false))],{atom:a,revealed})}display(false)}
+ function ask(pid:number,a:Atom,f:Filter,except:number[],silent:boolean,retry:boolean,cb:(a:Atom|null,ok:boolean)=>void):void{const pl=players[pid];function finish(ok:boolean){log(pl.name+(ok?' acertou ':' errou ')+a.symbol);cb(a,ok)}function display(revealed:boolean){show('Identificação · '+pl.name,silent?'Mestre: apresente somente a datilologia da carta B, sem revelar o elemento.':'Mestre: apresente a carta B e suas pistas. Confira a resposta na carta A sem revelar o elemento antes da tentativa.',[...(revealed?[]:[opt('Mestre: revelar resposta',()=>display(true))]),opt('Acertou',()=>finish(true)),opt('Errou',()=>finish(false))],{atom:a,revealed})}display(false)}
  function grant(pid:number,a:Atom):void{if(players.some(p=>p.owned.has(a.z)))return;players[pid].owned.add(a.z);log(players[pid].name+' conquistou '+a.symbol)}
  function many(pid:number,n:number,f:Filter,all:boolean,done:()=>void,silent=false):void{const won:Atom[]=[],except:number[]=[];function step(i:number){if(i>=n){if(all&&won.length===n)won.forEach(a=>grant(pid,a));if(all&&won.length!==n)log('Tudo ou nada: sem conquistas.');return done()}identify(pid,f,except,silent,false,(a,ok)=>{if(a){except.push(a.z);if(ok){won.push(a);if(!all)grant(pid,a)}}step(i+1)})}step(0)}
- function sanctuary(name:string,done:()=>void):void{const pl=p(),bonus=pl.flags.sanct||0;delete pl.flags.sanct;const back=()=>{pl.pos=start;log('Retorno às raízes.');done()};const knowledge=()=>{const pool=shuffle(eligible(current)).slice(0,3);function choose(left:number,remaining:Atom[]){if(!left||!remaining.length)return bonus?many(current,bonus,{},false,back):back();show('Santuário do Conhecimento','Escolha '+left+' carta(s) dentre as disponíveis.',remaining.map(a=>opt('Carta Z '+a.z,()=>ask(current,a,{},[],false,false,(v,ok)=>{if(v&&ok)grant(current,v);choose(left-1,remaining.filter(x=>x.z!==a.z))}))))}choose(2,pool)};show('Santuário · '+name,'Duas tentativas de identificação; retorno obrigatório ao início.',[opt('Receber benefício',()=>{if(name==='Origem')filterChoice(current,'group',{},f=>many(current,2+bonus,f,false,back));else if(name==='Transformação')filterChoice(current,'period',{},f=>many(current,2+bonus,f,false,back));else knowledge()})])}
+ function sanctuary(name:string,done:()=>void):void{const pl=p(),bonus=pl.flags.sanct||0;delete pl.flags.sanct;const back=()=>{pl.pos=start;log('Retorno às raízes.');done()};const knowledge=()=>{const pool=shuffle(eligible(current)).slice(0,3);function choose(left:number,remaining:Atom[]){if(!left||!remaining.length)return bonus?many(current,bonus,{},false,back):back();show('Santuário do Conhecimento','Escolha '+left+' carta(s) dentre as disponíveis.',remaining.map(a=>opt('Carta Z '+a.z,()=>ask(current,a,{},[],false,false,(v,ok)=>{if(v&&ok)grant(current,v);choose(left-1,remaining.filter(x=>x.z!==a.z))}))))}choose(2,pool)};show('Santuário · '+name,'Realize as tentativas de identificação previstas para este santuário e retorne à raiz ao concluir.',[opt('Receber benefício',()=>{if(name==='Origem')filterChoice(current,'group',{},f=>many(current,2+bonus,f,false,back));else if(name==='Transformação')filterChoice(current,'period',{},f=>many(current,2+bonus,f,false,back));else knowledge()})])}
  function nearestEncounter(kind:Kind,done:()=>void):void {
   let frontier=[p().pos]
   const seen=new Set(frontier)
@@ -126,7 +126,7 @@ function createGame(count:number,fast:boolean,notify:()=>void,names:string[]){
    default:throw new Error('Acontecimento desconhecido: '+id)
   }
  }
- function end():void{for(const pl of players)for(const v of [1,2,13,14,15,16,17,18]){const set=atoms.filter(a=>a.group!==null && (a.group<=2 || a.group>=13) && a.group===v);if(set.length&&set.filter(a=>pl.owned.has(a.z)).length>=(fast?Math.min(3,set.length):set.length)){ended=true;return show('Vitória · '+pl.name,'Domínio da família '+v+(fast?' · teste rápido':''),[])}}show('Fim do turno · '+p().name,'Passe a vez.',[opt('Próximo jogador',()=>{current=(current+1)%count;if(current===0)round++;startTurn()})])}
+ function end():void{for(const pl of players)for(const v of [1,2,13,14,15,16,17,18]){const set=atoms.filter(a=>a.group!==null && (a.group<=2 || a.group>=13) && a.group===v);if(set.length&&set.filter(a=>pl.owned.has(a.z)).length>=(fast?Math.min(3,set.length):set.length)){ended=true;return show('Vitória · '+pl.name,'Família '+v+' completa no Atlas.'+(fast?' · teste rápido':''),[])}}show('Fim do turno · '+p().name,'Confira os domínios no Atlas. Se nenhuma família estiver completa, passe a vez ao próximo guardião.',[opt('Próximo jogador',()=>{current=(current+1)%count;if(current===0)round++;startTurn()})])}
  return {start:startTurn,get players(){return players},get screen(){return screen},get current(){return current},get round(){return round},get rolls(){return rolls},get lastRoll(){return lastRoll},get blocks(){return blocks},get history(){return history},get decks(){return decks},get used(){return used},get ended(){return ended}}
 }
 export default function LocalGame({onExit}:{onExit:()=>void}){

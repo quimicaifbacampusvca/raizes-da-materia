@@ -253,7 +253,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       if(!updated||updated.die_roll==null)throw new Error('Resultado não confirmado pelo servidor.')
       const result=diceFromRoom(updated,origin)
       setLastDice(result);setDiceEvent({result,player,showDirection:result.showDirection})
-      setNotice('Dado: '+data+'. Seu caminho está iluminado na árvore.')
+      setNotice('Resultado: '+data+'. Confira o sentido e selecione uma casa iluminada em Yggdrasil.')
       await new Promise<void>(resolve=>window.setTimeout(resolve,diceDuration()))
       setBoard('arvore');setPanel(null)
     }catch(e){setNotice('Não foi possível lançar o dado: '+errorText(e))}
@@ -349,7 +349,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <section className="prep-entry-card">
           <span className="prep-kicker">Mestre · Criar sala</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Criar uma expedição</h2>
-          <p className="mb-4 text-sm text-[#c1cbbd]">Crie uma sala e compartilhe o código com até quatro jogadores.</p>
+          <p className="mb-4 text-sm text-[#c1cbbd]">Organize a expedição como mestre. Compartilhe o código de convite com até quatro participantes.</p>
           <label htmlFor="room-name" className="mb-1 block text-sm">Nome da sala</label>
           <input id="room-name" className={skin.field} value={title} maxLength={72}
             onChange={e=>setTitle(e.target.value)}/>
@@ -360,7 +360,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <section className="prep-entry-card">
           <span className="prep-kicker">Guardião · Entrar por convite</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Entrar na árvore</h2>
-          <p className="mb-4 text-sm text-[#c1cbbd]">Entre com um convite do mestre. Um celular corresponde a um participante.</p>
+          <p className="mb-4 text-sm text-[#c1cbbd]">Informe o código recebido do mestre e escolha seu guardião. Cada participante joga no próprio dispositivo.</p>
           <label htmlFor="invite-code" className="mb-1 block text-sm">Código da sala</label>
           <input id="invite-code" className={skin.field} value={code} maxLength={12}
             autoCapitalize="characters" autoComplete="off" onChange={e=>setCode(e.target.value.toUpperCase())}/>
@@ -371,14 +371,14 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           <button type="button" className={skin.gold+' mt-3 w-full'}
             disabled={!userId||busy||code.length<8||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
         </section>
-        <p className="text-center text-xs text-[#a9b6a2] sm:col-span-2">A partida é compartilhada em tempo real. O mestre apresenta os desafios em Libras; seus resultados ficam registrados no Supabase.</p>
+        <p className="text-center text-xs text-[#a9b6a2] sm:col-span-2">A partida é compartilhada em tempo real. O mestre conduz os encontros, confere as respostas e registra os domínios conquistados no Atlas.</p>
       </div>}</section>}
       {configured&&room&&room.phase==='lobby'&&<section className="prep-waiting" aria-label="Sala de espera">
         <span className="prep-kicker">Preparação · Multiplayer</span><h2>Sala de espera</h2><p>{host?'Compartilhe o convite e inicie quando todos estiverem prontos.':'Você está conectado. Aguarde o mestre iniciar a expedição.'}</p>
         <ol className="prep-steps"><li>1. Criar ou entrar</li><li aria-current="step">2. Sala de espera</li><li>3. Exploração</li></ol>
         <div className="prep-wait-grid"><section className="prep-room-info"><span className="prep-kicker">Expedição</span><h3>{room.name}</h3><span className="prep-kicker">Código de convite</span><strong className="prep-room-code">{room.code}</strong><button className={skin.secondary} onClick={copyInvite}>Copiar convite</button><p>{activePlayers.length}/4 jogadores · Mestre {host?'(você)':'conectado'}</p>{host?<button className={skin.gold} disabled={busy||activePlayers.length===0} onClick={()=>act('game_start_room')}>Iniciar partida</button>:<p role="status">Aguardando o mestre iniciar a partida.</p>}</section>
         <div className="prep-slots" aria-label="Vagas dos guardiões">{[1,2,3,4].map(seat=>{const p=activePlayers.find(x=>x.seat===seat);return <div key={seat} className={'prep-slot'+(p?'':' prep-slot-empty')}>{p?<><Guardian seat={p.guardian??p.seat} size={68}/><strong>{p.nickname}</strong><small>{p.user_id===userId?'Você · ':''}Guardião {seat}</small></>:<><span className="prep-slot-placeholder" aria-hidden="true">+</span><strong>Vaga {seat}</strong><small>Aguardando jogador</small></>}</div>})}</div></div>
-        <div className="prep-wait-note">Objetivo: identificar elementos livres e conquistar uma família completa. O mestre valida os encontros e as respostas em Libras.</div>
+        <div className="prep-wait-note">Objetivo da expedição: identificar elementos disponíveis e completar uma família química. O mestre conduz os encontros e valida as respostas.</div>
       </section>}
 
       {configured&&room&&room.phase!=='lobby'&&<div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
@@ -405,7 +405,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         </div>
         {room.phase==='moving'&&room.travel_dir!=null&&<p role="status" className="mb-2">Dado: {room.die_roll} · {room.travel_dir===1?'Avanço':room.travel_dir===-1?'Retorno':'Escolha o sentido no primeiro passo'} · {room.remaining_steps} passo(s) restante(s)</p>}
         {room.shrine_choosing&&<section className={skin.card}><h2>Santuário · {room.sanctuary===13?'Conhecimento':room.sanctuary===22?'Origem':'Transformação'}</h2>
-        <p>{myTurn?'Escolha para iniciar a identificação.':'Aguardando a escolha de '+current?.nickname+'.'}</p>
+        <p>{myTurn?'Escolha para iniciar a identificação.':'Aguarde '+current?.nickname+' escolher uma opção do santuário.'}</p>
         {room.shrine_options?.map(value=><button key={value} className={skin.secondary} disabled={!myTurn||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Identificação aberta.')}>
         {room.sanctuary===13||room.shrine_attempts?'Carta Z':room.sanctuary===22?'Família':'Período'} {value}</button>)}</section>}
         </aside><div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
@@ -467,7 +467,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
               return <span key={c.symbol+c.owner_id} className="rounded-lg border border-white/25 px-2 py-1 text-xs font-bold"
                 style={{backgroundColor:seat?playerColors[seat-1]:'#493f2b',color:'#151a13'}}>{c.symbol}</span>
             })}
-            {!claims.length&&<p className="text-sm text-[#b1bfaa]">Nenhum elemento conquistado.</p>}
+            {!claims.length&&<p className="text-sm text-[#b1bfaa]">Nenhum domínio conquistado nesta partida.</p>}
           </div>
         </div>
       </>}
