@@ -1,0 +1,94 @@
+{
+  "schema": "snow.br.li.regression.v1",
+  "source": {
+    "run_id": 47250672439,
+    "artifact_id": 15803528613,
+    "element": "Li",
+    "version": "BR V1.1",
+    "source_video": "https://www.youtube.com/watch?v=5fJk5y7ufbA",
+    "interval_s": [
+      35,
+      37.55
+    ]
+  },
+  "frames": 78,
+  "inter_hand_frames": 17,
+  "intra_hand_frames": 58,
+  "phases": [
+    {
+      "phase": "preparacao",
+      "start": 0,
+      "end": 2,
+      "frames": 3,
+      "inter": 3,
+      "intra": 0
+    },
+    {
+      "phase": "entrada",
+      "start": 3,
+      "end": 10,
+      "frames": 8,
+      "inter": 0,
+      "intra": 8
+    },
+    {
+      "phase": "L",
+      "start": 11,
+      "end": 30,
+      "frames": 20,
+      "inter": 0,
+      "intra": 20
+    },
+    {
+      "phase": "I",
+      "start": 31,
+      "end": 60,
+      "frames": 30,
+      "inter": 0,
+      "intra": 30
+    },
+    {
+      "phase": "retorno",
+      "start": 61,
+      "end": 70,
+      "frames": 10,
+      "inter": 7,
+      "intra": 0
+    },
+    {
+      "phase": "repouso",
+      "start": 71,
+      "end": 77,
+      "frames": 7,
+      "inter": 7,
+      "intra": 0
+    }
+  ],
+  "pairs": {
+    "L-Thumb-Index": 58,
+    "L-Thumb-Middle": 58,
+    "L-Thumb-Ring": 58,
+    "L-Middle-Ring": 58,
+    "L-Ring-Pinky": 54,
+    "R-Middle-Ring": 50,
+    "R-Ring-Pinky": 45,
+    "R-Thumb-Index": 30,
+    "R-Thumb-Middle": 30,
+    "R-Index-Middle": 27,
+    "R-Thumb-Ring": 7
+  },
+  "requested_palm_error_deg_max": 0,
+  "wrist_target_error_SW_max": 0.0000012788379134221988,
+  "endpoint_wrist_delta_world": 0,
+  "approval": false,
+  "limits": {
+    "neutral_elbow_internal_deg": 115,
+    "neutral_elbow_tolerance_deg": 5,
+    "endpoint_wrist_delta_SW_max": 0.02,
+    "endpoint_palm_delta_deg_max": 5,
+    "neutral_inter_hand_frames_max": 0,
+    "inter_hand_frames_max": 0,
+    "intra_hand_frames_max": 0
+  },
+  "note": "Engineering acceptance targets, not universal anatomical limits. Collision counts from partial surface patches; zero is not proof of no penetration. Intentional contacts require visual review. Source correspondence must be independently reviewed."
+}
