@@ -155,7 +155,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
 
 const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História','Treino']
 async function capture(page:Page,info:TestInfo,state:string){
- await page.evaluate(()=>document.fonts.ready)
+ await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
  await page.screenshot({path:info.outputPath(state+'.png'),fullPage:true,animations:'disabled'})
  const report=await new AxeBuilder({page}).withRules(['color-contrast']).analyze()
  const results={browser:info.project.name,state,viewport:page.viewportSize(),violations:report.violations.flatMap(v=>v.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary,details:n.any.map(a=>a.data)}))),incomplete:report.incomplete.flatMap(v=>v.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary})))}
@@ -289,9 +289,11 @@ test('contraste do painel online com domínios conquistados · celular-320',asyn
  await page.route('https://mock.supabase.co/rest/v1/game_claims*',async route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','content-range':'0-3/4'},body:JSON.stringify(['H','Li','Na','K'].map((symbol,i)=>({symbol,owner_id:i===0?playerId:'jogador-'+(i+1)})))}))
  await page.goto('./')
  await page.getByRole('button',{name:'Jogadores',exact:true}).click()
- const panel=page.getByRole('region',{name:'Painel flutuante: Jogadores'})
+ const panel=page.getByRole('region',{name:'Painel flutuante: Participantes e conquistas'})
  await expect(panel.locator('.online-player-card')).toHaveCount(4)
  await expect(panel.getByRole('heading',{name:'Domínios (4/50)'})).toBeVisible()
+ await expect(page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Jogadores',exact:true})).toHaveAttribute('data-dock-active','true')
+ await expect(page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Jogadores',exact:true}).locator('span').last()).toHaveCSS('color','rgb(20, 32, 23)')
  await capture(page,info,'online-jogadores-com-dominios')
  await panel.getByRole('button',{name:/Guardião 2/}).click()
  await capture(page,info,'online-jogadores-selecao-alternada')

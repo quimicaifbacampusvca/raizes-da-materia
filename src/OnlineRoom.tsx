@@ -421,7 +421,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </div>}
     </div>
 
-    {room&&room.phase!=='lobby'&&<nav aria-label="Doca de navegação" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009] backdrop-blur-xl">
+    {room&&room.phase!=='lobby'&&<nav aria-label="Doca de navegação" className="online-dock fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009]">
       <div className="mx-auto grid max-w-[720px] grid-cols-4 gap-1 sm:gap-3">
         {([
           {key:'arvore',name:'Árvore',symbol:'♣'},
@@ -432,6 +432,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           const selected=tab.key==='arvore'||tab.key==='tabela'?board===tab.key&&panel===null:panel===tab.key
           return <button key={tab.key} type="button" onClick={()=>clickDock(tab.key)}
             aria-current={selected?'page':undefined}
+            data-dock-active={selected?'true':'false'}
             className={'flex min-h-[62px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold sm:text-sm '+
               (selected?'bg-[#a8844b] text-[#14170f]':'border border-[#7b6440]/25 bg-[#1e2a20] text-[#e5d8b6]')}>
             <span aria-hidden="true" className="text-xl leading-5">{tab.symbol}</span><span>{tab.name}</span>

@@ -28,3 +28,12 @@
 .online-turn-panel[data-online-panel=pessoas] .family-elements span[data-state=free]{background:#344c37;color:#f4f8ed}
 .online-turn-panel[data-online-panel=pessoas] .family-elements span[data-state=owned]{background:#d8ba7b;color:#17251b}
 .online-turn-panel[data-online-panel=pessoas] .family-elements span[data-state=occupied]{background:#70413b;color:#fff4df}
+
+/* Doca: estados explícitos no botão e seus rótulos para impedir herança
+   de cores incorreta durante a mudança de aba no WebKit. */
+.online-dock{background:#101c15!important}
+.online-dock button[data-dock-active=false]{background:#1e2a20!important;color:#f4e6c7!important}
+.online-dock button[data-dock-active=true]{background:#dfbf80!important;color:#142017!important}
+.online-dock button[data-dock-active=false]>span{color:#f4e6c7!important}
+.online-dock button[data-dock-active=true]>span{color:#142017!important}
+.online-dock button[data-dock-active],.online-dock button[data-dock-active]>span{transition:none!important}
