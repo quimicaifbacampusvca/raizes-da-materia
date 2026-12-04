@@ -7,7 +7,7 @@ import {GuardianPicker} from './components/PhysicalBoards'
 import tree from './assets/yggdrasil-v2.png'
 import './expedition.css'
 
-const pages=['Início','Jogar','Baralhos','Coleção','Inventário','Descobertas','Amigos','Loja','Missões','Configurações','Perfil','Tutorial','História','Treino','Classificação','Online','Local']
+const pages=['Início','Jogar','Casual','Baralhos','Coleção','Inventário','Descobertas','Amigos','Loja','Missões','Configurações','Perfil','Tutorial','História','Treino','Classificação','Online','Local']
 const decks:Record<string,string>={C:'Cotidiano',D:'Desafio',A:'Acontecimento'}
 function route(){
  if(/(?:^#|[&?])sala=/i.test(location.hash))return 'Online'
@@ -25,16 +25,17 @@ export default function App(){
  useEffect(()=>{const change=()=>{setPage(route());inspect('');filter('');setAnswer('');setStep(0)};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[])
  function open(id:string){inspect(id);if(!seen.includes(id)){const next=[...seen,id];setSeen(next);localStorage.setItem('raizes-descobertas',JSON.stringify(next))}}
  function favorite(id:string){const next=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];setFavorites(next);localStorage.setItem('raizes-inventario',JSON.stringify(next))}
- if(page==='Local')return <LocalGame onExit={()=>go('Jogar')}/>
- if(page==='Online')return <OnlineRoom onLocal={()=>go('Local')} onHome={()=>go('Início')}/>
+ if(page==='Local')return <LocalGame onExit={()=>go('Casual')}/>
+ if(page==='Online')return <OnlineRoom onLocal={()=>go('Local')} onHome={()=>go('Casual')}/>
  const links=(items:string[])=><nav className="exp-links">{items.map(n=><button key={n} onClick={()=>go(n)}>{n==='Online'?'Sala online':n==='Local'?'Mesa local':n}</button>)}</nav>
  const card=cards.find(c=>c.id===selected)
  const library=['Baralhos','Coleção','Inventário','Descobertas'].includes(page)
  const element=playableElements[step%playableElements.length]
- return <main className="exp-shell"><header><button onClick={()=>go('Início')}>Raízes da Matéria</button>{links(['Perfil','Missões','Configurações'])}</header>
- <article><h1>{page==='Início'?'Raízes da Matéria':page}</h1>
- {page==='Início'&&<><div className="exp-cover" style={{backgroundImage:'linear-gradient(90deg,#102218ed,transparent),url('+tree+')'}}><button onClick={()=>go('Jogar')}>Jogar</button></div>{links(['Baralhos','Coleção','Inventário','Descobertas','Amigos','Loja'])}</>}
- {page==='Jogar'&&links(['Online','Local','Tutorial','Treino','História','Classificação'])}
+ return <main className="exp-shell"><header><button onClick={()=>go('Início')}>Raízes da Matéria</button>{links(['Perfil','Loja','Missões','Configurações'])}</header>
+ <article>{page!=='Início'&&<button className="exp-back" onClick={()=>go(['Tutorial','Casual','Treino','História','Classificação'].includes(page)?'Jogar':'Início')}>← Voltar</button>}<h1>{page==='Início'?'Raízes da Matéria':page}</h1>
+ {page==='Início'&&<><div className="exp-primary"><button className="exp-deck-entry" onClick={()=>go('Baralhos')}><img src={cardArt('C-back')} alt=""/>Baralhos</button><div className="exp-cover" style={{backgroundImage:'linear-gradient(90deg,#102218ed,transparent),url('+tree+')'}}><button onClick={()=>go('Jogar')}>Jogar</button></div></div>{links(['Coleção','Inventário','Descobertas','Amigos'])}</>}
+ {page==='Jogar'&&links(['Tutorial','Casual','Treino','História','Classificação'])}
+ {page==='Casual'&&links(['Local','Online'])}
  {library&&<>{page==='Baralhos'&&<nav className="exp-links">{Object.entries(decks).map(([id,name])=><button aria-pressed={deck===id} key={id} onClick={()=>setDeck(id)}>{name}</button>)}</nav>}
  <p>{page==='Inventário'?'Suas cartas favoritas neste aparelho.':page==='Descobertas'?seen.length+' de 36 cartas examinadas neste aparelho.':''}</p>
  <label>Buscar carta <input value={search} onChange={e=>filter(e.target.value)}/></label><div className="exp-cards">{cards.filter(c=>(page!=='Baralhos'||c.id.startsWith(deck))&&(page!=='Inventário'||favorites.includes(c.id))&&(page!=='Descobertas'||seen.includes(c.id))&&(c.name+' '+c.id).toLowerCase().includes(search.toLowerCase())).map(c=><button key={c.id} onClick={()=>open(c.id)}><img src={cardArt(c.id)} alt={c.name}/></button>)}</div>{links(['Coleção'])}</>}
