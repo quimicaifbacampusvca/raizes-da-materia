@@ -1,0 +1,62 @@
+/* Raízes da Matéria — portais de Yggdrasil.
+   Original visual language: etched ornaments, restrained motion, official art. */
+.exp-game-menu .living-card{--card-rx:0deg;--card-ry:0deg;--card-x:50%;--card-y:50%;isolation:isolate;position:relative;transform:perspective(1100px) rotateX(var(--card-rx)) rotateY(var(--card-ry));transition:transform .18s ease,border-color .18s,box-shadow .18s,background .18s;touch-action:manipulation;overflow:hidden}
+.exp-game-menu .living-card::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at var(--card-x) var(--card-y),#fff1c517,transparent 55%);opacity:0;z-index:2;transition:opacity .2s}
+@media(hover:hover) and (pointer:fine){.exp-game-menu .living-card:hover{transform:perspective(1100px) rotateX(var(--card-rx)) rotateY(var(--card-ry)) translateY(-3px);border-color:#e9c98a;box-shadow:0 8px 0 #0c1710,0 12px 20px #0005}.exp-game-menu .living-card:hover::after{opacity:1}}
+.exp-game-menu .living-card:active{transform:scale(.985)}
+.exp-game-menu .living-card:focus-visible{outline:3px solid #ffe4a6;outline-offset:3px}
+.living-decks .home-main-covers figure{transition:transform .25s ease;transform-origin:50% 90%}
+.living-decks .home-main-covers figure:first-child img{transform:rotate(-6deg);transition:transform .25s ease}
+.living-decks .home-main-covers figure:last-child img{transform:rotate(6deg);transition:transform .25s ease}
+.living-decks .home-effect-covers figure img{transition:transform .22s ease}
+.living-decks:hover .home-main-covers figure:first-child img,.living-decks:focus-visible .home-main-covers figure:first-child img{transform:rotate(-10deg) translate(-3px,-5px)}
+.living-decks:hover .home-main-covers figure:last-child img,.living-decks:focus-visible .home-main-covers figure:last-child img{transform:rotate(10deg) translate(3px,-5px)}
+.living-decks:hover .home-effect-covers figure img,.living-decks:focus-visible .home-effect-covers figure img{transform:translateY(-3px)}
+.living-play .home-play-illustration>img{transition:transform .5s ease;object-position:center 53%}
+.living-play:hover .home-play-illustration>img,.living-play:focus-visible .home-play-illustration>img{transform:scale(1.055)}
+.living-play .home-play-emblem{transition:transform .25s ease,box-shadow .25s}
+.living-play:hover .home-play-emblem,.living-play:focus-visible .home-play-emblem{transform:scale(1.08);box-shadow:0 0 0 6px #f3cd8a26,0 0 24px #cfa96a55}
+.living-quick .home-quick-icon{transition:transform .23s ease,background .2s}
+.living-quick:hover .home-quick-icon,.living-quick:focus-visible .home-quick-icon{transform:translateY(-2px) rotate(-5deg);background:#38533a}
+.journey-mode-section{max-width:1300px;margin:20px auto 0}
+.journey-section-heading{margin:0 0 20px}
+.journey-section-heading>span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#dfc58c}
+.journey-section-heading h2{font:clamp(25px,3vw,38px)/1.2 Georgia,serif;color:#ffe3ac;margin:6px 0}
+.exp-game-menu .journey-section-heading p{font-size:14px;line-height:1.45;color:#d8e4d3;margin:6px 0}
+.journey-mode-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.exp-game-menu .journey-mode-card{--card-tone:#47654a;--art-ink:#59482d;display:flex;flex-direction:column;gap:14px;padding:10px;background:#20362a;border:1px solid #9a926b;border-radius:14px;min-width:0;text-align:left;box-shadow:0 5px 0 #0c1710}
+.exp-game-menu .journey-water{--card-tone:#547f89;--art-ink:#344e58;background:#243941;border-color:#91a8aa}
+.exp-game-menu .journey-amber{--card-tone:#92713e;--art-ink:#67451f;background:#403626;border-color:#b79c66}
+.exp-game-menu .journey-plum{--card-tone:#826a9a;--art-ink:#61456d;background:#343041;border-color:#a99aba}
+.journey-art{position:relative;isolation:isolate;min-width:0;overflow:hidden;border:1px solid #ceb688;border-radius:9px;background:radial-gradient(ellipse at 50% 40%,#fff2d3,#d5bb83);aspect-ratio:4/5;color:var(--art-ink)}
+.journey-art::before{content:"";position:absolute;inset:7px;z-index:2;border:1px solid currentColor;border-radius:6px;opacity:.45;pointer-events:none}
+.journey-art::after{content:"";position:absolute;inset:12px;z-index:2;border:1px solid currentColor;border-radius:4px;opacity:.20;pointer-events:none}
+.journey-art-inner{position:absolute;inset:0;overflow:hidden;transition:transform .3s ease}
+.journey-mode-card:hover .journey-art-inner,.journey-mode-card:focus-visible .journey-art-inner{transform:scale(1.035)}
+.journey-art-seal{display:grid;place-items:center;position:absolute;top:14px;left:14px;width:35px;height:35px;border-radius:50%;border:1px solid currentColor;background:#f4e4be;color:var(--art-ink);z-index:4}
+.journey-map-art{position:absolute;inset:11% 13% 14%;width:74%;height:75%;object-fit:contain;filter:drop-shadow(0 6px 5px #513b3055);transform:rotate(-7deg)}
+.journey-guardians{position:absolute;left:8%;right:8%;bottom:8%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:center}
+.journey-guardians svg{width:100%;height:auto;filter:drop-shadow(0 3px 3px #4d37277a)}
+.journey-network-lines{position:absolute;width:100%;height:75%;top:16%;left:0}
+.journey-network-guardians{position:absolute;inset:22% 13% 16%;display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-content:space-between;gap:12px}
+.journey-network-guardians>svg{width:min(95%,66px);height:auto;filter:drop-shadow(0 3px 3px #4d37275a)}
+.journey-network-center,.journey-guide-book{display:grid;place-items:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;width:52px;height:52px;border:2px solid #d8bc83;background:var(--card-tone);color:#fff1cf;box-shadow:0 4px 9px #38271a55}
+.journey-network-center svg,.journey-guide-book svg{width:28px;height:28px}
+.journey-sample-cards{position:absolute;inset:16% 12% 9%;display:grid;place-items:center}
+.journey-sample-cards img{position:absolute;width:56%;height:83%;object-fit:contain;filter:drop-shadow(0 5px 4px #4d372777);transition:transform .3s ease}
+.journey-sample-cards img:first-child{transform:translateX(-25%) rotate(-13deg)}
+.journey-sample-cards img:last-child{transform:translateX(25%) rotate(10deg)}
+.journey-mode-card:hover .journey-sample-cards img:first-child,.journey-mode-card:focus-visible .journey-sample-cards img:first-child{transform:translateX(-32%) rotate(-18deg)}
+.journey-mode-card:hover .journey-sample-cards img:last-child,.journey-mode-card:focus-visible .journey-sample-cards img:last-child{transform:translateX(32%) rotate(15deg)}
+.journey-tutorial-art{position:absolute;inset:16% 14% 10%;display:grid;place-items:center}
+.journey-tutorial-art img{width:100%;height:100%;object-fit:contain;opacity:.86;filter:drop-shadow(0 5px 4px #4d372755);transform:rotate(6deg)}
+.journey-mode-copy{display:flex;flex-direction:column;gap:7px;flex:1;padding:4px 5px 6px;min-width:0}
+.journey-mode-label{color:#e2c994;font-size:11px;text-transform:uppercase;letter-spacing:.055em}
+.journey-mode-copy strong{font:clamp(21px,2.2vw,29px)/1.1 Georgia,serif;color:#ffe3a7}
+.exp-game-menu .journey-mode-copy p{margin:0;color:#e5eadf;font-size:13px;line-height:1.5;flex:1;overflow-wrap:anywhere}
+.journey-mode-cta{min-height:40px;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:9px;border-top:1px solid #c9bb8766;color:#fff0cc;font-size:13px;font-weight:650}
+.journey-mode-cta svg{flex-shrink:0;width:20px;height:20px;transition:transform .2s}
+.journey-mode-card:hover .journey-mode-cta svg,.journey-mode-card:focus-visible .journey-mode-cta svg{transform:translateX(3px)}
+@media(max-width:1000px){.journey-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.journey-art{aspect-ratio:5/4}}
+@media(max-width:540px){.journey-mode-grid{grid-template-columns:1fr;gap:12px}.exp-game-menu .journey-mode-card{display:grid;grid-template-columns:minmax(95px,34%) minmax(0,1fr);align-items:stretch;gap:10px;padding:8px;min-height:164px}.journey-art{aspect-ratio:auto;min-height:144px}.journey-art::before{inset:4px}.journey-art::after{inset:8px}.journey-art-seal{width:25px;height:25px;top:9px;left:9px}.journey-art-seal svg{width:16px;height:16px}.journey-guardians{grid-template-columns:repeat(2,minmax(0,1fr));bottom:6%;left:12%;right:12%;gap:2px}.journey-guardians svg{max-width:30px}.journey-network-guardians{inset:29% 9% 11%;gap:4px}.journey-network-center,.journey-guide-book{width:34px;height:34px}.journey-network-center svg,.journey-guide-book svg{width:19px;height:19px}.journey-mode-copy{gap:6px;padding:3px}.journey-mode-copy strong{font-size:21px}.journey-mode-label{font-size:10px}.exp-game-menu .journey-mode-copy p{font-size:12px}.journey-mode-cta{min-height:32px;font-size:12px;padding-top:5px}}
+@media(prefers-reduced-motion:reduce){.exp-game-menu .living-card,.exp-game-menu .living-card *,.exp-game-menu .living-card::after{transition:none!important;animation:none!important}.exp-game-menu .living-card{transform:none!important}.living-decks:hover .home-main-covers figure:first-child img,.living-decks:focus-visible .home-main-covers figure:first-child img{transform:rotate(-6deg)}.living-decks:hover .home-main-covers figure:last-child img,.living-decks:focus-visible .home-main-covers figure:last-child img{transform:rotate(6deg)}.living-decks:hover .home-effect-covers figure img,.living-play:hover .home-play-illustration>img,.living-play:hover .home-play-emblem,.living-quick:hover .home-quick-icon,.journey-mode-card:hover .journey-art-inner,.journey-mode-card:focus-visible .journey-art-inner{transform:none}}

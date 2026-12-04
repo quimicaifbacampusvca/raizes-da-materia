@@ -28,7 +28,27 @@ for(const width of [320,390,768,1440]){
   await page.getByRole('button',{name:'Fechar menu',exact:true}).click()
   await stage.getByRole('button',{name:/Jogar —/}).click()
   await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
+  const modes=page.getByRole('region',{name:'Escolher modalidade'})
+  await expect(modes.locator('.journey-mode-card')).toHaveCount(4)
+  for(const card of await modes.locator('.journey-mode-card').all()){
+   await expect(card).toBeVisible()
+   expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(48)
+   await expect(card.locator('.journey-art')).toBeVisible()
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await expect.poll(async()=>modes.locator('img').evaluateAll(images=>images.every(img=>(img as HTMLImageElement).complete&&(img as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   await page.screenshot({path:info.outputPath('jogar-'+width+'.png'),fullPage:true,animations:'disabled'})
+  if(width===1440){
+   const first=modes.locator('.journey-mode-card').first(),r=(await first.boundingBox())!
+   await page.mouse.move(r.x+r.width*.8,r.y+r.height*.25)
+   await expect.poll(()=>first.evaluate(el=>el.style.getPropertyValue('--card-ry'))).not.toBe('0deg')
+   await page.screenshot({path:info.outputPath('jogar-hover-'+width+'.png'),fullPage:true,animations:'disabled'})
+   await page.mouse.move(1,1)
+   await expect.poll(()=>first.evaluate(el=>el.style.getPropertyValue('--card-ry'))).toBe('0deg')
+   await page.emulateMedia({reducedMotion:'reduce'})
+   await first.hover()
+   await expect(first).toHaveCSS('transform','none')
+  }
   await page.getByRole('button',{name:/Mesa local/}).click()
   await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
   await page.goto('./#In%C3%ADcio')
