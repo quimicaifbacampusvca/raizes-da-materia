@@ -2,6 +2,7 @@ import {MaterialTabs} from './components/Materials'
 import {useEffect,useState} from 'react'
 import OnlineRoom from './OnlineRoom'
 import LocalGame from './LocalGame'
+import elements from './game/elementCatalog.json'
 import {cards,cardArt} from './game/effectCards'
 import {playableElements} from './game/board'
 import {GuardianPicker} from './components/PhysicalBoards'
@@ -10,6 +11,8 @@ import './expedition.css'
 
 const pages=['Início','Jogar','Casual','Baralhos','Coleção','Inventário','Descobertas','Amigos','Loja','Missões','Configurações','Perfil','Tutorial','História','Treino','Classificação','Online','Local']
 const decks:Record<string,string>={C:'Cotidiano',D:'Desafio',A:'Acontecimento'}
+const catalog=[...cards.map(c=>({...c,deck:c.id[0],art:cardArt(c.id)})),...elements.map(c=>({...c,art:import.meta.env.BASE_URL+c.art}))]
+const catalogDecks={'elementosA':'A · Elementos','elementosB':'B · Libras',...decks}
 function route(){
  if(/(?:^#|[&?])sala=/i.test(location.hash))return 'Online'
  const page=pages.find(p=>location.hash==='#'+encodeURIComponent(p))
@@ -29,21 +32,21 @@ export default function App(){
  if(page==='Local')return <LocalGame onExit={()=>go('Casual')}/>
  if(page==='Online')return <OnlineRoom onLocal={()=>go('Local')} onHome={()=>go('Casual')}/>
  const links=(items:string[])=><nav className="exp-links">{items.map(n=><button key={n} onClick={()=>go(n)}>{n==='Online'?'Sala online':n==='Local'?'Mesa local':n}</button>)}</nav>
- const card=cards.find(c=>c.id===selected)
+ const card=catalog.find(c=>c.id===selected)
  const library=['Baralhos','Coleção','Inventário','Descobertas'].includes(page)
  const element=playableElements[step%playableElements.length]
  function chooseGuardian(id:number){pick(id);localStorage.setItem('raizes-guardian',String(id))}
  function chooseDeck(id:string){setDeck(id);go('Baralhos')}
- const gallery=<>{page==='Baralhos'&&<nav className="exp-links">{Object.entries(decks).map(([id,name])=><button aria-pressed={deck===id} key={id} onClick={()=>setDeck(id)}>{name}</button>)}</nav>}
- <p>{page==='Inventário'?'Suas cartas favoritas neste aparelho.':page==='Descobertas'?seen.length+' de 36 cartas examinadas neste aparelho.':''}</p>
- <label>Buscar carta <input value={search} onChange={e=>filter(e.target.value)}/></label><div className="exp-cards">{cards.filter(c=>(page!=='Baralhos'||c.id.startsWith(deck))&&(page!=='Inventário'||favorites.includes(c.id))&&(page!=='Descobertas'||seen.includes(c.id))&&(c.name+' '+c.id).toLowerCase().includes(search.toLowerCase())).map(c=><button key={c.id} onClick={()=>open(c.id)}><img src={cardArt(c.id)} alt={c.name}/></button>)}</div>{page!=='Coleção'&&links(['Coleção'])}</>
+ const gallery=<>{page==='Baralhos'&&<nav className="exp-links">{Object.entries(catalogDecks).map(([id,name])=><button aria-pressed={deck===id} key={id} onClick={()=>setDeck(id)}>{name}</button>)}</nav>}
+ <p>{page==='Inventário'?'Suas cartas favoritas neste aparelho.':page==='Descobertas'?seen.length+' de 136 cartas examinadas neste aparelho.':''}</p>
+ <label>Buscar carta <input value={search} onChange={e=>filter(e.target.value)}/></label><div className="exp-cards">{catalog.filter(c=>(page!=='Baralhos'||c.deck===deck)&&(page!=='Inventário'||favorites.includes(c.id))&&(page!=='Descobertas'||seen.includes(c.id))&&(c.name+' '+c.id).toLowerCase().includes(search.toLowerCase())).map(c=><button key={c.id} onClick={()=>open(c.id)}><img src={c.art} alt={c.name}/></button>)}</div>{page!=='Coleção'&&links(['Coleção'])}</>
  return <main className="exp-shell"><header><button onClick={()=>go('Início')}>Raízes da Matéria</button>{links(['Perfil','Loja','Missões','Configurações'])}</header>
  <article>{page!=='Início'&&<button className="exp-back" onClick={()=>go(['Tutorial','Casual','Treino','História','Classificação'].includes(page)?'Jogar':'Início')}>← Voltar</button>}<h1>{page==='Início'?'Raízes da Matéria':page}</h1>
  {page==='Início'&&<><div className="exp-primary"><button className="exp-deck-entry" onClick={()=>go('Baralhos')}><img src={cardArt('C-back')} alt=""/>Baralhos</button><div className="exp-cover" style={{backgroundImage:'linear-gradient(90deg,#102218ed,transparent),url('+tree+')'}}><button onClick={()=>go('Jogar')}>Jogar</button></div></div>{links(['Coleção','Inventário','Descobertas','Amigos'])}</>}
  {page==='Jogar'&&links(['Tutorial','Casual','Treino','História','Classificação'])}
  {page==='Casual'&&links(['Local','Online'])}
  {page==='Coleção'||page==='Loja'?<MaterialTabs key={page} shop={page==='Loja'} guardian={guardian} pick={chooseGuardian} chooseDeck={chooseDeck}>{gallery}</MaterialTabs>:library&&gallery}
- {card&&<dialog open className="exp-detail" aria-label={card.name}><img src={cardArt(card.id)} alt={card.description}/><button onClick={()=>favorite(card.id)}>{favorites.includes(card.id)?'Remover dos favoritos':'Favoritar carta'}</button><button autoFocus onClick={()=>inspect('')}>Fechar</button></dialog>}
+ {card&&<dialog open className="exp-detail" aria-label={card.name}><img src={card.art} alt={card.description}/><button onClick={()=>favorite(card.id)}>{favorites.includes(card.id)?'Remover dos favoritos':'Favoritar carta'}</button><button autoFocus onClick={()=>inspect('')}>Fechar</button></dialog>}
  {page==='Perfil'&&<GuardianPicker value={guardian} label="Guardião preferido" onChange={v=>{pick(v);localStorage.setItem('raizes-guardian',String(v))}}/>}
  {page==='Configurações'&&<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir a árvore online em perspectiva</label>}
  {page==='Amigos'&&<form onSubmit={e=>{e.preventDefault();location.hash='sala='+invite.trim()}}><label>Código da sala de um amigo <input required pattern="[a-fA-F0-9]{8,12}" value={invite} onChange={e=>setInvite(e.target.value)}/></label><button>Entrar por convite</button></form>}

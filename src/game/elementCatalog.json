@@ -1,0 +1,702 @@
+[
+ {
+  "id": "elemento-A001_H",
+  "name": "Hidrogênio",
+  "deck": "elementosA",
+  "description": "Hidrogênio · H",
+  "art": "cartas/elementos/A001_H.webp"
+ },
+ {
+  "id": "elemento-B08",
+  "name": "Investigação em Libras B08",
+  "deck": "elementosB",
+  "description": "É o elemento mais leve da tabela. Cada molécula de água tem dois átomos dele. A fusão de seus núcleos libera energia no Sol.",
+  "art": "cartas/elementos/B08.webp"
+ },
+ {
+  "id": "elemento-A002_He",
+  "name": "Hélio",
+  "deck": "elementosA",
+  "description": "Hélio · He",
+  "art": "cartas/elementos/A002_He.webp"
+ },
+ {
+  "id": "elemento-B33",
+  "name": "Investigação em Libras B33",
+  "deck": "elementosB",
+  "description": "É o segundo elemento mais leve. Enche balões e reage pouco. Na forma líquida, resfria ímãs de aparelhos de ressonância.",
+  "art": "cartas/elementos/B33.webp"
+ },
+ {
+  "id": "elemento-A003_Li",
+  "name": "Lítio",
+  "deck": "elementosA",
+  "description": "Lítio · Li",
+  "art": "cartas/elementos/A003_Li.webp"
+ },
+ {
+  "id": "elemento-B07",
+  "name": "Investigação em Libras B07",
+  "deck": "elementosB",
+  "description": "Seus íons se movem em baterias recarregáveis. É o metal de menor densidade. Fica logo acima do sódio na tabela.",
+  "art": "cartas/elementos/B07.webp"
+ },
+ {
+  "id": "elemento-A004_Be",
+  "name": "Berílio",
+  "deck": "elementosA",
+  "description": "Berílio · Be",
+  "art": "cartas/elementos/A004_Be.webp"
+ },
+ {
+  "id": "elemento-B17",
+  "name": "Investigação em Libras B17",
+  "deck": "elementosB",
+  "description": "Em ligas com cobre, dá resistência a pequenas molas. Lâminas finas desse metal deixam passar raios X. Fica na coluna do magnésio.",
+  "art": "cartas/elementos/B17.webp"
+ },
+ {
+  "id": "elemento-A005_B",
+  "name": "Boro",
+  "deck": "elementosA",
+  "description": "Boro · B",
+  "art": "cartas/elementos/A005_B.webp"
+ },
+ {
+  "id": "elemento-B36",
+  "name": "Investigação em Libras B36",
+  "deck": "elementosB",
+  "description": "Seu óxido entra no vidro de algumas vidrarias. Esse vidro suporta mudanças de temperatura. Fica logo acima do alumínio.",
+  "art": "cartas/elementos/B36.webp"
+ },
+ {
+  "id": "elemento-A006_C",
+  "name": "Carbono",
+  "deck": "elementosA",
+  "description": "Carbono · C",
+  "art": "cartas/elementos/A006_C.webp"
+ },
+ {
+  "id": "elemento-B44",
+  "name": "Investigação em Libras B44",
+  "deck": "elementosB",
+  "description": "Forma cadeias nas moléculas orgânicas. A grafite é uma de suas formas. O diamante é formado pelo mesmo elemento.",
+  "art": "cartas/elementos/B44.webp"
+ },
+ {
+  "id": "elemento-A007_N",
+  "name": "Nitrogênio",
+  "deck": "elementosA",
+  "description": "Nitrogênio · N",
+  "art": "cartas/elementos/A007_N.webp"
+ },
+ {
+  "id": "elemento-B35",
+  "name": "Investigação em Libras B35",
+  "deck": "elementosB",
+  "description": "Sua molécula de dois átomos predomina no ar seco. É um dos elementos da amônia. Seus compostos entram em fertilizantes.",
+  "art": "cartas/elementos/B35.webp"
+ },
+ {
+  "id": "elemento-A008_O",
+  "name": "Oxigênio",
+  "deck": "elementosA",
+  "description": "Oxigênio · O",
+  "art": "cartas/elementos/A008_O.webp"
+ },
+ {
+  "id": "elemento-B50",
+  "name": "Investigação em Libras B50",
+  "deck": "elementosB",
+  "description": "Seu gás participa da respiração celular aeróbia. É um dos elementos da água. O ozônio tem três átomos desse elemento.",
+  "art": "cartas/elementos/B50.webp"
+ },
+ {
+  "id": "elemento-A009_F",
+  "name": "Flúor",
+  "deck": "elementosA",
+  "description": "Flúor · F",
+  "art": "cartas/elementos/A009_F.webp"
+ },
+ {
+  "id": "elemento-B31",
+  "name": "Investigação em Libras B31",
+  "deck": "elementosB",
+  "description": "Seus íons estão em muitos cremes dentais. Seus átomos fazem parte do polímero PTFE. É o halogênio mais leve.",
+  "art": "cartas/elementos/B31.webp"
+ },
+ {
+  "id": "elemento-A010_Ne",
+  "name": "Neônio",
+  "deck": "elementosA",
+  "description": "Neônio · Ne",
+  "art": "cartas/elementos/A010_Ne.webp"
+ },
+ {
+  "id": "elemento-B22",
+  "name": "Investigação em Libras B22",
+  "deck": "elementosB",
+  "description": "Uma descarga elétrica faz seu gás brilhar. Em tubos transparentes, a luz é vermelho-alaranjada. Encerra a segunda linha da tabela.",
+  "art": "cartas/elementos/B22.webp"
+ },
+ {
+  "id": "elemento-A011_Na",
+  "name": "Sódio",
+  "deck": "elementosA",
+  "description": "Sódio · Na",
+  "art": "cartas/elementos/A011_Na.webp"
+ },
+ {
+  "id": "elemento-B49",
+  "name": "Investigação em Libras B49",
+  "deck": "elementosB",
+  "description": "É um metal macio do grupo 1. Seu cátion e o íon cloreto formam o sal de cozinha. Fica entre o lítio e o potássio na coluna.",
+  "art": "cartas/elementos/B49.webp"
+ },
+ {
+  "id": "elemento-A012_Mg",
+  "name": "Magnésio",
+  "deck": "elementosA",
+  "description": "Magnésio · Mg",
+  "art": "cartas/elementos/A012_Mg.webp"
+ },
+ {
+  "id": "elemento-B29",
+  "name": "Investigação em Libras B29",
+  "deck": "elementosB",
+  "description": "É um metal leve usado em ligas. Há um íon desse elemento no centro da clorofila. Fica logo acima do cálcio.",
+  "art": "cartas/elementos/B29.webp"
+ },
+ {
+  "id": "elemento-A013_Al",
+  "name": "Alumínio",
+  "deck": "elementosA",
+  "description": "Alumínio · Al",
+  "art": "cartas/elementos/A013_Al.webp"
+ },
+ {
+  "id": "elemento-B47",
+  "name": "Investigação em Libras B47",
+  "deck": "elementosB",
+  "description": "Pode ser laminado em folhas muito finas. É o metal de muitas latas de bebidas. A bauxita é uma de suas principais fontes.",
+  "art": "cartas/elementos/B47.webp"
+ },
+ {
+  "id": "elemento-A014_Si",
+  "name": "Silício",
+  "deck": "elementosA",
+  "description": "Silício · Si",
+  "art": "cartas/elementos/A014_Si.webp"
+ },
+ {
+  "id": "elemento-B20",
+  "name": "Investigação em Libras B20",
+  "deck": "elementosB",
+  "description": "É um semicondutor usado em chips. Seu dióxido forma o quartzo. Fica abaixo do carbono.",
+  "art": "cartas/elementos/B20.webp"
+ },
+ {
+  "id": "elemento-A015_P",
+  "name": "Fósforo",
+  "deck": "elementosA",
+  "description": "Fósforo · P",
+  "art": "cartas/elementos/A015_P.webp"
+ },
+ {
+  "id": "elemento-B34",
+  "name": "Investigação em Libras B34",
+  "deck": "elementosB",
+  "description": "Seus fosfatos entram em fertilizantes. Grupos fosfato fazem parte do DNA. Fica entre o silício e o enxofre na linha.",
+  "art": "cartas/elementos/B34.webp"
+ },
+ {
+  "id": "elemento-A016_S",
+  "name": "Enxofre",
+  "deck": "elementosA",
+  "description": "Enxofre · S",
+  "art": "cartas/elementos/A016_S.webp"
+ },
+ {
+  "id": "elemento-B40",
+  "name": "Investigação em Libras B40",
+  "deck": "elementosB",
+  "description": "Uma de suas formas sólidas é amarela. Participa da vulcanização da borracha. Fica na coluna do oxigênio.",
+  "art": "cartas/elementos/B40.webp"
+ },
+ {
+  "id": "elemento-A017_Cl",
+  "name": "Cloro",
+  "deck": "elementosA",
+  "description": "Cloro · Cl",
+  "art": "cartas/elementos/A017_Cl.webp"
+ },
+ {
+  "id": "elemento-B30",
+  "name": "Investigação em Libras B30",
+  "deck": "elementosB",
+  "description": "Seus compostos ajudam a desinfetar a água. Seu ânion faz parte do sal de cozinha. É o halogênio do terceiro período.",
+  "art": "cartas/elementos/B30.webp"
+ },
+ {
+  "id": "elemento-A018_Ar",
+  "name": "Argônio",
+  "deck": "elementosA",
+  "description": "Argônio · Ar",
+  "art": "cartas/elementos/A018_Ar.webp"
+ },
+ {
+  "id": "elemento-B41",
+  "name": "Investigação em Libras B41",
+  "deck": "elementosB",
+  "description": "É um gás pouco reativo presente no ar. Protege o metal aquecido em certas soldagens. Fica imediatamente depois do cloro na tabela.",
+  "art": "cartas/elementos/B41.webp"
+ },
+ {
+  "id": "elemento-A019_K",
+  "name": "Potássio",
+  "deck": "elementosA",
+  "description": "Potássio · K",
+  "art": "cartas/elementos/A019_K.webp"
+ },
+ {
+  "id": "elemento-B43",
+  "name": "Investigação em Libras B43",
+  "deck": "elementosB",
+  "description": "Seus sais fornecem nutrientes em fertilizantes. Seus íons participam dos impulsos nervosos. Fica abaixo do sódio na mesma coluna.",
+  "art": "cartas/elementos/B43.webp"
+ },
+ {
+  "id": "elemento-A020_Ca",
+  "name": "Cálcio",
+  "deck": "elementosA",
+  "description": "Cálcio · Ca",
+  "art": "cartas/elementos/A020_Ca.webp"
+ },
+ {
+  "id": "elemento-B04",
+  "name": "Investigação em Libras B04",
+  "deck": "elementosB",
+  "description": "Seus compostos formam a parte mineral dos ossos. Seu carbonato é abundante no calcário. É o segundo elemento do quarto período.",
+  "art": "cartas/elementos/B04.webp"
+ },
+ {
+  "id": "elemento-A031_Ga",
+  "name": "Gálio",
+  "deck": "elementosA",
+  "description": "Gálio · Ga",
+  "art": "cartas/elementos/A031_Ga.webp"
+ },
+ {
+  "id": "elemento-B15",
+  "name": "Investigação em Libras B15",
+  "deck": "elementosB",
+  "description": "É um metal que funde perto de 30 °C. Seu nitreto é usado em LEDs azuis. Fica abaixo do alumínio.",
+  "art": "cartas/elementos/B15.webp"
+ },
+ {
+  "id": "elemento-A032_Ge",
+  "name": "Germânio",
+  "deck": "elementosA",
+  "description": "Germânio · Ge",
+  "art": "cartas/elementos/A032_Ge.webp"
+ },
+ {
+  "id": "elemento-B05",
+  "name": "Investigação em Libras B05",
+  "deck": "elementosB",
+  "description": "É um semicondutor usado nos primeiros transistores. Seu óxido entra em vidros ópticos. Fica abaixo do silício.",
+  "art": "cartas/elementos/B05.webp"
+ },
+ {
+  "id": "elemento-A033_As",
+  "name": "Arsênio",
+  "deck": "elementosA",
+  "description": "Arsênio · As",
+  "art": "cartas/elementos/A033_As.webp"
+ },
+ {
+  "id": "elemento-B39",
+  "name": "Investigação em Libras B39",
+  "deck": "elementosB",
+  "description": "Com gálio, forma um semicondutor usado em LEDs. Pode servir de dopante em semicondutores. É o vizinho do selênio à esquerda.",
+  "art": "cartas/elementos/B39.webp"
+ },
+ {
+  "id": "elemento-A034_Se",
+  "name": "Selênio",
+  "deck": "elementosA",
+  "description": "Selênio · Se",
+  "art": "cartas/elementos/A034_Se.webp"
+ },
+ {
+  "id": "elemento-B27",
+  "name": "Investigação em Libras B27",
+  "deck": "elementosB",
+  "description": "Alguns de seus compostos dão tom vermelho ao vidro. Sua condutividade pode aumentar sob luz. Fica na coluna do enxofre.",
+  "art": "cartas/elementos/B27.webp"
+ },
+ {
+  "id": "elemento-A035_Br",
+  "name": "Bromo",
+  "deck": "elementosA",
+  "description": "Bromo · Br",
+  "art": "cartas/elementos/A035_Br.webp"
+ },
+ {
+  "id": "elemento-B09",
+  "name": "Investigação em Libras B09",
+  "deck": "elementosB",
+  "description": "Sua substância simples é líquida a 20 °C. Esse líquido tem cor castanho-avermelhada. Seu sal com prata é usado em filmes fotográficos.",
+  "art": "cartas/elementos/B09.webp"
+ },
+ {
+  "id": "elemento-A036_Kr",
+  "name": "Criptônio",
+  "deck": "elementosA",
+  "description": "Criptônio · Kr",
+  "art": "cartas/elementos/A036_Kr.webp"
+ },
+ {
+  "id": "elemento-B32",
+  "name": "Investigação em Libras B32",
+  "deck": "elementosB",
+  "description": "É um gás usado em algumas lâmpadas de flash. Seu nome remete à palavra grega para “oculto”. Encerra o quarto período.",
+  "art": "cartas/elementos/B32.webp"
+ },
+ {
+  "id": "elemento-A037_Rb",
+  "name": "Rubídio",
+  "deck": "elementosA",
+  "description": "Rubídio · Rb",
+  "art": "cartas/elementos/A037_Rb.webp"
+ },
+ {
+  "id": "elemento-B11",
+  "name": "Investigação em Libras B11",
+  "deck": "elementosB",
+  "description": "É um metal alcalino macio. Já foi usado em células fotoelétricas. Fica entre potássio e césio na coluna.",
+  "art": "cartas/elementos/B11.webp"
+ },
+ {
+  "id": "elemento-A038_Sr",
+  "name": "Estrôncio",
+  "deck": "elementosA",
+  "description": "Estrôncio · Sr",
+  "art": "cartas/elementos/A038_Sr.webp"
+ },
+ {
+  "id": "elemento-B14",
+  "name": "Investigação em Libras B14",
+  "deck": "elementosB",
+  "description": "Alguns de seus sais dão cor vermelha à chama. Entra em ímãs de ferrita. Fica na coluna do cálcio.",
+  "art": "cartas/elementos/B14.webp"
+ },
+ {
+  "id": "elemento-A049_In",
+  "name": "Índio",
+  "deck": "elementosA",
+  "description": "Índio · In",
+  "art": "cartas/elementos/A049_In.webp"
+ },
+ {
+  "id": "elemento-B10",
+  "name": "Investigação em Libras B10",
+  "deck": "elementosB",
+  "description": "Um óxido seu com estanho conduz eletricidade. Esse revestimento transparente entra em telas de toque. Fica abaixo do gálio.",
+  "art": "cartas/elementos/B10.webp"
+ },
+ {
+  "id": "elemento-A050_Sn",
+  "name": "Estanho",
+  "deck": "elementosA",
+  "description": "Estanho · Sn",
+  "art": "cartas/elementos/A050_Sn.webp"
+ },
+ {
+  "id": "elemento-B01",
+  "name": "Investigação em Libras B01",
+  "deck": "elementosB",
+  "description": "Pode revestir chapas de aço de latas. Com cobre, compõe o bronze tradicional. Seu símbolo vem do latim stannum.",
+  "art": "cartas/elementos/B01.webp"
+ },
+ {
+  "id": "elemento-A051_Sb",
+  "name": "Antimônio",
+  "deck": "elementosA",
+  "description": "Antimônio · Sb",
+  "art": "cartas/elementos/A051_Sb.webp"
+ },
+ {
+  "id": "elemento-B06",
+  "name": "Investigação em Libras B06",
+  "deck": "elementosB",
+  "description": "Com chumbo, forma ligas mais duras. É usado em alguns dispositivos semicondutores. Seu símbolo vem do latim stibium.",
+  "art": "cartas/elementos/B06.webp"
+ },
+ {
+  "id": "elemento-A052_Te",
+  "name": "Telúrio",
+  "deck": "elementosA",
+  "description": "Telúrio · Te",
+  "art": "cartas/elementos/A052_Te.webp"
+ },
+ {
+  "id": "elemento-B46",
+  "name": "Investigação em Libras B46",
+  "deck": "elementosB",
+  "description": "Com cádmio, forma um material para células solares. Em algumas ligas, facilita a usinagem. Fica logo abaixo do selênio.",
+  "art": "cartas/elementos/B46.webp"
+ },
+ {
+  "id": "elemento-A053_I",
+  "name": "Iodo",
+  "deck": "elementosA",
+  "description": "Iodo · I",
+  "art": "cartas/elementos/A053_I.webp"
+ },
+ {
+  "id": "elemento-B26",
+  "name": "Investigação em Libras B26",
+  "deck": "elementosB",
+  "description": "Seus compostos são adicionados ao sal de cozinha. Entra nos hormônios produzidos pela tireoide. É o halogênio do quinto período.",
+  "art": "cartas/elementos/B26.webp"
+ },
+ {
+  "id": "elemento-A054_Xe",
+  "name": "Xenônio",
+  "deck": "elementosA",
+  "description": "Xenônio · Xe",
+  "art": "cartas/elementos/A054_Xe.webp"
+ },
+ {
+  "id": "elemento-B12",
+  "name": "Investigação em Libras B12",
+  "deck": "elementosB",
+  "description": "Seu gás é usado em lâmpadas de flash. Íons desse elemento impulsionam algumas sondas espaciais. Encerra a quinta linha da tabela.",
+  "art": "cartas/elementos/B12.webp"
+ },
+ {
+  "id": "elemento-A055_Cs",
+  "name": "Césio",
+  "deck": "elementosA",
+  "description": "Césio · Cs",
+  "art": "cartas/elementos/A055_Cs.webp"
+ },
+ {
+  "id": "elemento-B48",
+  "name": "Investigação em Libras B48",
+  "deck": "elementosB",
+  "description": "Seu isótopo de massa 133 define o segundo do SI. É um metal alcalino. Fica abaixo do rubídio.",
+  "art": "cartas/elementos/B48.webp"
+ },
+ {
+  "id": "elemento-A056_Ba",
+  "name": "Bário",
+  "deck": "elementosA",
+  "description": "Bário · Ba",
+  "art": "cartas/elementos/A056_Ba.webp"
+ },
+ {
+  "id": "elemento-B23",
+  "name": "Investigação em Libras B23",
+  "deck": "elementosB",
+  "description": "Seu sulfato é opaco aos raios X. A barita é uma de suas principais fontes minerais. Fica abaixo do estrôncio.",
+  "art": "cartas/elementos/B23.webp"
+ },
+ {
+  "id": "elemento-A081_Tl",
+  "name": "Tálio",
+  "deck": "elementosA",
+  "description": "Tálio · Tl",
+  "art": "cartas/elementos/A081_Tl.webp"
+ },
+ {
+  "id": "elemento-B03",
+  "name": "Investigação em Libras B03",
+  "deck": "elementosB",
+  "description": "Seu óxido entra em vidros de alto índice de refração. Já foi usado em células fotoelétricas. Fica abaixo do índio.",
+  "art": "cartas/elementos/B03.webp"
+ },
+ {
+  "id": "elemento-A082_Pb",
+  "name": "Chumbo",
+  "deck": "elementosA",
+  "description": "Chumbo · Pb",
+  "art": "cartas/elementos/A082_Pb.webp"
+ },
+ {
+  "id": "elemento-B19",
+  "name": "Investigação em Libras B19",
+  "deck": "elementosB",
+  "description": "É um metal denso e maleável. Entra nas baterias tradicionais de automóveis. Seu símbolo vem do latim plumbum.",
+  "art": "cartas/elementos/B19.webp"
+ },
+ {
+  "id": "elemento-A083_Bi",
+  "name": "Bismuto",
+  "deck": "elementosA",
+  "description": "Bismuto · Bi",
+  "art": "cartas/elementos/A083_Bi.webp"
+ },
+ {
+  "id": "elemento-B13",
+  "name": "Investigação em Libras B13",
+  "deck": "elementosB",
+  "description": "Seu metal é quebradiço. Um de seus compostos dá brilho perolado a cosméticos. Fica abaixo do antimônio.",
+  "art": "cartas/elementos/B13.webp"
+ },
+ {
+  "id": "elemento-A084_Po",
+  "name": "Polônio",
+  "deck": "elementosA",
+  "description": "Polônio · Po",
+  "art": "cartas/elementos/A084_Po.webp"
+ },
+ {
+  "id": "elemento-B25",
+  "name": "Investigação em Libras B25",
+  "deck": "elementosB",
+  "description": "É um elemento radioativo. Seu nome homenageia a Polônia. Fica entre bismuto e astato no período.",
+  "art": "cartas/elementos/B25.webp"
+ },
+ {
+  "id": "elemento-A085_At",
+  "name": "Astato",
+  "deck": "elementosA",
+  "description": "Astato · At",
+  "art": "cartas/elementos/A085_At.webp"
+ },
+ {
+  "id": "elemento-B45",
+  "name": "Investigação em Libras B45",
+  "deck": "elementosB",
+  "description": "É um halogênio radioativo muito raro na natureza. Seus isótopos têm vida curta. Fica abaixo do iodo.",
+  "art": "cartas/elementos/B45.webp"
+ },
+ {
+  "id": "elemento-A086_Rn",
+  "name": "Radônio",
+  "deck": "elementosA",
+  "description": "Radônio · Rn",
+  "art": "cartas/elementos/A086_Rn.webp"
+ },
+ {
+  "id": "elemento-B16",
+  "name": "Investigação em Libras B16",
+  "deck": "elementosB",
+  "description": "É um gás radioativo de origem natural. Pode surgir no decaimento do rádio. Encerra o sexto período.",
+  "art": "cartas/elementos/B16.webp"
+ },
+ {
+  "id": "elemento-A087_Fr",
+  "name": "Frâncio",
+  "deck": "elementosA",
+  "description": "Frâncio · Fr",
+  "art": "cartas/elementos/A087_Fr.webp"
+ },
+ {
+  "id": "elemento-B28",
+  "name": "Investigação em Libras B28",
+  "deck": "elementosB",
+  "description": "É um metal alcalino radioativo. Seu nome homenageia a França. Abre o sétimo período.",
+  "art": "cartas/elementos/B28.webp"
+ },
+ {
+  "id": "elemento-A088_Ra",
+  "name": "Rádio",
+  "deck": "elementosA",
+  "description": "Rádio · Ra",
+  "art": "cartas/elementos/A088_Ra.webp"
+ },
+ {
+  "id": "elemento-B24",
+  "name": "Investigação em Libras B24",
+  "deck": "elementosB",
+  "description": "É um metal alcalinoterroso radioativo. Foi usado em antigas tintas luminosas. Fica abaixo do bário.",
+  "art": "cartas/elementos/B24.webp"
+ },
+ {
+  "id": "elemento-A113_Nh",
+  "name": "Nihônio",
+  "deck": "elementosA",
+  "description": "Nihônio · Nh",
+  "art": "cartas/elementos/A113_Nh.webp"
+ },
+ {
+  "id": "elemento-B18",
+  "name": "Investigação em Libras B18",
+  "deck": "elementosB",
+  "description": "Foi produzido e identificado no Japão. Seu nome vem de Nihon, nome japonês do país. Ocupa a casa abaixo do tálio.",
+  "art": "cartas/elementos/B18.webp"
+ },
+ {
+  "id": "elemento-A114_Fl",
+  "name": "Fleróvio",
+  "deck": "elementosA",
+  "description": "Fleróvio · Fl",
+  "art": "cartas/elementos/A114_Fl.webp"
+ },
+ {
+  "id": "elemento-B38",
+  "name": "Investigação em Libras B38",
+  "deck": "elementosB",
+  "description": "É um elemento sintético estudado em laboratório. Seu nome homenageia o Laboratório Flerov. Ocupa a casa abaixo do chumbo.",
+  "art": "cartas/elementos/B38.webp"
+ },
+ {
+  "id": "elemento-A115_Mc",
+  "name": "Moscóvio",
+  "deck": "elementosA",
+  "description": "Moscóvio · Mc",
+  "art": "cartas/elementos/A115_Mc.webp"
+ },
+ {
+  "id": "elemento-B02",
+  "name": "Investigação em Libras B02",
+  "deck": "elementosB",
+  "description": "Foi obtido em experimentos com núcleos atômicos. Seu nome homenageia a região de Moscou. Ocupa a casa abaixo do bismuto.",
+  "art": "cartas/elementos/B02.webp"
+ },
+ {
+  "id": "elemento-A116_Lv",
+  "name": "Livermório",
+  "deck": "elementosA",
+  "description": "Livermório · Lv",
+  "art": "cartas/elementos/A116_Lv.webp"
+ },
+ {
+  "id": "elemento-B37",
+  "name": "Investigação em Libras B37",
+  "deck": "elementosB",
+  "description": "É produzido em laboratório em quantidades mínimas. Seu nome homenageia um laboratório em Livermore. Ocupa a casa abaixo do polônio.",
+  "art": "cartas/elementos/B37.webp"
+ },
+ {
+  "id": "elemento-A117_Ts",
+  "name": "Tenesso",
+  "deck": "elementosA",
+  "description": "Tenesso · Ts",
+  "art": "cartas/elementos/A117_Ts.webp"
+ },
+ {
+  "id": "elemento-B21",
+  "name": "Investigação em Libras B21",
+  "deck": "elementosB",
+  "description": "Foi produzido em laboratório. Seu nome homenageia o estado do Tennessee. Ocupa a casa abaixo do astato.",
+  "art": "cartas/elementos/B21.webp"
+ },
+ {
+  "id": "elemento-A118_Og",
+  "name": "Oganessônio",
+  "deck": "elementosA",
+  "description": "Oganessônio · Og",
+  "art": "cartas/elementos/A118_Og.webp"
+ },
+ {
+  "id": "elemento-B42",
+  "name": "Investigação em Libras B42",
+  "deck": "elementosB",
+  "description": "Foram observados pouquíssimos átomos desse elemento. Seu nome homenageia o físico Yuri Oganessian. Encerra a sétima linha da tabela.",
+  "art": "cartas/elementos/B42.webp"
+ }
+]
