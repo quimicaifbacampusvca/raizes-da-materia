@@ -1,0 +1,3 @@
+# Snow BR V1 — UFSM 1A
+
+Experimental pilot for H, Li, Na, K, Rb, Cs, Fr. Source: UFSM recording supplied by the project user; source observations are visual samples, not calibrated motion capture. Keyframes, depths, rotations and finger flexion are authored estimates. Source video is not redistributed. Existing Snow v4.2 FK solver, original materials and color profile are reused; both hands have independent pose sequences. No changes to the LSE pipeline. R crossing, K thumb opposition, F contact and H bimanual composition require visual refinement. Collision counters are diagnostic, not certification. Do not publish as validated signs until reviewed by fluent Libras users.
