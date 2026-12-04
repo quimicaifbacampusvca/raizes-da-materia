@@ -31,3 +31,7 @@ A navegação de modos ganhou descrições, e a mesa local passou a compartilhar
 - Cabeçalhos e linguagem visual compartilhados nas rotas externas à partida; coleção com busca, contagem e estado vazio.
 - Testes em 320, 390, 768 e 1440 px, com capturas do lobby e persistência do perfil.
 - A referência externa não pôde ser aberta nesta sessão: a composição é uma interpretação do mapa anterior e não uma reprodução autenticada conferida pixel a pixel. A interface interna das partidas local e online ainda utiliza os respectivos componentes anteriores.
+
+## Menu V3 — revisão de composição
+A estrutura de dashboard da etapa anterior foi substituída: duas entradas ilustradas dominantes (Baralhos e Jogar), atalhos de Coleção, Inventário, Descobertas e Amigos, perfil no topo e menu expansível em vez de barra lateral permanente. Jogar e Casual usam uma seleção visual de modalidades. Contra bot aparece somente como indisponível; não há simulação de funcionalidade.
+A referência externa não abriu nesta sessão, inclusive a URL de login. O relato público do autor confirma tutorial, bot, história, ranked, casual e mesas 2D/3D, mas não comprova a composição da tela inicial. A V3 é uma proposta baseada no mapa registrado e na rejeição do dashboard anterior, ainda sujeita à comparação com captura autenticada do original. Não houve mudanças nas regras nem no backend.
