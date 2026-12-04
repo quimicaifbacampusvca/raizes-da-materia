@@ -89,7 +89,7 @@ for(const viewport of screens){
   test('entrada responsiva • '+viewport.name, async({page})=>{
     await page.setViewportSize({width:viewport.width,height:viewport.height})
     await mockBackend(page,false)
-    await page.goto('./')
+    await page.goto('./#Online')
     await expect(page.getByRole('heading',{name:'Raízes da Matéria'})).toBeVisible()
     await expect(page.getByRole('button',{name:'Criar sala multiplayer'})).toBeVisible()
     await expect(page.getByRole('button',{name:'Entrar na sala'})).toBeVisible()
