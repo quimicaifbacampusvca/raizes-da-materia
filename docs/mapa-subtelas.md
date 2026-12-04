@@ -49,3 +49,13 @@ As telas internas da partida e o backend não foram modificados nesta etapa; os 
 
 ## Preparação e sala de espera — etapa posterior à V4 aprovada
 A mesa local ganhou nomes de participantes, seleção exclusiva dos guardiões, prévia do tabuleiro e opções de teste separadas da configuração normal. A vitória rápida permanece desativada por padrão. O ingresso online mantém as RPCs existentes e distingue mestre e jogador; a sala de espera apresenta as quatro vagas, código de convite e início autorizado pelo mestre. O tabuleiro e sua doca aparecem quando a partida começa. O perfil local sugere o apelido para ingresso online. Não há confirmação individual de prontidão nem nova regra de quantidade mínima: o comportamento do servidor foi preservado. Foram adicionados testes em 320, 390 e 1440 px, com backend mockado no fluxo online. A arena 3D volumétrica continua pendente.
+
+## Arena espacial — etapa posterior à preparação
+- Mesa com faces geométricas CSS 3D, baralhos compartilhados, peões com bases e retratos oficiais, transição de posição e destinos autorizados destacados.
+- Câmera orbital com rotação, inclinação, zoom, deslocamento, vista superior e reset. O modo plano permanece disponível.
+- Painel de famílias em ambos os modos, derivado dos domínios reais da partida, sem persistência de propriedade; consulta por guardião com estados livre, conquistado e ocupado.
+- Revelação de cartas de efeito local reutiliza a animação já presente na modalidade online; validação e efeitos continuam autoritativos.
+- Testes Playwright em 320, 390 e 1440 px; redução de movimento respeitada. CSS 3D não é WebGL nem modelagem volumétrica dos animais. Ainda não há homologação visual nem teste multiplayer em aparelhos reais.
+
+### Identidade oficial e correção de movimento
+Arte transparente aprovada em 04/12/2026, derivada do arquivo emblema_dourado_raízes_da_matéria.png; versão PNG otimizada de 128 px incorporada ao repositório e usada no cabeçalho, início, mesa local, ingresso e sala online e favicon. A lista de destinos da arena permanece visível também em desktop, sobrepondo a regra global que a ocultava. Os modelos 3D externos ainda são candidatos de pesquisa e não estão integrados; a arena continua CSS 3D com retratos. Não houve mudança nas regras nem nas RPCs.

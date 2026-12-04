@@ -1,4 +1,5 @@
 import Arena from './components/Arena'
+import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
 import {cardArt} from './game/effectCards'
 import {PhysicalTree,PhysicalAtlas,Guardian,GuardianPicker} from './components/PhysicalBoards'
@@ -278,10 +279,10 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     </div>}
     <header ref={headerRef} className="sticky top-0 z-[60] border-b border-[#98784e]/30 bg-[#13251b]/95 px-3 py-2 shadow-xl backdrop-blur-md sm:px-5">
       <div className="mx-auto flex min-w-0 max-w-[1680px] flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
+        <div className="raizes-brand-heading min-w-0"><img className="raizes-brand-icon" src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={48} height={48}/><div className="min-w-0">
           <p className="text-[10px] uppercase tracking-[.2em] text-[#cbb388] sm:text-xs [@media(max-height:500px)]:hidden">Química • Libras • Estratégia</p>
           <h1 className="truncate font-serif text-lg font-bold tracking-wide text-[#efdaad] sm:text-2xl">Raízes da Matéria</h1>
-        </div>
+        </div></div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {room&&<button type="button" className={skin.secondary+' max-w-[44vw] truncate text-xs sm:max-w-none sm:text-sm'} onClick={copyInvite}
             aria-label={'Copiar convite da sala '+room.code} title="Copiar convite">
@@ -429,7 +430,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             {room.reserve_owner===p.user_id&&<img src={cardArt('A04')} className="w-9 rounded" alt="Carta de Acontecimento em reserva" title="Reserva de sementes"/>}
             <span className="text-xs text-[#cbb895]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
           </div>)}
-        <div className="mt-4 rounded-xl bg-[#0e1913] p-3">
+        <FamilyProgress players={activePlayers.map(p=>({seat:p.guardian??p.seat,name:p.nickname,symbols:claims.filter(c=>c.owner_id===p.user_id).map(c=>c.symbol)}))} activeSeat={self?(self.guardian??self.seat):current?(current.guardian??current.seat):null}/><div className="mt-4 rounded-xl bg-[#0e1913] p-3">
           <h3 className="font-semibold text-[#f0d6a8]">Domínios ({new Set(claims.map(c=>c.symbol)).size}/50)</h3>
           <div className="mt-2 flex flex-wrap gap-2">
             {claims.map(c=>{
