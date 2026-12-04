@@ -354,7 +354,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       {configured&&room&&room.phase!=='lobby'&&<div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
         <section aria-label="Jogadores na mesa" className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
           {activePlayers.map(player=>{
-            const playing=room.phase!=='lobby' && room.phase!=='finished' && player.user_id===current?.user_id
+            const playing=room.phase!=='finished' && player.user_id===current?.user_id
             const domains=claims.filter(claim=>claim.owner_id===player.user_id).length
             return <div key={player.user_id} className={'min-w-0 rounded-xl border px-3 py-2 '+(playing?'border-[#d3ad69] bg-[#394332]':'border-[#746548] bg-[#18291f]')}>
               <strong className="block truncate text-[#f3dfb7]">{player.nickname}</strong>
@@ -367,7 +367,6 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             <p className="text-xs text-[#b6c0ac]">{phaseLabel(room.phase)} · {activePlayers.length}/4 jogadores</p></div>
           <div className="flex flex-wrap items-center gap-2">
             {current&&<span className="text-xs">Vez: <strong className="text-[#f8dda5]">{current.nickname}</strong></span>}
-            {room.phase==='lobby'&&host&&<button className={skin.gold+' text-xs'} disabled={busy||activePlayers.length===0} onClick={()=>act('game_start_room')}>Iniciar</button>}
             {!room.shrine_choosing&&<button className={skin.secondary+' text-xs'} onClick={()=>{
               if(room.phase==='challenge'){setPanel(null);setCardHidden(false)}
               else setPanel('acoes')
@@ -388,9 +387,6 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           {room.phase==='finished'&&<div className="mt-3 rounded-xl border border-[#bb9263]/55 bg-[#352b20] p-3 text-sm text-[#f5d9a6]">
             A sala foi encerrada. Seus dados permanecem no histórico até a futura implementação de arquivamento. Utilize “Sair da sala” para voltar à entrada.
           </div>}
-          {room.phase==='lobby'&&!host&&<p className="mt-3 rounded-xl border border-[#846b47]/30 bg-[#202e23] p-3 text-sm">
-            Aguardando o mestre iniciar a partida. Você já está conectado à sala.
-          </p>}
         </div>
       </div>}
     </div>
@@ -414,7 +410,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </div>
     </nav>}
 
-    {room&&panel&&<div className="fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 overflow-y-auto overscroll-contain rounded-2xl border border-[#c19a61]/65 bg-[#17241c]/98 p-3 shadow-[0_15px_75px_#000b] backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:w-[min(420px,calc(100vw-32px))] sm:p-4"
+    {room&&room.phase!=='lobby'&&panel&&<div className="fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 overflow-y-auto overscroll-contain rounded-2xl border border-[#c19a61]/65 bg-[#17241c]/98 p-3 shadow-[0_15px_75px_#000b] backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:w-[min(420px,calc(100vw-32px))] sm:p-4"
       style={{top:headerHeight+8}}
       role="region" aria-label={'Painel flutuante: '+panelTitle}>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -446,13 +442,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         </div>
       </>}
       {panel==='acoes'&&<>
-        {room.phase==='lobby'&&<div className="mb-3 text-sm">
-          <p>Aguardando participantes. Compartilhe o código <strong>{room.code}</strong>.</p>
-          <button className={skin.secondary+' mt-2 w-full'} onClick={copyInvite}>Copiar convite</button>
-          {host&&<button className={skin.gold+' mt-2 w-full'} disabled={busy||activePlayers.length===0}
-            onClick={()=>act('game_start_room')}>Iniciar partida</button>}
-        </div>}
-        {room.phase!=='lobby'&&<>
+
           <RuneDie value={room.die_roll} pending={pendingRoll} canRoll={myTurn&&room.phase==='ready'}
             disabled={busy} onRoll={()=>act('game_roll_die')}/>
           <p className="mt-3 text-sm">Passos restantes: <strong className="text-[#f6d99e]">{room.remaining_steps}</strong></p>
@@ -471,7 +461,6 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
               Encerrar turno após validação
             </button>}
           </div>}
-        </>}
       </>}
     </div>}
 
