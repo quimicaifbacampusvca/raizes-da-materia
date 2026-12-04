@@ -3,7 +3,7 @@
 | Área da referência | Fluxo observado | Correspondência no Raízes | Cobertura |
 |---|---|---|---|
 | Entrada e perfil | Entrar, recuperar acesso, cadastro, trocar ícone | Convite de sala, identidade anônima e escolha de guardião | Parcial |
-| Baralhos | Meus baralhos, criar, usar um pronto, copiar e editar | Consulta aos três conjuntos fixos e detalhe de carta | Sem editor de conjuntos pessoais |
+| Baralhos | Meus baralhos, criar, usar um pronto, copiar e editar | Consulta aos cinco conjuntos oficiais e editor de conjuntos pessoais de estudo, com cópia e exclusão local | Parcial: conjuntos pessoais não alteram partidas |
 | Coleção | Cartas, tapetes, versos, ícones, filtros, inspeção | Cartas pesquisáveis, árvore e Atlas, três versos e guardiões selecionáveis | Disponível com materiais do Raízes |
 | Inventário | Pacotes e cartas | Favoritos locais com inspeção | Parcial |
 | Descobertas | Achados revelados e posições ocultas | Cartas examinadas no aparelho | Parcial |
@@ -16,6 +16,36 @@
 | Contra bot e prática | Configurar baralhos, primeiro jogador, velocidade, mesa; praticar com painel | Treino de símbolos e modo de teste local | Sem adversário automático |
 | História | Sequência de adversários | Três capítulos e acesso à partida local | Sem campanha de adversários |
 | Classificação | Fila competitiva e placar | Acesso à sala e contagem de domínios na partida | Sem fila ou ranking entre partidas |
-| Preparação e mesa | Preparar, iniciar, mesa 2D ou 3D, inspecionar cartas, ações do turno e registro | Guardiões, Yggdrasil, Atlas, cartas, ações do mestre e vista em perspectiva | Equivalência de ponta a ponta pendente |
+| Preparação e mesa | Preparar, iniciar, mesa 2D ou 3D, inspecionar cartas, ações do turno e registro | Guardiões, Yggdrasil, Atlas, cartas, ações do mestre e vista em perspectiva compartilhada entre mesa local e online | Equivalência de ponta a ponta pendente |
 
 O mapa cobre os caminhos identificados na navegação. Fluxos posteriores a compras, solicitações sociais ou partidas competitivas ainda precisam de verificação.
+
+## Etapa de paridade — 04/12/2026
+
+A navegação de modos ganhou descrições, e a mesa local passou a compartilhar o componente Arena, mantendo o mesmo estado de partida ao alternar entre perspectivas. Os conjuntos de estudo são locais e não substituem os baralhos oficiais. O acesso à referência nesta sessão retornou apenas o login; o restante do mapa é baseado no levantamento anterior, ainda sujeito a nova conferência autenticada. A arena é uma projeção CSS, não um motor 3D com modelos volumétricos.
+
+## Remodelação do lobby e subtelas
+- Menu inicial com navegação lateral agrupada, topo com perfil, herói de Yggdrasil e acessos rápidos aos modos e acervo.
+- Em telas estreitas, menu expansível e painéis adaptáveis, mantendo acesso às mesmas rotas.
+- Perfil e progresso de coleção locais; sem simulação de contas, moedas ou conquistas remotas.
+- Cabeçalhos e linguagem visual compartilhados nas rotas externas à partida; coleção com busca, contagem e estado vazio.
+- Testes em 320, 390, 768 e 1440 px, com capturas do lobby e persistência do perfil.
+- A referência externa não pôde ser aberta nesta sessão: a composição é uma interpretação do mapa anterior e não uma reprodução autenticada conferida pixel a pixel. A interface interna das partidas local e online ainda utiliza os respectivos componentes anteriores.
+
+## Menu V3 — revisão de composição
+A estrutura de dashboard da etapa anterior foi substituída: duas entradas ilustradas dominantes (Baralhos e Jogar), atalhos de Coleção, Inventário, Descobertas e Amigos, perfil no topo e menu expansível em vez de barra lateral permanente. Jogar e Casual usam uma seleção visual de modalidades. Contra bot aparece somente como indisponível; não há simulação de funcionalidade.
+A referência externa não abriu nesta sessão, inclusive a URL de login. O relato público do autor confirma tutorial, bot, história, ranked, casual e mesas 2D/3D, mas não comprova a composição da tela inicial. A V3 é uma proposta baseada no mapa registrado e na rejeição do dashboard anterior, ainda sujeita à comparação com captura autenticada do original. Não houve mudanças nas regras nem no backend.
+
+## Revisão V4 — objetivos do Raízes, não propriedade de cartas
+O objetivo normativo é completar uma família de elementos jogáveis durante a partida (grupos 1, 2 e 13–18). O Atlas tem 118 elementos, dos quais 50 estão em disputa. A biblioteca atual contém 136 cartas: 50 A, 50 B e 12 de cada conjunto de Cotidiano, Desafio e Acontecimento. O catálogo é exclusivamente de consulta; não há criação, cópia, favoritos, compra, inventário de cartas nem progresso de propriedade. Dados locais antigos de conjuntos não são apagados, mas não são usados na interface. A reserva de A04 durante a partida é mantida pelas regras existentes.
+- Início: Jogar e Baralhos, com objetivo explícito; atalhos Atlas, Libras, Materiais e Regras.
+- Jogar: mesa local, sala online, treino e tutorial. Bot e classificação competitiva não aparecem como modos disponíveis.
+- Baralhos: cinco categorias oficiais, consulta individual, busca e leitura das artes. Antigas rotas de baralho pessoal apontam para consulta.
+- Atlas: tabela de referência sem domínios persistentes; oito famílias jogáveis listadas.
+- Libras: consulta da carta B e prática de identificação com revelação da carta A correspondente. Sinais-termo independentes ainda não integrados.
+- Materiais: tabuleiros e guardiões para consulta. Perfil local e configuração permanecem separados.
+- Regras: condição de vitória, preparação, movimento, identificação, efeitos, santuários e encerramento.
+As telas internas da partida e o backend não foram modificados nesta etapa; os testes de consulta, Atlas, Libras e navegação substituem os testes de criação de baralhos pessoais.
+
+## Preparação e sala de espera — etapa posterior à V4 aprovada
+A mesa local ganhou nomes de participantes, seleção exclusiva dos guardiões, prévia do tabuleiro e opções de teste separadas da configuração normal. A vitória rápida permanece desativada por padrão. O ingresso online mantém as RPCs existentes e distingue mestre e jogador; a sala de espera apresenta as quatro vagas, código de convite e início autorizado pelo mestre. O tabuleiro e sua doca aparecem quando a partida começa. O perfil local sugere o apelido para ingresso online. Não há confirmação individual de prontidão nem nova regra de quantidade mínima: o comportamento do servidor foi preservado. Foram adicionados testes em 320, 390 e 1440 px, com backend mockado no fluxo online. A arena 3D volumétrica continua pendente.
