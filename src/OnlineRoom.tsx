@@ -279,10 +279,10 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     </div>}
     <header ref={headerRef} className="sticky top-0 z-[60] border-b border-[#98784e]/30 bg-[#13251b]/95 px-3 py-2 shadow-xl backdrop-blur-md sm:px-5">
       <div className="mx-auto flex min-w-0 max-w-[1680px] flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
+        <div className="raizes-brand-heading min-w-0"><img className="raizes-brand-icon" src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={48} height={48}/><div className="min-w-0">
           <p className="text-[10px] uppercase tracking-[.2em] text-[#cbb388] sm:text-xs [@media(max-height:500px)]:hidden">Química • Libras • Estratégia</p>
           <h1 className="truncate font-serif text-lg font-bold tracking-wide text-[#efdaad] sm:text-2xl">Raízes da Matéria</h1>
-        </div>
+        </div></div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {room&&<button type="button" className={skin.secondary+' max-w-[44vw] truncate text-xs sm:max-w-none sm:text-sm'} onClick={copyInvite}
             aria-label={'Copiar convite da sala '+room.code} title="Copiar convite">
