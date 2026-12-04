@@ -23,3 +23,11 @@ O mapa cobre os caminhos identificados na navegação. Fluxos posteriores a comp
 ## Etapa de paridade — 04/12/2026
 
 A navegação de modos ganhou descrições, e a mesa local passou a compartilhar o componente Arena, mantendo o mesmo estado de partida ao alternar entre perspectivas. Os conjuntos de estudo são locais e não substituem os baralhos oficiais. O acesso à referência nesta sessão retornou apenas o login; o restante do mapa é baseado no levantamento anterior, ainda sujeito a nova conferência autenticada. A arena é uma projeção CSS, não um motor 3D com modelos volumétricos.
+
+## Remodelação do lobby e subtelas
+- Menu inicial com navegação lateral agrupada, topo com perfil, herói de Yggdrasil e acessos rápidos aos modos e acervo.
+- Em telas estreitas, menu expansível e painéis adaptáveis, mantendo acesso às mesmas rotas.
+- Perfil e progresso de coleção locais; sem simulação de contas, moedas ou conquistas remotas.
+- Cabeçalhos e linguagem visual compartilhados nas rotas externas à partida; coleção com busca, contagem e estado vazio.
+- Testes em 320, 390, 768 e 1440 px, com capturas do lobby e persistência do perfil.
+- A referência externa não pôde ser aberta nesta sessão: a composição é uma interpretação do mapa anterior e não uma reprodução autenticada conferida pixel a pixel. A interface interna das partidas local e online ainda utiliza os respectivos componentes anteriores.
