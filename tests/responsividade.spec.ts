@@ -23,7 +23,8 @@ const user = {
   created_at:'2026-01-01T00:00:00.000Z',
 }
 
-async function mockBackend(page:Page, loadRoom:boolean){
+async function mockBackend(page:Page, loadRoom:boolean, initialPhase:'ready'|'lobby'='ready'){
+  let phase=initialPhase
   if(loadRoom){
     await page.addInitScript((id:string)=>{
       sessionStorage.setItem('raizes-room-id',id)
@@ -46,7 +47,7 @@ async function mockBackend(page:Page, loadRoom:boolean){
     }else if(path.includes('/rest/v1/game_rooms')){
       response={
         id:roomId,code:'1A2B3C4D5E',name:'Expedição dos Metais',host_id:masterId,
-        phase:'ready',current_seat:1,die_roll:null,remaining_steps:0,
+        phase,current_seat:phase==='lobby'?null:1,die_roll:null,remaining_steps:0,
         award_used:false,revision:3,
       }
     }else if(path.includes('/rest/v1/game_players')){
@@ -55,6 +56,8 @@ async function mockBackend(page:Page, loadRoom:boolean){
       ]
     }else if(path.includes('/rest/v1/game_claims')){
       response=[]
+    }else if(path.includes('/rest/v1/rpc/game_start_room')){
+      phase='ready';response=true
     }else if(path.includes('/rest/v1/rpc/game_close_room')){
       response=true
     }else if(path.includes('/rest/v1/')){
@@ -399,3 +402,23 @@ test('resposta textual funciona em celular estreito e o mestre pode marcar incor
   await expect(page.getByText('Resposta enviada ao mestre')).toBeVisible()
   await assertNoOverflow(page,320)
 })
+
+for(const width of [320,390,1440]){
+ test('sala de espera separada da arena · '+width,async({page},testInfo)=>{
+  await page.setViewportSize({width,height:900})
+  await mockBackend(page,true,'lobby')
+  await page.goto('./')
+  const lobby=page.getByRole('region',{name:'Sala de espera'})
+  await expect(lobby).toBeVisible()
+  await expect(lobby.getByText('Jogador A')).toBeVisible()
+  await expect(lobby.getByText('Aguardando jogador',{exact:true})).toHaveCount(3)
+  await expect(lobby.getByText('1A2B3C4D5E',{exact:true})).toBeVisible()
+  await expect(page.getByRole('navigation',{name:'Doca de navegação'})).toHaveCount(0)
+  await assertNoOverflow(page,width)
+  await page.screenshot({path:testInfo.outputPath('sala-espera-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await lobby.getByRole('button',{name:'Iniciar partida'}).click()
+  await expect(lobby).toHaveCount(0)
+  await expect(page.getByRole('navigation',{name:'Doca de navegação'})).toBeVisible()
+  await assertNoOverflow(page,width)
+ })
+}
