@@ -92,3 +92,26 @@ for(const width of [320,390,768,1440]){
   await noOverflow()
  })
 }
+
+for(const width of [320,390,1440]){
+ test('preparação local com nomes e guardiões · '+width,async({page},testInfo)=>{
+  await page.setViewportSize({width,height:900})
+  await page.goto('./?modo=local')
+  await page.getByLabel('Participantes',{exact:true}).selectOption('3')
+  await page.getByLabel('Nome do jogador 1').fill('Marie')
+  await page.getByLabel('Nome do jogador 2').fill('Dmitri')
+  await page.getByLabel('Nome do jogador 3').fill('Lavoisier')
+  const pickers=page.locator('.prep-seat fieldset')
+  await expect(pickers).toHaveCount(3)
+  await pickers.nth(0).getByRole('button',{name:/Ratatoskr/}).click()
+  await expect(pickers.nth(0).getByRole('button',{name:/Ratatoskr/})).toHaveAttribute('aria-pressed','true')
+  await expect(pickers.nth(2).getByRole('button',{name:/Dáinn/})).toHaveAttribute('aria-pressed','true')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await page.screenshot({path:testInfo.outputPath('preparacao-local-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await page.getByRole('button',{name:'Iniciar partida'}).click()
+  await expect(page.getByRole('heading',{name:'Turno de Marie'})).toBeVisible()
+  await expect(page.getByText('Dmitri',{exact:true})).toBeVisible()
+  await expect(page.getByText('Lavoisier',{exact:true})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+ })
+}
