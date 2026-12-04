@@ -20,3 +20,5 @@
 @keyframes arena-pulse{50%{box-shadow:0 0 16px #ffd45c,0 0 0 4px #ffd45c33}}
 @media(max-width:650px){.arena-stage{aspect-ratio:1.04;perspective:720px}.arena-world{width:86%}.arena-table{padding:2%;border-width:3px}.arena-pawn-stand img{border-width:1px}.arena-stack figcaption{font-size:7px}.arena-tools{gap:4px;padding:7px}.arena-tools button{font-size:11px;min-width:36px;padding-inline:7px}}
 @media(prefers-reduced-motion:reduce){.arena-world,.arena-pawn{transition:none}.arena-target{animation:none}}
+
+.guardian-model{position:relative;width:100%;height:100%;isolation:isolate;pointer-events:none}.guardian-model-canvas{position:absolute;inset:0;overflow:hidden;pointer-events:none}.guardian-model-canvas canvas{display:block;width:100%;height:100%}.guardian-model-fallback{position:absolute;inset:0}.guardian-model-fallback.is-hidden{visibility:hidden}.arena-pawn-stand:has([data-model-status=ready]){width:150%;left:-25%;bottom:17%;filter:none}.arena-pawn-stand:has([data-model-status=ready]) .guardian-model{aspect-ratio:1}

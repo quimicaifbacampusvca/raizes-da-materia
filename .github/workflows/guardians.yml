@@ -1,0 +1,36 @@
+name: Preparar modelos 3D dos guardiões
+on:
+  push:
+    branches: [feat/guardioes-3d]
+    paths:
+      - scripts/prepare_guardians.py
+      - .github/workflows/guardians.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/feat/guardioes-3d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e validar os modelos CC0
+        run: python scripts/prepare_guardians.py
+      - name: Preservar originais e miniaturas adaptadas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardioes-glb
+          path: |
+            guardian-source/
+            public/guardioes-3d/
+          if-no-files-found: warn
+      - name: Incorporar os quatro modelos na branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/guardioes-3d
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "assets: quatro guardiões GLB adaptados e inventário de origem"
+          git push origin HEAD:feat/guardioes-3d
