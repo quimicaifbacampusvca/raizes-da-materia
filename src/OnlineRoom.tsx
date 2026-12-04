@@ -1,4 +1,5 @@
 import Arena from './components/Arena'
+import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
 import {cardArt} from './game/effectCards'
 import {PhysicalTree,PhysicalAtlas,Guardian,GuardianPicker} from './components/PhysicalBoards'
@@ -429,7 +430,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             {room.reserve_owner===p.user_id&&<img src={cardArt('A04')} className="w-9 rounded" alt="Carta de Acontecimento em reserva" title="Reserva de sementes"/>}
             <span className="text-xs text-[#cbb895]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
           </div>)}
-        <div className="mt-4 rounded-xl bg-[#0e1913] p-3">
+        <FamilyProgress players={activePlayers.map(p=>({seat:p.guardian??p.seat,name:p.nickname,symbols:claims.filter(c=>c.owner_id===p.user_id).map(c=>c.symbol)}))} activeSeat={self?(self.guardian??self.seat):current?(current.guardian??current.seat):null}/><div className="mt-4 rounded-xl bg-[#0e1913] p-3">
           <h3 className="font-semibold text-[#f0d6a8]">Domínios ({new Set(claims.map(c=>c.symbol)).size}/50)</h3>
           <div className="mt-2 flex flex-wrap gap-2">
             {claims.map(c=>{
