@@ -38,8 +38,8 @@ function errorText(e:unknown):string{
   return e instanceof Error?e.message:'Erro de comunicação. Verifique a conexão.'
 }
 
-export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
-  const [guardian,setGuardian]=useState(0)
+export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:()=>void}){
+  const [guardian,setGuardian]=useState(Number(localStorage.getItem("raizes-guardian"))||0)
   const [userId,setUserId]=useState<string|null>(null)
   const [code,setCode]=useState(inviteCode)
   const [name,setName]=useState('Pesquisador')
@@ -313,6 +313,7 @@ export default function OnlineRoom({onLocal}:{onLocal?:()=>void}){
       </div>}
 
       <EffectDecks/>
+      {!room&&onHome&&<button className={skin.secondary} onClick={onHome}>Início</button>}
       {!room&&onLocal&&<section className={skin.card+' mx-auto mt-4 max-w-4xl'}><h2 className="font-serif text-xl text-[#eedaad]">Partida local experimental</h2><p className="my-2 text-sm text-[#c1cbbd]">Yggdrasil v2, dois dados, 36 cartas de efeito e três santuários. Jogue no mesmo dispositivo sem configurar o Supabase.</p><button type="button" className={skin.gold+' w-full sm:w-auto'} onClick={onLocal}>Partida local</button></section>}
       {configured&&!room&&<div className="mx-auto grid max-w-4xl gap-4 pt-4 sm:grid-cols-2">
         <section className={skin.card}>
