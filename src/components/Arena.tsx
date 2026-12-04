@@ -3,14 +3,14 @@ import art from '../assets/yggdrasil-v2.png'
 import {houses,labels} from '../game/yggdrasilV2'
 import {guardians,pigments} from './PhysicalBoards'
 import './arena.css'
+import SharedDecks from './SharedDecks'
 
 const animals=['dainn','vedrfolnir','ratatoskr','nidhoggr']
-const decks=[['C','Cotidiano'],['D','Desafio'],['A','Acontecimento']]
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 type Camera={yaw:number;pitch:number;zoom:number;x:number;y:number}
 const initial:Camera={yaw:0,pitch:40,zoom:1,x:0,y:0}
 type Pawn={seat:number;nodeId:number;nickname:string}
-export default function Arena({pawns,targets,onMove,busy}:{pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean}){
+export default function Arena({pawns,targets,onMove,busy,counts}:{pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean;counts?:{C:number;D:number;A:number}}){
  const [camera,setCamera]=useState<Camera>(initial)
  const [panMode,setPanMode]=useState(false)
  const [dragging,setDragging]=useState(false)
@@ -37,7 +37,7 @@ export default function Arena({pawns,targets,onMove,busy}:{pawns:Pawn[];targets:
  const stack=pawns.filter(q=>q.nodeId===p.nodeId),i=stack.findIndex(q=>q.seat===p.seat)
  const offsetX=stack.length>1?(i%2?3:-3):0,offsetY=stack.length>2?(i<2?-2:2):0
  return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardians[p.seat-1]||'Guardião')} style={{left:(h.x/6+offsetX)+'%',top:(h.y/6.37+offsetY)+'%','--pawn-color':pigments[p.seat-1]||'#b9a16b','--yaw':camera.yaw+'deg','--pitch':camera.pitch+'deg'} as CSSProperties}><span className="arena-pawn-base"/><span className="arena-pawn-stand"><img alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+animals[p.seat-1]+'.webp'}/></span></div>})}</div>
- <aside className="arena-decks" aria-label="Baralhos compartilhados">{decks.map(([id,name])=><figure key={id} className="arena-stack"><div className="arena-stack-body"><img draggable={false} alt={'Baralho de '+name} src={import.meta.env.BASE_URL+'cartas/efeitos/'+id+'-back.webp'}/></div><figcaption>{name}</figcaption></figure>)}</aside>
+ <SharedDecks spatial counts={counts}/>
  </div></div></div>
  <div className="arena-tools" aria-label="Câmera da mesa">
  <button onClick={()=>patch({yaw:camera.yaw-15})} aria-label="Girar à esquerda">↶</button><button onClick={()=>patch({yaw:camera.yaw+15})} aria-label="Girar à direita">↷</button>
