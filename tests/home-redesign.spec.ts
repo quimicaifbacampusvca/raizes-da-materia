@@ -8,7 +8,7 @@ for(const width of [320,390,768,1440]){
   await expect(stage.locator('.home-main-covers img')).toHaveCount(2)
   await expect(stage.locator('.home-effect-covers img')).toHaveCount(3)
   await expect.poll(async()=>stage.locator('.home-main-covers img,.home-effect-covers img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
-  for(const name of [/Jogar —/,/Mesa local/,/Mesa online/,/Baralhos —/]){
+  for(const name of [/Jogar —/,/Baralhos —/]){
    const btn=stage.getByRole('button',{name})
    await expect(btn).toBeVisible()
    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44)
@@ -22,10 +22,18 @@ for(const width of [320,390,768,1440]){
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   await page.screenshot({path:info.outputPath('inicio-v3-'+width+'.png'),fullPage:true,animations:'disabled'})
-  await stage.getByRole('button',{name:/Mesa local/}).click()
+  await expect(page.getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
+  await page.getByRole('button',{name:'Menu',exact:true}).click()
+  await expect(page.getByRole('navigation',{name:'Navegação principal'}).getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
+  await page.getByRole('button',{name:'Fechar menu',exact:true}).click()
+  await stage.getByRole('button',{name:/Jogar —/}).click()
+  await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
+  await page.screenshot({path:info.outputPath('jogar-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await page.getByRole('button',{name:/Mesa local/}).click()
   await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
   await page.goto('./#In%C3%ADcio')
-  await stage.getByRole('button',{name:/Mesa online/}).click()
+  await stage.getByRole('button',{name:/Jogar —/}).click()
+  await page.getByRole('button',{name:/Mesa online/}).click()
   await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
  })
 }
