@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
-for(const width of [320,390,768,1440]){
+for(const width of [320,390,442,768,1440]){
  test('Início remodelado · '+width,async({page},info)=>{
-  await page.setViewportSize({width,height:width<768?844:900})
+  await page.setViewportSize({width,height:width===442?916:width<768?844:900})
   await page.goto('./#In%C3%ADcio')
   const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
   await expect(stage.getByRole('heading',{name:'Raízes da Matéria',exact:true})).toBeVisible()
@@ -28,9 +28,22 @@ for(const width of [320,390,768,1440]){
    await expect(button.locator('.home-quick-icon svg')).toHaveCount(1)
   }
   await expect(quick.locator('.home-shortcut-art')).toHaveCount(4)
+  if(width<=800){
+   const rows=await quick.getByRole('button').all()
+   let previousBottom=0
+   for(const row of rows){
+    const r=(await row.boundingBox())!,art=(await row.locator('.home-shortcut-art').boundingBox())!,copy=(await row.locator('.home-quick-copy').boundingBox())!
+    expect(r.y).toBeGreaterThanOrEqual(previousBottom-1);previousBottom=r.y+r.height
+    expect(r.height).toBeGreaterThanOrEqual(48);expect(r.height).toBeLessThanOrEqual(94)
+    expect(art.x).toBeLessThan(copy.x)
+   }
+   const deck=(await stage.getByRole('button',{name:/Baralhos —/}).boundingBox())!
+   expect(deck.height).toBeLessThanOrEqual(115)
+   if(width===390||width===442)expect(previousBottom).toBeLessThanOrEqual(page.viewportSize()!.height+8)
+  }
   await expect.poll(async()=>stage.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  await page.screenshot({path:info.outputPath('inicio-v4-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await page.screenshot({path:info.outputPath('inicio-v5-'+width+'.png'),fullPage:true,animations:'disabled'})
   await expect(page.getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
   await page.getByRole('button',{name:'Menu',exact:true}).click()
   await expect(page.getByRole('navigation',{name:'Navegação principal'}).getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)

@@ -118,3 +118,74 @@
 @media(max-width:800px){.home-lobby-v4{grid-template-columns:1fr;grid-template-areas:"identity" "play" "decks" "shortcuts";max-width:620px;margin:auto;gap:14px}.home-identity-v4{padding:12px 2px;gap:13px}.home-identity-copy h2{font-size:clamp(38px,8.8vw,56px)}.home-identity-mark{width:clamp(80px,22vw,118px)}.home-identity-copy>span{font-size:10px}.exp-game-menu .home-identity-copy p{font-size:12px}.exp-game-menu .home-play-v4 .home-play-feature{min-height:155px;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);padding:13px;gap:10px}.home-play-v4 .home-play-feature-copy strong{font-size:clamp(36px,10vw,56px)}.home-play-v4 .home-play-feature-copy small{font-size:12px}.home-play-v4 .home-play-illustration{height:auto;aspect-ratio:1}.home-play-v4 .home-play-emblem{width:40px;height:40px}.home-play-v4 .home-play-emblem svg{width:21px;height:21px}.home-play-kicker{font-size:10px}.home-play-link{font-size:11px;margin-top:3px}.home-play-link svg{width:17px;height:17px}.home-decks-v4 .home-main-covers img{height:140px}.home-decks-v4 .home-effect-covers img{height:62px}.home-shortcuts-v4{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-shortcut-art{aspect-ratio:5/3;min-height:85px}.home-shortcuts-v4 .home-quick-copy strong{font-size:19px}.home-shortcuts-v4 .home-quick-copy small{font-size:11px}}
 @media(max-width:350px){.home-identity-v4{gap:9px}.home-identity-mark{width:66px}.home-identity-copy h2{font-size:33px}.home-identity-copy>span{font-size:9px}.home-play-v4 .home-play-feature-copy strong{font-size:34px}.home-play-kicker{font-size:9px}.home-decks-v4 .home-main-covers img{height:118px}.home-decks-v4 .home-effect-covers img{height:53px}.home-shortcut-art{min-height:76px}}
 @media(prefers-reduced-motion:reduce){.home-shortcuts-v4 button:hover .home-shortcut-art>img,.home-shortcuts-v4 button:focus-visible .home-shortcut-art>img{transform:none!important}}
+
+/* Mobile: lobby compacto inspirado na hierarquia funcional do vídeo,
+   sem reproduzir seu estilo gráfico ou categorias. */
+@media(max-width:800px){
+ .exp-game-menu[data-page="Início"] .exp-content{padding:10px clamp(10px,3vw,20px) 16px}
+ .home-lobby-v4{gap:9px}
+ .home-identity-v4{justify-content:flex-start;gap:12px;padding:8px 2px 10px}
+ .home-identity-mark{width:clamp(70px,21vw,105px)}
+ .home-identity-copy h2{font-size:clamp(32px,9vw,54px);margin:4px 0;line-height:1}
+ .home-identity-copy h2 em{font-size:.77em}
+ .home-identity-copy>span{font-size:10px;line-height:1.25;letter-spacing:.04em}
+ .exp-game-menu .home-identity-copy p{font-size:11px;margin:5px 0 0;line-height:1.35}
+ .exp-game-menu .home-play-v4 .home-play-feature{min-height:142px;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);padding:12px;gap:8px;border-radius:12px}
+ .home-play-v4 .home-play-feature-copy{gap:5px}
+ .home-play-v4 .home-play-feature-copy strong{font-size:clamp(36px,10vw,57px)}
+ .home-play-v4 .home-play-illustration{max-height:132px;min-height:0;height:auto}
+ .home-play-link{margin:3px 0 0}
+ .exp-game-menu .home-decks-v4 .home-decks-button{display:grid;grid-template-columns:85px minmax(0,1fr) 22px;align-items:center;gap:9px;min-height:82px;padding:9px;background:#263d2e;border-radius:10px;box-shadow:0 2px 0 #0c1710}
+ .home-deck-gallery-v4{width:85px;gap:3px;align-items:center}
+ .home-decks-v4 .home-main-covers{grid-template-columns:repeat(2,28px);gap:6px;align-items:center}
+ .home-decks-v4 .home-main-covers figure,.home-decks-v4 .home-effect-covers figure{gap:0}
+ .home-decks-v4 .home-main-covers img{height:40px;width:auto}
+ .home-decks-v4 .home-effect-covers{grid-template-columns:repeat(3,14px);gap:3px;padding:0}
+ .home-decks-v4 .home-effect-covers img{height:20px;width:auto}
+ .home-decks-v4 figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .home-decks-v4 .home-card-footer{display:contents}
+ .home-decks-v4 .home-card-footer>span:first-child{display:grid;gap:4px;min-width:0}
+ .home-decks-v4 .home-card-footer strong{font-size:21px;line-height:1.05}
+ .home-decks-v4 .home-card-footer small{font-size:11px;line-height:1.3;color:#e0e8d7}
+ .home-decks-v4 .home-v4-arrow{width:22px;height:22px;display:grid;background:none;color:#f2d69c}
+ .home-decks-v4 .home-v4-arrow svg{width:18px;height:18px}
+ .home-shortcuts-v4{grid-template-columns:1fr;gap:7px;margin:0}
+ .exp-game-menu .home-shortcuts-v4 button{display:grid;grid-template-columns:56px minmax(0,1fr) 22px;align-items:center;gap:10px;padding:7px 10px;min-height:65px;border-radius:10px;box-shadow:0 2px 0 #0c1710}
+ .home-shortcut-art{width:56px;height:49px;aspect-ratio:auto;min-height:0;border-radius:5px}
+ .home-shortcut-art::after{inset:3px}
+ .home-shortcut-art>img{width:86%;height:87%}
+ .home-shortcut-art .home-shortcut-libras{width:64%;height:89%}
+ .home-shortcut-art .home-quick-icon{width:19px;height:19px;bottom:2px;left:2px;border-radius:4px}
+ .home-shortcut-art .home-quick-icon svg{width:12px;height:12px}
+ .home-material-guardians{bottom:3px;right:3px;gap:1px}
+ .home-material-guardians svg{width:14px}
+ .home-rule-art{width:65%;height:auto}
+ .home-shortcuts-v4 .home-quick-copy{padding:0;gap:3px}
+ .home-shortcuts-v4 .home-quick-copy strong{font-size:19px;line-height:1.05}
+ .home-shortcuts-v4 .home-quick-copy small{font-size:11px;line-height:1.3}
+ .home-shortcut-arrow{display:grid;place-items:center}
+ .home-shortcut-arrow svg{width:17px;height:17px}
+ .exp-game-menu .living-card:active{transform:scale(.98);border-color:#f4d79e;background-color:#37533c}
+}
+@media(max-width:590px){
+ .exp-game-menu[data-page="Início"] .exp-topbar{min-height:54px;padding:4px 10px;gap:8px}
+ .exp-game-menu[data-page="Início"] .exp-brand{min-height:44px;flex-shrink:0}
+ .exp-game-menu[data-page="Início"] .exp-brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .exp-game-menu[data-page="Início"] .exp-brand .raizes-brand-icon{width:35px;height:35px}
+ .exp-game-menu[data-page="Início"] .exp-mobile-menu{margin-left:auto;min-height:44px}
+ .exp-game-menu[data-page="Início"] .exp-profile-button{min-width:44px;min-height:44px;justify-content:center}
+}
+@media(max-width:350px){
+ .home-identity-mark{width:61px}
+ .home-identity-copy h2{font-size:31px}
+ .home-identity-copy>span{font-size:9px}
+ .exp-game-menu .home-play-v4 .home-play-feature{min-height:126px;padding:10px}
+ .home-play-v4 .home-play-feature-copy strong{font-size:34px}
+ .home-play-v4 .home-play-feature-copy small{font-size:11px}
+ .exp-game-menu .home-decks-v4 .home-decks-button{grid-template-columns:73px minmax(0,1fr) 18px;gap:7px;padding:8px}
+ .home-deck-gallery-v4{width:73px}
+ .home-shortcuts-v4 .home-quick-copy strong{font-size:18px}
+ .exp-game-menu .home-shortcuts-v4 button{grid-template-columns:50px minmax(0,1fr) 18px;min-height:60px;gap:8px;padding:6px 8px}
+ .home-shortcut-art{width:50px;height:46px}
+}
+@media(prefers-reduced-motion:reduce){.exp-game-menu .living-card:active{transform:none!important}}
