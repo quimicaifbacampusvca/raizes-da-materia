@@ -10,3 +10,50 @@
 .lg-resize{position:absolute;z-index:3;touch-action:none;display:grid;place-items:center;outline-offset:2px}.lg-resize:after{content:"";background:#b6a16b;border-radius:4px;opacity:.75}.lg-resize:focus-visible{outline:2px solid #f5dba0}.lg-resize-width{left:-8px;top:18px;bottom:18px;width:15px;cursor:ew-resize}.lg-resize-width:after{width:4px;height:46px}.lg-resize-height{bottom:-5px;left:14px;right:14px;height:14px;cursor:ns-resize}.lg-resize-height:after{width:46px;height:4px}
 @media(min-width:900px){.lg-workspace-shell{height:100dvh;overflow:hidden;display:flex;flex-direction:column}.lg-workspace-shell .lg-workspace{flex:1;min-height:0}.lg-workspace-shell .lg-main-board{max-height:100%;overflow:auto;overscroll-behavior:contain;margin-bottom:0}}
 @media(max-width:899px){.lg-workspace{grid-template-columns:minmax(0,1fr)}.lg-turn-sidebar{height:auto;max-height:none;min-height:0}.lg-side-scroll{overflow:visible;padding-right:0}.lg-resize{display:none}.lg-workspace .lg-tree-view .board-window:not(.expanded) .board-paper>svg{max-height:65dvh}.lg-workspace .arena-stage{max-height:65dvh}}
+
+/* Área útil real do workspace; a arte mantém a proporção 600:637. */
+.local-game.prep-theme.lg-workspace-shell .lg-workspace{margin:0;min-width:0}
+.local-game.prep-theme .lg-main-board{container-type:inline-size}
+.local-game.prep-theme .lg-main-board .lg-tree-view .board-window:not(.expanded) .board-paper>svg{max-height:none}
+.local-game.prep-theme .lg-view-controls{margin:5px 0;gap:5px}
+.local-game.prep-theme .lg-main-board .lg-legend{margin:4px 0;line-height:1.3}
+.local-game.prep-theme .lg-main-board .lg-tree-view>small{font-size:10px}
+@media(min-width:900px) and (min-height:600px){
+ .local-game.prep-theme.lg-workspace-shell{height:100dvh;min-height:0}
+ .local-game.prep-theme.lg-workspace-shell .lg-head{flex:none}
+ .local-game.prep-theme.lg-workspace-shell .lg-workspace{align-items:stretch;flex:1 1 0;min-height:0}
+ .local-game.prep-theme.lg-workspace-shell .lg-main-board{height:100%;max-height:none;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ .local-game.prep-theme .lg-board-toolbar{flex:none}
+ .local-game.prep-theme .lg-board-content{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+ .local-game.prep-theme .lg-tree-view{flex:1 1 0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);gap:3px;overflow:hidden}
+ .local-game.prep-theme .lg-tree-view>.lg-view-controls{grid-row:1;grid-column:1/-1}
+ .local-game.prep-theme .lg-tree-view>.board-view,.local-game.prep-theme .lg-tree-view>.arena-room{grid-row:2;grid-column:1;min-height:0;overflow:auto}
+ .local-game.prep-theme .lg-tree-view>.lg-legend{grid-row:3;grid-column:1/-1}
+ .local-game.prep-theme .lg-tree-view>small{grid-row:4;grid-column:1/-1}
+ .local-game.prep-theme .lg-tree-view>.flat-decks{grid-row:5;grid-column:1/-1;margin-top:0;padding:4px}
+ .local-game.prep-theme .lg-main-board .board-view{display:flex;flex-direction:column;min-height:0}
+ .local-game.prep-theme .lg-main-board .board-zoom{flex:none;align-self:flex-start;margin:0 0 4px;font-size:12px}
+ .local-game.prep-theme .lg-main-board .board-window:not(.expanded){flex:1 1 0;min-height:0;overflow:hidden;display:flex}
+ .local-game.prep-theme .lg-main-board .board-window:not(.expanded) .board-paper{width:100%;height:100%;min-height:0;display:grid;place-items:center}
+ .local-game.prep-theme .lg-main-board .board-window:not(.expanded) .board-paper>svg{width:100%;height:100%;max-height:none;min-height:0}
+ .local-game.prep-theme .lg-main-board .board-window.expanded{flex:1 1 0;min-height:0;max-height:none}
+ .local-game.prep-theme .lg-atlas-view{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+ .local-game.prep-theme .lg-atlas-view>.board-view{flex:1 1 0;min-height:0}
+ .local-game.prep-theme .lg-atlas-view>p,.local-game.prep-theme .lg-atlas-view>h2{flex:none}
+ .local-game.prep-theme .lg-tree-view>.arena-room{display:flex;flex-direction:column}
+ .local-game.prep-theme .lg-tree-view .arena-stage{flex:1 1 0;min-height:180px;max-height:none;aspect-ratio:auto}
+ .local-game.prep-theme .lg-tree-view .arena-world{width:min(82%,52dvh)}
+}
+@container (min-width:620px) {
+ @media(min-width:900px) and (min-height:600px){
+  .local-game.prep-theme .lg-tree-view[data-view=flat]{grid-template-columns:minmax(0,1fr) 102px;grid-template-rows:auto minmax(0,1fr) auto auto}
+  .local-game.prep-theme .lg-tree-view>.flat-decks{grid-row:2;grid-column:2;display:flex;flex-direction:column;justify-content:center;gap:5px;border-top:0;border-left:1px solid #536a4d;padding:5px;overflow:auto;min-height:0}
+  .local-game.prep-theme .flat-decks .arena-stack-body{width:min(46px,90%);margin-bottom:2px}
+  .local-game.prep-theme .flat-decks figcaption{font-size:10px}
+ }
+}
+@media(max-height:599px),(max-width:899px){
+ .local-game.prep-theme.lg-workspace-shell{height:auto;overflow:visible}
+ .local-game.prep-theme .lg-main-board{max-height:none;overflow:visible}
+ .local-game.prep-theme .lg-tree-view .board-window:not(.expanded) .board-paper>svg{height:auto;width:100%;max-height:none}
+}

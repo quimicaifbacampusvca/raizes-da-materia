@@ -45,3 +45,14 @@ button:disabled { cursor: not-allowed; }
 
 /* Arte aprovada, sem fundo azul. Mantém transparência no cabeçalho e na abertura. */
 .raizes-brand-icon{width:44px;height:44px;object-fit:contain;flex-shrink:0;display:block}.raizes-brand-heading{display:flex;align-items:center;gap:10px;min-width:0}.raizes-brand-heading>div{min-width:0}.raizes-brand-hero{display:block;width:clamp(82px,11vw,128px);height:auto;aspect-ratio:1;margin:0 auto 8px;object-fit:contain;filter:drop-shadow(0 4px 9px #0008)}@media(max-width:590px){.raizes-brand-icon{width:32px;height:32px}.raizes-brand-heading{gap:6px}}
+/* Contraste: eliminar herança do tema claro e manter texto legível em superfícies escuras. */
+:root{background:#101d17;color:#eee3cc}
+.local-game.prep-theme{background:#101d17;color:#eee3cc;color-scheme:dark}
+.local-game.prep-theme .lg-player-info strong{color:#f5e3b6!important}
+.local-game.prep-theme .lg-legend,.local-game.prep-theme .lg-muted,.local-game.prep-theme summary{color:#d9e3d4}
+.exp-game-menu .exp-game-title{background:#101d17e8;border:1px solid #766b48;border-radius:10px;padding:12px 16px}
+.exp-game-menu .exp-tile-play{background:linear-gradient(150deg,#4a3c28,#263b29)}
+.exp-game-menu .exp-game-tile small,.exp-game-menu .exp-game-dock small{color:#e0e8d9}
+.exp-v2{--muted:#c4d0c0}
+.exp-shell input::placeholder,.prep-theme input::placeholder{color:#bac9b6;opacity:1}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[role=separator]:focus-visible{outline:3px solid #ffe0a0;outline-offset:2px}
