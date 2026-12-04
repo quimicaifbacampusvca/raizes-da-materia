@@ -1,0 +1,38 @@
+name: Snow BR V1.3.1 - Calibracao POINT L I corrigida
+on:
+  push:
+    branches: [expressoes-em-libras-modelo-Galtis]
+    paths: ['.github/workflows/test-snow-br-hand-v131.yml', 'tools/libras/engine/calibrate_br_hand_v131.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    if: github.ref == 'refs/heads/expressoes-em-libras-modelo-Galtis'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        pose: [point, L, I]
+    env:
+      HAND_POSE: ${{ matrix.pose }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: ./.github/actions/setup-snow-blender
+      - name: Evaluate independent hand candidates
+        run: |
+          python3 -m py_compile tools/libras/engine/calibrate_br_hand_v131.py
+          xvfb-run -a /tmp/blender/blender --disable-autoexec -b Snow_v4.2/Snow/snow_v4.2.blend --python-exit-code 1 --python tools/libras/engine/calibrate_br_hand_v131.py
+      - name: Verify diagnostic output
+        run: |
+          python3 -c 'import pathlib,json,os; p=pathlib.Path("snow-br-v131")/os.environ["HAND_POSE"]; r=json.loads((p/"report.json").read_text()); assert r["status"]=="completed" and len(r["results"])==(19 if r["pose"]=="L" else 37) and len(list(p.glob("*.png")))==12 and not r["approved_for_libras"]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snow-br-v131-${{ matrix.pose }}
+          path: snow-br-v131/${{ matrix.pose }}/
+          if-no-files-found: warn
