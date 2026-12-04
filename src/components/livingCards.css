@@ -60,3 +60,61 @@
 @media(max-width:1000px){.journey-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.journey-art{aspect-ratio:5/4}}
 @media(max-width:540px){.journey-mode-grid{grid-template-columns:1fr;gap:12px}.exp-game-menu .journey-mode-card{display:grid;grid-template-columns:minmax(95px,34%) minmax(0,1fr);align-items:stretch;gap:10px;padding:8px;min-height:164px}.journey-art{aspect-ratio:auto;min-height:144px}.journey-art::before{inset:4px}.journey-art::after{inset:8px}.journey-art-seal{width:25px;height:25px;top:9px;left:9px}.journey-art-seal svg{width:16px;height:16px}.journey-guardians{grid-template-columns:repeat(2,minmax(0,1fr));bottom:6%;left:12%;right:12%;gap:2px}.journey-guardians svg{max-width:30px}.journey-network-guardians{inset:29% 9% 11%;gap:4px}.journey-network-center,.journey-guide-book{width:34px;height:34px}.journey-network-center svg,.journey-guide-book svg{width:19px;height:19px}.journey-mode-copy{gap:6px;padding:3px}.journey-mode-copy strong{font-size:21px}.journey-mode-label{font-size:10px}.exp-game-menu .journey-mode-copy p{font-size:12px}.journey-mode-cta{min-height:32px;font-size:12px;padding-top:5px}}
 @media(prefers-reduced-motion:reduce){.exp-game-menu .living-card,.exp-game-menu .living-card *,.exp-game-menu .living-card::after{transition:none!important;animation:none!important}.exp-game-menu .living-card{transform:none!important}.living-decks:hover .home-main-covers figure:first-child img,.living-decks:focus-visible .home-main-covers figure:first-child img{transform:rotate(-6deg)}.living-decks:hover .home-main-covers figure:last-child img,.living-decks:focus-visible .home-main-covers figure:last-child img{transform:rotate(6deg)}.living-decks:hover .home-effect-covers figure img,.living-play:hover .home-play-illustration>img,.living-play:hover .home-play-emblem,.living-quick:hover .home-quick-icon,.journey-mode-card:hover .journey-art-inner,.journey-mode-card:focus-visible .journey-art-inner{transform:none}}
+
+/* Home v4: asymmetric lobby composition. Brand + deck archive, play + illustrated portals. */
+.exp-game-menu[data-page="Início"] .exp-content{max-width:1500px;padding:clamp(12px,2.5vw,36px)}
+.home-lobby-v4{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0, 1.25fr);grid-template-areas:"identity play" "decks shortcuts";gap:clamp(14px,2vw,26px);align-items:stretch}
+.home-identity-v4{grid-area:identity;display:flex;align-items:center;justify-content:center;gap:18px;padding:clamp(12px,2vw,26px) 4px;min-width:0}
+.home-identity-mark{display:grid;place-items:center;width:clamp(82px,10vw,150px);aspect-ratio:1;flex-shrink:0;background:radial-gradient(ellipse,#a98f4d26,transparent 70%);filter:drop-shadow(0 7px 8px #0005)}
+.home-identity-mark .raizes-brand-hero{display:block;width:min(100%,128px);height:auto;object-fit:contain}
+.home-identity-copy{min-width:0;text-align:left}
+.home-identity-copy>span{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;line-height:1.4;color:#e4c891}
+.home-identity-copy h2{margin:9px 0;font:clamp(38px,4.4vw,67px)/.98 Georgia,serif;color:#ffe3a7;text-shadow:0 4px 8px #0007;letter-spacing:-.035em}
+.home-identity-copy h2 em{display:block;font-size:.72em;font-style:normal;line-height:1.14;letter-spacing:-.02em}
+.exp-game-menu .home-identity-copy p{margin:10px 0 0;font-size:13px;line-height:1.45;color:#dce6d7;max-width:36ch}
+.home-decks-v4{grid-area:decks;min-width:0}
+.exp-game-menu .home-decks-v4 .home-decks-button{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;padding:clamp(12px,1.6vw,22px);gap:14px;background:radial-gradient(ellipse at 50% 35%,#45583b,#1c3024 76%);border-color:#ac9562}
+.home-deck-gallery-v4{display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center}
+.home-decks-v4 .home-main-covers{grid-template-columns:repeat(2,minmax(0,160px));gap:18px}
+.home-decks-v4 .home-main-covers img{height:clamp(145px,15vw,212px);max-width:100%;object-fit:contain}
+.home-decks-v4 .home-effect-covers{grid-template-columns:repeat(3,minmax(0,100px));gap:8px}
+.home-decks-v4 .home-effect-covers img{height:clamp(55px,6vw,88px)}
+.home-decks-v4 .home-card-footer{border-top:1px solid #a590625c;padding-top:12px;min-height:65px}
+.home-v4-arrow{display:grid;place-items:center;flex:0 0 38px!important;width:38px;height:38px;border-radius:50%;background:#e5c58a;color:#17271b}
+.home-play-v4{grid-area:play;min-width:0}
+.exp-game-menu .home-play-v4 .home-play-feature{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);min-height:clamp(230px,25vw,320px);height:100%;gap:15px;padding:clamp(14px,2vw,28px);align-items:center;border:1px solid #d1ad6d;background:linear-gradient(135deg,#5a4a2e,#344b35 65%,#243b2b);box-shadow:0 6px 0 #0c1710}
+.home-play-v4 .home-play-feature-copy{padding:0;align-content:center;gap:9px}
+.home-play-v4 .home-play-feature-copy strong{font-size:clamp(38px,5.5vw,78px);letter-spacing:-.04em}
+.home-play-kicker{font-size:11px;line-height:1.4;text-transform:uppercase;letter-spacing:.09em;color:#ffe2a6}
+.home-play-v4 .home-play-feature-copy small{font-size:clamp(12px,1.3vw,16px);line-height:1.4}
+.home-play-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;color:#ffebc1;font-size:13px;font-weight:700}
+.home-play-link svg{flex-shrink:0}
+.home-play-v4 .home-play-illustration{min-height:0;height:100%;aspect-ratio:1;border:1px solid #ab925b;background:radial-gradient(#f1dab0,#bf9e62);box-shadow:inset 0 0 0 5px #513f2638;border-radius:12px}
+.home-play-v4 .home-play-illustration>img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;opacity:1;filter:drop-shadow(0 5px 5px #3b2c2266)}
+.home-play-v4 .home-play-emblem{width:58px;height:58px;box-shadow:0 5px 18px #0008}
+.home-play-v4 .home-play-emblem svg{width:28px;height:28px}
+.home-play-guardian-row{position:absolute;bottom:7%;left:8%;right:8%;display:flex;justify-content:center;gap:4px;align-items:center;pointer-events:none}
+.home-play-guardian-row svg{width:min(22%,40px);height:auto;filter:drop-shadow(0 3px 3px #0007)}
+.home-shortcuts-v4{grid-area:shortcuts;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:none;margin:0;align-items:stretch}
+.exp-game-menu .home-shortcuts-v4 button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;padding:9px;background:#243b2c;border-radius:12px;text-align:left;min-height:0}
+.home-shortcut-art{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:3/4;min-height:115px;overflow:hidden;border:1px solid #bda675;border-radius:7px;background:radial-gradient(#fff0ce,#d7bc85);color:#594a30}
+.home-shortcut-art::after{content:"";position:absolute;inset:6px;border:1px solid #8c79544a;border-radius:4px;pointer-events:none}
+.home-shortcut-art>img{width:88%;height:80%;object-fit:contain;filter:drop-shadow(0 4px 3px #4b362e50);transition:transform .3s}
+.home-shortcut-art .home-shortcut-libras{width:70%;height:82%;transform:rotate(-7deg)}
+.home-shortcut-art .home-quick-icon{position:absolute;left:7px;bottom:7px;width:32px;height:32px;background:#172c22;border-color:#d2b77b;z-index:2}
+.home-shortcut-art .home-quick-icon svg{width:20px;height:20px}
+.home-material-guardians{position:absolute;right:7px;bottom:9px;display:flex;gap:2px}
+.home-material-guardians svg{width:24px;height:auto}
+.home-rule-art{display:grid;place-items:center;width:64%;aspect-ratio:1;color:#5f4a2b;border:1px solid #917744;border-radius:50%;background:#f0ddb0}
+.home-rule-art svg{width:70%;height:70%;stroke-width:1.1}
+.home-shortcuts-v4 .home-quick-copy{flex:1;gap:5px;padding:2px}
+.home-shortcuts-v4 .home-quick-copy strong{font-size:clamp(16px,1.7vw,24px);overflow-wrap:anywhere}
+.home-shortcuts-v4 .home-quick-copy small{font-size:12px;overflow-wrap:anywhere}
+.home-shortcut-arrow{display:grid;justify-content:end;color:#f3d89f}
+.home-shortcut-arrow svg{width:18px;height:18px}
+.home-shortcuts-v4 button:hover .home-shortcut-art>img,.home-shortcuts-v4 button:focus-visible .home-shortcut-art>img{transform:scale(1.055)}
+.home-shortcuts-v4 button:hover .home-shortcut-art .home-shortcut-libras,.home-shortcuts-v4 button:focus-visible .home-shortcut-art .home-shortcut-libras{transform:rotate(-11deg) scale(1.05)}
+@media(max-width:1050px) and (min-width:801px){.home-shortcuts-v4{grid-template-columns:repeat(2,minmax(0,1fr))}.home-shortcut-art{aspect-ratio:5/3;min-height:96px}.home-identity-v4{gap:10px}.home-identity-copy h2{font-size:43px}}
+@media(max-width:800px){.home-lobby-v4{grid-template-columns:1fr;grid-template-areas:"identity" "play" "decks" "shortcuts";max-width:620px;margin:auto;gap:14px}.home-identity-v4{padding:12px 2px;gap:13px}.home-identity-copy h2{font-size:clamp(38px,8.8vw,56px)}.home-identity-mark{width:clamp(80px,22vw,118px)}.home-identity-copy>span{font-size:10px}.exp-game-menu .home-identity-copy p{font-size:12px}.exp-game-menu .home-play-v4 .home-play-feature{min-height:155px;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);padding:13px;gap:10px}.home-play-v4 .home-play-feature-copy strong{font-size:clamp(36px,10vw,56px)}.home-play-v4 .home-play-feature-copy small{font-size:12px}.home-play-v4 .home-play-illustration{height:auto;aspect-ratio:1}.home-play-v4 .home-play-emblem{width:40px;height:40px}.home-play-v4 .home-play-emblem svg{width:21px;height:21px}.home-play-kicker{font-size:10px}.home-play-link{font-size:11px;margin-top:3px}.home-play-link svg{width:17px;height:17px}.home-decks-v4 .home-main-covers img{height:140px}.home-decks-v4 .home-effect-covers img{height:62px}.home-shortcuts-v4{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-shortcut-art{aspect-ratio:5/3;min-height:85px}.home-shortcuts-v4 .home-quick-copy strong{font-size:19px}.home-shortcuts-v4 .home-quick-copy small{font-size:11px}}
+@media(max-width:350px){.home-identity-v4{gap:9px}.home-identity-mark{width:66px}.home-identity-copy h2{font-size:33px}.home-identity-copy>span{font-size:9px}.home-play-v4 .home-play-feature-copy strong{font-size:34px}.home-play-kicker{font-size:9px}.home-decks-v4 .home-main-covers img{height:118px}.home-decks-v4 .home-effect-covers img{height:53px}.home-shortcut-art{min-height:76px}}
+@media(prefers-reduced-motion:reduce){.home-shortcuts-v4 button:hover .home-shortcut-art>img,.home-shortcuts-v4 button:focus-visible .home-shortcut-art>img{transform:none!important}}

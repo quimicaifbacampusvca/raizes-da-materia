@@ -13,6 +13,13 @@ for(const width of [320,390,768,1440]){
    await expect(btn).toBeVisible()
    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
+  await expect(stage.locator('.home-identity-mark img')).toBeVisible()
+  await expect(stage.locator('.home-identity-copy h2')).toBeVisible()
+  if(width===1440){
+   const identity=(await stage.locator('.home-identity-v4').boundingBox())!,decks=(await stage.locator('.home-decks-v4').boundingBox())!,play=(await stage.locator('.home-play-v4').boundingBox())!,shortcuts=(await stage.locator('.home-shortcuts-v4').boundingBox())!
+   expect(identity.x).toBeLessThan(play.x);expect(decks.y).toBeGreaterThan(identity.y);expect(shortcuts.y).toBeGreaterThan(play.y)
+  }
+  if(width<800){const play=(await stage.locator('.home-play-v4').boundingBox())!,decks=(await stage.locator('.home-decks-v4').boundingBox())!;expect(play.y).toBeLessThan(decks.y)}
   const quick=page.getByRole('navigation',{name:'Acessos rápidos'})
   for(const name of ['Atlas','Libras','Materiais','Regras']){
    const button=quick.getByRole('button',{name:new RegExp(name)})
@@ -20,8 +27,10 @@ for(const width of [320,390,768,1440]){
    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
    await expect(button.locator('.home-quick-icon svg')).toHaveCount(1)
   }
+  await expect(quick.locator('.home-shortcut-art')).toHaveCount(4)
+  await expect.poll(async()=>stage.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  await page.screenshot({path:info.outputPath('inicio-v3-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await page.screenshot({path:info.outputPath('inicio-v4-'+width+'.png'),fullPage:true,animations:'disabled'})
   await expect(page.getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
   await page.getByRole('button',{name:'Menu',exact:true}).click()
   await expect(page.getByRole('navigation',{name:'Navegação principal'}).getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
