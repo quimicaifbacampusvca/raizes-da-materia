@@ -59,3 +59,6 @@ A mesa local ganhou nomes de participantes, seleção exclusiva dos guardiões, 
 
 ### Identidade oficial e correção de movimento
 Arte transparente aprovada em 04/12/2026, derivada do arquivo emblema_dourado_raízes_da_matéria.png; versão PNG otimizada de 128 px incorporada ao repositório e usada no cabeçalho, início, mesa local, ingresso e sala online e favicon. A lista de destinos da arena permanece visível também em desktop, sobrepondo a regra global que a ocultava. Os modelos 3D externos ainda são candidatos de pesquisa e não estão integrados; a arena continua CSS 3D com retratos. Não houve mudança nas regras nem nas RPCs.
+
+## Workspace da mesa local
+Tabuleiros Yggdrasil e Atlas alternáveis na área central sem reiniciar turno. Lateral direita ajustável em largura e altura por arraste ou teclado, recolhível, com jogadores, dados, ações e progresso. Mobile usa fluxo vertical. Contraste de fundo e texto corrigido. Cinco pilhas compartilhadas no mapa plano e arena espacial: A (elementos), B (Libras), C, D e Acontecimento. Capas A/B digitais provisórias com logo oficial, pois não há arquivos de verso específicos no repositório. As pilhas são indicadores, não permitem sorteios arbitrários. A validação de identificação continua pelo mestre com cartas físicas. Modelos 3D reais continuam pendentes.

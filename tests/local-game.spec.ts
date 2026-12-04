@@ -152,3 +152,40 @@ for(const width of [320,390,1440]){
   await page.screenshot({path:testInfo.outputPath('arena-espacial-'+width+'.png'),fullPage:true,animations:'disabled'})
  })
 }
+
+for(const width of [390,1440]){
+ test('workspace local alterna tabuleiros e mantém cinco baralhos · '+width,async({page},testInfo)=>{
+  await page.setViewportSize({width,height:900})
+  await page.goto('./?modo=local')
+  await page.getByRole('button',{name:'Iniciar partida'}).click()
+  const tabs=page.getByRole('navigation',{name:'Tabuleiros'})
+  const side=page.getByRole('complementary',{name:'Painel de jogadores e ações'})
+  await expect(side).toBeVisible()
+  const decks=page.getByRole('complementary',{name:'Baralhos compartilhados'})
+  await expect(decks.locator('figure')).toHaveCount(5)
+  await expect(decks.locator('[data-deck="elementosB"]')).toBeVisible()
+  await side.getByRole('button',{name:'Lançar dado numérico'}).click()
+  await tabs.getByRole('button',{name:'Atlas periódico'}).click()
+  await expect(page.getByRole('img',{name:/Atlas periódico, /})).toBeVisible()
+  await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+  await tabs.getByRole('button',{name:'Yggdrasil',exact:true}).click()
+  await page.getByRole('button',{name:'Mesa 3D',exact:true}).click()
+  await expect(page.getByRole('region',{name:'Arena de Yggdrasil'}).locator('[data-deck]')).toHaveCount(5)
+  if(width>899){
+   const handle=side.getByRole('separator',{name:'Ajustar largura do painel'})
+   const before=(await side.boundingBox())!.width
+   await handle.press('ArrowLeft')
+   expect((await side.boundingBox())!.width).toBeGreaterThan(before)
+   const height=(await side.boundingBox())!.height
+   await side.getByRole('separator',{name:'Ajustar altura do painel'}).press('ArrowUp')
+   expect((await side.boundingBox())!.height).toBeLessThan(height)
+   await side.getByRole('button',{name:'Restaurar tamanho do painel'}).click()
+  }
+  await page.getByRole('button',{name:'Recolher painel'}).click()
+  await expect(side).toBeHidden()
+  await page.getByRole('button',{name:'Abrir painel'}).click()
+  await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await page.screenshot({path:testInfo.outputPath('workspace-local-'+width+'.png'),fullPage:true,animations:'disabled'})
+ })
+}
