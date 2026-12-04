@@ -1,4 +1,5 @@
 import Arena from './components/Arena'
+import './preparation.css'
 import {cardArt} from './game/effectCards'
 import {PhysicalTree,PhysicalAtlas,Guardian,GuardianPicker} from './components/PhysicalBoards'
 import {adjacent} from './game/yggdrasilV2'
@@ -42,7 +43,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [guardian,setGuardian]=useState(Number(localStorage.getItem("raizes-guardian"))||0)
   const [userId,setUserId]=useState<string|null>(null)
   const [code,setCode]=useState(inviteCode)
-  const [name,setName]=useState('Pesquisador')
+  const [name,setName]=useState(()=>localStorage.getItem('raizes-profile-name')||'Pesquisador')
   const [title,setTitle]=useState('Expedição da Matéria')
   const [roomId,setRoomId]=useState<string|null>(()=>inviteCode()?null:sessionStorage.getItem('raizes-room-id'))
   const [room,setRoom]=useState<Room|null>(null)
@@ -270,7 +271,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   useEffect(()=>{setCardHidden(false)},[room?.phase,room?.turn_index])
   const panelTitle=panel==='pessoas'?'Participantes e conquistas':'Ações da partida'
 
-  return <main className="min-h-dvh min-w-0 bg-[#0b1712] pb-[calc(6.6rem+env(safe-area-inset-bottom))] text-[#eee0c2]">
+  return <main className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"bg-[#0b1712] pb-[calc(6.6rem+env(safe-area-inset-bottom))]")}>
     {room&&receipt&&<div key={receipt.text} className="holding-receipt" role="status">
       {receipt.reserve?<img src={cardArt('A04')} alt=""/>:<b>{receipt.symbol}</b>}
       <span>{receipt.text}</span>
@@ -312,12 +313,11 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <p className="text-sm">Esta publicação precisa da URL pública e da chave publishable do projeto Supabase. Você pode iniciar uma partida local sem conexão.</p>
       </div>}
 
-      <EffectDecks/>
-      {!room&&onHome&&<button className={skin.secondary} onClick={onHome}>Início</button>}
-      {!room&&onLocal&&<section className={skin.card+' mx-auto mt-4 max-w-4xl'}><h2 className="font-serif text-xl text-[#eedaad]">Partida local experimental</h2><p className="my-2 text-sm text-[#c1cbbd]">Yggdrasil v2, dois dados, 36 cartas de efeito e três santuários. Jogue no mesmo dispositivo sem configurar o Supabase.</p><button type="button" className={skin.gold+' w-full sm:w-auto'} onClick={onLocal}>Partida local</button></section>}
-      {configured&&!room&&<div className="mx-auto grid max-w-4xl gap-4 pt-4 sm:grid-cols-2">
-        <section className={skin.card}>
-          <p className="mb-2 text-xs uppercase tracking-[.14em] text-[#c8ae7e]">Painel do mestre</p>
+      {room&&room.phase!=='lobby'&&<EffectDecks/>}
+      {!room&&<section className="prep-entry"><span className="prep-kicker">Preparação · Sala online</span><h2>Reúna sua expedição</h2><p>O mestre organiza a partida e compartilha o convite. Até quatro guardiões exploram Yggdrasil em seus próprios dispositivos.</p><ol className="prep-steps"><li aria-current="step">1. Criar ou entrar</li><li>2. Sala de espera</li><li>3. Exploração</li></ol><div className="prep-entry-actions">{onHome&&<button className={skin.secondary} onClick={onHome}>Voltar</button>}{onLocal&&<button className={skin.secondary} onClick={onLocal}>Partida local</button>}</div>
+      {configured&&<div className="prep-entry-grid">
+        <section className="prep-entry-card">
+          <span className="prep-kicker">Mestre · Criar sala</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Criar uma expedição</h2>
           <p className="mb-4 text-sm text-[#c1cbbd]">Crie uma sala e compartilhe o código com até quatro jogadores.</p>
           <label htmlFor="room-name" className="mb-1 block text-sm">Nome da sala</label>
@@ -327,8 +327,8 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             Criar sala multiplayer
           </button>
         </section>
-        <section className={skin.card}>
-          <p className="mb-2 text-xs uppercase tracking-[.14em] text-[#c8ae7e]">Painel do jogador</p>
+        <section className="prep-entry-card">
+          <span className="prep-kicker">Guardião · Entrar por convite</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Entrar na árvore</h2>
           <p className="mb-4 text-sm text-[#c1cbbd]">Entre com um convite do mestre. Um celular corresponde a um participante.</p>
           <label htmlFor="invite-code" className="mb-1 block text-sm">Código da sala</label>
@@ -342,9 +342,16 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             disabled={!userId||busy||code.length<8||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
         </section>
         <p className="text-center text-xs text-[#a9b6a2] sm:col-span-2">A partida é compartilhada em tempo real. O mestre apresenta os desafios em Libras; seus resultados ficam registrados no Supabase.</p>
-      </div>}
+      </div>}</section>}
+      {configured&&room&&room.phase==='lobby'&&<section className="prep-waiting" aria-label="Sala de espera">
+        <span className="prep-kicker">Preparação · Multiplayer</span><h2>Sala de espera</h2><p>{host?'Compartilhe o convite e inicie quando todos estiverem prontos.':'Você está conectado. Aguarde o mestre iniciar a expedição.'}</p>
+        <ol className="prep-steps"><li>1. Criar ou entrar</li><li aria-current="step">2. Sala de espera</li><li>3. Exploração</li></ol>
+        <div className="prep-wait-grid"><section className="prep-room-info"><span className="prep-kicker">Expedição</span><h3>{room.name}</h3><span className="prep-kicker">Código de convite</span><strong className="prep-room-code">{room.code}</strong><button className={skin.secondary} onClick={copyInvite}>Copiar convite</button><p>{activePlayers.length}/4 jogadores · Mestre {host?'(você)':'conectado'}</p>{host?<button className={skin.gold} disabled={busy||activePlayers.length===0} onClick={()=>act('game_start_room')}>Iniciar partida</button>:<p role="status">Aguardando o mestre iniciar a partida.</p>}</section>
+        <div className="prep-slots" aria-label="Vagas dos guardiões">{[1,2,3,4].map(seat=>{const p=activePlayers.find(x=>x.seat===seat);return <div key={seat} className={'prep-slot'+(p?'':' prep-slot-empty')}>{p?<><Guardian seat={p.guardian??p.seat} size={68}/><strong>{p.nickname}</strong><small>{p.user_id===userId?'Você · ':''}Guardião {seat}</small></>:<><span className="prep-slot-placeholder" aria-hidden="true">+</span><strong>Vaga {seat}</strong><small>Aguardando jogador</small></>}</div>})}</div></div>
+        <div className="prep-wait-note">Objetivo: identificar elementos livres e conquistar uma família completa. O mestre valida os encontros e as respostas em Libras.</div>
+      </section>}
 
-      {configured&&room&&<div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
+      {configured&&room&&room.phase!=='lobby'&&<div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
         <section aria-label="Jogadores na mesa" className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
           {activePlayers.map(player=>{
             const playing=room.phase!=='lobby' && room.phase!=='finished' && player.user_id===current?.user_id
@@ -388,7 +395,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </div>}
     </div>
 
-    {room&&<nav aria-label="Doca de navegação" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009] backdrop-blur-xl">
+    {room&&room.phase!=='lobby'&&<nav aria-label="Doca de navegação" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15]/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009] backdrop-blur-xl">
       <div className="mx-auto grid max-w-[720px] grid-cols-4 gap-1 sm:gap-3">
         {([
           {key:'arvore',name:'Árvore',symbol:'♣'},
