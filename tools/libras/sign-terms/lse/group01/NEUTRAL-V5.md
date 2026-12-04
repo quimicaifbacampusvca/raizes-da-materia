@@ -1,0 +1,2 @@
+# Snow V5 - neutral entry and recovery
+Inspired by https://wiki.vlibras.gov.br/doc/_images/2.png (not a measured or copied pose). Shared relaxed wrist targets near lower anterior torso, separate hands, smooth position/orientation and finger blend at entry and return; active full-weight keyframes preserved. Endpoint diagnostics; partial hand intersections only. V4 policy retained. No validated Libras or full-body collision guarantee. Prior versions and original Snow unchanged. Snow Rig (CC) Blender Foundation | studio.blender.org.
