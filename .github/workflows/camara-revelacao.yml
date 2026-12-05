@@ -1,0 +1,36 @@
+name: Câmara de Revelação — validação encadeada
+on:
+  pull_request:
+    branches: [feat/arena-workspace]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  chamber:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    name: Câmara — ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Compilar
+        run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Validar cinco baralhos e interações
+        run: npx playwright test tests/encounter-chamber.spec.ts tests/arena-mobile.spec.ts --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: camara-${{ matrix.browser }}
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
