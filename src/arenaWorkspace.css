@@ -1,0 +1,35 @@
+/* Arena workspace: composition supplied by the project owner, approximately 70/8/22. */
+.local-game.arena-workspace-local{--arena-panel:#1b3024;--arena-line:#897953}
+.local-game.arena-workspace-local .arena-workspace-grid{grid-template-columns:minmax(0,1fr) minmax(72px,8%) minmax(270px,min(var(--side-width),30%));gap:5px;align-items:stretch}
+.local-game.arena-workspace-local .arena-workspace-grid.lg-sidebar-closed{grid-template-columns:minmax(0,1fr) minmax(72px,8%)}
+.local-game.arena-workspace-local .arena-workspace-grid.arena-rail-closed{grid-template-columns:minmax(0,1fr) minmax(270px,min(var(--side-width),30%))}
+.local-game.arena-workspace-local .arena-workspace-grid.lg-sidebar-closed.arena-rail-closed{grid-template-columns:minmax(0,1fr)}
+.arena-panel-toggles{display:flex;flex-wrap:wrap;gap:5px}
+.arena-panel-toggles button[aria-expanded=true]{border-color:#e0bf80;background:#574b31}
+.arena-deck-rail{min-width:0;min-height:0;border:1px solid #746449;border-radius:8px;background:#172b20;overflow:auto}
+.arena-vertical-decks{display:flex;flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:5px;padding:6px;height:100%;min-height:0}
+.arena-vertical-decks .arena-stack{min-height:0;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.arena-vertical-decks .arena-stack-body{width:min(56px,80%);box-shadow:0 2px #c7b58c,0 4px #644b33,0 6px #b59c6a}
+.arena-vertical-decks figcaption{font-size:10px;line-height:1.2;margin:3px 0 0}
+.arena-vertical-decks figcaption small{display:block;font-size:9px}
+.arena-right-panels{display:grid;grid-template-rows:minmax(140px,1fr) auto minmax(90px,auto);gap:10px;min-height:0}
+.arena-action-zone,.arena-dice-zone,.arena-player-zone{border:1px solid #746449;background:#1a2e23;border-radius:8px;padding:9px;min-width:0;overflow-wrap:anywhere}
+.arena-action-zone .lg-actions{display:grid;gap:5px}
+.arena-dice-zone{display:grid;gap:6px;font-size:12px}
+.arena-dice-zone button,.arena-panel-toggles button{min-height:44px;font-size:12px}
+.arena-player-zone h2{font-size:17px}
+.arena-player-zone .lg-players{margin:0}
+.arena-match-modal,.arena-match-drawer{color:#f2e4cb;background:#1b3024;border:1px solid #b39a65;border-radius:10px;box-shadow:0 15px 60px #0009;min-width:0}
+.arena-match-modal{width:min(55vw,850px);max-width:calc(100vw - 20px);max-height:85dvh;padding:0;overflow:auto}
+.arena-match-modal::backdrop{background:#050e09c9}
+.arena-match-modal header,.arena-match-drawer header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#20382a;border-bottom:1px solid #897953}
+.arena-match-modal h2,.arena-match-drawer h2{font:22px Georgia,serif;margin:0;color:#f1d49a}
+.arena-modal-body,.arena-drawer-body{padding:14px;overflow:auto;min-height:0}
+.arena-modal-body .effect-art,.arena-modal-body .encounter-stage{max-height:43dvh;object-fit:contain;margin:auto}
+.arena-match-drawer{position:fixed;top:0;bottom:0;z-index:60;width:clamp(280px,30vw,460px);max-width:calc(100vw - 12px);display:flex;flex-direction:column;overflow:hidden}
+.arena-match-drawer.left{left:0;width:clamp(280px,25vw,460px)}.arena-match-drawer.right{right:0}
+.arena-match-modal button,.arena-match-drawer button{min-height:44px}
+.local-game.arena-workspace-local .lg-view-controls{margin:3px 0}
+.local-game.arena-workspace-local .arena-room{border:0;background:transparent}
+@media(min-width:900px) and (min-height:600px){.local-game.arena-workspace-local .lg-tree-view[data-view=flat]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}.local-game.arena-workspace-local .lg-turn-sidebar{max-height:100%}.local-game.arena-workspace-local .lg-side-scroll{flex:1}}
+@media(max-width:899px){.local-game.arena-workspace-local .arena-workspace-grid,.local-game.arena-workspace-local .arena-workspace-grid.lg-sidebar-closed,.local-game.arena-workspace-local .arena-workspace-grid.arena-rail-closed{grid-template-columns:minmax(0,1fr)}.arena-vertical-decks{flex-direction:row;height:auto;gap:4px}.arena-vertical-decks .arena-stack-body{width:min(38px,75%)}.arena-vertical-decks figcaption{font-size:9px}.arena-match-modal{width:calc(100vw - 20px)}.arena-right-panels{grid-template-rows:auto auto auto}}

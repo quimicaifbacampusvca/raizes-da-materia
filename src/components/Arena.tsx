@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type CSSProperties} from 'react'
+import {useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react'
 import art from '../assets/yggdrasil-v2.png'
 import {houses,labels} from '../game/yggdrasilV2'
 import {guardians,pigments} from './PhysicalBoards'
@@ -26,7 +26,7 @@ function fitWidth(w:number,h:number,ratio:number,yaw:number,pitch:number){
  return Math.max(1,Math.floor(low))
 }
 type Pawn={seat:number;nodeId:number;nickname:string}
-export default function Arena({pawns,targets,onMove,busy,counts}:{pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean;counts?:{C:number;D:number;A:number}}){
+export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=false,hideDecks=false}:{pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean;counts?:{C:number;D:number;A:number};gestureOnly?:boolean;hideDecks?:boolean}){
  const [camera,setCamera]=useState<Camera>(initial)
  const [panMode,setPanMode]=useState(false)
  const [dragging,setDragging]=useState(false)
@@ -41,14 +41,24 @@ export default function Arena({pawns,targets,onMove,busy,counts}:{pawns:Pawn[];t
  const drag=useRef<{x:number;y:number;camera:Camera;pan:boolean}|null>(null)
  const patch=(p:Partial<Camera>)=>setCamera(c=>({...c,...p}))
  function reset(){setCamera(initial)}
- function endDrag(){drag.current=null;setDragging(false)}
+ const fingers=useRef(new Map<number,{x:number;y:number}>())
+ const pinch=useRef<{distance:number;x:number;y:number;camera:Camera}|null>(null)
+ const pair=()=>{const [a,b]=Array.from(fingers.current.values());return a&&b?{distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null}
+ function endDrag(e?:ReactPointerEvent<HTMLDivElement>){if(e)fingers.current.delete(e.pointerId);else fingers.current.clear();pinch.current=null;drag.current=null;setDragging(false)}
+ useEffect(()=>{if(!gestureOnly)return;const stage=stageRef.current;if(!stage)return
+ const wheel=(e:WheelEvent)=>{e.preventDefault();setCamera(c=>({...c,zoom:clamp(c.zoom*Math.exp(-e.deltaY*.0015),.6,2.4)}))}
+ const menu=(e:MouseEvent)=>e.preventDefault()
+ stage.addEventListener('wheel',wheel,{passive:false});stage.addEventListener('contextmenu',menu)
+ return()=>{stage.removeEventListener('wheel',wheel);stage.removeEventListener('contextmenu',menu)}
+ },[gestureOnly])
  const validTargets=[...new Set(targets)].filter(id=>!!houses[id])
  return <section className="arena-room" aria-label="Arena de Yggdrasil">
  <header className="arena-heading"><div><span>Expedição · Mesa espacial</span><h2>Arena de Yggdrasil</h2></div><span className="arena-camera-state">{Math.round(camera.pitch)}° · {Math.round(camera.zoom*100)}%</span></header>
- <div ref={stageRef} className={'arena-stage'+(dragging?' is-dragging':'')} onDoubleClick={e=>{if(!(e.target as Element).closest('button'))reset()}} onPointerDown={e=>{
- if(e.button!==0||(e.target as Element).closest('button'))return
- drag.current={x:e.clientX,y:e.clientY,camera:{...camera},pan:panMode||e.shiftKey};setDragging(true);e.currentTarget.setPointerCapture(e.pointerId)
- }} onPointerMove={e=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y
+ <div ref={stageRef} className={'arena-stage'+(dragging?' is-dragging':'')} onDoubleClick={e=>{if(!(e.target as Element).closest('button'))reset()}} tabIndex={gestureOnly?0:undefined} aria-label={gestureOnly?'Mesa 3D: arraste para girar, roda para zoom, Shift ou botão direito para mover; no toque, pinça para zoom.':'Mesa espacial'} onKeyDown={e=>{if(!gestureOnly||e.target!==e.currentTarget)return;const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(k))return;e.preventDefault();if(k==='Home')reset();else if(k==='+'||k==='='||k==='-')patch({zoom:clamp(camera.zoom+(k==='-'?-.1:.1),.6,2.4)});else if(k==='ArrowLeft'||k==='ArrowRight')patch({yaw:camera.yaw+(k==='ArrowLeft'?-15:15)});else patch({pitch:clamp(camera.pitch+(k==='ArrowUp'?8:-8),0,68)})}} onPointerDown={e=>{
+ if((e.button!==0&&!(gestureOnly&&(e.button===1||e.button===2)))||(e.target as Element).closest('button'))return
+ if(gestureOnly&&e.pointerType==='touch'){fingers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=pair();if(p){pinch.current={...p,camera:{...camera}};drag.current=null;setDragging(true);e.currentTarget.setPointerCapture(e.pointerId);return}}
+ drag.current={x:e.clientX,y:e.clientY,camera:{...camera},pan:panMode||e.shiftKey||e.button!==0};setDragging(true);e.currentTarget.setPointerCapture(e.pointerId)
+ }} onPointerMove={e=>{if(fingers.current.has(e.pointerId))fingers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=pair(),pin=pinch.current;if(p&&pin){patch({zoom:clamp(pin.camera.zoom*p.distance/pin.distance,.6,2.4),x:clamp(pin.camera.x+p.x-pin.x,-220,220),y:clamp(pin.camera.y+p.y-pin.y,-180,180)});return}const d=drag.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y
  if(d.pan)patch({x:clamp(d.camera.x+dx,-220,220),y:clamp(d.camera.y+dy,-180,180)})
  else patch({yaw:d.camera.yaw+dx*.45,pitch:clamp(d.camera.pitch-dy*.23,0,68)})
  }} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
@@ -60,14 +70,14 @@ export default function Arena({pawns,targets,onMove,busy,counts}:{pawns:Pawn[];t
  {pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null
  const delta=guardianOffset(p,pawns),offsetX=delta.x/6,offsetY=delta.y/6.37
  return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardians[p.seat-1]||'Guardião')} style={{left:clamp(h.x/6+offsetX,4,96)+'%',top:clamp(h.y/6.37+offsetY,4,96)+'%','--pawn-color':pigments[p.seat-1]||'#b9a16b','--yaw':camera.yaw+'deg','--pitch':camera.pitch+'deg'} as CSSProperties}><span className="arena-pawn-base"/><span className="arena-pawn-stand"><GuardianModel seat={p.seat} yaw={camera.yaw} pitch={camera.pitch} nodeId={p.nodeId}/><span className="arena-pawn-number">{p.seat}</span></span></div>})}</div>
- <SharedDecks spatial counts={counts}/>
+ {!hideDecks&&<SharedDecks spatial counts={counts}/>}
  </div></div></div>
- <div className="arena-tools" aria-label="Câmera da mesa">
+ {!gestureOnly&&<div className="arena-tools" aria-label="Câmera da mesa">
  <button onClick={()=>patch({yaw:camera.yaw-15})} aria-label="Girar à esquerda">↶</button><button onClick={()=>patch({yaw:camera.yaw+15})} aria-label="Girar à direita">↷</button>
  <button onClick={()=>patch({pitch:clamp(camera.pitch+8,0,68)})} aria-label="Inclinar câmera">↑</button><button onClick={()=>patch({pitch:clamp(camera.pitch-8,0,68)})} aria-label="Reduzir inclinação">↓</button>
  <button onClick={()=>patch({zoom:clamp(camera.zoom-.1,.6,1.6)})} aria-label="Reduzir zoom">−</button><button onClick={()=>patch({zoom:clamp(camera.zoom+.1,.6,1.6)})} aria-label="Ampliar zoom">+</button>
- <button aria-pressed={panMode} onClick={()=>setPanMode(v=>!v)}>Mover câmera</button><button onClick={()=>setCamera({...initial,pitch:0})}>Vista superior</button><button onClick={reset}>Centralizar</button></div>
- <p className="arena-hint">{panMode?'Arraste para deslocar a câmera.':'Arraste para girar e inclinar a mesa.'} Os destinos iluminados são os movimentos permitidos.</p>
+ <button aria-pressed={panMode} onClick={()=>setPanMode(v=>!v)}>Mover câmera</button><button onClick={()=>setCamera({...initial,pitch:0})}>Vista superior</button><button onClick={reset}>Centralizar</button></div>}
+ <p className="arena-hint">{gestureOnly?'Arraste para girar; roda ou pinça para zoom; Shift ou botão direito para mover. Duplo clique para centralizar.':panMode?'Arraste para deslocar a câmera.':'Arraste para girar e inclinar a mesa.'} Os destinos iluminados são os movimentos permitidos.</p>
  {validTargets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{validTargets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}
  </section>
 }
