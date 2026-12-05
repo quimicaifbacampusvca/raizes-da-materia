@@ -30,7 +30,7 @@ for(const width of [390,1440]){
   for(const id of ids){
    const model=arena.locator('[data-model="'+id+'"]')
    await expect(model).toHaveAttribute('data-model-status',supported?'ready':'fallback',{timeout:25000})
-   if(supported){await expect(model.locator('canvas')).toBeVisible();expect(await model.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).width/Math.max(1,c.clientWidth))).toBeGreaterThanOrEqual(1.8)}
+   if(supported){await expect(model.locator('canvas')).toBeVisible();await expect.poll(()=>model.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).width/Math.max(1,c.clientWidth)),{timeout:10000,message:'Canvas deve atingir a densidade mínima após estabilizar o ResizeObserver'}).toBeGreaterThanOrEqual(1.8)}
    else await expect(model.locator('img')).toBeVisible()
   }
   const stage=arena.locator('.arena-stage'),world=arena.locator('.arena-world')

@@ -201,13 +201,15 @@ test.describe('Arena Mobile V2',()=>{
    const cdp=await page.context().newCDPSession(page)
    const touch=(type:'touchStart'|'touchMove'|'touchEnd',pts:{x:number,y:number,id:number}[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts})
    const x=b.x+b.width*.5,y=b.y+b.height*.45
-   await touch('touchStart',[{x:x-35,y,id:1}])
-   await touch('touchMove',[{x:x+35,y:y-18,id:1}])
-   await touch('touchEnd',[])
-   await expect(world).not.toHaveAttribute('style',before!)
    await touch('touchStart',[{x:x-25,y,id:1},{x:x+25,y,id:2}])
    await touch('touchMove',[{x:x-55,y,id:1},{x:x+55,y,id:2}])
    await touch('touchEnd',[])
+   await expect(world).not.toHaveAttribute('style',before!)
+   const zoomed=await world.getAttribute('style')
+   await touch('touchStart',[{x:x-20,y,id:1}])
+   await touch('touchMove',[{x:x+20,y:y-14,id:1}])
+   await touch('touchEnd',[])
+   await expect(world).not.toHaveAttribute('style',zoomed!)
    await cdp.detach()
   }else{
    // Native multi-touch injection is Chromium-specific. Verify the same
@@ -236,4 +238,25 @@ test('controles de arena são ícones vetoriais e mantêm nomes acessíveis',asy
  await page.getByRole('button',{name:'Fechar painel inferior'}).click();await button(page,'Dados').click()
  const dialog=page.getByRole('dialog',{name:'Dados do turno'});await expect(dialog.getByRole('button',{name:'Fechar modal'}).locator('svg.ui-icon')).toHaveCount(1)
  await dialog.getByRole('button',{name:'Fechar modal'}).click();await expect(dialog).toHaveCount(0)
+})
+
+test.describe('Câmera V3 sem botões',()=>{
+ test.use({hasTouch:true})
+ for(const [width,height] of [[320,640],[390,844],[844,390]])test('mesa sem barra de câmera · '+width+'x'+height,async({page})=>{
+  await startGame(page,width,height);await closeSheet(page);await page.getByRole('button',{name:'Mesa 3D',exact:true}).tap()
+  const arena=page.getByRole('region',{name:'Arena de Yggdrasil'}),stage=arena.locator('.arena-stage')
+  await expect(arena.getByRole('group',{name:'Controles de câmera'})).toHaveCount(0)
+  await expect(arena.locator('.arena-tools,.arena-camera-controls')).toHaveCount(0)
+  await stage.press('+');await expect(arena.locator('.arena-camera-state')).toHaveText('40° · 110%')
+  await stage.press('ArrowLeft');await stage.press('ArrowDown');await expect(arena.locator('.arena-camera-state')).toHaveText('32° · 110%')
+  await stage.press('Home');await expect(arena.locator('.arena-camera-state')).toHaveText('40° · 100%')
+  await fit(page);await panel(page,'Ações');await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
+ })
+ test('toque duplo restaura sem movimentar o guardião',async({page})=>{
+  await startGame(page,390,844);await closeSheet(page);await page.getByRole('button',{name:'Mesa 3D',exact:true}).tap()
+  const arena=page.getByRole('region',{name:'Arena de Yggdrasil'}),stage=arena.locator('.arena-stage'),pawn=arena.locator('.arena-pawn[data-guardian="1"]')
+  const before=await pawn.getAttribute('data-node-id');await stage.press('+')
+  const b=(await stage.boundingBox())!;await page.touchscreen.tap(b.x+b.width*.5,b.y+b.height*.45);await page.touchscreen.tap(b.x+b.width*.5,b.y+b.height*.45)
+  await expect(arena.locator('.arena-camera-state')).toHaveText('40° · 100%');await expect(pawn).toHaveAttribute('data-node-id',before!)
+ })
 })
