@@ -289,3 +289,37 @@ for(const [width,height] of [[320,640],[390,844],[442,916],[768,900],[1280,720],
   await page.goto('./#Jogar');await modes.getByRole('button',{name:/Mesa online/}).click();await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
  })
 }
+
+
+for(const width of [320,390,768,1440,1649]){
+ test('Início: cartas oficiais interativas · '+width,async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width,height:width===320?640:width===390?844:900})
+  await page.goto('./#In%C3%ADcio')
+  const deck=page.getByRole('region',{name:'Conjuntos de cartas'}),fan=deck.locator('.deck-carousel-fan'),center=fan.locator('button[data-position="0"]')
+  await expect(fan.locator('button[data-visible="true"]')).toHaveCount(3)
+  await expect(fan.locator('img[data-face="front"]')).toHaveCount(5)
+  await expect(deck.locator('.deck-preview-info')).toBeVisible()
+  const start=await center.getAttribute('data-deck')
+  await deck.getByRole('button',{name:'Próxima carta'}).click();await expect(center).not.toHaveAttribute('data-deck',start!)
+  await deck.getByRole('button',{name:'Carta anterior'}).click();await expect(center).toHaveAttribute('data-deck',start!)
+  for(let i=0;i<5;i++)await deck.getByRole('button',{name:'Próxima carta'}).click()
+  await expect(center).toHaveAttribute('data-deck',start!)
+  const cardBox=(await center.boundingBox())!,fanBox=(await fan.boundingBox())!,cta=deck.getByRole('button',{name:/Ver todas as cartas/}),ctaBox=(await cta.boundingBox())!
+  expect(cardBox.height).toBeGreaterThanOrEqual(120);expect(ctaBox.y).toBeGreaterThanOrEqual(fanBox.y+fanBox.height-1)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await page.screenshot({path:info.outputPath('home-cartas-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await center.click();await expect(page.locator('.library-detail')).toBeVisible()
+  await page.keyboard.press('Escape');await expect(page.locator('.library-detail')).toBeHidden()
+  await cta.click();await expect(page.getByRole('region',{name:'Biblioteca de cartas'}).getByRole('status')).toHaveText('136 cartas')
+ })
+}
+test('Início: circulação automática e pausa por interação',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:900});await page.goto('./#In%C3%ADcio')
+ const deck=page.getByRole('region',{name:'Conjuntos de cartas'}),fan=deck.locator('.deck-carousel-fan'),center=fan.locator('button[data-position="0"]')
+ const start=await center.getAttribute('data-deck');await expect(center).not.toHaveAttribute('data-deck',start!,{timeout:6000})
+ await fan.hover();await expect(deck).toHaveAttribute('data-playing','false');const held=await center.getAttribute('data-deck')
+ await page.waitForTimeout(3400);await expect(center).toHaveAttribute('data-deck',held!)
+ await page.mouse.move(0,0);await expect(deck).toHaveAttribute('data-playing','true')
+ await deck.getByRole('button',{name:'Pausar rotação das cartas'}).click();await expect(deck).toHaveAttribute('data-playing','false')
+})
