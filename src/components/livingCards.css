@@ -268,3 +268,38 @@
  .home-play-link{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.deck-carousel-fan img{animation:none;transition:none}}
+
+/* Free-floating carousel. No outer card, border, background or clipped fan. */
+.exp-game-menu .deck-free{display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;gap:0;min-width:0;min-height:0;background:none;border:0;box-shadow:none;padding:0}
+.exp-game-menu .deck-free .deck-free-open{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:0;padding:0!important;margin:0;border:0;background:transparent;box-shadow:none;color:#ffe3a7;overflow:visible;cursor:pointer;transform:none}
+.deck-free .deck-carousel-fan{display:block;position:relative;width:100%;height:clamp(150px,32dvh,280px);min-width:0;overflow:visible;isolation:isolate;--deck-height:clamp(128px,28dvh,246px);--deck-spacing:min(22%,115px)}
+.deck-free .deck-carousel-fan img{display:block;position:absolute;top:50%;left:50%;height:var(--deck-height);width:auto;max-width:42%;object-fit:contain;transform-origin:center center;filter:drop-shadow(0 7px 7px #0009);pointer-events:none;animation:none;transition:transform .55s cubic-bezier(.25,.7,.3,1),opacity .3s ease;opacity:1}
+.deck-free .deck-carousel-fan img[data-position="0"]{z-index:3;transform:translate(-50%,-50%) scale(1)}
+.deck-free .deck-carousel-fan img[data-position="-1"]{z-index:2;transform:translate(calc(-50% - var(--deck-spacing)),calc(-50% + 9px)) rotate(-13deg) scale(.82)}
+.deck-free .deck-carousel-fan img[data-position="1"]{z-index:2;transform:translate(calc(-50% + var(--deck-spacing)),calc(-50% + 9px)) rotate(13deg) scale(.82)}
+.deck-free .deck-carousel-fan img[data-visible="false"]{visibility:hidden;opacity:0;transition:none;z-index:0}
+.deck-free .deck-carousel-fan img[data-position="-2"]{transform:translate(calc(-50% - var(--deck-spacing) - 20px),-50%) rotate(-19deg) scale(.65)}
+.deck-free .deck-carousel-fan img[data-position="2"]{transform:translate(calc(-50% + var(--deck-spacing) + 20px),-50%) rotate(19deg) scale(.65)}
+.deck-free-caption{display:grid;justify-items:center;gap:4px;text-align:center}
+.deck-free-caption strong{font:clamp(25px,3.8dvh,36px)/1.1 Georgia,serif;color:#ffe3a7}
+.deck-free-caption strong span{font:18px system-ui;vertical-align:middle;margin-left:4px}
+.deck-free-caption small{font:12px/1.35 system-ui;color:#e0e8d7}
+.exp-game-menu .deck-free-controls{display:flex;align-items:center;justify-content:center;gap:0;min-height:44px}
+.exp-game-menu .deck-free-controls button{display:grid;place-items:center;border:0;background:transparent;box-shadow:none;width:44px;height:44px;min-width:44px;padding:0;color:#e9d09a;border-radius:50%}
+.deck-free-dot span{width:7px;height:7px;border-radius:50%;background:#829481;border:1px solid #b8c6b3}
+.deck-free-dot[aria-current="true"] span{background:#ffe2a5;border-color:#ffe2a5;transform:scale(1.3)}
+.exp-game-menu .deck-free-pause{font-size:17px}
+@media(hover:hover){.exp-game-menu .deck-free-open:hover .deck-free-caption strong{color:#fff4d5;text-shadow:0 0 14px #d2aa6355}}
+@media(min-width:801px){.deck-free .deck-carousel-fan{--deck-spacing:clamp(42px,7vw,110px)}}
+@media(max-width:800px){
+ .exp-game-menu .deck-free{grid-template-rows:auto;position:relative;display:block}
+ .exp-game-menu .deck-free .deck-free-open{display:grid;grid-template-columns:minmax(110px,42%) minmax(0,1fr);gap:12px;align-items:center;justify-items:start;text-align:left;min-height:100px}
+ .deck-free .deck-carousel-fan{height:clamp(92px,13dvh,114px);--deck-height:clamp(78px,11.5dvh,98px);--deck-spacing:clamp(24px,7vw,34px)}
+ .deck-free-caption{justify-items:start;text-align:left;padding-bottom:34px}
+ .deck-free-caption strong{font-size:22px}
+ .deck-free-caption small{font-size:11px}
+ .exp-game-menu .deck-free-controls{position:absolute;bottom:0;right:0;gap:0;min-height:44px}
+ .exp-game-menu .deck-free-controls .deck-free-dot{display:none}
+ .exp-game-menu .deck-free-controls .deck-free-pause{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.deck-free .deck-carousel-fan img{transition:none!important;animation:none!important}}
