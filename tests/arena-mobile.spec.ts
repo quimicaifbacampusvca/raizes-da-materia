@@ -228,3 +228,12 @@ test.describe('Arena Mobile V2',()=>{
   await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
  })
 })
+
+test('controles de arena são ícones vetoriais e mantêm nomes acessíveis',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('./?modo=local');await page.getByRole('button',{name:'Iniciar partida'}).click()
+ const nav=dock(page);for(const name of ['Ações','Cartas','Dados','Jogadores'])await expect(nav.getByRole('button',{name,exact:true}).locator('svg.ui-icon')).toHaveCount(1)
+ await expect(page.getByRole('button',{name:'Fechar painel inferior'}).locator('svg.ui-icon')).toHaveCount(1)
+ await page.getByRole('button',{name:'Fechar painel inferior'}).click();await button(page,'Dados').click()
+ const dialog=page.getByRole('dialog',{name:'Dados do turno'});await expect(dialog.getByRole('button',{name:'Fechar modal'}).locator('svg.ui-icon')).toHaveCount(1)
+ await dialog.getByRole('button',{name:'Fechar modal'}).click();await expect(dialog).toHaveCount(0)
+})

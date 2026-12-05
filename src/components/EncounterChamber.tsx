@@ -1,3 +1,4 @@
+import UiIcon from './UiIcon'
 import {useEffect,useRef,useState} from 'react'
 import {MatchModal} from './MatchLayers'
 import {cardArt,type Card} from '../game/effectCards'
@@ -41,7 +42,7 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
       </div>}
       <figcaption>{faceDown?'Carta compartilhada · aguarda revelação':screen.card?.id??card?.id.replace('elemento-','')}</figcaption>
      </figure>}
-     {!restricted&&!artError&&(faceDown||front)&&<button type="button" className="chamber-zoom" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}>{zoom?'Reduzir carta':'Ampliar carta'}</button>}
+     {!restricted&&!artError&&(faceDown||front)&&<button type="button" className="chamber-zoom" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><UiIcon name={zoom?'minimize':'maximize'}/><span>{zoom?'Reduzir carta':'Ampliar carta'}</span></button>}
     </div>
     <div className="chamber-copy">
      <span className="chamber-kicker">{faceDown?'Baralho selecionado':screen.revealed?'Conferência do mestre':deck==='A'?'Efeito do acontecimento':'Investigação em andamento'}</span>
