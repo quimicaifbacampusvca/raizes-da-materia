@@ -1,0 +1,119 @@
+import {test,expect,type Page} from '@playwright/test'
+import {atoms} from '../src/game/localAtoms'
+import {encounterPair,investigationByAtomicNumber} from '../src/game/encounterCatalog'
+import {houses,labels} from '../src/game/yggdrasilV2'
+
+test('50 pares A/B oficiais, sem duplicidade de carta B',()=>{
+ const eligible=atoms.filter(a=>a.group!==null&&(a.group<=2||a.group>=13))
+ expect(eligible).toHaveLength(50)
+ expect(Object.keys(investigationByAtomicNumber)).toHaveLength(50)
+ expect(new Set(Object.values(investigationByAtomicNumber)).size).toBe(50)
+ for(const atom of eligible){const {a,b}=encounterPair(atom);expect(a?.description.endsWith(' · '+atom.symbol)).toBeTruthy();expect(b?.deck).toBe('elementosB')}
+ expect(investigationByAtomicNumber[1]).toBe('elemento-B08')
+ expect(investigationByAtomicNumber[118]).toBe('elemento-B42')
+})
+const action=(page:Page)=>page.getByRole('region',{name:'Ações do turno'})
+const chamber=(page:Page)=>page.locator('dialog.chamber-modal')
+async function openActions(page:Page){
+ const dock=page.getByRole('navigation',{name:'Doca da arena'})
+ if(await dock.isVisible()){const btn=dock.getByRole('button',{name:'Ações',exact:true});if(await btn.getAttribute('aria-pressed')!=='true')await btn.click()}
+}
+async function launch(page:Page,path:number[],shuffleValue=0){
+ await page.addInitScript(v=>{Math.random=()=>v},shuffleValue)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto('./?modo=local')
+ await page.getByRole('button',{name:'Iniciar partida'}).click()
+ await page.evaluate(v=>{Math.random=()=> (v-.5)/6},path.length)
+ await openActions(page)
+ await action(page).getByRole('button',{name:'Lançar dado numérico'}).click()
+ await expect(action(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ for(const id of path){await action(page).getByRole('button',{name:'Casa '+(id+1)+' · '+(houses[id].name??labels[houses[id].kind]),exact:true}).click()}
+ await expect(chamber(page)).toBeVisible()
+}
+async function artLoaded(page:Page){
+ await expect.poll(()=>chamber(page).locator('.chamber-figure img:not([aria-hidden=true])').evaluateAll(imgs=>imgs.length>0&&imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
+}
+for(const [width,height] of [[1440,900],[390,844],[667,375]]){
+ test('B → A: revelar, ampliar, retomar e conquistar · '+width+'x'+height,async({page},info)=>{
+  test.setTimeout(60000)
+  await page.setViewportSize({width,height})
+  await launch(page,[1])
+  const modal=chamber(page),content=modal.locator('.encounter-chamber')
+  await expect(content).toHaveAttribute('data-stage','sorteio')
+  await expect(content).toHaveAttribute('data-deck','elementosB')
+  await expect(modal.getByRole('button',{name:'Mestre: revelar resposta'})).toHaveCount(0)
+  await artLoaded(page)
+  await modal.getByRole('button',{name:'Virar carta',exact:true}).click()
+  await expect(content).toHaveAttribute('data-stage','investigacao')
+  await expect(modal.getByRole('region',{name:'Pistas da carta B'})).toBeVisible()
+  await expect(modal.getByRole('region',{name:'Resposta da carta A'})).toHaveCount(0)
+  await expect(modal.getByRole('button',{name:'Acertou',exact:true})).toHaveCount(0)
+  await artLoaded(page)
+  await modal.getByRole('button',{name:'Ampliar carta'}).click()
+  await expect(modal.locator('.chamber-layout')).toHaveAttribute('data-enlarged','true')
+  await modal.getByRole('button',{name:'Reduzir carta'}).click()
+  const clue=await modal.getByRole('region',{name:'Pistas da carta B'}).innerText()
+  await modal.getByRole('button',{name:'Fechar modal'}).click()
+  await expect(modal).toHaveCount(0)
+  await openActions(page)
+  await action(page).getByRole('button',{name:'Abrir carta',exact:true}).click()
+  await expect(content).toHaveAttribute('data-stage','investigacao')
+  await expect(modal.getByRole('region',{name:'Pistas da carta B'})).toHaveText(clue)
+  await page.screenshot({path:info.outputPath('camara-B-'+width+'.png'),animations:'disabled'})
+  await modal.getByRole('button',{name:'Mestre: revelar resposta'}).click()
+  await expect(content).toHaveAttribute('data-deck','elementosA')
+  await expect(modal.getByRole('region',{name:'Resposta da carta A'})).toBeVisible()
+  await artLoaded(page)
+  await page.screenshot({path:info.outputPath('camara-A-'+width+'.png'),animations:'disabled'})
+  await modal.getByRole('button',{name:'Acertou',exact:true}).click()
+  await expect(modal).toHaveCount(0)
+  await expect(action(page).getByRole('status')).toContainText('Conquista registrada no Atlas')
+  await expect(action(page).getByRole('button',{name:'Próximo jogador'})).toBeVisible()
+  await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Atlas periódico'}).click()
+  await expect(page.getByRole('img',{name:/Atlas periódico, 1 de 50/})).toBeVisible()
+ })
+}
+for(const scenario of [{kind:'C',path:[1,2,3],reward:1},{kind:'D',path:[1,2,3,4,5],reward:2}]){
+ test('efeito '+scenario.kind+' acerto mantém regra de avanço',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await launch(page,scenario.path)
+  const modal=chamber(page)
+  await expect(modal.locator('.encounter-chamber')).toHaveAttribute('data-deck',scenario.kind)
+  await modal.getByRole('button',{name:'Virar carta'}).click()
+  await artLoaded(page)
+  await expect(modal.getByRole('button',{name:'Mestre: errou'})).toBeVisible()
+  await modal.getByRole('button',{name:'Mestre: acertou'}).click()
+  await expect(modal).toHaveCount(0)
+  await openActions(page)
+  await expect(action(page)).toContainText(scenario.reward+' movimento(s)')
+  await expect(action(page).getByRole('status')).toContainText('Resposta correta')
+ })
+}
+test('Cotidiano incorreto: não concede avanço',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await launch(page,[1,2,3])
+ await chamber(page).getByRole('button',{name:'Virar carta'}).click()
+ await chamber(page).getByRole('button',{name:'Mestre: errou'}).click()
+ await expect(action(page).getByRole('status')).toContainText('sem avanço extra')
+ await expect(action(page).getByRole('button',{name:'Próximo jogador'})).toBeVisible()
+})
+test('Acontecimento imediato e reserva usam instruções distintas',async({page})=>{
+ test.setTimeout(60000)
+ // Left root branch: 30,31,32,33 is four steps to an A encounter.
+ const path= [houses.find(h=>h.x===248&&h.y===559)!.id,houses.find(h=>h.x===205&&h.y===548)!.id,houses.find(h=>h.x===174&&h.y===558)!.id,houses.find(h=>h.x===149&&h.y===578)!.id]
+ for(const keep of [false,true]){
+  await page.setViewportSize({width:390,height:844})
+  // First shuffle swap determines the card popped from the 12-card deck.
+  await launch(page,path,(keep?3.5:1.5)/12)
+  const modal=chamber(page)
+  await expect(modal.locator('.encounter-chamber')).toHaveAttribute('data-deck','A')
+  await modal.getByRole('button',{name:'Virar carta'}).click()
+  await artLoaded(page)
+  await modal.getByRole('button',{name:keep?'Guardar para outro turno':'Resolver acontecimento'}).click()
+  await expect(modal).toHaveCount(0)
+  await openActions(page)
+  await expect(action(page).getByRole('status')).toContainText(keep?'Carta em reserva':'Acontecimento ativado')
+  if(keep){await expect(action(page).getByRole('button',{name:'Próximo jogador'})).toBeVisible();await page.getByRole('navigation',{name:'Doca da arena'}).getByRole('button',{name:'Jogadores'}).click();await expect(page.getByRole('region',{name:'Guardiões'})).toContainText('1 carta(s) em reserva')}
+  else await expect(action(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ }
+})

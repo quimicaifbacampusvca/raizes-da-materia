@@ -108,6 +108,7 @@ test.describe('Arena Mobile V2',()=>{
   await tree.getByRole('button',{name:'Casa '+(identification+1)+' · Identificação',exact:true}).tap()
   const encounter=page.getByRole('dialog',{name:/Identificação/})
   await expect(encounter).toBeVisible()
+  await encounter.getByRole('button',{name:'Virar carta',exact:true}).tap()
   await encounter.getByRole('button',{name:'Mestre: revelar resposta'}).tap()
   await expect(encounter.getByRole('heading',{level:3})).toBeVisible()
   await page.screenshot({path:info.outputPath('mobile-v2-carta-resolucao.png'),animations:'disabled'})

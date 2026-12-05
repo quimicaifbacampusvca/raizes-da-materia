@@ -1,0 +1,61 @@
+import catalog from './elementCatalog.json'
+import type {Atom} from './localAtoms'
+// Explicit correspondence verified against the official A/B catalog's clues.
+// B numbers are intentionally shuffled; never infer the answer from B's number.
+export const investigationByAtomicNumber:Readonly<Record<number,string>>={
+ 1:'elemento-B08',
+ 2:'elemento-B33',
+ 3:'elemento-B07',
+ 4:'elemento-B17',
+ 5:'elemento-B36',
+ 6:'elemento-B44',
+ 7:'elemento-B35',
+ 8:'elemento-B50',
+ 9:'elemento-B31',
+ 10:'elemento-B22',
+ 11:'elemento-B49',
+ 12:'elemento-B29',
+ 13:'elemento-B47',
+ 14:'elemento-B20',
+ 15:'elemento-B34',
+ 16:'elemento-B40',
+ 17:'elemento-B30',
+ 18:'elemento-B41',
+ 19:'elemento-B43',
+ 20:'elemento-B04',
+ 31:'elemento-B15',
+ 32:'elemento-B05',
+ 33:'elemento-B39',
+ 34:'elemento-B27',
+ 35:'elemento-B09',
+ 36:'elemento-B32',
+ 37:'elemento-B11',
+ 38:'elemento-B14',
+ 49:'elemento-B10',
+ 50:'elemento-B01',
+ 51:'elemento-B06',
+ 52:'elemento-B46',
+ 53:'elemento-B26',
+ 54:'elemento-B12',
+ 55:'elemento-B48',
+ 56:'elemento-B23',
+ 81:'elemento-B03',
+ 82:'elemento-B19',
+ 83:'elemento-B13',
+ 84:'elemento-B25',
+ 85:'elemento-B45',
+ 86:'elemento-B16',
+ 87:'elemento-B28',
+ 88:'elemento-B24',
+ 113:'elemento-B18',
+ 114:'elemento-B38',
+ 115:'elemento-B02',
+ 116:'elemento-B37',
+ 117:'elemento-B21',
+ 118:'elemento-B42',
+}
+export function encounterPair(atom:Atom){
+ const b=catalog.find(c=>c.deck==='elementosB'&&c.id===investigationByAtomicNumber[atom.z])
+ const a=catalog.find(c=>c.deck==='elementosA'&&c.id==='elemento-A'+String(atom.z).padStart(3,'0')+'_'+atom.symbol)
+ return {a,b}
+}
