@@ -1,4 +1,4 @@
-import catalog from './elementCatalog.json'
+import catalog from './elementCatalog.json' with {type:'json'}
 import type {Atom} from './localAtoms'
 // Explicit correspondence verified against the official A/B catalog's clues.
 // B numbers are intentionally shuffled; never infer the answer from B's number.

@@ -1,4 +1,4 @@
-import manifest from './librasClips.json'
+import manifest from './librasClips.json' with {type:'json'}
 import {investigationByAtomicNumber} from './encounterCatalog'
 export const librasClips=manifest
 export const clipForAtomicNumber=(z:number)=>librasClips.find(c=>c.z===z)
