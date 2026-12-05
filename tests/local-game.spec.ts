@@ -209,3 +209,27 @@ test('dados locais: seis faces, raiz, resultado e bloqueio durante a animação'
  await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
  await expect(page.getByRole('region',{name:'Ações do turno'})).toContainText(raw+' movimento(s)')
 })
+
+for(const width of [320,390,1440]){
+ test('Menu lateral modal · '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:width===320?640:width===390?844:900})
+  await page.goto('./#In%C3%ADcio')
+  const trigger=page.getByRole('button',{name:'Menu',exact:true})
+  await trigger.click()
+  const dialog=page.getByRole('dialog',{name:'Menu',exact:true}),nav=dialog.getByRole('navigation',{name:'Navegação principal'})
+  await expect(dialog).toBeVisible()
+  await expect(nav.getByRole('button',{name:'Início',exact:true})).toHaveAttribute('aria-current','page')
+  await expect(nav.getByRole('button',{name:/Mesa local|Mesa online/})).toHaveCount(0)
+  await expect(nav.getByRole('button',{name:'Perfil',exact:true})).toBeVisible()
+  await expect.poll(async()=>Math.abs((await dialog.boundingBox())!.x)).toBeLessThan(2)
+  const r=(await dialog.boundingBox())!
+  expect(r.y).toBeCloseTo(0,0);expect(r.height).toBeCloseTo(page.viewportSize()!.height,0)
+  expect(await nav.evaluate(el=>el.scrollHeight>=el.clientHeight)).toBeTruthy()
+  await page.screenshot({path:info.outputPath('menu-lateral-'+width+'.png'),animations:'disabled'})
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden();await expect(trigger).toBeFocused()
+  await trigger.click();await page.mouse.click(width-8,50);await expect(dialog).toBeHidden()
+  await trigger.click();await nav.getByRole('button',{name:'Jogar',exact:true}).click()
+  await expect(dialog).toBeHidden();await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
+ })
+}
