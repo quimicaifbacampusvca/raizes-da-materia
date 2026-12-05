@@ -78,6 +78,7 @@ test.describe('Arena Mobile V2',()=>{
    await master.getByRole('button',{name:'Fechar painel'}).tap()
    await button(page,'Dados').tap()
    const dice=page.getByRole('dialog',{name:'Dados do turno'})
+   await expect.poll(async()=>{const b=await dice.boundingBox(),v=page.viewportSize();return !!b&&!!v&&Math.abs(b.x+b.width/2-v.width/2)<=3&&Math.abs(b.y+b.height/2-v.height/2)<=3}).toBeTruthy()
    await expect(dice).toBeVisible()
    await expect(dice.getByRole('button',{name:'Lançar dado numérico'})).toBeVisible()
    await dice.getByRole('button',{name:'Fechar modal'}).tap()
@@ -226,8 +227,12 @@ test.describe('Arena Mobile V2',()=>{
   await page.screenshot({path:info.outputPath('mobile-v2-paisagem.png'),animations:'disabled'})
   await page.setViewportSize({width:390,height:844});await fit(page)
   await expect(arena.locator('.arena-camera-state')).toHaveText(camera)
+  await page.evaluate(()=>{const events:string[]=[];(window as any).__dockDebug=events;for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>{const target=(e.target as Element)?.closest('button');if(target&&target.closest('.arena-mobile-dock'))events.push(type+':'+target.textContent+':'+target.getAttribute('aria-pressed'))},true)})
   await panel(page,'Ações')
-  await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
+  try{
+   await expect(button(page,'Ações')).toHaveAttribute('aria-pressed','true')
+   await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
+  }catch(error){console.log('Estado da doca após rotação:',await page.evaluate(()=>({events:(window as any).__dockDebug,panels:Array.from(document.querySelectorAll('[data-mobile-panel]')).map(x=>x.getAttribute('data-mobile-panel')),dock:document.querySelector('.arena-mobile-dock')?.outerHTML,turn:document.querySelector('.arena-action-zone')?.textContent})));throw error}
  })
 })
 
