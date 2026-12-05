@@ -12,7 +12,6 @@ function Token({pawn,pawns}:{pawn:BoardPawn;pawns:BoardPawn[]}){
  return <g className="board-model-token" data-guardian={pawn.seat} data-node-id={pawn.nodeId} data-token-status={art?'ready':'fallback'} role="img" aria-label={(pawn.nickname?pawn.nickname+' · ':'')+names[pawn.seat-1]} pointerEvents="none" transform={`translate(${x} ${y})`}>
   <title>{names[pawn.seat-1]} · casa {pawn.nodeId+1}</title>
   {art?<image href={art} x="-27" y="-28" width="54" height="54"/>:<><circle r="20" fill={color} stroke="#f6e0b0" strokeWidth="2"/><image href={import.meta.env.BASE_URL+'peoes/'+guardianIds[pawn.seat-1]+'.webp'} x="-17" y="-17" width="34" height="34"/></>}
-  <circle cx="20" cy="20" r="8.5" fill={color} stroke="#fff0c9" strokeWidth="1.5"/><text x="20" y="23.5" fontSize="10" fontWeight="bold" textAnchor="middle" fill="#ffffff" stroke="#111b15" strokeWidth=".6" paintOrder="stroke">{pawn.seat}</text>
  </g>
 }
 export default function GuardianBoardTokens({pawns}:{pawns:BoardPawn[]}){

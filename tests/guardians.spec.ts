@@ -24,6 +24,8 @@ for(const width of [390,1440]){
   await page.getByRole('button',{name:'Mesa 3D',exact:true}).click()
   const arena=page.getByRole('region',{name:'Arena de Yggdrasil'})
   await expect(arena.locator('.guardian-model')).toHaveCount(4)
+  await expect(arena.locator('.arena-pawn-number')).toHaveCount(0)
+  await expect(arena.locator('.arena-pawn[aria-label]')).toHaveCount(4)
   const supported=await page.evaluate(()=>{try{const gl=document.createElement('canvas').getContext('webgl2');gl?.getExtension('WEBGL_lose_context')?.loseContext();return !!gl}catch{return false}})
   for(const id of ids){
    const model=arena.locator('[data-model="'+id+'"]')
@@ -54,6 +56,8 @@ for(const width of [390,1440]){
   await page.getByRole('button',{name:'Mapa plano',exact:true}).click()
   const tokens=page.locator('.board-model-token')
   await expect(tokens).toHaveCount(4)
+  await expect(tokens.locator('text')).toHaveCount(0)
+  await expect(page.locator('.board-model-token[aria-label]')).toHaveCount(4)
   if(supported)await expect(page.locator('.board-model-token[data-token-status=ready]')).toHaveCount(4,{timeout:25000})
   expect(new Set(await tokens.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('transform')))).size).toBe(4)
   await page.screenshot({path:info.outputPath('guardioes-'+width+'-plano.png'),fullPage:true,animations:'disabled'})

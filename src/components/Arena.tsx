@@ -69,7 +69,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  {validTargets.map(id=>{const h=houses[id];return <button key={id} className="arena-target" disabled={busy} style={{left:h.x/6+'%',top:h.y/6.37+'%'}} aria-label={'Mover para casa '+(id+1)} title={h.name||labels[h.kind]} onClick={()=>onMove(id)}/>})}
  {pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null
  const delta=guardianOffset(p,pawns),offsetX=delta.x/6,offsetY=delta.y/6.37
- return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardians[p.seat-1]||'Guardião')} style={{left:clamp(h.x/6+offsetX,4,96)+'%',top:clamp(h.y/6.37+offsetY,4,96)+'%','--pawn-color':pigments[p.seat-1]||'#b9a16b','--yaw':camera.yaw+'deg','--pitch':camera.pitch+'deg'} as CSSProperties}><span className="arena-pawn-base"/><span className="arena-pawn-stand"><GuardianModel seat={p.seat} yaw={camera.yaw} pitch={camera.pitch} nodeId={p.nodeId}/><span className="arena-pawn-number">{p.seat}</span></span></div>})}</div>
+ return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardians[p.seat-1]||'Guardião')} style={{left:clamp(h.x/6+offsetX,4,96)+'%',top:clamp(h.y/6.37+offsetY,4,96)+'%','--pawn-color':pigments[p.seat-1]||'#b9a16b','--yaw':camera.yaw+'deg','--pitch':camera.pitch+'deg'} as CSSProperties}><span className="arena-pawn-base"/><span className="arena-pawn-stand"><GuardianModel seat={p.seat} yaw={camera.yaw} pitch={camera.pitch} nodeId={p.nodeId}/></span></div>})}</div>
  {!hideDecks&&<SharedDecks spatial counts={counts}/>}
  </div></div></div>
  {!gestureOnly&&<div className="arena-tools" aria-label="Câmera da mesa">
