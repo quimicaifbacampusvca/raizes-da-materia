@@ -370,3 +370,57 @@ test('Arena local: painéis exclusivos e trilho recolhível',async({page})=>{
  await page.getByRole('button',{name:'Consultar dados'}).click();await expect(page.getByRole('dialog',{name:'Dados do turno'})).toBeVisible();await page.keyboard.press('Escape')
  await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Atlas periódico'}).click();await expect(page.getByRole('img',{name:/Atlas periódico, /})).toBeVisible();await expect(rail).toBeVisible()
 })
+
+// Exercise real local turn transitions rather than just inspecting the dice legend.
+for(const face of [1,2,3,4,5,6]){
+ test('dado de sentido: face '+face+' e destinos autorizados',async({page},info)=>{
+  test.setTimeout(60000)
+  await page.setViewportSize({width:390,height:844})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('./?modo=local')
+  await page.getByRole('button',{name:'Iniciar partida'}).click()
+  const side=page.getByRole('region',{name:'Ações do turno'})
+  const neutral=adjacent(start,1).find(id=>houses[id].kind==='N')!
+  const title=(id:number)=>'Casa '+(id+1)+' · '
+  const rig=async(values:number[])=>page.evaluate(v=>{let i=0;const original=Math.random;Math.random=()=>i<v.length?(v[i++]-.5)/6:original()},values)
+  // Both players leave the root for a neutral house so player 1's next
+  // turn is genuinely eligible for the second die. The root uses one draw.
+  for(let player=1;player<=2;player++){
+   await rig([1]);await side.getByRole('button',{name:'Lançar dado numérico'}).click()
+   await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+   await side.getByRole('button',{name:title(neutral)+'Circulação',exact:true}).click()
+   await side.getByRole('button',{name:'Próximo jogador',exact:true}).click()
+  }
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await rig([2,face]);await side.getByRole('button',{name:'Lançar os dois dados'}).click()
+  const modal=page.getByRole('dialog',{name:'Lançamento dos dados'}),die=modal.locator('[data-die="direction"]')
+  const direction=face<=3?1:face<=5?-1:0
+  const word=direction===1?'Avanço':direction===-1?'Retorno':'Livre escolha'
+  await expect(die).toHaveAttribute('data-face',String(face))
+  await expect(die).toHaveAttribute('data-direction',String(direction))
+  await expect(die.locator('.dice-face')).toHaveCount(6)
+  await expect(die.locator('[data-direction="1"]')).toHaveCount(3)
+  await expect(die.locator('[data-direction="-1"]')).toHaveCount(2)
+  await expect(die.locator('[data-direction="0"]')).toHaveCount(1)
+  await expect(modal.locator('.dice-face-outcome')).toContainText(word)
+  await expect(modal.locator('[data-die="number"]')).toHaveAttribute('data-face','2')
+  await expect(modal).toHaveCount(0)
+  // The consultation modal preserves the actual face, so inspect the
+  // computed 3D orientation after the roll without a short animation deadline.
+  await page.getByRole('button',{name:'Consultar dados'}).click()
+  const detail=page.getByRole('dialog',{name:'Dados do turno'}),rest=detail.locator('[data-die="direction"]')
+  await expect(rest).toHaveAttribute('data-face',String(face))
+  const orientation=await rest.evaluate(el=>{const cube=el.querySelector('.dice-cube')!;const outer=new DOMMatrix(getComputedStyle(cube).transform);return Array.from(cube.querySelectorAll('.dice-face')).map(f=>outer.multiply(new DOMMatrix(getComputedStyle(f).transform)).m33)})
+  expect(orientation[face-1]).toBeGreaterThan(.99)
+  expect(orientation.filter(v=>v>.99)).toHaveLength(1)
+  await page.screenshot({path:info.outputPath('dado-sentido-'+face+'.png'),animations:'disabled'})
+  await detail.getByRole('button',{name:'Fechar modal'}).click()
+  if(direction===0){await expect(side.getByRole('heading',{name:'Escolha o sentido'})).toBeVisible();await expect(side.getByRole('button',{name:'↑ Avançar'})).toBeVisible();await side.getByRole('button',{name:'↓ Retroceder'}).click()}
+  const effective=direction===1?1:-1
+  await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+  const expected=adjacent(neutral,effective).map(id=>id+1).sort((a,b)=>a-b)
+  const available=await side.getByRole('button',{name:/^Casa /}).allTextContents()
+  expect(available.map(label=>Number(label.match(/^Casa (\d+)/)?.[1])).sort((a,b)=>a-b)).toEqual(expected)
+  if(direction===0){await page.getByRole('button',{name:'Consultar dados'}).click();await expect(detail.getByRole('status')).toContainText('Retorno');await expect(detail.locator('.dice-face-outcome')).toContainText('Livre escolha');await detail.getByRole('button',{name:'Fechar modal'}).click()}
+ })
+}
