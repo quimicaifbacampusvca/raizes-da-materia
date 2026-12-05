@@ -10,8 +10,8 @@ import './expedition.css'
 import LivingCard from './components/LivingCard'
 import DeckCarousel from './components/DeckCarousel'
 import CardDetail from './components/CardDetail'
-import './components/cardLibrary.css'
 import './components/livingCards.css'
+import './components/cardLibrary.css'
 
 const pages=['Início','Jogar','Casual','Baralhos','Cartas','Materiais','Atlas','Regras','Libras','Amigos','Configurações','Perfil','Tutorial','História','Treino','Online','Local']
 const navigation=[
