@@ -67,7 +67,6 @@ test('motor real: santuário do Conhecimento encerra após uma única escolha, a
    try{
     game.screen.choices[0].run();game.screen.roll.finish()
     game.screen.choices.find((c:any)=>c.node===13).run()
-    game.screen.choices[0].run()
     const groups=game.screen.choices.map((c:any)=>c.label)
     if(!existing)game.screen.choices.find((c:any)=>c.label==='Grupo 1').run()
     const cards=game.screen.choices.map((c:any)=>c.label)
@@ -76,6 +75,9 @@ test('motor real: santuário do Conhecimento encerra após uma única escolha, a
     const group=game.screen.atom.group
     game.screen.choices.find((c:any)=>c.label==='Mestre: revelar resposta').run()
     game.screen.choices.find((c:any)=>c.label===(ok?'Acertou':'Errou')).run()
+    if(game.screen.sanctuary.stage!=='summary')throw Error('Resumo da visita ausente')
+    if(game.players[0].pos!==13)throw Error('Retorno antes da confirmação')
+    game.screen.choices.find((c:any)=>c.label==='Retornar à raiz').run()
     return {groups,cards,investigating,group,position:game.players[0].pos,owned:game.players[0].owned.size,title:game.screen.title}
    }finally{Math.random=saved}
   }
@@ -99,7 +101,6 @@ test('motor real: Transformação transfere Sn, não oferece período e verifica
    Math.random=()=>0
    game.screen.choices[0].run();game.screen.roll.finish()
    game.screen.choices.find((c:any)=>c.node===30).run()
-   game.screen.choices[0].run()
    const targets=game.screen.choices.map((c:any)=>c.label)
    game.screen.choices[0].run()
    Math.random=()=>.99;game.screen.choices[0].run()
@@ -111,4 +112,8 @@ test('motor real: Transformação transfere Sn, não oferece período e verifica
   }finally{Math.random=saved}
  })
  expect(result).toMatchObject({targets:['Sn · Guardião 2'],before:false,receipt:'Domínio transferido · Sn',ended:true,position:0,owned:true,rival:false,protection:2,victory:{player:0,group:14}})
+})
+
+test('Origem: ativação automática, duas identificações e retorno após resumo',async({page})=>{
+ await page.goto('./?modo=local');const result=await page.evaluate(async()=>{const {createGame}=await import(new URL('src/LocalGame.tsx',document.baseURI).href);const {houses,adjacent}=await import(new URL('src/game/yggdrasilV2.ts',document.baseURI).href);const node=houses.find((h:any)=>h.name==='Origem');const game=createGame(2,false,()=>{},['G1','G2']);game.players[0].pos=adjacent(node.id,-1)[0];game.start();const saved=Math.random;try{Math.random=()=>0;game.screen.choices[0].run();game.screen.roll.finish();game.screen.choices.find((c:any)=>c.node===node.id).run();const family=game.screen.sanctuary.stage;game.screen.choices.find((c:any)=>c.label==='Grupo 1').run();for(let i=0;i<2;i++){game.screen.choices.find((c:any)=>c.label==='Virar carta').run();game.screen.choices.find((c:any)=>c.label==='Mestre: revelar resposta').run();game.screen.choices.find((c:any)=>c.label==='Acertou').run()}const summary=game.screen.sanctuary;game.screen.choices[0].run();return {family,stage:summary.stage,acquired:summary.acquired.length,pos:game.players[0].pos,owned:game.players[0].owned.size}}finally{Math.random=saved}});expect(result).toEqual({family:'family',stage:'summary',acquired:2,pos:0,owned:2})
 })

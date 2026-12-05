@@ -11,7 +11,7 @@ import {fitWidth,normalizeCamera,zoomAt,projectPoint,type Camera} from '../game/
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 const initial:Camera={yaw:0,pitch:40,zoom:1,x:0,y:0}
 type Pawn={seat:number;nodeId:number;nickname:string}
-export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=false,hideDecks=false}:{pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean;counts?:{C:number;D:number;A:number};gestureOnly?:boolean;hideDecks?:boolean}){
+export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=false,hideDecks=false,focusNode,focusRevision=0}:{pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean;counts?:{C:number;D:number;A:number};gestureOnly?:boolean;hideDecks?:boolean;focusNode?:number;focusRevision?:number}){
  const [camera,setCamera]=useState<Camera>(initial),live=useRef(initial)
  const [dragging,setDragging]=useState(false)
  const stageRef=useRef<HTMLDivElement>(null),tableRef=useRef<HTMLDivElement>(null),mapRef=useRef<HTMLDivElement>(null)
@@ -34,6 +34,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  const drag=useRef<{x:number;y:number;camera:Camera;pan:boolean}|null>(null)
  const fingers=useRef(new Map<number,{x:number;y:number}>())
  const pinch=useRef<{distance:number;x:number;y:number;angle:number;camera:Camera;intent?:'scale-orbit'|'tilt'}|null>(null)
+ useEffect(()=>{const stage=stageRef.current;const clear=()=>{for(const id of fingers.current.keys()){try{if(stage?.hasPointerCapture(id))stage.releasePointerCapture(id)}catch{}}fingers.current.clear();drag.current=null;pinch.current=null;setDragging(false)};window.addEventListener('resize',clear);return()=>window.removeEventListener('resize',clear)},[])
  const tap=useRef<{x:number;y:number;time:number}|null>(null)
  const tapped=useRef<{id:number;x:number;y:number;time:number}|null>(null)
  const pair=()=>{const [a,b]=Array.from(fingers.current.values());return a&&b?{distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),angle:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null}
@@ -53,6 +54,9 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  }
  useEffect(()=>{const stage=stageRef.current;if(!stage)return;const wheel=(e:WheelEvent)=>{e.preventDefault();apply(zoomAt(live.current,live.current.zoom*Math.exp(-e.deltaY*.0015),relative(e.clientX,e.clientY),view.current))};const menu=(e:MouseEvent)=>e.preventDefault();stage.addEventListener('wheel',wheel,{passive:false});stage.addEventListener('contextmenu',menu);return()=>{stage.removeEventListener('wheel',wheel);stage.removeEventListener('contextmenu',menu)}},[])
  const project=(x:number,y:number)=>projectPoint(mapBox.x+x/600*mapBox.w,mapBox.y+y/637*mapBox.h,camera)
+ const focusApplied=useRef<string|null>(null)
+ const previousReturn=useRef(focusRevision)
+ useEffect(()=>{if(!dimensions.w||!dimensions.h||!mapBox.w)return;const returning=previousReturn.current!==focusRevision;previousReturn.current=focusRevision;const node=focusNode??(returning?0:undefined);if(node===undefined){focusApplied.current=null;return}const key=node+':'+focusRevision;if(focusApplied.current===key)return;const h=houses[node];if(!h)return;focusApplied.current=key;const c={...live.current,zoom:Math.max(1.65,live.current.zoom),x:0,y:0};const p=projectPoint(mapBox.x+h.x/600*mapBox.w,mapBox.y+h.y/637*mapBox.h,c);apply({...c,x:-p.x,y:-p.y})},[focusNode,focusRevision,dimensions.w,dimensions.h,mapBox])
  const validTargets=[...new Set(targets)].filter(id=>!!houses[id])
  return <section className="arena-room arena-camera-v3" aria-label="Arena de Yggdrasil">
  <header className="arena-heading"><div><span>Expedição · Mesa espacial</span><h2>Arena de Yggdrasil</h2></div><span className="arena-camera-state">{Math.round(camera.pitch)}° · {Math.round(camera.zoom*100)}%</span></header>

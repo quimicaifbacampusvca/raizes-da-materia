@@ -137,3 +137,6 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
 /* Native dialogs must center even when Tailwind preflight resets auto margins. */
 .local-game dialog.arena-match-modal{position:fixed;inset:0;margin:auto;box-sizing:border-box;height:fit-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overscroll-behavior:contain}
 .local-game dialog.arena-match-modal:not([open]){display:none}
+
+/* Prevent mobile double-tap zoom on dock controls, including after viewport rotation. */
+.arena-mobile-dock button,.arena-mobile-navigation button{touch-action:manipulation}
