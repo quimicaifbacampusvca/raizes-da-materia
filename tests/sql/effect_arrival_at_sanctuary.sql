@@ -1,0 +1,22 @@
+begin;
+do $$ declare h uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); j jsonb; rid uuid; c uuid; rec public.game_rooms%rowtype; dest int; choice int;
+begin insert into auth.users(id) values(h),(a),(b);
+perform set_config('request.jwt.claim.sub',h::text,true);j:=public.game_create_room('Teste de chegada');rid:=(j->>'id')::uuid;
+perform set_config('request.jwt.claim.sub',a::text,true);perform public.game_join_room(j->>'code','Ana');
+perform set_config('request.jwt.claim.sub',b::text,true);perform public.game_join_room(j->>'code','Bia');
+perform set_config('request.jwt.claim.sub',h::text,true);perform public.game_start_room(rid);
+foreach dest in array array[13,22,30] loop
+update public.game_rooms set phase='challenge',current_seat=1 where id=rid returning * into rec;
+update public.game_players set node_id=dest-1 where room_id=rid and user_id=a;
+insert into public.game_room_challenges(room_id,turn_index,card_id,player_id,node_id) values(rid,rec.turn_index,'A07',a,dest-1) returning id into c;
+select ord-1 into strict choice from public.game_room_challenges cross join lateral jsonb_array_elements(effect_choices) with ordinality opts(o,ord) where id=c and (o->>'node')::int=dest;
+perform set_config('request.jwt.claim.sub',a::text,true);perform public.game_choose_effect(rid,c,choice);
+loop select * into rec from public.game_rooms where id=rid;
+exit when rec.current_seat=2;
+if not rec.shrine_choosing or rec.sanctuary is distinct from dest then raise exception 'santuário ausente';end if;
+perform set_config('request.jwt.claim.sub',a::text,true);perform public.game_shrine_choice(rid,rec.turn_index,rec.shrine_options[1]);
+select id into strict c from public.game_room_challenges where room_id=rid and turn_index=rec.turn_index+1;
+perform set_config('request.jwt.claim.sub',h::text,true);perform public.game_validate_card(rid,c,true);perform public.game_end_turn(rid);
+end loop;
+if (select node_id from public.game_players where room_id=rid and user_id=a)<>0 then raise exception 'sem retorno';end if;
+end loop;end $$;rollback;
