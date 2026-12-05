@@ -1,0 +1,41 @@
+/* Tela 4: independent encounter presentation; arena state is unchanged. */
+.local-game .arena-match-modal.chamber-modal{width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:#f1e5cf;background:#1a3024;border:1px solid #af9765}
+.chamber-modal .arena-modal-body{padding:0}
+.encounter-chamber{--chamber-accent:#d5ba84;display:grid;gap:10px;padding:12px;min-width:0}
+.encounter-chamber[data-deck=elementosB]{--chamber-accent:#b6d1de}
+.encounter-chamber[data-deck=C]{--chamber-accent:#c2d5a5}
+.encounter-chamber[data-deck=D]{--chamber-accent:#f0b6a7}
+.encounter-chamber[data-deck=A]{--chamber-accent:#d9c2eb}
+.chamber-context{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#e7d5b1}
+.chamber-context>span:first-child{font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--chamber-accent)}
+.chamber-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;list-style:none;padding:0;margin:0}
+.chamber-steps li{font-size:12px;text-align:center;padding:7px 2px;color:#c4d0bd;border-top:3px solid #62745e;background:#20372a;border-radius:4px}
+.chamber-steps li[aria-current=step],.chamber-steps li[data-complete=true]{border-color:var(--chamber-accent);color:#fff0d1}
+.chamber-steps li[aria-current=step]{font-weight:700}
+.chamber-layout{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.15fr);gap:12px;min-width:0;align-items:start}
+.chamber-art-panel,.chamber-copy{border:1px solid #86734e;border-radius:10px;padding:12px;background:#223b2b;min-width:0}
+.chamber-art-panel{display:grid;justify-items:center;gap:7px;background:radial-gradient(ellipse at center,#4b5337,#1b3024 72%)}
+.chamber-deck-name,.chamber-kicker{font-weight:700;font-size:12px;color:var(--chamber-accent)}
+.chamber-figure{width:100%;margin:0;display:grid;justify-items:center;gap:5px;perspective:1100px}
+.chamber-figure figcaption{font-size:11px;color:#e5d4b0;text-align:center;overflow-wrap:anywhere}
+.chamber-flip,.chamber-back-card{width:min(100%,220px,calc(42dvh * .584));aspect-ratio:827/1417;border-radius:8px}
+.chamber-back-card{object-fit:contain;box-shadow:0 8px 24px #0008;animation:chamber-draw .42s ease-out both}
+.chamber-flip{position:relative;transform-style:preserve-3d;animation:chamber-turn .7s ease-out both}
+.chamber-flip img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:8px;backface-visibility:hidden;box-shadow:0 8px 24px #0008}
+.chamber-flip-back{transform:rotateY(180deg)}
+.chamber-layout[data-enlarged=true]{grid-template-columns:1fr}
+.chamber-layout[data-enlarged=true] .chamber-flip,.chamber-layout[data-enlarged=true] .chamber-back-card{width:min(100%,420px,calc(78dvh * .584))}
+.chamber-copy h3{margin:8px 0 4px;font-size:16px}
+.chamber-copy p{font-size:14px;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.chamber-copy .chamber-purpose{border-top:1px solid #88764f;padding-top:9px;color:var(--chamber-accent);font-weight:600}
+.chamber-copy .chamber-pause{font-size:12px;color:#d8decf}
+.chamber-art-note{color:#f1e5cf;font-size:14px;text-align:center}
+.local-game .chamber-actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 0;border-top:1px solid #8a7750;margin:0;position:sticky;bottom:0;background:#1a3024;z-index:2}
+.local-game .chamber-actions button{min-height:44px;flex:1 1 140px}
+.local-game.prep-theme .chamber-actions .chamber-primary{background:#e1c58b;border-color:#f1d79f;color:#1b2a20;font-weight:700}
+.local-game .chamber-receipt{border:1px solid #91b385;border-radius:7px;padding:8px;color:#e3f0d9;background:#2e4c35;font-weight:600;font-size:12px}
+@keyframes chamber-draw{from{opacity:.35;transform:translateY(10px) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes chamber-turn{from{transform:rotateY(180deg) translateY(8px)}to{transform:rotateY(0)}}
+@media(max-width:600px) and (orientation:portrait){.chamber-layout{grid-template-columns:1fr}.encounter-chamber{padding:8px;gap:7px}.chamber-copy,.chamber-art-panel{padding:8px}.chamber-flip,.chamber-back-card{width:min(100%,200px,calc(36dvh * .584))}}
+@media(max-height:500px) and (orientation:landscape){.encounter-chamber{gap:5px;padding:8px}.chamber-art-panel,.chamber-copy{padding:6px}.chamber-copy p{font-size:12px}.chamber-flip,.chamber-back-card{width:min(100%,140px,calc(40dvh * .584))}.chamber-modal header{padding:5px 8px}.chamber-modal header h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.chamber-flip,.chamber-back-card{animation:none}}

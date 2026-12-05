@@ -1,8 +1,8 @@
 import {useEffect,useRef,type ReactNode} from 'react'
-export function MatchModal({title,children,onClose}:{title:string;children:ReactNode;onClose:()=>void}){
+export function MatchModal({title,children,onClose,className=''}:{title:string;children:ReactNode;onClose:()=>void;className?:string}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{const el=ref.current;if(!el)return;const prev=document.activeElement as HTMLElement|null;el.showModal();return()=>{if(el.open)el.close();if(prev?.isConnected)prev.focus({preventScroll:true})}},[])
- return <dialog ref={ref} className="arena-match-modal" aria-label={title} onCancel={e=>{e.preventDefault();onClose()}}><header><h2>{title}</h2><button aria-label="Fechar modal" onClick={onClose}>Fechar</button></header><div className="arena-modal-body">{children}</div></dialog>
+ return <dialog ref={ref} className={"arena-match-modal "+className} aria-label={title} onCancel={e=>{e.preventDefault();onClose()}}><header><h2>{title}</h2><button aria-label="Fechar modal" onClick={onClose}>Fechar</button></header><div className="arena-modal-body">{children}</div></dialog>
 }
 export function MatchDrawer({side,title,children,onClose}:{side:'left'|'right';title:string;children:ReactNode;onClose:()=>void}){
  const ref=useRef<HTMLElement>(null)
