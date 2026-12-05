@@ -184,7 +184,7 @@ test.describe('Arena Mobile V2',()=>{
     await expect(arena).toHaveCount(0)
    }
    await panel(page,'Ações')
-   await expect(actions(page)).toHaveText(turn)
+   await expect(actions(page)).toHaveText(turn,{useInnerText:true})
    await fit(page)
    await page.screenshot({path:info.outputPath('regressao-paisagem-'+width+'-acoes-plano.png'),animations:'disabled'})
   }
