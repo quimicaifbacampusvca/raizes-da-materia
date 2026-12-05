@@ -1,3 +1,4 @@
+import {houses,labels} from '../src/game/yggdrasilV2'
 import {test,expect} from '@playwright/test'
 import {knowledgeGroups,knowledgePool,duelTargets,resolveDuel} from '../src/game/sanctuaryRules'
 const player=(...z:number[])=>({owned:new Set(z)})
@@ -116,4 +117,39 @@ test('motor real: Transformação transfere Sn, não oferece período e verifica
 
 test('Origem: ativação automática, duas identificações e retorno após resumo',async({page})=>{
  await page.goto('./?modo=local');const result=await page.evaluate(async()=>{const {createGame}=await import(new URL('src/LocalGame.tsx',document.baseURI).href);const {houses,adjacent}=await import(new URL('src/game/yggdrasilV2.ts',document.baseURI).href);const node=houses.find((h:any)=>h.name==='Origem');const game=createGame(2,false,()=>{},['G1','G2']);game.players[0].pos=adjacent(node.id,-1)[0];game.start();const saved=Math.random;try{Math.random=()=>0;game.screen.choices[0].run();game.screen.roll.finish();game.screen.choices.find((c:any)=>c.node===node.id).run();const family=game.screen.sanctuary.stage;game.screen.choices.find((c:any)=>c.label==='Grupo 1').run();for(let i=0;i<2;i++){game.screen.choices.find((c:any)=>c.label==='Virar carta').run();game.screen.choices.find((c:any)=>c.label==='Mestre: revelar resposta').run();game.screen.choices.find((c:any)=>c.label==='Acertou').run()}const summary=game.screen.sanctuary;game.screen.choices[0].run();return {family,stage:summary.stage,acquired:summary.acquired.length,pos:game.players[0].pos,owned:game.players[0].owned.size}}finally{Math.random=saved}});expect(result).toEqual({family:'family',stage:'summary',acquired:2,pos:0,owned:2})
+})
+
+test('partida real: chegada abre o Conhecimento, pausa sem perder seleção e confirma retorno',async({page})=>{
+ test.setTimeout(90000)
+ await page.setViewportSize({width:1440,height:900})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto('./?modo=local');await page.getByRole('button',{name:'Iniciar partida'}).click()
+ const actions=page.getByRole('region',{name:'Ações do turno'})
+ async function walk(from:number,to:number){
+  await page.evaluate(n=>{let first=true;Math.random=()=>{if(first){first=false;return (n-.5)/6}return 0}},to-from)
+  await actions.getByRole('button',{name:/Lançar (dado numérico|os dois dados)/}).click()
+  for(let id=from+1;id<=to;id++)await actions.getByRole('button',{name:'Casa '+(id+1)+' · '+(houses[id].name||labels[houses[id].kind]),exact:true}).click()
+ }
+ for(const [from,to] of [[0,6],[0,6],[6,12],[6,12]]){await walk(from,to);await actions.getByRole('button',{name:'Próximo jogador'}).click()}
+ await walk(12,13)
+ const modal=page.locator('dialog.sanctuary-modal')
+ await expect(modal).toBeVisible()
+ await expect(modal.locator('[data-stage=family]')).toHaveCount(1)
+ await expect(modal.getByRole('img',{name:'Arte do Santuário Conhecimento'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Receber benefício'})).toHaveCount(0)
+ await modal.getByRole('button',{name:'Grupo 1',exact:true}).click()
+ await expect(modal.getByRole('group',{name:'Cartas ocultas'}).getByRole('button')).toHaveCount(3)
+ await modal.getByRole('button',{name:'Fechar modal'}).click()
+ await actions.getByRole('button',{name:'Abrir santuário'}).click()
+ await expect(modal.getByRole('group',{name:'Cartas ocultas'}).getByRole('button')).toHaveCount(3)
+ await modal.getByRole('button',{name:'Carta 1',exact:true}).click()
+ const chamber=page.locator('dialog.chamber-modal')
+ await chamber.getByRole('button',{name:'Mestre: revelar resposta'}).click()
+ await chamber.getByRole('button',{name:'Acertou',exact:true}).click()
+ await expect(modal.locator('[data-stage=summary]')).toHaveCount(1)
+ await expect(modal.locator('.sanctuary-acquired img')).toHaveCount(1)
+ await modal.getByRole('button',{name:'Retornar à raiz'}).click()
+ await expect(modal).toHaveCount(0)
+ await expect(actions.getByRole('heading',{name:'Fim do turno · Jogador 1'})).toBeVisible()
+ await expect(page.locator('.board-model-token[data-guardian="1"]')).toHaveAttribute('data-node-id','0')
 })
