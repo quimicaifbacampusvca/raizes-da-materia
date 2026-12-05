@@ -1,9 +1,9 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
-type Deck={id:string;name:string;src:string}
-export default function DeckCarousel({cards,onOpen}:{cards:Deck[];onOpen:()=>void}){
+type Deck={id:string;name:string;src:string;example:string;description:string}
+export default function DeckCarousel({cards,total,onOpen}:{cards:Deck[];total:number;onOpen:()=>void}){
  const [active,setActive]=useState(0),[paused,setPaused]=useState(false),[leaving,setLeaving]=useState<number|null>(null)
  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
- const touch=useRef<number|null>(null),suppress=useRef(false),transition=useRef<number|null>(null)
+ const touch=useRef<number|null>(null),transition=useRef<number|null>(null)
  const count=cards.length,playing=!paused&&!reduced
  const change=useCallback((delta:number)=>{
   if(transition.current!==null)return
@@ -20,12 +20,13 @@ export default function DeckCarousel({cards,onOpen}:{cards:Deck[];onOpen:()=>voi
  useEffect(()=>{if(!playing)return;const timer=window.setInterval(()=>change(1),3000);return()=>window.clearInterval(timer)},[playing,change])
  const position=(index:number)=>{const delta=(index-active+count)%count;return delta>Math.floor(count/2)?delta-count:delta}
  return <section className="home-decks-v4 deck-carousel-panel deck-free deck-wide" aria-label="Conjuntos de cartas" data-playing={playing}>
-  <button type="button" className="deck-free-open" aria-label="Baralhos — consultar os cinco conjuntos oficiais" onClick={()=>{if(suppress.current){suppress.current=false;return}onOpen()}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();change(e.key==='ArrowLeft'?-1:1)}}}>
-   <span className="deck-carousel-fan" onTouchStart={e=>{touch.current=e.touches[0].clientX;suppress.current=false}} onTouchEnd={e=>{if(touch.current===null)return;const dx=e.changedTouches[0].clientX-touch.current;touch.current=null;if(Math.abs(dx)>28){suppress.current=true;change(dx<0?1:-1);window.setTimeout(()=>{suppress.current=false},400)}}} onTouchCancel={()=>{touch.current=null;suppress.current=false}}>
-    {cards.map((card,index)=>{const pos=position(index);return <img key={card.id} data-deck={card.id} data-position={pos} data-visible={Math.abs(pos)<=1} data-leaving={leaving===pos} aria-hidden={Math.abs(pos)>1} src={card.src} alt={'Capa '+card.name} draggable={false}/>})}
-   </span>
-   <span className="deck-free-caption"><span><strong>Baralhos</strong><small>Conheça as cartas oficiais do jogo</small></span><span className="deck-strip-arrow" aria-hidden="true">→</span></span>
-  </button>
+  <div className="deck-free-open" onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();change(e.key==='ArrowLeft'?-1:1)}}}>
+   <div className="deck-carousel-fan" role="group" aria-label="Demonstração das cartas oficiais" onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{if(touch.current===null)return;const dx=e.changedTouches[0].clientX-touch.current;touch.current=null;if(Math.abs(dx)>28)change(dx<0?1:-1)}} onTouchCancel={()=>{touch.current=null}}>
+    {cards.map((card,index)=>{const pos=position(index);return <img key={card.id} data-deck={card.id} data-position={pos} data-visible={Math.abs(pos)<=1} data-leaving={leaving===pos} aria-hidden={Math.abs(pos)>1} src={card.src} data-face="front" alt={card.name+' · '+card.example} draggable={false}/>})}
+   </div>
+   <div className="deck-preview-info"><span>{cards[active].name}</span><small>{cards[active].description}</small></div>
+   <button type="button" className="deck-free-caption deck-library-entry" aria-label="Baralhos — Ver todas as cartas" onClick={onOpen}><span><strong>Ver todas as cartas</strong><small>{total} cartas · {count} baralhos oficiais</small></span><span className="deck-strip-arrow" aria-hidden="true">→</span></button>
+  </div>
   <div className="deck-free-controls" role="group" aria-label="Navegação das capas">
    <button type="button" className="deck-free-pause" aria-label={reduced?'Rotação desativada pela preferência de movimento':paused?'Reproduzir capas':'Pausar capas'} disabled={reduced} onClick={()=>setPaused(v=>!v)}>{playing?'Ⅱ':'▷'}</button>
   </div>
