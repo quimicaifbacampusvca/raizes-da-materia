@@ -142,6 +142,53 @@ test.describe('Arena Mobile V2',()=>{
   await fit(page)
   await expect(actions(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
  })
+ test('regressão: trocar mapa plano e mesa 3D com painel aberto em paisagem',async({page},info)=>{
+  test.setTimeout(90000)
+  for(const [width,height] of [[667,375],[844,390]]){
+   await startGame(page,width,height)
+   const views=page.getByRole('navigation',{name:'Visualização da mesa'})
+   const flat=views.getByRole('button',{name:'Mapa plano',exact:true})
+   const spatial=views.getByRole('button',{name:'Mesa 3D',exact:true})
+   const reachable=async()=>{
+    for(const control of [flat,spatial]){
+     await expect(control).toBeVisible()
+     await expect.poll(()=>control.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.height>=44&&!!hit&&(hit===el||el.contains(hit))})).toBeTruthy()
+    }
+   }
+   await reachable()
+   await spatial.tap()
+   const arena=page.getByRole('region',{name:'Arena de Yggdrasil'})
+   await expect(arena).toBeVisible()
+   await panel(page,'Ações')
+   await rig(page,3)
+   await actions(page).getByRole('button',{name:'Lançar dado numérico'}).tap()
+   await expect(actions(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
+   const turn=await actions(page).innerText()
+   const before=await arena.locator('[data-guardian="1"]').getAttribute('data-node-id')
+   await reachable()
+   await page.screenshot({path:info.outputPath('regressao-paisagem-'+width+'-acoes-3d.png'),animations:'disabled'})
+   // Exact failure from the last visual audit: the sheet is still open.
+   await flat.tap()
+   await expect(arena).toHaveCount(0)
+   await expect(actions(page)).toBeHidden()
+   await expect(page.getByRole('group',{name:/Yggdrasil v2/}).locator('[data-guardian="1"]')).toHaveAttribute('data-node-id',before!)
+   await boardFit(page,'árvore')
+   for(const name of ['Cartas','Jogadores','Ações']){
+    await panel(page,name)
+    await reachable()
+    await spatial.tap()
+    await expect(arena).toBeVisible()
+    await panel(page,name)
+    await reachable()
+    await flat.tap()
+    await expect(arena).toHaveCount(0)
+   }
+   await panel(page,'Ações')
+   await expect(actions(page)).toHaveText(turn)
+   await fit(page)
+   await page.screenshot({path:info.outputPath('regressao-paisagem-'+width+'-acoes-plano.png'),animations:'disabled'})
+  }
+ })
  test('gestos da arena e rotação do aparelho sem recriar partida',async({page,browserName},info)=>{
   await startGame(page,390,844)
   await page.getByRole('button',{name:'Mesa 3D',exact:true}).tap()

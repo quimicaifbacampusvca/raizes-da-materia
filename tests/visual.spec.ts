@@ -250,7 +250,10 @@ for(const screen of screens){
   await page.getByRole('button',{name:'Lançar dado numérico'}).click()
   await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
   await capture(page,info,'local-dados-resultado')
-  await page.getByRole('button',{name:'Mapa plano',exact:true}).click()
+  // Do not dismiss the actions sheet: the view controls must remain reachable.
+  const flatControl=page.getByRole('button',{name:'Mapa plano',exact:true})
+  if(isMobile)await expect.poll(()=>flatControl.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBeTruthy()
+  await flatControl.click()
   await capture(page,info,'local-movimentacao')
   if(isMobile){await openActions();await capture(page,info,'local-mobile-movimentacao-acoes');await closeActions();for(const name of ['Cartas','Jogadores','Progresso','Mestre','Dados']){await mobileDock.getByRole('button',{name,exact:true}).click();await capture(page,info,'local-mobile-'+name.toLowerCase());if(name==='Dados')await page.getByRole('dialog',{name:'Dados do turno'}).getByRole('button',{name:'Fechar modal'}).click();else if(name==='Progresso'||name==='Mestre')await page.getByRole('button',{name:'Fechar painel',exact:true}).click();else await mobileDock.getByRole('button',{name,exact:true}).click()}}
   await writeFile(info.outputPath('mapa-medidas.json'),JSON.stringify({original,expanded},null,2))
