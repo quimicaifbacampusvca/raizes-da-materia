@@ -1,12 +1,15 @@
 import {test,expect} from '@playwright/test'
 for(const width of [320,390,442,768,1280,1440,1649]){
  test('Início remodelado · '+width,async({page},info)=>{
+  test.setTimeout(60000)
   await page.setViewportSize({width,height:width===320?640:width===442?916:width===1280?720:width===1649?854:width<768?844:900})
   await page.goto('./#In%C3%ADcio')
   const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
   await expect(stage.getByRole('heading',{name:'Raízes da Matéria',exact:true})).toBeVisible()
   const fan=stage.locator('.deck-carousel-fan'),section=stage.locator('.deck-free')
   await expect(fan.locator('img[data-visible="true"]')).toHaveCount(3)
+  await expect(fan.locator('img[data-face="front"]')).toHaveCount(5)
+  expect(await fan.locator('img').evaluateAll(imgs=>imgs.every(i=>!(i as HTMLImageElement).src.includes('-back.')))).toBeTruthy()
   await expect.poll(()=>fan.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   const initial=await fan.locator('[data-position="0"]').getAttribute('data-deck')
   await expect(fan.locator('[data-position="0"]')).not.toHaveAttribute('data-deck',initial!,{timeout:4500})
@@ -16,16 +19,26 @@ for(const width of [320,390,442,768,1280,1440,1649]){
   await expect(fan.locator('[data-position="0"]')).not.toHaveAttribute('data-deck',hovered!,{timeout:4500})
   await section.getByRole('button',{name:'Pausar capas',exact:true}).click()
   await expect(section).toHaveAttribute('data-playing','false')
+  await expect(section.locator('.deck-free-dot')).toHaveCount(0)
+  const opener=section.getByRole('button',{name:/Baralhos —/})
+  const seen=new Set<string>()
+  for(let i=0;i<5;i++){
+   const before=(await fan.locator('[data-position="0"]').getAttribute('data-deck'))!
+   seen.add(before)
+   await opener.press('ArrowRight')
+   await expect(fan.locator('[data-position="0"]')).not.toHaveAttribute('data-deck',before)
+   await expect(fan.locator('img[data-visible="true"]')).toHaveCount(3)
+  }
+  expect(seen.size).toBe(5)
   if(width>=801){
-   const seen=new Set<string>()
-   for(const dot of await section.locator('.deck-free-dot').all()){
-    await dot.click()
-    await expect(fan.locator('img[data-visible="true"]')).toHaveCount(3)
-    seen.add((await fan.locator('[data-position="0"]').getAttribute('data-deck'))!)
-   }
-   expect(seen.size).toBe(5)
+   await expect.poll(async()=>fan.evaluate(el=>{
+    const r=el.getBoundingClientRect(),imgs=Array.from(el.querySelectorAll('img[data-visible="true"]')).map(i=>i.getBoundingClientRect())
+    return (Math.max(...imgs.map(i=>i.right))-Math.min(...imgs.map(i=>i.left)))/r.width
+   })).toBeGreaterThan(.78)
   }
   await expect(section.locator('.deck-free-open')).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+  await expect(opener).toContainText('Ver todas as cartas')
+  await expect(opener).toContainText('136 cartas')
   await expect(section.locator('.deck-free-open')).toHaveCSS('border-top-width','0px')
   await section.getByRole('button',{name:'Reproduzir capas'}).click()
   await expect.poll(async()=>{const f=(await fan.boundingBox())!,c=(await fan.locator('[data-position="0"]').boundingBox())!;return Math.abs(f.x+f.width/2-c.x-c.width/2)}).toBeLessThan(5)
@@ -78,7 +91,7 @@ for(const width of [320,390,442,768,1280,1440,1649]){
   for(const item of await stage.locator('button').all()){
    const r=await item.boundingBox();if(r)expect(r.y+r.height).toBeLessThanOrEqual(page.viewportSize()!.height+2)
   }
-  await page.screenshot({path:info.outputPath('inicio-v7-'+width+'.png'),fullPage:true,animations:'disabled'})
+  await page.screenshot({path:info.outputPath('inicio-v9-'+width+'.png'),fullPage:true,animations:'disabled'})
   await expect(page.getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
   await page.getByRole('button',{name:'Menu',exact:true}).click()
   await expect(page.getByRole('navigation',{name:'Navegação principal'}).getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)

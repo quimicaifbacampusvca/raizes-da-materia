@@ -156,7 +156,22 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
 const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História','Treino']
 async function capture(page:Page,info:TestInfo,state:string){
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
- await page.screenshot({path:info.outputPath(state+'.png'),fullPage:true,animations:'disabled'})
+ // WebKit cannot create a bitmap exceeding 32767 pixels. Long libraries
+ // retain every card in the DOM; sample the viewport at top, middle and end
+ // and run the same whole-document contrast audit below.
+ const size=await page.evaluate(()=>({height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight),width:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth),dpr:window.devicePixelRatio,scroll:window.scrollY}))
+ if(Math.max(size.height,size.width)*Math.max(1,size.dpr)>24000){
+  try{
+   for(const [suffix,fraction] of [['',0],['-meio',.5],['-fim',1]] as const){
+    await page.evaluate(f=>window.scrollTo({top:(document.documentElement.scrollHeight-window.innerHeight)*f,behavior:'instant'}),fraction)
+    await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    await page.screenshot({path:info.outputPath(state+suffix+'.png'),fullPage:false,animations:'disabled'})
+   }
+   console.log('CAPTURA PARCIAL '+state+' — início, meio e fim; contraste auditado no documento inteiro')
+  }finally{await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)}
+ }else{
+  await page.screenshot({path:info.outputPath(state+'.png'),fullPage:true,animations:'disabled'})
+ }
  const report=await new AxeBuilder({page}).withRules(['color-contrast']).analyze()
  const results={browser:info.project.name,state,viewport:page.viewportSize(),violations:report.violations.flatMap(v=>v.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary,details:n.any.map(a=>a.data)}))),incomplete:report.incomplete.flatMap(v=>v.nodes.map(n=>({target:n.target,html:n.html,summary:n.failureSummary})))}
  await writeFile(info.outputPath(state+'.contrast.json'),JSON.stringify(results,null,2))

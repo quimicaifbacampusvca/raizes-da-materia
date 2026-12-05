@@ -210,6 +210,39 @@ test('dados locais: seis faces, raiz, resultado e bloqueio durante a animação'
  await expect(page.getByRole('region',{name:'Ações do turno'})).toContainText(raw+' movimento(s)')
 })
 
+for(const width of [390,1440]){
+ test('Biblioteca completa e leitura das cartas · '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:width===390?844:900})
+  await page.goto('./#In%C3%ADcio')
+  await page.getByRole('button',{name:/Baralhos — Ver todas as cartas/}).click()
+  const library=page.getByRole('region',{name:'Biblioteca de cartas'})
+  await expect(library).toBeVisible();await expect(library.getByRole('status')).toHaveText('136 cartas')
+  await expect(library.locator('.library-grid button')).toHaveCount(136)
+  await page.screenshot({path:info.outputPath('biblioteca-'+width+'.png'),animations:'disabled'})
+  const nav=library.getByRole('navigation',{name:'Baralhos oficiais'})
+  for(const [name,n] of [['A · Conquista',50],['B · Investigação',50],['Cotidiano',12],['Desafio',12],['Acontecimento',12]] as const){await nav.getByRole('button',{name,exact:true}).click();await expect(library.getByRole('status')).toHaveText(n+' cartas')}
+  await library.getByLabel('Buscar carta').fill('atalho das raizes')
+  await expect(library.getByRole('status')).toHaveText('1 carta')
+  await library.getByRole('button',{name:'Atalho das raízes',exact:true}).click()
+  const detail=page.getByRole('dialog',{name:'Atalho das raízes'})
+  await expect(detail).toBeVisible();await expect(detail).toContainText('Vá à casa de identificação mais próxima')
+  await page.keyboard.press('Escape');await expect(detail).toBeHidden()
+  await nav.getByRole('button',{name:'Cotidiano',exact:true}).click()
+  await library.getByRole('button',{name:'Lata de conserva',exact:true}).click()
+  await expect(page.getByRole('dialog',{name:'Lata de conserva'})).toBeVisible()
+  await page.getByRole('button',{name:'Próxima →',exact:true}).click()
+  const next=page.getByRole('dialog',{name:'Lata de bebida'});await expect(next).toBeVisible()
+  await expect(next).toContainText('2 / 12')
+  await page.screenshot({path:info.outputPath('carta-detalhe-'+width+'.png'),animations:'disabled'})
+  await next.getByRole('button',{name:'Fechar',exact:true}).click()
+  await expect(library.getByRole('status')).toHaveText('12 cartas')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await page.getByRole('button',{name:'← Voltar',exact:true}).click()
+  await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
+ })
+}
+
+
 for(const width of [320,390,1440]){
  test('Menu lateral modal · '+width,async({page},info)=>{
   await page.setViewportSize({width,height:width===320?640:width===390?844:900})
@@ -233,6 +266,7 @@ for(const width of [320,390,1440]){
   await expect(dialog).toBeHidden();await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
  })
 }
+
 
 for(const [width,height] of [[320,640],[390,844],[442,916],[768,900],[1280,720],[1440,900],[1649,854]]){
  test('Tela Jogar — portais e navegação · '+width,async({page},info)=>{

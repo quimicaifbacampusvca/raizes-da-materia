@@ -69,3 +69,20 @@
  .exp-game-menu[data-page="Jogar"] .exp-content{padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce){.play-modes-v2 .journey-art-inner,.play-modes-v2 .journey-mode-cta svg{transition:none!important}}
+
+/* Fit the actual remaining viewport, including the real topbar height and
+   wrapped card descriptions. Never hide overflow or clip accessible text. */
+@media(min-width:801px){
+ .exp-game-menu[data-page="Jogar"]{display:flex;flex-direction:column;height:100dvh;min-height:100dvh;box-sizing:border-box}
+ .exp-game-menu[data-page="Jogar"] .exp-topbar{flex:0 0 auto;width:100%;box-sizing:border-box}
+ .exp-game-menu[data-page="Jogar"] .exp-workspace{display:flex;flex:1 1 auto;width:100%;min-height:0;box-sizing:border-box}
+ .exp-game-menu[data-page="Jogar"] .exp-content{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;box-sizing:border-box;margin:0 auto;padding-bottom:clamp(12px,2dvh,22px)}
+ .exp-game-menu[data-page="Jogar"] .exp-back{align-self:flex-start;flex:0 0 auto}
+ .exp-game-menu[data-page="Jogar"] .exp-content>h1{flex:0 0 auto}
+ .exp-game-menu[data-page="Jogar"] .play-modes-v2{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
+ .play-modes-v2 .play-mode-head{flex:0 0 auto}
+ .play-modes-v2 .journey-mode-grid{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);padding-bottom:7px}
+ .exp-game-menu .play-modes-v2 .play-portal{grid-template-rows:minmax(145px,1fr) auto;min-height:min-content;align-content:stretch}
+ .play-modes-v2 .play-portal-art{height:100%;min-height:145px;max-height:none;box-sizing:border-box}
+ .play-modes-v2 .journey-mode-copy{min-height:0}
+}

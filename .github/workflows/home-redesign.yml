@@ -1,7 +1,7 @@
 name: Revisão visual da tela inicial
 on:
   push:
-    branches: [feat/inicio-redesign, feat/cards-vivos, fix/carrossel-circular]
+    branches: [feat/inicio-redesign, feat/cards-vivos, fix/carrossel-circular, fix/leque-proporcoes]
   workflow_dispatch:
 permissions:
   contents: read
