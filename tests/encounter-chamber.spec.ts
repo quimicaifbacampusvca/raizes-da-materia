@@ -184,7 +184,7 @@ test('clipe real servido na investigação, sem revelar o elemento',async({page,
  await modal.getByRole('button',{name:'Virar carta',exact:true}).click()
  const panel=modal.getByRole('region',{name:'Sinalização em Libras',exact:true})
  await panel.getByRole('button',{name:'Exibir vídeo'}).click()
- await expect(panel).toContainText('não é uma referência de sinal-termo homologada'.replace(/^n/,'N'))
+ await expect(panel).toContainText('Não é uma referência de sinal-termo homologada')
  const video=panel.locator('video')
  await expect(video).toHaveAttribute('src',/\/libras\/videos\/S\d{3}\.mp4$/)
  const url=await video.evaluate(v=>(v as HTMLVideoElement).src)

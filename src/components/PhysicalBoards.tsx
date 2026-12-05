@@ -37,8 +37,8 @@ export function DomainAvatar({seat}:{seat:number}){
 }
 // Coordinates measured on the unchanged 1888 × 1335 physical Atlas artwork.
 export function atlasCell(a:(typeof atoms)[number]){
- const f=a.row>=9
- return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-9)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
+ const f=a.row>=8
+ return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-8)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
 }
 export function PhysicalAtlas({marks,filter='all',activeSeat,protectedSymbols=[],onSelect}:{marks:{symbol:string;seat:number}[];filter?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}){
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
