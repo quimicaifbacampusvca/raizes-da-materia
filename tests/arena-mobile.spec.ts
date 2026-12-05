@@ -78,6 +78,7 @@ test.describe('Arena Mobile V2',()=>{
    await master.getByRole('button',{name:'Fechar painel'}).tap()
    await button(page,'Dados').tap()
    const dice=page.getByRole('dialog',{name:'Dados do turno'})
+   await expect.poll(async()=>{const b=await dice.boundingBox(),v=page.viewportSize();return !!b&&!!v&&Math.abs(b.x+b.width/2-v.width/2)<=3&&Math.abs(b.y+b.height/2-v.height/2)<=3}).toBeTruthy()
    await expect(dice).toBeVisible()
    await expect(dice.getByRole('button',{name:'Lançar dado numérico'})).toBeVisible()
    await dice.getByRole('button',{name:'Fechar modal'}).tap()
