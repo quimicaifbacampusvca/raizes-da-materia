@@ -44,7 +44,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  const fingers=useRef(new Map<number,{x:number;y:number}>())
  const pinch=useRef<{distance:number;x:number;y:number;camera:Camera}|null>(null)
  const pair=()=>{const [a,b]=Array.from(fingers.current.values());return a&&b?{distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null}
- function endDrag(e?:ReactPointerEvent<HTMLDivElement>){if(e)fingers.current.delete(e.pointerId);else fingers.current.clear();pinch.current=null;drag.current=null;setDragging(false)}
+ function endDrag(e?:ReactPointerEvent<HTMLDivElement>){if(e)fingers.current.delete(e.pointerId);else fingers.current.clear();pinch.current=null;const remaining=Array.from(fingers.current.values())[0];drag.current=remaining?{...remaining,camera:{...camera},pan:false}:null;setDragging(!!remaining)}
  useEffect(()=>{if(!gestureOnly)return;const stage=stageRef.current;if(!stage)return
  const wheel=(e:WheelEvent)=>{e.preventDefault();setCamera(c=>({...c,zoom:clamp(c.zoom*Math.exp(-e.deltaY*.0015),.6,2.4)}))}
  const menu=(e:MouseEvent)=>e.preventDefault()

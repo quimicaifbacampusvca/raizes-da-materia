@@ -1,4 +1,6 @@
-import {test,expect} from '@playwright/test'
+import {test,expect,type Page} from '@playwright/test'
+async function mobilePanel(page:Page,name:string){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const button=dock.getByRole('button',{name,exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click()}}
+async function mobileClose(page:Page){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const selected=dock.locator('.arena-dock-primary button[aria-pressed="true"]');if(await selected.count()&&await selected.first().getAttribute('aria-label')!=='Dados')await selected.first().click()}}
 import {houses,routes,adjacent,nearest,start} from '../src/game/yggdrasilV2'
 import {cards} from '../src/game/effectCards'
 import {atoms} from '../src/game/localAtoms'
@@ -18,7 +20,7 @@ test('partida local sem Supabase',async({page})=>{
  await page.getByRole('button',{name:'Lançar dado numérico'}).click()
  await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
  await expect(page.getByRole('button',{name:/Casa/}).first()).toBeVisible()
- await page.getByRole('button',{name:/Casa/}).first().click()
+ await page.getByRole('region',{name:'Ações do turno'}).getByRole('button',{name:/Casa/}).first().click()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(392)
 })
 
@@ -34,6 +36,7 @@ test('alternar para arena local sem reiniciar turno',async({page})=>{
  await arena.locator('.arena-stage').press('ArrowRight')
  await expect(arena.getByRole('button',{name:/Mover para casa/}).first()).toBeVisible()
  await page.getByRole('button',{name:'Mapa plano',exact:true}).click()
+ await mobilePanel(page,'Ações')
  await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
  await expect(page.getByRole('group',{name:/Yggdrasil v2/})).toBeVisible()
 })
@@ -114,6 +117,7 @@ for(const width of [320,390,1440]){
   await page.screenshot({path:testInfo.outputPath('preparacao-local-'+width+'.png'),fullPage:true,animations:'disabled'})
   await page.getByRole('button',{name:'Iniciar partida'}).click()
   await expect(page.getByRole('heading',{name:'Turno de Marie'})).toBeVisible()
+  await mobilePanel(page,'Jogadores')
   await expect(page.locator('.lg-players').getByText('Dmitri',{exact:true})).toBeVisible()
   await expect(page.locator('.lg-players').getByText('Lavoisier',{exact:true})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
@@ -129,16 +133,20 @@ for(const width of [320,390,1440]){
   const arena=page.getByRole('region',{name:'Arena de Yggdrasil'})
   await expect(arena.locator('.arena-face')).toHaveCount(5)
   await expect(arena.locator('[data-guardian]')).toHaveCount(2)
+  await mobilePanel(page,'Cartas')
   await expect(page.getByRole('complementary',{name:'Baralhos compartilhados'})).toBeVisible()
+  await mobileClose(page)
   await arena.locator('.arena-stage').press('ArrowUp')
   await expect(arena.locator('.arena-camera-state')).toHaveText('48° · 100%')
   await expect(arena.locator('.arena-tools')).toHaveCount(0)
   await arena.locator('.arena-stage').press('Home')
   await expect(arena.locator('.arena-camera-state')).toHaveText('40° · 100%')
+  await mobilePanel(page,'Ações')
   await page.getByRole('button',{name:'Lançar dado numérico'}).click()
   const pawn=arena.locator('[data-guardian="1"]')
   const before=await pawn.getAttribute('data-node-id')
   const destinations=arena.getByRole('group',{name:'Destinos disponíveis'})
+  await mobileClose(page)
   await expect(destinations).toBeVisible()
   await destinations.getByRole('button').first().click()
   await expect(pawn).not.toHaveAttribute('data-node-id',before!)
@@ -157,6 +165,7 @@ for(const width of [320,390,1440]){
   await page.screenshot({path:testInfo.outputPath('arena-espacial-'+width+'.png'),fullPage:true,animations:'disabled'})
   if(hadEncounter){
    await page.getByRole('complementary',{name:'Progresso da expedição'}).getByRole('button',{name:'Fechar painel'}).click()
+   await mobilePanel(page,'Ações')
    await page.getByRole('button',{name:'Abrir carta',exact:true}).click()
    await expect(encounter).toBeVisible()
    await expect(pawn).not.toHaveAttribute('data-node-id',before!)
@@ -173,15 +182,20 @@ for(const width of [390,1440]){
   const side=page.getByRole('complementary',{name:'Painel de jogadores e ações'})
   await expect(side).toBeVisible()
   const decks=page.getByRole('complementary',{name:'Baralhos compartilhados'})
+  await mobilePanel(page,'Cartas')
   await expect(decks.locator('figure')).toHaveCount(5)
   await expect(decks.locator('[data-deck="elementosB"]')).toBeVisible()
+  await mobilePanel(page,'Ações')
   await side.getByRole('button',{name:'Lançar dado numérico'}).click()
   await tabs.getByRole('button',{name:'Atlas periódico'}).click()
   await expect(page.getByRole('img',{name:/Atlas periódico, /})).toBeVisible()
+  await mobilePanel(page,'Ações')
   await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
   await tabs.getByRole('button',{name:'Yggdrasil',exact:true}).click()
   await page.getByRole('button',{name:'Mesa 3D',exact:true}).click()
+  await mobilePanel(page,'Cartas')
   await expect(page.getByRole('complementary',{name:'Baralhos compartilhados'}).locator('[data-deck]')).toHaveCount(5)
+  await mobilePanel(page,'Ações')
   if(width>899){
    const handle=side.getByRole('separator',{name:'Ajustar largura do painel'})
    const before=(await side.boundingBox())!.width
@@ -192,9 +206,7 @@ for(const width of [390,1440]){
    expect((await side.boundingBox())!.height).toBeLessThan(height)
    await side.getByRole('button',{name:'Restaurar tamanho do painel'}).click()
   }
-  await page.getByRole('button',{name:'Recolher painel'}).click()
-  await expect(side).toBeHidden()
-  await page.getByRole('button',{name:'Abrir painel'}).click()
+  if(width<900){await mobileClose(page);await expect(side).toBeHidden();await mobilePanel(page,'Ações')}else{await page.getByRole('button',{name:'Recolher painel'}).click();await expect(side).toBeHidden();await page.getByRole('button',{name:'Abrir painel'}).click()}
   await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   await page.screenshot({path:testInfo.outputPath('workspace-local-'+width+'.png'),fullPage:true,animations:'disabled'})
@@ -382,17 +394,17 @@ for(const face of [1,2,3,4,5,6]){
   const side=page.getByRole('region',{name:'Ações do turno'})
   const neutral=adjacent(start,1).find(id=>houses[id].kind==='N')!
   const title=(id:number)=>'Casa '+(id+1)+' · '
-  const rig=async(values:number[])=>page.evaluate(v=>{let i=0;const original=Math.random;Math.random=()=>i<v.length?(v[i++]-.5)/6:original()},values)
+  const rig=async(value:number)=>page.evaluate(v=>{Math.random=()=>(v-.5)/6},value)
   // Both players leave the root for a neutral house so player 1's next
   // turn is genuinely eligible for the second die. The root uses one draw.
   for(let player=1;player<=2;player++){
-   await rig([1]);await side.getByRole('button',{name:'Lançar dado numérico'}).click()
+   await rig(1);await side.getByRole('button',{name:'Lançar dado numérico'}).click()
    await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
    await side.getByRole('button',{name:title(neutral)+'Circulação',exact:true}).click()
    await side.getByRole('button',{name:'Próximo jogador',exact:true}).click()
   }
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await rig([2,face]);await side.getByRole('button',{name:'Lançar os dois dados'}).click()
+  await rig(face);await side.getByRole('button',{name:'Lançar os dois dados'}).click()
   const modal=page.getByRole('dialog',{name:'Lançamento dos dados'}),die=modal.locator('[data-die="direction"]')
   const direction=face<=3?1:face<=5?-1:0
   const word=direction===1?'Avanço':direction===-1?'Retorno':'Livre escolha'
@@ -403,11 +415,11 @@ for(const face of [1,2,3,4,5,6]){
   await expect(die.locator('[data-direction="-1"]')).toHaveCount(2)
   await expect(die.locator('[data-direction="0"]')).toHaveCount(1)
   await expect(modal.locator('.dice-face-outcome')).toContainText(word)
-  await expect(modal.locator('[data-die="number"]')).toHaveAttribute('data-face','2')
+  await expect(modal.locator('[data-die="number"]')).toHaveAttribute('data-face',String(face))
   await expect(modal).toHaveCount(0)
   // The consultation modal preserves the actual face, so inspect the
   // computed 3D orientation after the roll without a short animation deadline.
-  await page.getByRole('button',{name:'Consultar dados'}).click()
+  await page.getByRole('navigation',{name:'Doca da arena'}).getByRole('button',{name:'Dados',exact:true}).click()
   const detail=page.getByRole('dialog',{name:'Dados do turno'}),rest=detail.locator('[data-die="direction"]')
   await expect(rest).toHaveAttribute('data-face',String(face))
   const orientation=await rest.evaluate(el=>{const cube=el.querySelector('.dice-cube')!;const outer=new DOMMatrix(getComputedStyle(cube).transform);return Array.from(cube.querySelectorAll('.dice-face')).map(f=>outer.multiply(new DOMMatrix(getComputedStyle(f).transform)).m33)})
@@ -415,12 +427,13 @@ for(const face of [1,2,3,4,5,6]){
   expect(orientation.filter(v=>v>.99)).toHaveLength(1)
   await page.screenshot({path:info.outputPath('dado-sentido-'+face+'.png'),animations:'disabled'})
   await detail.getByRole('button',{name:'Fechar modal'}).click()
+  await mobilePanel(page,'Ações')
   if(direction===0){await expect(side.getByRole('heading',{name:'Escolha o sentido'})).toBeVisible();await expect(side.getByRole('button',{name:'↑ Avançar'})).toBeVisible();await side.getByRole('button',{name:'↓ Retroceder'}).click()}
   const effective=direction===1?1:-1
   await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
   const expected=adjacent(neutral,effective).map(id=>id+1).sort((a,b)=>a-b)
   const available=await side.getByRole('button',{name:/^Casa /}).allTextContents()
   expect(available.map(label=>Number(label.match(/^Casa (\d+)/)?.[1])).sort((a,b)=>a-b)).toEqual(expected)
-  if(direction===0){await page.getByRole('button',{name:'Consultar dados'}).click();await expect(detail.getByRole('status')).toContainText('Retorno');await expect(detail.locator('.dice-face-outcome')).toContainText('Livre escolha');await detail.getByRole('button',{name:'Fechar modal'}).click()}
+  if(direction===0){await page.getByRole('navigation',{name:'Doca da arena'}).getByRole('button',{name:'Dados',exact:true}).click();await expect(detail.getByRole('status')).toContainText('Retorno');await expect(detail.locator('.dice-face-outcome')).toContainText('Livre escolha');await detail.getByRole('button',{name:'Fechar modal'}).click()}
  })
 }
