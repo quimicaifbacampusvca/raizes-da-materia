@@ -17,6 +17,7 @@ type Phase='lobby'|'ready'|'moving'|'challenge'|'finished'
 type Room={
   id:string;code:string;name:string;host_id:string;phase:Phase;
   current_seat:number|null;die_roll:number|null;remaining_steps:number;
+  shrine_stage:'family'|'hidden'|'target'|'attack'|'defense'|'result'|null;duel_symbol:string|null;duel_defender:string|null;duel_attack:number|null;duel_defense:number|null
   travel_dir:1|-1|0|null;sanctuary:number|null;shrine_choosing:boolean;shrine_options:number[]|null;shrine_attempts:number;board_version:number;reserve_owner:string|null;award_used:boolean;revision:number;turn_index:number
 }
 type Player={user_id:string;seat:number;guardian?:number;nickname:string;node_id:number;active:boolean}
@@ -110,7 +111,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const refresh=useCallback(async(id:string)=>{
     if(!supabase)return
     const [r,p,c]=await Promise.all([
-      supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,travel_dir,sanctuary,shrine_choosing,shrine_options,shrine_attempts,board_version,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
+      supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,travel_dir,shrine_stage,duel_symbol,duel_defender,duel_attack,duel_defense,sanctuary,shrine_choosing,shrine_options,shrine_attempts,board_version,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
       supabase.from('game_players').select('user_id,seat,guardian,nickname,node_id,active').eq('room_id',id).order('seat'),
       supabase.from('game_claims').select('symbol,owner_id').eq('room_id',id),
     ])
@@ -405,9 +406,20 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         </div>
         {room.phase==='moving'&&room.travel_dir!=null&&<p role="status" className="mb-2">Dado: {room.die_roll} · {room.travel_dir===1?'Avanço':room.travel_dir===-1?'Retorno':'Escolha o sentido no primeiro passo'} · {room.remaining_steps} passo(s) restante(s)</p>}
         {room.shrine_choosing&&<section className={skin.card}><h2>Santuário · {room.sanctuary===13?'Conhecimento':room.sanctuary===22?'Origem':'Transformação'}</h2>
-        <p>{myTurn?'Escolha para iniciar a identificação.':'Aguarde '+current?.nickname+' escolher uma opção do santuário.'}</p>
-        {room.shrine_options?.map(value=><button key={value} className={skin.secondary} disabled={!myTurn||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Identificação aberta.')}>
-        {room.sanctuary===13||room.shrine_attempts?'Carta Z':room.sanctuary===22?'Família':'Período'} {value}</button>)}</section>}
+        <p>{room.shrine_stage==='target'?'Escolha o domínio adversário que deseja disputar.':room.shrine_stage==='result'?
+          ((room.duel_attack??0)>(room.duel_defense??0)?'Domínio transferido':'Domínio preservado')+' · '+room.duel_symbol+' · '+room.duel_attack+' × '+room.duel_defense:
+          room.shrine_stage==='defense'?'Ataque: '+room.duel_attack+' · Aguardando a defesa de '+players.find(p=>p.user_id===room.duel_defender)?.nickname:
+          room.shrine_stage==='attack'?'Duelo pelo domínio de '+room.duel_symbol:room.shrine_stage==='hidden'?'Escolha uma única carta oculta.':'Escolha entre as opções disponíveis.'}</p>
+        {room.shrine_options?.map(value=>{
+          const atom=playableElements.find(e=>e.atomic===value)
+          const owner=claims.find(c=>c.symbol===atom?.symbol)?.owner_id
+          const label=room.shrine_stage==='target'?atom?.symbol+' · '+players.find(p=>p.user_id===owner)?.nickname:
+            room.shrine_stage==='attack'?'Lançar ataque':room.shrine_stage==='defense'?'Lançar defesa':room.shrine_stage==='result'?'Retornar à raiz':
+            room.shrine_stage==='hidden'?'Carta '+value:room.shrine_stage==='family'?'Família '+value:
+            (room.sanctuary===13||room.shrine_attempts?'Carta Z':room.sanctuary===22?'Família':'Período')+' '+value
+          const allowed=room.shrine_stage==='defense'?host||userId===room.duel_defender:myTurn
+          return <button key={value} className={skin.secondary} disabled={!allowed||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Jogada registrada.')}>{label}</button>
+        })}</section>}
         </aside><div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
           {board==='arvore'&&room.board_version===2&&<button className={skin.secondary} onClick={()=>{localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}>{arena?'Ver mapa plano':'Ver mesa 3D'}</button>}
           {board==='arvore'&&room.board_version===2&&arena?<Arena pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id,nickname:p.nickname}))} targets={targets} onMove={move} busy={busy}/>:board==='arvore'

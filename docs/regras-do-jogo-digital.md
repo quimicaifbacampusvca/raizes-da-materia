@@ -27,7 +27,7 @@ A **Yggdrasil** mostra onde cada peão pode caminhar. O **Atlas** registra quem 
 ## Jogar um turno online
 
 1. O jogador da vez lança o dado. O servidor sorteia a distância, de uma a seis casas. A cada passo, o jogador escolhe um destino conectado entre os destacados. No celular, pode ampliar a árvore ou usar os botões de destino.
-2. Ao terminar o movimento em uma casa de encontro, a carta abre para o mestre e todos os jogadores. Nas casas de circulação, a vez passa sem compra. No mapa atualizado, o dado de sentido indica avanço, retorno ou livre escolha. Ao chegar a um santuário, pare mesmo que sobrem passos. No Conhecimento, escolha entre elementos disponíveis. Na Origem, escolha a família. Na Transformação, escolha o período. O mestre valida cada identificação. Depois de até duas tentativas, o peão retorna à raiz. Completar uma família continua sendo a condição de vitória.
+2. Ao terminar o movimento em uma casa de encontro, a carta abre para o mestre e todos os jogadores. Nas casas de circulação, a vez passa sem compra. No mapa atualizado, o dado de sentido indica avanço, retorno ou livre escolha. Ao chegar a um santuário, pare mesmo que sobrem passos. No Conhecimento, escolha uma família elegível e faça uma identificação. Na Origem, escolha a família para até duas identificações. Na Transformação, dispute um domínio adversário. A visita termina com retorno à raiz.
 3. Se houver pergunta, o jogador envia a alternativa ou a resposta escrita. Todos podem conversar no chat da carta. Em aula, o jogador também pode responder em Libras ao mestre, que consulta a referência reservada e registra **Correto** ou **Incorreto**.
 4. Se houver escolha de destino, reserva ou encontro adicional, o jogador da vez resolve as opções na tela. Os demais acompanham. Ao acertar uma identificação de elemento livre, o jogador recebe o domínio no Atlas.
 5. Depois que a carta e seus efeitos estiverem resolvidos, o mestre ou o jogador da vez encerra o turno. Uma família completa encerra a partida com vitória. Caso contrário, a vez passa ao próximo participante ativo.
@@ -49,11 +49,11 @@ O aparelho conduz a vez e apresenta as escolhas ao grupo. O dado numérico deter
 
 Na identificação, o mestre apresenta a datilologia e as pistas da carta B e registra o resultado no aparelho. As casas vazias são de circulação. O modo local limita a resolução a dois efeitos por turno.
 
-| Santuário local | Benefício |
+| Santuário | Benefício |
 |---|---|
 | Origem | Escolha uma família para até duas identificações. |
-| Transformação | Escolha um período para até duas identificações. O objetivo de vitória continua sendo uma família. |
-| Conhecimento | Entre até três elementos livres apresentados, escolha até dois para identificar. |
+| Transformação | Dispute um elemento adversário de uma família em que já possui domínio. Cada lado lança um dado. O ataque precisa superar a defesa para transferir o elemento. Empate favorece o defensor. Um domínio transferido fica protegido até começar a próxima rodada. |
+| Conhecimento | Sem domínios, escolha uma família com elementos livres. Depois, as famílias elegíveis são as que você já domina em parte. Escolha uma entre até três cartas ocultas e faça uma única identificação. |
 
 Resolvido o santuário, o peão retorna ao início. Ao fim do turno, confira o Atlas e passe o aparelho ao próximo jogador. A opção de teste antecipa a vitória ao conquistar três elementos da mesma família.
 

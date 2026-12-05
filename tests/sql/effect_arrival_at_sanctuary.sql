@@ -5,6 +5,7 @@ perform set_config('request.jwt.claim.sub',h::text,true);j:=public.game_create_r
 perform set_config('request.jwt.claim.sub',a::text,true);perform public.game_join_room(j->>'code','Ana');
 perform set_config('request.jwt.claim.sub',b::text,true);perform public.game_join_room(j->>'code','Bia');
 perform set_config('request.jwt.claim.sub',h::text,true);perform public.game_start_room(rid);
+insert into public.game_claims(room_id,symbol,owner_id) values(rid,'H',a),(rid,'Li',b);
 foreach dest in array array[13,22,30] loop
 update public.game_rooms set phase='challenge',current_seat=1 where id=rid returning * into rec;
 update public.game_players set node_id=dest-1 where room_id=rid and user_id=a;
@@ -14,7 +15,9 @@ perform set_config('request.jwt.claim.sub',a::text,true);perform public.game_cho
 loop select * into rec from public.game_rooms where id=rid;
 exit when rec.current_seat=2;
 if not rec.shrine_choosing or rec.sanctuary is distinct from dest then raise exception 'santuário ausente';end if;
-perform set_config('request.jwt.claim.sub',a::text,true);perform public.game_shrine_choice(rid,rec.turn_index,rec.shrine_options[1]);
+perform set_config('request.jwt.claim.sub',a::text,true);if rec.shrine_stage='defense' then perform set_config('request.jwt.claim.sub',b::text,true);end if;
+perform public.game_shrine_choice(rid,rec.turn_index,rec.shrine_options[1]);
+if (select shrine_choosing or current_seat=2 from public.game_rooms where id=rid) then continue;end if;
 select id into strict c from public.game_room_challenges where room_id=rid and turn_index=rec.turn_index+1;
 perform set_config('request.jwt.claim.sub',h::text,true);perform public.game_validate_card(rid,c,true);perform public.game_end_turn(rid);
 end loop;
