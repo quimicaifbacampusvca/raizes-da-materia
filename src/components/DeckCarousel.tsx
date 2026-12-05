@@ -4,11 +4,13 @@ export default function DeckShowcase({cards,total,onOpen,onInspect}:{cards:Deck[
  // Keep the reference deck A in the middle, with the other four in fixed slots.
  const display=[cards[2],cards[1],cards[0],cards[3],cards[4]]
  const [selected,setSelected]=useState(cards[0].id),[hovered,setHovered]=useState<string|null>(null),[focused,setFocused]=useState<string|null>(null)
+ const [expanded,setExpanded]=useState(false)
  const highlighted=hovered??focused??selected
  const active=display.find(card=>card.id===highlighted)??cards[0]
  const chosen=display.find(card=>card.id===selected)??cards[0]
  return <section className="home-decks-v4 deck-free deck-wide deck-showcase" aria-label="Conjuntos de cartas">
-  <div className="deck-free-open">
+  <div className="mobile-deck-row"><button type="button" onClick={onOpen}><img alt="" src={chosen.src}/><span><strong>Baralhos</strong><small>{total} cartas para consultar</small></span></button><button type="button" aria-expanded={expanded} aria-controls="home-deck-preview" onClick={()=>setExpanded(!expanded)}>{expanded?'Recolher':'Prévia'}</button></div>
+  <div id="home-deck-preview" className="deck-free-open" data-expanded={expanded}>
    <div className="deck-fixed-fan" role="group" aria-label="Exposição das cinco cartas oficiais" onPointerLeave={()=>setHovered(null)}>
     {display.map((card,index)=><button key={card.id} type="button" className="deck-preview-card" data-deck={card.id} data-slot={index} data-position={index-2} data-visible="true" data-highlighted={highlighted===card.id} aria-pressed={selected===card.id}
      aria-label={'Destacar carta: '+card.example+' — '+card.name}

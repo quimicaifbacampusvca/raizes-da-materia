@@ -1,0 +1,16 @@
+.mobile-deck-row{display:none}
+@media(min-width:1051px){
+.home-lobby-v4{grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:auto minmax(50px,8vh) auto;grid-template-areas:"identity play" "decks play" "decks shortcuts"}
+.home-lobby-v4 .home-shortcuts-v4{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:800px){
+.home-lobby-v4 .mobile-deck-row{display:flex;align-items:center;gap:6px;padding:4px;border:1px solid #827452;border-radius:9px;background:#172c22}
+.mobile-deck-row button{min-height:44px}
+.mobile-deck-row button:first-child{display:flex;align-items:center;gap:10px;flex:1;text-align:left}
+.mobile-deck-row img{height:42px;width:32px;object-fit:contain}
+.mobile-deck-row small{display:block}
+.exp-game-menu .deck-showcase #home-deck-preview[data-expanded="false"]{display:none}
+.home-lobby-v4 .home-shortcuts-v4{grid-template-columns:minmax(0,1fr)}
+.home-lobby-v4 .home-play-kicker{display:none}
+}
+.home-lobby-v4 button:focus-visible{outline:3px solid #ffe19a;outline-offset:2px}
