@@ -7,7 +7,7 @@ import {useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactP
 import SharedDecks from './components/SharedDecks'
 import {DiceTray,DiceLegend,DiceRollOverlay,directionFaces,diceDuration,type DiceResult,type Direction} from './components/DiceTray'
 import {houses,routes,adjacent,labels,tones,start,type Kind} from './game/yggdrasilV2'
-import {cards,byId,cardArt,shuffle,type Card} from './game/effectCards'
+import {cards,byId,shuffle,type Card} from './game/effectCards'
 import {atoms,type Atom} from './game/localAtoms'
 import './localGame.css'
 import './components/cardMotion.css'

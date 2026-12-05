@@ -19,9 +19,9 @@ async function openActions(page:Page){
  if(await dock.isVisible()){const btn=dock.getByRole('button',{name:'Ações',exact:true});if(await btn.getAttribute('aria-pressed')!=='true')await btn.click()}
 }
 async function launch(page:Page,path:number[],shuffleValue=0){
- await page.addInitScript(v=>{Math.random=()=>v},shuffleValue)
  await page.emulateMedia({reducedMotion:'reduce'})
  await page.goto('./?modo=local')
+ await page.evaluate(v=>{Math.random=()=>v},shuffleValue)
  await page.getByRole('button',{name:'Iniciar partida'}).click()
  await page.evaluate(v=>{Math.random=()=> (v-.5)/6},path.length)
  await openActions(page)
@@ -97,11 +97,10 @@ test('Cotidiano incorreto: não concede avanço',async({page})=>{
  await expect(action(page).getByRole('status')).toContainText('sem avanço extra')
  await expect(action(page).getByRole('button',{name:'Próximo jogador'})).toBeVisible()
 })
-test('Acontecimento imediato e reserva usam instruções distintas',async({page})=>{
+for(const keep of [false,true])test('Acontecimento · '+(keep?'reserva A04':'efeito imediato A02'),async({page})=>{
  test.setTimeout(60000)
- // Left root branch: 30,31,32,33 is four steps to an A encounter.
+ // Left root branch: four steps to an A encounter.
  const path= [houses.find(h=>h.x===248&&h.y===559)!.id,houses.find(h=>h.x===205&&h.y===548)!.id,houses.find(h=>h.x===174&&h.y===558)!.id,houses.find(h=>h.x===149&&h.y===578)!.id]
- for(const keep of [false,true]){
   await page.setViewportSize({width:390,height:844})
   // First shuffle swap determines the card popped from the 12-card deck.
   await launch(page,path,(keep?3.5:1.5)/12)
@@ -115,5 +114,32 @@ test('Acontecimento imediato e reserva usam instruções distintas',async({page}
   await expect(action(page).getByRole('status')).toContainText(keep?'Carta em reserva':'Acontecimento ativado')
   if(keep){await expect(action(page).getByRole('button',{name:'Próximo jogador'})).toBeVisible();await page.getByRole('navigation',{name:'Doca da arena'}).getByRole('button',{name:'Jogadores'}).click();await expect(page.getByRole('region',{name:'Guardiões'})).toContainText('1 carta(s) em reserva')}
   else await expect(action(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
- }
+})
+
+test('Identificação incorreta não concede elemento no Atlas',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await launch(page,[1])
+ const modal=chamber(page)
+ await modal.getByRole('button',{name:'Virar carta'}).click()
+ await modal.getByRole('button',{name:'Mestre: revelar resposta'}).click()
+ await modal.getByRole('button',{name:'Errou',exact:true}).click()
+ await expect(modal).toHaveCount(0)
+ await expect(action(page).getByRole('status')).toContainText('Identificação incorreta')
+ await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Atlas periódico'}).click()
+ await expect(page.getByRole('img',{name:/Atlas periódico, 0 de 50/})).toBeVisible()
+})
+test('Acontecimento A08 encadeia o baralho escolhido sem perder o turno',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ const path=[houses.find(h=>h.x===248&&h.y===559)!.id,houses.find(h=>h.x===205&&h.y===548)!.id,houses.find(h=>h.x===174&&h.y===558)!.id,houses.find(h=>h.x===149&&h.y===578)!.id]
+ await launch(page,path,7.5/12)
+ const modal=chamber(page)
+ await modal.getByRole('button',{name:'Virar carta'}).click()
+ await expect(modal.getByRole('heading',{name:'Ramos gêmeos',exact:true})).toBeVisible()
+ await modal.getByRole('button',{name:'Resolver acontecimento'}).click()
+ await expect(action(page).getByRole('button',{name:'Desafio',exact:true})).toBeVisible()
+ await action(page).getByRole('button',{name:'Desafio',exact:true}).click()
+ await expect(modal.locator('.encounter-chamber')).toHaveAttribute('data-deck','D')
+ await modal.getByRole('button',{name:'Virar carta'}).click()
+ await modal.getByRole('button',{name:'Mestre: errou'}).click()
+ await expect(action(page).getByRole('heading',{name:'Fim do turno · Jogador 1'})).toBeVisible()
 })

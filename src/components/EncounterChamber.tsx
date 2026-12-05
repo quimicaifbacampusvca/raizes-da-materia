@@ -22,14 +22,14 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
  const stage=faceDown?'sorteio':screen.atom?(screen.revealed?'validacao':'investigacao'):deck==='A'?'resolucao':'investigacao'
  const step=faceDown?0:screen.revealed||deck==='A'?2:1
  const [zoom,setZoom]=useState(false),[artError,setArtError]=useState(false)
- const handled=useRef<Screen|null>(null),contentRef=useRef<HTMLDivElement>(null)
+ const handled=useRef<Screen|null>(null),contentRef=useRef<HTMLDivElement>(null),stageRef=useRef<HTMLOListElement>(null)
  const artworkKey=deck+':'+(faceDown?'verso':screen.card?.id??card?.id??'sem-arte')
- useEffect(()=>{setZoom(false);setArtError(false);const dialog=contentRef.current?.closest('dialog');if(dialog)dialog.scrollTop=0},[artworkKey])
+ useEffect(()=>{setZoom(false);setArtError(false);const dialog=contentRef.current?.closest('dialog');if(dialog)dialog.scrollTop=0;stageRef.current?.focus({preventScroll:true})},[artworkKey])
  const invoke=(choice:Screen['choices'][number])=>{if(handled.current===screen)return;handled.current=screen;choice.run()}
  return <MatchModal title={screen.title} className="chamber-modal" onClose={onClose}>
   <div ref={contentRef} className="encounter-chamber" data-deck={deck} data-stage={stage}>
    <div className="chamber-context"><span>Câmara de Revelação</span><span>Rodada {round} · {player}</span></div>
-   <ol className="chamber-steps" aria-label="Etapas do encontro">{['Sorteio','Revelação','Resolução'].map((name,i)=><li key={name} data-complete={i<step} aria-current={i===step?'step':undefined}>{i+1}. {name}</li>)}</ol>
+   <ol ref={stageRef} tabIndex={-1} className="chamber-steps" aria-label="Etapas do encontro">{['Sorteio','Revelação','Resolução'].map((name,i)=><li key={name} data-complete={i<step} aria-current={i===step?'step':undefined}>{i+1}. {name}</li>)}</ol>
    <div className="chamber-layout" data-enlarged={zoom}>
     <div className="chamber-art-panel">
      <span className="chamber-deck-name">{names[deck]}</span>
