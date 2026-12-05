@@ -227,8 +227,12 @@ test.describe('Arena Mobile V2',()=>{
   await page.screenshot({path:info.outputPath('mobile-v2-paisagem.png'),animations:'disabled'})
   await page.setViewportSize({width:390,height:844});await fit(page)
   await expect(arena.locator('.arena-camera-state')).toHaveText(camera)
+  await page.evaluate(()=>{const events:string[]=[];(window as any).__dockDebug=events;for(const type of ['pointerdown','pointerup','pointercancel','click'])document.addEventListener(type,e=>{const target=(e.target as Element)?.closest('button');if(target&&target.closest('.arena-mobile-dock'))events.push(type+':'+target.textContent+':'+target.getAttribute('aria-pressed'))},true)})
   await panel(page,'Ações')
-  await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
+  try{
+   await expect(button(page,'Ações')).toHaveAttribute('aria-pressed','true')
+   await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
+  }catch(error){console.log('Estado da doca após rotação:',await page.evaluate(()=>({events:(window as any).__dockDebug,panels:Array.from(document.querySelectorAll('[data-mobile-panel]')).map(x=>x.getAttribute('data-mobile-panel')),dock:document.querySelector('.arena-mobile-dock')?.outerHTML,turn:document.querySelector('.arena-action-zone')?.textContent})));throw error}
  })
 })
 
