@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import OnlineRoom from './OnlineRoom'
 import LocalGame from './LocalGame'
 import elements from './game/elementCatalog.json'
@@ -10,14 +10,15 @@ import './expedition.css'
 import LivingCard from './components/LivingCard'
 import DeckCarousel from './components/DeckCarousel'
 import './components/livingCards.css'
+import './components/navigationDrawer.css'
 
 const pages=['Início','Jogar','Casual','Baralhos','Cartas','Materiais','Atlas','Regras','Libras','Amigos','Configurações','Perfil','Tutorial','História','Treino','Online','Local']
 const navigation=[
- {label:'Expedição',items:[['Início','home'],['Jogar','play'],['Regras','book'],['Tutorial','map']]},
- {label:'Aprendizagem',items:[['Baralhos','cards'],['Atlas','grid'],['Libras','spark'],['Treino','target']]},
- {label:'Jogo',items:[['Materiais','bag'],['Amigos','people'],['História','map'],['Configurações','settings']]}
+ {label:'Partidas',items:[['Início','home'],['Jogar','play']]},
+ {label:'Exploração e aprendizagem',items:[['Baralhos','cards'],['Atlas','periodic'],['Libras','hand'],['Treino','target'],['Tutorial','book'],['História','map']]},
+ {label:'Recursos e preferências',items:[['Materiais','boardkit'],['Regras','rulebook'],['Amigos','people'],['Perfil','profile'],['Configurações','settings']]}
 ]
-const iconPaths:Record<string,string>={table:'M3 5h18v13H3Z M7 18v3 M17 18v3 M7 8h4v4H7Z M14 9h4 M14 13h4 M7 15h4',network:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M4 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M20 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M12 11v3 M12 14H4v2 M12 14h8v2',periodic:'M2 4h4v4H2Z M18 4h4v4h-4Z M2 10h4v4H2Z M8 10h4v4H8Z M14 10h8v4h-8Z M2 16h4v4H2Z M8 16h4v4H8Z M14 16h4v4h-4Z M20 16h2v4h-2Z',hand:'M7 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a1.5 1.5 0 0 1 2.5-1.7L7 14',boardkit:'M2 5h15v15H2Z M5 8h3v3H5Z M11 8h3v3h-3Z M5 14h3v3H5Z M11 14h3v3h-3Z M17 10h5v10h-5 M19.5 13h.01 M19.5 17h.01',rulebook:'M3 4h6l3 3 3-3h6v16h-6l-3 2-3-2H3Z M12 7v15 M5 9l1 1 2-2 M5 14l1 1 2-2 M15 9h3 M15 14h3',home:'M3 10 12 3l9 7v10h-6v-7H9v7H3Z',play:'M8 4v16l13-8Z',book:'M3 5h6l3 3 3-3h6v15h-6l-3 2-3-2H3Z M12 8v14',target:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',map:'m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z M9 3v15 M15 6v15',cards:'M7 3h13v17H7Z M4 6H2v16h13',grid:'M3 3h7v7H3Z M14 3h7v7h-7Z M3 14h7v7H3Z M14 14h7v7h-7Z',bag:'M4 8h16l1 13H3Z M8 8V6a4 4 0 0 1 8 0v2',spark:'m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z',people:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 9v-2a6 6 0 0 1 12 0v2 M16 4a4 4 0 0 1 0 8m1 2a6 6 0 0 1 5 6',shop:'M3 9 5 3h14l2 6v3H3Z M5 12v9h14v-9 M9 21v-6h6v6',flag:'M4 22V3m0 1c5-3 10 3 16 0v12c-6 3-11-3-16 0',trophy:'M7 3h10v6a5 5 0 0 1-10 0Z M7 5H3v3a4 4 0 0 0 4 4 M17 5h4v3a4 4 0 0 1-4 4 M12 14v6 M7 21h10',settings:'M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z',arrow:'M5 12h14m-6-6 6 6-6 6'}
+const iconPaths:Record<string,string>={profile:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M4 21v-2a8 8 0 0 1 16 0v2',table:'M3 5h18v13H3Z M7 18v3 M17 18v3 M7 8h4v4H7Z M14 9h4 M14 13h4 M7 15h4',network:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M4 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M20 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M12 11v3 M12 14H4v2 M12 14h8v2',periodic:'M2 4h4v4H2Z M18 4h4v4h-4Z M2 10h4v4H2Z M8 10h4v4H8Z M14 10h8v4h-8Z M2 16h4v4H2Z M8 16h4v4H8Z M14 16h4v4h-4Z M20 16h2v4h-2Z',hand:'M7 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a1.5 1.5 0 0 1 2.5-1.7L7 14',boardkit:'M2 5h15v15H2Z M5 8h3v3H5Z M11 8h3v3h-3Z M5 14h3v3H5Z M11 14h3v3h-3Z M17 10h5v10h-5 M19.5 13h.01 M19.5 17h.01',rulebook:'M3 4h6l3 3 3-3h6v16h-6l-3 2-3-2H3Z M12 7v15 M5 9l1 1 2-2 M5 14l1 1 2-2 M15 9h3 M15 14h3',home:'M3 10 12 3l9 7v10h-6v-7H9v7H3Z',play:'M8 4v16l13-8Z',book:'M3 5h6l3 3 3-3h6v15h-6l-3 2-3-2H3Z M12 8v14',target:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',map:'m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z M9 3v15 M15 6v15',cards:'M7 3h13v17H7Z M4 6H2v16h13',grid:'M3 3h7v7H3Z M14 3h7v7h-7Z M3 14h7v7H3Z M14 14h7v7h-7Z',bag:'M4 8h16l1 13H3Z M8 8V6a4 4 0 0 1 8 0v2',spark:'m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z',people:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 9v-2a6 6 0 0 1 12 0v2 M16 4a4 4 0 0 1 0 8m1 2a6 6 0 0 1 5 6',shop:'M3 9 5 3h14l2 6v3H3Z M5 12v9h14v-9 M9 21v-6h6v6',flag:'M4 22V3m0 1c5-3 10 3 16 0v12c-6 3-11-3-16 0',trophy:'M7 3h10v6a5 5 0 0 1-10 0Z M7 5H3v3a4 4 0 0 0 4 4 M17 5h4v3a4 4 0 0 1-4 4 M12 14v6 M7 21h10',settings:'M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z',arrow:'M5 12h14m-6-6 6 6-6 6'}
 function NavIcon({name}:{name:string}){return <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[name]||iconPaths.spark}/></svg>}
 const decks:Record<string,string>={C:'Cotidiano',D:'Desafio',A:'Acontecimento'}
 const catalog=[...cards.map(c=>({...c,deck:c.id[0],art:cardArt(c.id)})),...elements.map(c=>({...c,art:import.meta.env.BASE_URL+c.art}))]
@@ -38,6 +39,15 @@ export default function App(){
  const [guardian,pick]=useState(()=>{const n=Number(localStorage.getItem('raizes-guardian'));return Number.isInteger(n)&&n>=1&&n<=4?n:1})
  const [arena,setArena]=useState(()=>localStorage.getItem('raizes-arena')!=='flat')
  const [nickname,setNickname]=useState(()=>localStorage.getItem('raizes-profile-name')||'Explorador'),[menuOpen,setMenuOpen]=useState(false)
+ const menuDialog=useRef<HTMLDialogElement>(null)
+ const menuTrigger=useRef<HTMLButtonElement>(null)
+ useEffect(()=>{
+  const dialog=menuDialog.current
+  if(!dialog)return
+  if(menuOpen&&!dialog.open){dialog.showModal()}
+  if(!menuOpen&&dialog.open){dialog.close();menuTrigger.current?.focus({preventScroll:true})}
+  if(menuOpen){const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old}}
+ },[menuOpen,page])
  const [invite,setInvite]=useState(''),[step,setStep]=useState(0),[answer,setAnswer]=useState('')
  useEffect(()=>{const change=()=>{setPage(route());inspect('');filter('');setAnswer('');setStep(0);setMenuOpen(false)};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[])
  function open(id:string){inspect(id)}
@@ -57,9 +67,12 @@ export default function App(){
  const navButton=(name:string,icon:string)=><button key={name} aria-current={activePage===name?'page':undefined} onClick={()=>{go(name);setMenuOpen(false)}}><NavIcon name={icon}/><span>{name}</span></button>
  return <main className="exp-shell exp-v2 exp-game-menu" data-page={page}>
  <header className="exp-topbar">{page!=='Início'&&<button className="exp-brand" onClick={()=>go('Início')} aria-label="Raízes da Matéria — início"><img className="raizes-brand-icon" src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={48} height={48}/><span>Raízes <small>da Matéria</small></span></button>}
- <button className="exp-mobile-menu" aria-expanded={menuOpen} aria-controls="exp-navigation" onClick={()=>setMenuOpen(v=>!v)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={menuOpen?'M6 6l12 12M18 6 6 18':'M4 6h16M4 12h16M4 18h16'}/></svg><span>{menuOpen?'Fechar menu':'Menu'}</span></button>
+ <button ref={menuTrigger} className="exp-mobile-menu" aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="exp-navigation" onClick={()=>setMenuOpen(true)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={menuOpen?'M6 6l12 12M18 6 6 18':'M4 6h16M4 12h16M4 18h16'}/></svg><span>Menu</span></button>
  <div className="exp-top-actions">{page!=='Início'&&<button className="exp-top-quiet" onClick={()=>go('Regras')}><NavIcon name="book"/><span>Regras</span></button>}<button className="exp-top-quiet" onClick={()=>go('Configurações')}><NavIcon name="settings"/><span>Configurações</span></button><button className="exp-profile-button" aria-label="Abrir perfil" onClick={()=>go('Perfil')}><Guardian seat={guardian} size={40}/><span><strong>{nickname||'Explorador'}</strong><small>Perfil local</small></span></button></div></header>
- <div className="exp-workspace"><aside id="exp-navigation" className={'exp-sidebar'+(menuOpen?' is-open':'')}><nav aria-label="Navegação principal">{navigation.map(group=><section key={group.label}><p>{group.label}</p>{group.items.map(([name,icon])=>navButton(name,icon))}</section>)}</nav><div className="exp-sidebar-footer"><span>✦</span> Edição digital · Yggdrasil</div></aside>
+ <dialog ref={menuDialog} id="exp-navigation" className="exp-nav-dialog" aria-labelledby="exp-menu-heading" onCancel={e=>{e.preventDefault();setMenuOpen(false)}} onClose={()=>setMenuOpen(false)} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)setMenuOpen(false)}}}>
+ <aside className="exp-sidebar is-open exp-drawer"><div className="exp-drawer-head"><div className="exp-drawer-title"><img src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={44} height={44}/><div><strong id="exp-menu-heading">Menu</strong><small>Raízes da Matéria</small></div></div><button type="button" className="exp-drawer-close" aria-label="Fechar menu" onClick={()=>setMenuOpen(false)}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <nav aria-label="Navegação principal">{navigation.map(group=><section key={group.label}><p>{group.label}</p>{group.items.map(([name,icon])=>navButton(name,icon))}</section>)}</nav><div className="exp-sidebar-footer"><span>✦</span> Edição digital · Yggdrasil</div></aside></dialog>
+ <div className="exp-workspace">
  <article className="exp-content" key={page}>{page!=='Início'&&<button className="exp-back" onClick={()=>go(page==='Cartas'?'Baralhos':page==='Casual'?'Jogar':'Início')}>← Voltar</button>}<h1 className={page==='Início'?'exp-home-heading':''}>{page==='Início'?'Raízes da Matéria':page}</h1>{page!=='Início'&&<p className="exp-page-intro">{subtitles[page]}</p>}
  {page==='Início'&&<section className="home-lobby-v4" aria-label="Expedição de Yggdrasil">
  <div className="home-identity-v4"><div className="home-identity-mark"><img className="raizes-brand-hero" src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={128} height={128}/></div><div className="home-identity-copy"><span>Uma jornada pelo universo dos elementos</span><h2>Raízes <em>da Matéria</em></h2><p>Explore Yggdrasil. Identifique elementos. Conquiste uma família.</p></div></div>
