@@ -35,6 +35,5 @@
 .arena-pawn:has([data-model-status=ready]) .arena-pawn-base{visibility:hidden}
 .guardian-model,.guardian-model-canvas{display:block}
 .guardian-model[data-model-status=fallback] .guardian-model-canvas{visibility:hidden}
-.arena-pawn-number{position:absolute;right:0;bottom:5%;display:grid;place-items:center;width:24%;aspect-ratio:1;min-width:11px;background:var(--pawn-color);border:1px solid #fff0c9;border-radius:50%;color:white;font:700 clamp(8px,1vw,13px)/1 system-ui;text-shadow:0 1px 2px black}
-@media(max-width:650px){.arena-stage{height:clamp(260px,58dvh,520px);perspective:1800px}.arena-pawn-number{font-size:8px}}
+@media(max-width:650px){.arena-stage{height:clamp(260px,58dvh,520px);perspective:1800px}}
 @media(prefers-reduced-motion:reduce){.arena-world{transition:none}}

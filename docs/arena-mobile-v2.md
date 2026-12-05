@@ -1,0 +1,3 @@
+# Arena Mobile V2
+
+Implementação da composição aprovada na mesa local. Desktop mantém sua composição. O breakpoint usa largura até 899 px ou paisagem curta até 1050 px. O cabeçalho, seletor Yggdrasil/Atlas e doca permanecem visíveis. Ações, cartas e jogadores usam painéis inferiores exclusivos; progresso e mestre usam sidebars; dados e encontros usam modais. O jogador pode fechar a apresentação de uma carta sem cancelar o encontro. O tabuleiro e o motor são compartilhados entre desktop e mobile, inclusive ao girar a tela. A preparação ainda usa rolagem normal. Chat online permanente e remodelação da mesa online permanecem fora desta primeira entrega local: o backend atual só permite mensagens ligadas à carta, não há chat local em dispositivo compartilhado.

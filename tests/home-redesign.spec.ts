@@ -7,6 +7,15 @@ for(const width of [320,390,442,768,1280,1440,1649]){
   const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
   await expect(stage.getByRole('heading',{name:'Raízes da Matéria',exact:true})).toBeVisible()
   const fan=stage.locator('.deck-fixed-fan'),section=stage.locator('.deck-showcase'),cards=fan.locator('button[data-slot]')
+  if(width<=800){
+   const compact=section.locator('.mobile-deck-row'),preview=compact.getByRole('button',{name:'Prévia',exact:true})
+   await expect(compact).toBeVisible()
+   await expect(compact.getByRole('button',{name:/Baralhos.*136 cartas/})).toBeVisible()
+   await expect(preview).toHaveAttribute('aria-expanded','false')
+   await expect(fan).toBeHidden()
+   await preview.click()
+   await expect(compact.getByRole('button',{name:'Recolher',exact:true})).toHaveAttribute('aria-expanded','true')
+  }else{await expect(section.locator('.mobile-deck-row')).toBeHidden()}
   await expect(cards).toHaveCount(5)
   await expect(fan.locator('img[data-face="front"]')).toHaveCount(5)
   for(const card of await cards.all())await expect(card).toBeVisible()
@@ -54,6 +63,13 @@ for(const width of [320,390,442,768,1280,1440,1649]){
    expect(identity.x).toBeLessThan(play.x);expect(decks.y).toBeGreaterThan(identity.y);expect(shortcuts.y).toBeGreaterThan(play.y)
   }
   if(width<800){const play=(await stage.locator('.home-play-v4').boundingBox())!,decks=(await stage.locator('.home-decks-v4').boundingBox())!;expect(play.y).toBeLessThan(decks.y)}
+  if(width<=800){
+   await page.screenshot({path:info.outputPath('inicio-previa-'+width+'.png'),fullPage:true,animations:'disabled'})
+   const compact=section.locator('.mobile-deck-row')
+   await compact.getByRole('button',{name:'Recolher',exact:true}).click()
+   await expect(fan).toBeHidden()
+   await expect(compact.getByRole('button',{name:'Prévia',exact:true})).toHaveAttribute('aria-expanded','false')
+  }
   const quick=page.getByRole('navigation',{name:'Acessos rápidos'})
   for(const name of ['Atlas','Libras','Materiais','Regras']){
    const button=quick.getByRole('button',{name:new RegExp(name)})
@@ -71,9 +87,10 @@ for(const width of [320,390,442,768,1280,1440,1649]){
     expect(r.height).toBeGreaterThanOrEqual(48);expect(r.height).toBeLessThanOrEqual(94)
     expect(art.x).toBeLessThan(copy.x)
    }
-   const deck=(await stage.getByRole('button',{name:/Baralhos —/}).boundingBox())!
+   const deck=(await section.locator('.mobile-deck-row').getByRole('button',{name:/Baralhos.*136 cartas/}).boundingBox())!
    expect(deck.height).toBeLessThanOrEqual(135)
-   if(width===390||width===442)expect(previousBottom).toBeLessThanOrEqual(page.viewportSize()!.height+8)
+   // The current compact homepage allows ordinary vertical scrolling on short phones.
+   expect(previousBottom+await page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(await page.evaluate(()=>document.documentElement.scrollHeight)+2)
   }
   await expect.poll(async()=>stage.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
