@@ -1,3 +1,3 @@
-# Carrossel de cartas do Início
+# Exposição fixa de cartas no Início
 
-Exibe as cinco faces oficiais com três cartas em leque. A rotação é contínua, sem retirar antecipadamente uma carta; a passagem invisível entre extremos não cruza o leque. Pausa ao interagir, controles anterior/próximo, movimento reduzido e gesto horizontal. A carta lateral ganha destaque; a central abre consulta individual. Em celulares, preserva a descrição e a faixa inferior Ver todas as cartas. Não modifica regras, acervo ou propriedade. Testes acrescentados em cinco larguras; execução CI pendente.
+Cinco faces oficiais em posições permanentes, Conquista ao centro por padrão. Sem carrossel, temporizador, setas ou movimento lateral. Mouse, foco e toque realçam a carta no próprio lugar: elevação, leve ampliação, iluminação dourada e endireitamento. A seleção por toque persiste; Consultar abre o detalhe da carta selecionada e Ver todas as cartas continua independente. Movimento reduzido respeitado. Testes em cinco larguras e ausência de circulação automática. Sem alteração do acervo ou regras.
