@@ -110,7 +110,7 @@ test.describe('Arena Mobile V2',()=>{
   await expect(encounter).toBeVisible()
   await encounter.getByRole('button',{name:'Virar carta',exact:true}).tap()
   await encounter.getByRole('button',{name:'Mestre: revelar resposta'}).tap()
-  await expect(encounter.getByRole('heading',{level:3})).toBeVisible()
+  await expect(encounter.getByRole('region',{name:'Resposta da carta A'}).getByRole('heading',{level:3})).toBeVisible()
   await page.screenshot({path:info.outputPath('mobile-v2-carta-resolucao.png'),animations:'disabled'})
   await encounter.getByRole('button',{name:'Acertou',exact:true}).tap()
   await expect(encounter).toHaveCount(0)
@@ -185,7 +185,7 @@ test.describe('Arena Mobile V2',()=>{
     await expect(arena).toHaveCount(0)
    }
    await panel(page,'Ações')
-   await expect(actions(page)).toHaveText(turn)
+   await expect(actions(page)).toHaveText(turn,{useInnerText:true})
    await fit(page)
    await page.screenshot({path:info.outputPath('regressao-paisagem-'+width+'-acoes-plano.png'),animations:'disabled'})
   }

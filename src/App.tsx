@@ -13,6 +13,8 @@ import CardDetail from './components/CardDetail'
 import LibrasManual from './components/LibrasManual'
 import LibrasVideo from './components/LibrasVideo'
 import {atomicNumberForCard} from './game/librasClips'
+import {encounterPair} from './game/encounterCatalog'
+import {atoms} from './game/localAtoms'
 import './components/livingCards.css'
 import './components/cardLibrary.css'
 import './components/navigationDrawer.css'
@@ -76,9 +78,9 @@ export default function App(){
  const subtitles:Record<string,string>={'Jogar':'Escolha uma modalidade de expedição.','Casual':'Organize sua mesa e convide os participantes.','Baralhos':'Conheça a função e a arte de cada baralho oficial.','Cartas':'Selecione uma carta para consultar seu conteúdo.','Materiais':'Conheça os tabuleiros, guardiões e dados.','Atlas':'Conheça os elementos e as famílias que podem ser conquistadas.','Regras':'Entenda o objetivo, o percurso e as condições de vitória.','Libras':'Consulte a datilologia e as pistas das cartas B.','Amigos':'Encontre uma sala através de um convite.','Configurações':'Ajuste as preferências deste dispositivo.','Perfil':'Personalize sua identidade local.','Tutorial':'Aprenda o percurso de uma partida.','História':'Descubra os capítulos de Yggdrasil.','Treino':'Pratique os símbolos dos elementos.'}
  const activePage=page==='Casual'?'Jogar':page==='Cartas'?'Baralhos':page
  const bCards=elements.filter(c=>c.deck==='elementosB')
- const practiceIndex=(step%bCards.length)*2
- const practiceA=elements[practiceIndex]
- const practiceB=elements[practiceIndex+1]
+ const practiceB=bCards[step%bCards.length]
+ const practiceZ=practiceB?atomicNumberForCard(practiceB.id):undefined
+ const practiceA=practiceZ!==undefined?encounterPair(atoms[practiceZ-1]).a:undefined
  const navButton=(name:string,icon:string)=><button key={name} aria-current={activePage===name?'page':undefined} onClick={()=>{go(name);setMenuOpen(false)}}><NavIcon name={icon}/><span>{name}</span></button>
  return <main className="exp-shell exp-v2 exp-game-menu" data-page={page}>
  <header className="exp-topbar game-header game-header-lobby">

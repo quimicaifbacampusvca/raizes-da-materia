@@ -1,7 +1,7 @@
 name: Câmara de Revelação — validação encadeada
 on:
   pull_request:
-    branches: [feat/arena-workspace]
+    branches: [feat/arena-workspace, main]
     types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
@@ -19,10 +19,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
+      - name: Conferir os 118 arquivos, pares e hashes de origem
+        run: python3 scripts/validate_libras.py
       - name: Compilar
         run: npm run build
+      - name: Conferir os vídeos na distribuição compilada
+        run: python3 scripts/validate_libras.py --dist
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Validar cinco baralhos e interações
         run: npx playwright test tests/encounter-chamber.spec.ts tests/arena-mobile.spec.ts --project=${{ matrix.browser }}
