@@ -3,3 +3,6 @@ Cinco capas oficiais em ciclo, três visíveis: central vertical, laterais menor
 
 ## Revisão após inspeção da versão publicada
 Leque sem card externo, sem moldura ou superfície colorida. Centro fixo na largura disponível; cinco imagens montadas, somente três visíveis, transição por transformação de elementos estáveis, ciclo de 2,8 segundos sem pausa automática por hover/foco. Pausa explícita acessível e reduced motion; indicadores discretos no desktop. Mobile mantém acesso horizontal compacto, gesto e pausa. Testes verificam avanço espontâneo mesmo com cursor sobre a arte, centro geométrico, ausência de moldura e ausência de rolagem. Não é cópia pixel a pixel do vídeo.
+
+## Comparação com os vídeos originais
+Desktop, quadros de 0, 1,5, 4,5–5,5 e 39–40 s: leque largo e cartas próximas da faixa de acesso inferior; mobile, 0–1 s e 23–24 s: navegação em linhas compactas. A gravação não confirma autoplay individual; mantemos essa função por solicitação do usuário. Leque mais aberto, alvo de pelo menos 78% da largura disponível, ângulos de 16° e laterais a 92%; faixa de acesso separada das cartas, sem indicadores de página. Pausa acessível mantida. Transição em duas fases: saída de 180 ms seguida de deslocamento/entrada, evitando salto de uma ponta à outra. Proporções são adaptação, não medidas exatas do vídeo. Validação visual pendente.
