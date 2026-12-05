@@ -1,34 +1,26 @@
-import {useCallback,useEffect,useRef,useState} from 'react'
-type Deck={id:string;name:string;src:string;example:string;description:string}
-export default function DeckCarousel({cards,total,onOpen}:{cards:Deck[];total:number;onOpen:()=>void}){
- const [active,setActive]=useState(0),[paused,setPaused]=useState(false),[leaving,setLeaving]=useState<number|null>(null)
- const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
- const touch=useRef<number|null>(null),transition=useRef<number|null>(null)
- const count=cards.length,playing=!paused&&!reduced
- const change=useCallback((delta:number)=>{
-  if(transition.current!==null)return
-  if(reduced){setActive(i=>(i+delta+count)%count);return}
-  // First withdraw the outgoing side; only then bring the next cover into view.
-  // No wrapped card travels across the front of the fan.
-  setLeaving(delta>0?-1:1)
-  transition.current=window.setTimeout(()=>{
-   setActive(i=>(i+delta+count)%count);setLeaving(null);transition.current=null
-  },180)
- },[count,reduced])
- useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)'),sync=()=>setReduced(media.matches);media.addEventListener('change',sync);return()=>media.removeEventListener('change',sync)},[])
- useEffect(()=>()=>{if(transition.current!==null)window.clearTimeout(transition.current)},[])
- useEffect(()=>{if(!playing)return;const timer=window.setInterval(()=>change(1),3000);return()=>window.clearInterval(timer)},[playing,change])
- const position=(index:number)=>{const delta=(index-active+count)%count;return delta>Math.floor(count/2)?delta-count:delta}
- return <section className="home-decks-v4 deck-carousel-panel deck-free deck-wide" aria-label="Conjuntos de cartas" data-playing={playing}>
-  <div className="deck-free-open" onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();change(e.key==='ArrowLeft'?-1:1)}}}>
-   <div className="deck-carousel-fan" role="group" aria-label="Demonstração das cartas oficiais" onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{if(touch.current===null)return;const dx=e.changedTouches[0].clientX-touch.current;touch.current=null;if(Math.abs(dx)>28)change(dx<0?1:-1)}} onTouchCancel={()=>{touch.current=null}}>
-    {cards.map((card,index)=>{const pos=position(index);return <img key={card.id} data-deck={card.id} data-position={pos} data-visible={Math.abs(pos)<=1} data-leaving={leaving===pos} aria-hidden={Math.abs(pos)>1} src={card.src} data-face="front" alt={card.name+' · '+card.example} draggable={false}/>})}
+import {useState} from 'react'
+type Deck={id:string;name:string;src:string;example:string;description:string;sampleId:string}
+export default function DeckShowcase({cards,total,onOpen,onInspect}:{cards:Deck[];total:number;onOpen:()=>void;onInspect:(id:string)=>void}){
+ // Keep the reference deck A in the middle, with the other four in fixed slots.
+ const display=[cards[2],cards[1],cards[0],cards[3],cards[4]]
+ const [selected,setSelected]=useState(cards[0].id),[hovered,setHovered]=useState<string|null>(null),[focused,setFocused]=useState<string|null>(null)
+ const highlighted=hovered??focused??selected
+ const active=display.find(card=>card.id===highlighted)??cards[0]
+ const chosen=display.find(card=>card.id===selected)??cards[0]
+ return <section className="home-decks-v4 deck-free deck-wide deck-showcase" aria-label="Conjuntos de cartas">
+  <div className="deck-free-open">
+   <div className="deck-fixed-fan" role="group" aria-label="Exposição das cinco cartas oficiais" onPointerLeave={()=>setHovered(null)}>
+    {display.map((card,index)=><button key={card.id} type="button" className="deck-preview-card" data-deck={card.id} data-slot={index} data-position={index-2} data-visible="true" data-highlighted={highlighted===card.id} aria-pressed={selected===card.id}
+     aria-label={'Destacar carta: '+card.example+' — '+card.name}
+     onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(card.id)}} onFocus={e=>{if(e.currentTarget.matches(":focus-visible"))setFocused(card.id)}} onBlur={()=>setFocused(null)}
+     onClick={()=>{setSelected(card.id);setFocused(null);setHovered(null)}}>
+      <img src={card.src} data-face="front" alt="" draggable={false}/>
+    </button>)}
    </div>
-   <div className="deck-preview-info"><span>{cards[active].name}</span><small>{cards[active].description}</small></div>
-   <button type="button" className="deck-free-caption deck-library-entry" aria-label="Baralhos — Ver todas as cartas" onClick={onOpen}><span><strong>Ver todas as cartas</strong><small>{total} cartas · {count} baralhos oficiais</small></span><span className="deck-strip-arrow" aria-hidden="true">→</span></button>
-  </div>
-  <div className="deck-free-controls" role="group" aria-label="Navegação das capas">
-   <button type="button" className="deck-free-pause" aria-label={reduced?'Rotação desativada pela preferência de movimento':paused?'Reproduzir capas':'Pausar capas'} disabled={reduced} onClick={()=>setPaused(v=>!v)}>{playing?'Ⅱ':'▷'}</button>
+   <div className="deck-preview-meta"><div className="deck-preview-info" aria-live="polite"><span>{active.name}</span><small>{active.example} · {active.description}</small></div>
+    <button type="button" className="deck-inspect" aria-label={'Consultar carta: '+chosen.example} onClick={()=>onInspect(chosen.sampleId)}>Consultar</button>
+   </div>
+   <button type="button" className="deck-free-caption deck-library-entry" aria-label="Baralhos — Ver todas as cartas" onClick={onOpen}><span><strong>Ver todas as cartas</strong><small>{total} cartas · {cards.length} baralhos oficiais</small></span><span className="deck-strip-arrow" aria-hidden="true">→</span></button>
   </div>
  </section>
 }
