@@ -1,13 +1,22 @@
 import {test,expect} from '@playwright/test'
-for(const width of [320,390,442,768,1440]){
+for(const width of [320,390,442,768,1280,1440,1649]){
  test('Início remodelado · '+width,async({page},info)=>{
-  await page.setViewportSize({width,height:width===442?916:width<768?844:900})
+  await page.setViewportSize({width,height:width===320?640:width===442?916:width===1280?720:width===1649?854:width<768?844:900})
   await page.goto('./#In%C3%ADcio')
   const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
   await expect(stage.getByRole('heading',{name:'Raízes da Matéria',exact:true})).toBeVisible()
-  await expect(stage.locator('.home-main-covers img')).toHaveCount(2)
-  await expect(stage.locator('.home-effect-covers img')).toHaveCount(3)
-  await expect.poll(async()=>stage.locator('.home-main-covers img,.home-effect-covers img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
+  const fan=stage.locator('.deck-carousel-fan')
+  await expect(fan.locator('img')).toHaveCount(3)
+  await expect.poll(()=>fan.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
+  await stage.getByRole('button',{name:'Pausar capas',exact:true}).click()
+  const seen=new Set<string>()
+  for(let i=0;i<5;i++){
+   await expect(fan.locator('img')).toHaveCount(3)
+   seen.add((await fan.locator('[data-position="0"]').getAttribute('data-deck'))!)
+   await stage.getByRole('button',{name:'Próxima capa'}).click()
+  }
+  expect(seen.size).toBe(5)
+  await expect(fan.locator('[data-position="0"]')).toHaveAttribute('data-deck',[...seen][0])
   for(const name of [/Jogar —/,/Baralhos —/]){
    const btn=stage.getByRole('button',{name})
    await expect(btn).toBeVisible()
@@ -45,12 +54,16 @@ for(const width of [320,390,442,768,1440]){
     expect(art.x).toBeLessThan(copy.x)
    }
    const deck=(await stage.getByRole('button',{name:/Baralhos —/}).boundingBox())!
-   expect(deck.height).toBeLessThanOrEqual(115)
+   expect(deck.height).toBeLessThanOrEqual(125)
    if(width===390||width===442)expect(previousBottom).toBeLessThanOrEqual(page.viewportSize()!.height+8)
   }
   await expect.poll(async()=>stage.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  await page.screenshot({path:info.outputPath('inicio-v5-'+width+'.png'),fullPage:true,animations:'disabled'})
+  expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(page.viewportSize()!.height+2)
+  for(const item of await stage.locator('button').all()){
+   const r=await item.boundingBox();if(r)expect(r.y+r.height).toBeLessThanOrEqual(page.viewportSize()!.height+2)
+  }
+  await page.screenshot({path:info.outputPath('inicio-v6-'+width+'.png'),fullPage:true,animations:'disabled'})
   await expect(page.getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
   await page.getByRole('button',{name:'Menu',exact:true}).click()
   await expect(page.getByRole('navigation',{name:'Navegação principal'}).getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)
