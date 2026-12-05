@@ -16,6 +16,7 @@ test('arquivos GLB oficiais adaptados são servidos localmente',async({request})
 })
 for(const width of [390,1440]){
  test('quatro guardiões volumétricos e rotação · '+width,async({page},info)=>{
+  test.setTimeout(60000)
   await page.setViewportSize({width,height:900})
   await page.goto('./?modo=local')
   await page.getByLabel('Participantes',{exact:true}).selectOption('4')
@@ -30,11 +31,25 @@ for(const width of [390,1440]){
    if(supported){await expect(model.locator('canvas')).toBeVisible();expect(await model.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).width/Math.max(1,c.clientWidth))).toBeGreaterThanOrEqual(1.8)}
    else await expect(model.locator('img')).toBeVisible()
   }
-  await arena.getByRole('button',{name:'Centralizar'}).click()
+  const stage=arena.locator('.arena-stage'),world=arena.locator('.arena-world')
+  await expect(arena.locator('.arena-tools')).toHaveCount(0)
+  await stage.press('Home')
+  await expect(arena.locator('.arena-camera-state')).toHaveText('40° · 100%')
   await expect.poll(async()=>arena.evaluate(el=>{const stage=el.querySelector('.arena-stage')!.getBoundingClientRect(),table=el.querySelector('.arena-table')!.getBoundingClientRect();return table.left>=stage.left-3&&table.right<=stage.right+3&&table.top>=stage.top-3&&table.bottom<=stage.bottom+3})).toBeTruthy()
-  await arena.getByRole('button',{name:'Girar à direita'}).click()
+  // Exercise a real pointer drag, not the removed camera toolbar.
+  await stage.scrollIntoViewIfNeeded()
+  const bounds=(await stage.boundingBox())!, before=await world.getAttribute('style')
+  await page.mouse.move(bounds.x+bounds.width*.25,bounds.y+bounds.height*.5)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x+bounds.width*.55,bounds.y+bounds.height*.5,{steps:10})
+  await page.mouse.up()
+  await expect(world).not.toHaveAttribute('style',before!)
+  await expect.poll(()=>world.evaluate(el=>(el as HTMLElement).style.transform)).not.toContain('rotateZ(0deg)')
   await page.screenshot({path:info.outputPath('guardioes-'+width+'-rotacao.png'),fullPage:true,animations:'disabled'})
-  await arena.getByRole('button',{name:'Vista superior'}).click()
+  // Keyboard is an accessible equivalent to the pointer camera gestures.
+  for(let i=0;i<9;i++)await stage.press('ArrowDown')
+  await expect(arena.locator('.arena-camera-state')).toHaveText('0° · 100%')
+  await expect.poll(()=>world.evaluate(el=>(el as HTMLElement).style.transform)).toContain('rotateX(0deg)')
   await page.screenshot({path:info.outputPath('guardioes-'+width+'-superior.png'),fullPage:true,animations:'disabled'})
   await page.getByRole('button',{name:'Mapa plano',exact:true}).click()
   const tokens=page.locator('.board-model-token')

@@ -142,6 +142,11 @@ for(const width of [320,390,1440]){
   await expect(destinations).toBeVisible()
   await destinations.getByRole('button').first().click()
   await expect(pawn).not.toHaveAttribute('data-node-id',before!)
+  // Landing on an encounter may open a mandatory top-layer dialog. Close
+  // its presentation, not the encounter, before interacting with the drawer.
+  const encounter=page.locator('dialog.arena-match-modal[open]')
+  const hadEncounter=await encounter.isVisible()
+  if(hadEncounter){await encounter.getByRole('button',{name:'Fechar modal'}).click();await expect(encounter).toHaveCount(0)}
   await page.getByRole('button',{name:'Progresso',exact:true}).click()
   const panel=page.getByRole('region',{name:'Conquistas por família'})
   await expect(panel.locator('.family-grid article')).toHaveCount(8)
@@ -150,6 +155,12 @@ for(const width of [320,390,1440]){
   await expect(panel.getByRole('button',{name:/Jogador 2/})).toHaveAttribute('aria-pressed','true')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   await page.screenshot({path:testInfo.outputPath('arena-espacial-'+width+'.png'),fullPage:true,animations:'disabled'})
+  if(hadEncounter){
+   await page.getByRole('complementary',{name:'Progresso da expedição'}).getByRole('button',{name:'Fechar painel'}).click()
+   await page.getByRole('button',{name:'Abrir carta',exact:true}).click()
+   await expect(encounter).toBeVisible()
+   await expect(pawn).not.toHaveAttribute('data-node-id',before!)
+  }
  })
 }
 
