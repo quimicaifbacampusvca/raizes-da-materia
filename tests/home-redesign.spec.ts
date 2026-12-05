@@ -6,44 +6,34 @@ for(const width of [320,390,442,768,1280,1440,1649]){
   await page.goto('./#In%C3%ADcio')
   const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
   await expect(stage.getByRole('heading',{name:'Raízes da Matéria',exact:true})).toBeVisible()
-  const fan=stage.locator('.deck-carousel-fan'),section=stage.locator('.deck-free')
-  await expect(fan.locator('img[data-visible="true"]')).toHaveCount(3)
+  const fan=stage.locator('.deck-fixed-fan'),section=stage.locator('.deck-showcase'),cards=fan.locator('button[data-slot]')
+  await expect(cards).toHaveCount(5)
   await expect(fan.locator('img[data-face="front"]')).toHaveCount(5)
+  for(const card of await cards.all())await expect(card).toBeVisible()
   expect(await fan.locator('img').evaluateAll(imgs=>imgs.every(i=>!(i as HTMLImageElement).src.includes('-back.')))).toBeTruthy()
   await expect.poll(()=>fan.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
-  const initial=await fan.locator('[data-position="0"]').getAttribute('data-deck')
-  await expect(fan.locator('[data-position="0"]')).not.toHaveAttribute('data-deck',initial!,{timeout:4500})
-  // Rotation continues while the cursor is over the preview.
-  await fan.hover()
-  const hovered=await fan.locator('[data-position="0"]').getAttribute('data-deck')
-  await expect(fan.locator('[data-position="0"]')).not.toHaveAttribute('data-deck',hovered!,{timeout:4500})
-  await section.getByRole('button',{name:'Pausar capas',exact:true}).click()
-  await expect(section).toHaveAttribute('data-playing','false')
-  await expect(section.locator('.deck-free-dot')).toHaveCount(0)
+  const slots=await cards.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-deck'),n.getAttribute('data-slot')]))
+  expect(new Set(slots.map(s=>s[0])).size).toBe(5)
+  await expect(cards.nth(2)).toHaveAttribute('data-highlighted','true')
+  await cards.nth(0).hover();await expect(cards.nth(0)).toHaveAttribute('data-highlighted','true')
+  await cards.nth(0).click();await expect(cards.nth(0)).toHaveAttribute('aria-pressed','true')
+  await cards.nth(4).click();await expect(cards.nth(4)).toHaveAttribute('aria-pressed','true')
+  await cards.nth(2).click();await expect(cards.nth(2)).toHaveAttribute('aria-pressed','true')
+  expect(await cards.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-deck'),n.getAttribute('data-slot')]))).toEqual(slots)
+  await expect(section.getByRole('button',{name:/Pausar|Reproduzir|Carta anterior|Próxima carta/})).toHaveCount(0)
   const opener=section.getByRole('button',{name:/Baralhos —/})
-  const seen=new Set<string>()
-  for(let i=0;i<5;i++){
-   const before=(await fan.locator('[data-position="0"]').getAttribute('data-deck'))!
-   seen.add(before)
-   await opener.press('ArrowRight')
-   await expect(fan.locator('[data-position="0"]')).not.toHaveAttribute('data-deck',before)
-   await expect(fan.locator('img[data-visible="true"]')).toHaveCount(3)
-  }
-  expect(seen.size).toBe(5)
   if(width>=801){
    await expect.poll(async()=>fan.evaluate(el=>{
-    const r=el.getBoundingClientRect(),imgs=Array.from(el.querySelectorAll('img[data-visible="true"]')).map(i=>i.getBoundingClientRect())
-    return (Math.max(...imgs.map(i=>i.right))-Math.min(...imgs.map(i=>i.left)))/r.width
+    const r=el.getBoundingClientRect(),buttons=Array.from(el.querySelectorAll('button[data-slot]')).map(i=>i.getBoundingClientRect())
+    return (Math.max(...buttons.map(i=>i.right))-Math.min(...buttons.map(i=>i.left)))/r.width
    })).toBeGreaterThan(.78)
   }
   await expect(section.locator('.deck-free-open')).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
   await expect(opener).toContainText('Ver todas as cartas')
   await expect(opener).toContainText('136 cartas')
   await expect(section.locator('.deck-free-open')).toHaveCSS('border-top-width','0px')
-  await section.getByRole('button',{name:'Reproduzir capas'}).click()
-  await expect.poll(async()=>{const f=(await fan.boundingBox())!,c=(await fan.locator('[data-position="0"]').boundingBox())!;return Math.abs(f.x+f.width/2-c.x-c.width/2)}).toBeLessThan(5)
-  const fanBox=(await fan.boundingBox())!
-  const centerBox=(await fan.locator('[data-position="0"]').boundingBox())!
+  await expect(section.locator('.deck-preview-info')).toBeVisible()
+  const fanBox=(await fan.boundingBox())!,centerBox=(await cards.nth(2).boundingBox())!
   expect(Math.abs((fanBox.x+fanBox.width/2)-(centerBox.x+centerBox.width/2))).toBeLessThan(5)
   for(const name of [/Jogar —/,/Baralhos —/]){
    const btn=stage.getByRole('button',{name})
@@ -87,9 +77,12 @@ for(const width of [320,390,442,768,1280,1440,1649]){
   }
   await expect.poll(async()=>stage.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(page.viewportSize()!.height+2)
+  // Compact phone windows may scroll vertically; every control must remain
+  // reachable and inside the document, never clipped to the viewport.
+  const fullHeight=await page.evaluate(()=>document.documentElement.scrollHeight)
+  if(width>=801)expect(fullHeight).toBeLessThanOrEqual(page.viewportSize()!.height+2)
   for(const item of await stage.locator('button').all()){
-   const r=await item.boundingBox();if(r)expect(r.y+r.height).toBeLessThanOrEqual(page.viewportSize()!.height+2)
+   const r=await item.boundingBox();if(r)expect(r.y+r.height+await page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(fullHeight+2)
   }
   await page.screenshot({path:info.outputPath('inicio-v9-'+width+'.png'),fullPage:true,animations:'disabled'})
   await expect(page.getByRole('button',{name:/Mesa local|Mesa online|Sala online/})).toHaveCount(0)

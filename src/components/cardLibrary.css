@@ -62,19 +62,19 @@
 
 
 
-/* Fixed exhibition, not a carousel. Five permanent hit zones; only the
-   artwork rises, straightens and catches light. No horizontal travel. */
-.exp-game-menu .deck-wide.deck-showcase .deck-free-open{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:7px;align-content:center;align-items:center;height:auto;min-height:0}
-.deck-wide.deck-showcase .deck-carousel-fan{--deck-height:min(54cqw,30dvh,270px);--deck-width:min(34cqw,calc(var(--deck-height)*.74));height:calc(var(--deck-height) + 50px);width:100%;overflow:visible;isolation:isolate;touch-action:pan-y}
-.exp-game-menu .deck-showcase .deck-preview-card{position:absolute;top:50%;left:50%;display:block;width:15.5%;min-width:44px;height:var(--deck-height);min-height:44px;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;transform:translate(-50%,-50%);cursor:pointer;z-index:2;--card-angle:0deg;--card-scale:.92;--card-drop:8px}
-.exp-game-menu .deck-showcase .deck-preview-card[data-slot="0"]{left:19%;--card-angle:-13deg;--card-scale:.82;--card-drop:18px;z-index:1}
-.exp-game-menu .deck-showcase .deck-preview-card[data-slot="1"]{left:34.5%;--card-angle:-7deg}
-.exp-game-menu .deck-showcase .deck-preview-card[data-slot="2"]{left:50%;--card-scale:1;--card-drop:0px;z-index:3}
-.exp-game-menu .deck-showcase .deck-preview-card[data-slot="3"]{left:65.5%;--card-angle:7deg}
-.exp-game-menu .deck-showcase .deck-preview-card[data-slot="4"]{left:81%;--card-angle:13deg;--card-scale:.82;--card-drop:18px;z-index:1}
-.exp-game-menu .deck-showcase .deck-preview-card img{display:block;position:absolute;left:50%;top:50%;max-width:none;width:var(--deck-width);height:var(--deck-height);object-fit:contain;pointer-events:none;user-select:none;opacity:1;visibility:visible;animation:none;transform-origin:center;transform:translate(-50%,calc(-50% + var(--card-drop))) rotate(var(--card-angle)) scale(var(--card-scale));filter:brightness(.86) drop-shadow(0 5px 5px #0009);transition:transform .22s ease-out,filter .22s ease-out}
+/* Fixed exhibition: separate grid hit zones and artwork layers.
+   Only the image moves; no absolute-positioned interactive target. */
+.exp-game-menu .deck-wide.deck-showcase .deck-free-open{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:6px;align-content:center;align-items:center;justify-items:stretch;height:auto;min-height:0}
+.exp-game-menu .deck-wide.deck-showcase .deck-fixed-fan{--deck-height:clamp(132px,24dvh,230px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:0;box-sizing:border-box;padding:20px 8% 14px;position:relative;width:100%;height:auto;min-width:0;overflow:visible;isolation:isolate;touch-action:pan-y;user-select:none;pointer-events:auto}
+.exp-game-menu .deck-showcase .deck-preview-card{position:relative;top:auto;left:auto;display:grid;place-items:center;align-self:center;justify-self:stretch;width:100%;min-width:0;max-width:none;height:var(--deck-height);min-height:44px;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;transform:none!important;cursor:pointer;pointer-events:auto!important;z-index:2;--card-angle:0deg;--card-scale:.92;--card-drop:6px}
+.exp-game-menu .deck-showcase .deck-preview-card[data-slot="0"]{--card-angle:-13deg;--card-scale:.84;--card-drop:12px;z-index:1}
+.exp-game-menu .deck-showcase .deck-preview-card[data-slot="1"]{--card-angle:-7deg}
+.exp-game-menu .deck-showcase .deck-preview-card[data-slot="2"]{--card-scale:1;--card-drop:0px;z-index:3}
+.exp-game-menu .deck-showcase .deck-preview-card[data-slot="3"]{--card-angle:7deg}
+.exp-game-menu .deck-showcase .deck-preview-card[data-slot="4"]{--card-angle:13deg;--card-scale:.84;--card-drop:12px;z-index:1}
+.exp-game-menu .deck-showcase .deck-preview-card img{display:block;position:absolute;left:50%;top:50%;max-width:none;width:min(145%,calc(var(--deck-height)*.74));height:100%;object-fit:contain;pointer-events:none;user-select:none;opacity:1;visibility:visible;animation:none;transform-origin:center;transform:translate(-50%,calc(-50% + var(--card-drop))) rotate(var(--card-angle)) scale(var(--card-scale));filter:brightness(.86) drop-shadow(0 5px 5px #0009);transition:transform .22s ease-out,filter .22s ease-out}
 .exp-game-menu .deck-showcase .deck-preview-card[data-highlighted="true"]{z-index:5}
-.exp-game-menu .deck-showcase .deck-preview-card[data-highlighted="true"] img{transform:translate(-50%,calc(-50% - 13px)) rotate(0deg) scale(1.06);filter:brightness(1.09) drop-shadow(0 0 9px #dfbd7766) drop-shadow(0 9px 8px #000a)}
+.exp-game-menu .deck-showcase .deck-preview-card[data-highlighted="true"] img{transform:translate(-50%,calc(-50% - 10px)) rotate(0deg) scale(1.06);filter:brightness(1.09) drop-shadow(0 0 9px #dfbd7766) drop-shadow(0 9px 8px #000a)}
 .exp-game-menu .deck-showcase .deck-preview-card:focus-visible{outline:2px solid #ffe2a5;outline-offset:3px}
 .deck-showcase .deck-preview-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
 .deck-showcase .deck-preview-info{display:grid;justify-items:start;text-align:left;min-width:0;min-height:50px;align-content:center;flex:1;overflow-wrap:anywhere}
@@ -85,9 +85,11 @@
 .deck-wide.deck-showcase .deck-strip-arrow{display:block}
 @media(max-width:800px){
  .exp-game-menu .deck-wide.deck-showcase .deck-free-open{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:5px;min-height:0}
- .deck-wide.deck-showcase .deck-carousel-fan{--deck-height:clamp(112px,17dvh,156px);height:calc(var(--deck-height) + 40px)}
+ .exp-game-menu .deck-wide.deck-showcase .deck-fixed-fan{--deck-height:clamp(96px,14dvh,126px);padding:15px 5% 10px}
  .deck-showcase .deck-preview-info{display:grid}
  .exp-game-menu .deck-wide.deck-showcase .deck-library-entry{min-height:54px;padding:8px 11px}
  .exp-game-menu .deck-showcase .deck-preview-card[data-highlighted="true"] img{transform:translate(-50%,calc(-50% - 9px)) rotate(0deg) scale(1.06)}
 }
 @media(prefers-reduced-motion:reduce){.exp-game-menu .deck-showcase .deck-preview-card img{transition:none!important}}
+
+@media(max-width:800px) and (max-height:700px){.exp-game-menu .deck-wide.deck-showcase .deck-fixed-fan{--deck-height:84px;padding:12px 5% 8px}.deck-showcase .deck-preview-info{min-height:44px}.exp-game-menu .deck-wide.deck-showcase .deck-library-entry{min-height:44px;padding:5px 9px}}

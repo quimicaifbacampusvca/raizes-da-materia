@@ -9,11 +9,11 @@ export default function DeckShowcase({cards,total,onOpen,onInspect}:{cards:Deck[
  const chosen=display.find(card=>card.id===selected)??cards[0]
  return <section className="home-decks-v4 deck-free deck-wide deck-showcase" aria-label="Conjuntos de cartas">
   <div className="deck-free-open">
-   <div className="deck-carousel-fan" role="group" aria-label="Exposição das cinco cartas oficiais" onPointerLeave={()=>setHovered(null)}>
+   <div className="deck-fixed-fan" role="group" aria-label="Exposição das cinco cartas oficiais" onPointerLeave={()=>setHovered(null)}>
     {display.map((card,index)=><button key={card.id} type="button" className="deck-preview-card" data-deck={card.id} data-slot={index} data-position={index-2} data-visible="true" data-highlighted={highlighted===card.id} aria-pressed={selected===card.id}
      aria-label={'Destacar carta: '+card.example+' — '+card.name}
-     onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(card.id)}} onFocus={()=>setFocused(card.id)} onBlur={()=>setFocused(null)}
-     onClick={()=>{setSelected(card.id);setHovered(null)}}>
+     onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(card.id)}} onFocus={e=>{if(e.currentTarget.matches(":focus-visible"))setFocused(card.id)}} onBlur={()=>setFocused(null)}
+     onClick={()=>{setSelected(card.id);setFocused(null);setHovered(null)}}>
       <img src={card.src} data-face="front" alt="" draggable={false}/>
     </button>)}
    </div>

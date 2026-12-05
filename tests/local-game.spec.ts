@@ -297,7 +297,7 @@ for(const width of [320,390,768,1440,1649]){
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.setViewportSize({width,height:width===320?640:width===390?844:900})
   await page.goto('./#In%C3%ADcio')
-  const deck=page.getByRole('region',{name:'Conjuntos de cartas'}),fan=deck.locator('.deck-carousel-fan'),cards=fan.locator('button[data-slot]')
+  const deck=page.getByRole('region',{name:'Conjuntos de cartas'}),fan=deck.locator('.deck-fixed-fan'),cards=fan.locator('button[data-slot]')
   await expect(cards).toHaveCount(5)
   await expect(fan.locator('img[data-face="front"]')).toHaveCount(5)
   for(const card of await cards.all())await expect(card).toBeVisible()
@@ -306,7 +306,7 @@ for(const width of [320,390,768,1440,1649]){
   await expect(fan.locator('[data-slot="2"]')).toHaveAttribute('data-highlighted','true')
   await cards.nth(0).click();await expect(cards.nth(0)).toHaveAttribute('aria-pressed','true');await expect(cards.nth(0)).toHaveAttribute('data-highlighted','true')
   expect(await cards.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-deck'),n.getAttribute('data-slot')]))).toEqual(before)
-  await cards.nth(4).focus();await expect(cards.nth(4)).toHaveAttribute('data-highlighted','true')
+  await cards.nth(0).press('Tab');await expect(cards.nth(1)).toBeFocused();await expect(cards.nth(1)).toHaveAttribute('data-highlighted','true')
   await cards.nth(2).click()
   const fanBox=(await fan.boundingBox())!,cta=deck.getByRole('button',{name:/Ver todas as cartas/}),ctaBox=(await cta.boundingBox())!
   expect(ctaBox.y).toBeGreaterThanOrEqual(fanBox.y+fanBox.height-1)
@@ -319,7 +319,7 @@ for(const width of [320,390,768,1440,1649]){
 }
 test('Início: realce por mouse sem circulação automática',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:900});await page.goto('./#In%C3%ADcio')
- const deck=page.getByRole('region',{name:'Conjuntos de cartas'}),fan=deck.locator('.deck-carousel-fan'),cards=fan.locator('button[data-slot]')
+ const deck=page.getByRole('region',{name:'Conjuntos de cartas'}),fan=deck.locator('.deck-fixed-fan'),cards=fan.locator('button[data-slot]')
  const before=await cards.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-deck'),n.getAttribute('data-slot')]))
  await page.waitForTimeout(3500);await expect(cards.nth(2)).toHaveAttribute('data-highlighted','true')
  await cards.nth(4).hover();await expect(cards.nth(4)).toHaveAttribute('data-highlighted','true')
