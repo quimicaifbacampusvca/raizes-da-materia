@@ -1,5 +1,6 @@
 import {test,expect,type Page} from '@playwright/test'
 import {atoms} from '../src/game/localAtoms'
+import {librasClips,clipForAtomicNumber,atomicNumberForCard} from '../src/game/librasClips'
 import {encounterPair,investigationByAtomicNumber} from '../src/game/encounterCatalog'
 import {houses,labels} from '../src/game/yggdrasilV2'
 
@@ -142,4 +143,29 @@ test('Acontecimento A08 encadeia o baralho escolhido sem perder o turno',async({
  await modal.getByRole('button',{name:'Virar carta'}).click()
  await modal.getByRole('button',{name:'Mestre: errou'}).click()
  await expect(action(page).getByRole('heading',{name:'Fim do turno · Jogador 1'})).toBeVisible()
+})
+
+test('118 códigos de clipe únicos e 50 associações de cartas B',()=>{
+ expect(librasClips).toHaveLength(118)
+ expect(new Set(librasClips.map(c=>c.file)).size).toBe(118)
+ for(const atom of atoms)expect(clipForAtomicNumber(atom.z)?.file).toMatch(/^S\d{3}\.mp4$/)
+ for(const [z,id] of Object.entries(investigationByAtomicNumber))expect(atomicNumberForCard(id)).toBe(Number(z))
+ expect(clipForAtomicNumber(1)?.file).toBe('S108.mp4')
+ expect(clipForAtomicNumber(118)?.file).toBe('S021.mp4')
+})
+test('clipe B sem nome químico e fallback não impede identificação',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await page.route('**/libras/videos/*.mp4',route=>route.fulfill({status:404,body:''}))
+ await launch(page,[1])
+ const modal=chamber(page)
+ await expect(modal.getByRole('region',{name:'Sinalização em Libras'})).toHaveCount(0)
+ await modal.getByRole('button',{name:'Virar carta'}).click()
+ const panel=modal.getByRole('region',{name:'Sinalização em Libras',exact:true})
+ await expect(panel).toBeVisible()
+ await panel.getByRole('button',{name:'Exibir vídeo'}).click()
+ await expect(panel.getByRole('status')).toContainText('Vídeo ainda não disponível')
+ await expect(modal.getByRole('region',{name:'Resposta da carta A'})).toHaveCount(0)
+ await modal.getByRole('button',{name:'Mestre: revelar resposta'}).click()
+ await modal.getByRole('button',{name:'Errou',exact:true}).click()
+ await expect(modal).toHaveCount(0)
 })

@@ -5,6 +5,7 @@ import {encounterPair} from '../game/encounterCatalog'
 import type {Atom} from '../game/localAtoms'
 import type {Kind} from '../game/yggdrasilV2'
 import './encounterChamber.css'
+import LibrasVideo from './LibrasVideo'
 
 type Screen={title:string;detail:string;choices:{label:string;run:()=>void}[];back?:Kind;card?:Card;atom?:Atom;investigating?:boolean;silent?:boolean;revealed?:boolean}
 type Deck='elementosA'|'elementosB'|'C'|'D'|'A'
@@ -47,6 +48,7 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
      <p>{screen.detail}</p>
      {!faceDown&&!restricted&&screen.atom&&!screen.revealed&&pair?.b&&<section aria-label="Pistas da carta B"><h3>Pistas</h3><p>{pair.b.description}</p></section>}
      {screen.atom&&screen.revealed&&<section aria-label="Resposta da carta A"><h3>{pair?.a?.name??screen.atom.symbol} · {screen.atom.symbol}</h3><p>Número atômico {screen.atom.z} · período {screen.atom.period} · {screen.atom.group?'grupo '+screen.atom.group:'bloco f'}</p></section>}
+     {!faceDown&&!restricted&&screen.atom&&<LibrasVideo key={screen.atom.z+':'+!!screen.revealed} z={screen.atom.z} identified={!!screen.revealed}/>}
      <p className="chamber-purpose">{purposes[deck]}</p>
      <p className="chamber-pause">Fechar esta janela não resolve nem descarta a carta. Retome pelo painel de ações.</p>
     </div>
