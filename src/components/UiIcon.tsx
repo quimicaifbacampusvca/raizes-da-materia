@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react'
-type Name='x'|'chevron-down'|'panel-close'|'panel-open'|'panel-left'|'reset'|'actions'|'layers'|'dice'|'users'|'chart'|'book'|'maximize'|'minimize'|'route'|'map'
+type Name='x'|'chevron-down'|'panel-close'|'panel-open'|'panel-left'|'reset'|'actions'|'layers'|'dice'|'users'|'chart'|'book'|'maximize'|'minimize'|'route'|'map'|'hand'|'orbit'|'minus'|'plus'|'focus'
 const paths:Record<Name,ReactNode>={
  x:<path d="m6 6 12 12M18 6 6 18"/>,
  'chevron-down':<path d="m6 9 6 6 6-6"/>,
@@ -16,6 +16,10 @@ const paths:Record<Name,ReactNode>={
  maximize:<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>,
  minimize:<path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/>,
  route:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h10a4 4 0 0 1 0 8H7a2 2 0 0 0 0 4h10"/></>,
- map:<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>
+ map:<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>,
+ hand:<path d="M8 13V5a2 2 0 0 1 4 0v6-7a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"/>,
+ orbit:<><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/></>,
+ minus:<path d="M5 12h14"/>,plus:<path d="M5 12h14M12 5v14"/>,
+ focus:<><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/></>
 }
 export default function UiIcon({name}:{name:Name}){return <svg className="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>}
