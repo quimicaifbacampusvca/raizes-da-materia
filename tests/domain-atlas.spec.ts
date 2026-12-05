@@ -47,3 +47,64 @@ for(const [width,height] of [[1440,900],[390,844],[844,390]])test('Atlas interat
  await modal.getByRole('button',{name:'Fechar modal'}).click()
  await expect(modal).toHaveCount(0)
 })
+
+test('motor real: santuário do Conhecimento encerra após uma única escolha, acerto ou erro',async({page})=>{
+ await page.goto('./?modo=local')
+ const results=await page.evaluate(async()=>{
+  const url=new URL('src/LocalGame.tsx',document.baseURI).href
+  const {createGame}=await import(url)
+  const run=(ok:boolean,existing:boolean)=>{
+   const game=createGame(2,false,()=>{},['Guardião 1','Guardião 2'])
+   if(existing)game.players[0].owned.add(1)
+   game.players[0].pos=12
+   game.start()
+   const saved=Math.random
+   Math.random=()=>0
+   try{
+    game.screen.choices[0].run();game.screen.roll.finish()
+    game.screen.choices.find((c:any)=>c.node===13).run()
+    game.screen.choices[0].run()
+    const groups=game.screen.choices.map((c:any)=>c.label)
+    if(!existing)game.screen.choices.find((c:any)=>c.label==='Grupo 1').run()
+    const cards=game.screen.choices.map((c:any)=>c.label)
+    game.screen.choices[0].run()
+    const investigating=game.screen.investigating
+    const group=game.screen.atom.group
+    game.screen.choices.find((c:any)=>c.label==='Mestre: revelar resposta').run()
+    game.screen.choices.find((c:any)=>c.label===(ok?'Acertou':'Errou')).run()
+    return {groups,cards,investigating,group,position:game.players[0].pos,owned:game.players[0].owned.size,title:game.screen.title}
+   }finally{Math.random=saved}
+  }
+  return [run(true,true),run(false,false)]
+ })
+ expect(results[0]).toMatchObject({cards:['Carta 1','Carta 2','Carta 3'],investigating:true,group:1,position:0,owned:2,title:'Fim do turno · Guardião 1'})
+ expect(results[1]).toMatchObject({cards:['Carta 1','Carta 2','Carta 3'],investigating:true,group:1,position:0,owned:0,title:'Fim do turno · Guardião 1'})
+ expect(results[1].groups).toHaveLength(8)
+})
+test('motor real: Transformação transfere Sn, não oferece período e verifica vitória ao retornar',async({page})=>{
+ await page.goto('./?modo=local')
+ const result=await page.evaluate(async()=>{
+  const {createGame}=await import(new URL('src/LocalGame.tsx',document.baseURI).href)
+  const game=createGame(2,false,()=>{},['Guardião 1','Guardião 2'])
+  for(const z of [6,14,32,82,114])game.players[0].owned.add(z)
+  game.players[1].owned.add(50)
+  game.players[0].pos=29
+  game.start()
+  const saved=Math.random
+  try{
+   Math.random=()=>0
+   game.screen.choices[0].run();game.screen.roll.finish()
+   game.screen.choices.find((c:any)=>c.node===30).run()
+   game.screen.choices[0].run()
+   const targets=game.screen.choices.map((c:any)=>c.label)
+   game.screen.choices[0].run()
+   Math.random=()=>.99;game.screen.choices[0].run()
+   Math.random=()=>0;game.screen.choices[0].run()
+   const before=game.ended
+   const receipt=game.receipt
+   game.screen.choices[0].run()
+   return {targets,before,receipt,ended:game.ended,position:game.players[0].pos,owned:game.players[0].owned.has(50),rival:game.players[1].owned.has(50),protection:game.protectedUntil.get(50),victory:game.victory}
+  }finally{Math.random=saved}
+ })
+ expect(result).toMatchObject({targets:['Sn · Guardião 2'],before:false,receipt:'Domínio transferido · Sn',ended:true,position:0,owned:true,rival:false,protection:2,victory:{player:0,group:14}})
+})

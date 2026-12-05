@@ -29,7 +29,7 @@ type Screen={sanctuary?:{kind:'knowledge'|'duel';target?:number;defender?:number
 const opt=(label:string,run:()=>void,node?:number):Choice=>({label,run,node})
 const format=(id:number)=>'Casa '+(id+1)+' · '+(houses[id].name||labels[houses[id].kind])
 const d6=()=>1+Math.floor(Math.random()*6)
-function createGame(count:number,fast:boolean,notify:()=>void,names:string[]){
+export function createGame(count:number,fast:boolean,notify:()=>void,names:string[]){
  let players:Player[]=Array.from({length:count},(_,i)=>({name:names[i]?.trim()||'Jogador '+(i+1),pos:start,owned:new Set(),hand:[],flags:{},protect:false}))
  let lastRoll:DiceResult|null=null
  let receipt:string|null=null
