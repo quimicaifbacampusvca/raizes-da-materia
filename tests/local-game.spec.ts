@@ -290,7 +290,24 @@ for(const [width,height] of [[320,640],[390,844],[442,916],[768,900],[1280,720],
  })
 }
 
-
+for(const width of [320,390,768,1440,1649]){
+ test('Cabeçalho Yggdrasil · '+width,async({page},info)=>{
+  await page.setViewportSize({width,height:width===320?640:width===390?844:900})
+  for(const route of ['Início','Jogar','Baralhos','Cartas','Atlas','Libras','Perfil','Configurações']){
+   await page.goto('./#'+encodeURIComponent(route));const header=page.locator('.game-header-lobby')
+   await expect(header).toBeVisible();await expect(header.locator('.game-header-context')).toHaveAttribute('aria-label','Área atual: '+route)
+   await expect(header.getByRole('button',{name:'Menu',exact:true})).toBeVisible();await expect(header.getByRole('button',{name:'Abrir perfil'})).toBeVisible()
+   if(route==='Início')await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toHaveCount(0)
+   else await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toBeVisible()
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+   const box=(await header.boundingBox())!;expect(box.height).toBeLessThanOrEqual(76)
+   if(route==='Início'||route==='Jogar')await page.screenshot({path:info.outputPath('cabecalho-'+route+'-'+width+'.png'),animations:'disabled'})
+  }
+  await page.goto('./#Jogar');await page.getByRole('button',{name:'Menu',exact:true}).click();await expect(page.getByRole('dialog',{name:'Menu',exact:true})).toBeVisible();await page.keyboard.press('Escape')
+  await page.getByRole('button',{name:/Mesa local/}).click();await expect(page.locator('.game-header-match')).toBeVisible();await expect(page.locator('.game-header-match').getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
+  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online/}).click();await expect(page.locator('.game-header-online')).toBeVisible();await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
+ })
+}
 
 for(const width of [320,390,768,1440,1649]){
  test('Início: exposição fixa e realce de cartas · '+width,async({page},info)=>{
