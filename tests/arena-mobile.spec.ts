@@ -23,6 +23,16 @@ async function fit(page:Page){
   expect(r.y+r.height).toBeLessThanOrEqual(height+1)
  }
 }
+async function boardFit(page:Page,label:string){
+ const region=page.getByRole('region',{name:label,exact:true})
+ await expect(region).toBeVisible()
+ await expect.poll(()=>region.evaluate(el=>{
+  const svg=el.querySelector('svg')!,box=svg.viewBox.baseVal,ctm=svg.getScreenCTM()
+  if(!ctm||!el.clientWidth||!el.clientHeight)return false
+  const ideal=Math.min(el.clientWidth/box.width,el.clientHeight/box.height)
+  return el.scrollWidth-el.clientWidth<=2&&el.scrollHeight-el.clientHeight<=2&&Math.min(ctm.a,ctm.d)>=ideal*.97&&Math.min(ctm.a,ctm.d)<=ideal*1.03
+ })).toBeTruthy()
+}
 async function startGame(page:Page,width:number,height:number){
  await page.setViewportSize({width,height})
  await page.goto('./?modo=local')
@@ -33,7 +43,7 @@ async function startGame(page:Page,width:number,height:number){
 }
 test.describe('Arena Mobile V2',()=>{
  test.use({hasTouch:true})
- for(const [width,height] of [[320,640],[390,844],[844,390]]){
+ for(const [width,height] of [[320,640],[360,800],[390,844],[428,926],[667,375],[768,1024],[844,390]]){
   test('doca, painéis exclusivos e mapas · '+width+'x'+height,async({page},info)=>{
    await startGame(page,width,height)
    await closeSheet(page)
@@ -41,9 +51,11 @@ test.describe('Arena Mobile V2',()=>{
    const tabs=page.getByRole('navigation',{name:'Tabuleiros'})
    const tree=page.getByRole('group',{name:/Yggdrasil v2/})
    await expect(tree).toBeVisible()
+   await boardFit(page,'árvore')
    await tabs.getByRole('button',{name:'Atlas periódico'}).tap()
    await expect(tree).toBeHidden()
    await expect(page.getByRole('img',{name:/Atlas periódico, /})).toBeVisible()
+   await boardFit(page,'Atlas')
    await tabs.getByRole('button',{name:'Yggdrasil',exact:true}).tap()
    await expect(tree).toBeVisible()
    await panel(page,'Cartas')

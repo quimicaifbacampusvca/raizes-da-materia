@@ -237,7 +237,11 @@ for(const width of [390,1440]){
  test('Biblioteca completa e leitura das cartas · '+width,async({page},info)=>{
   await page.setViewportSize({width,height:width===390?844:900})
   await page.goto('./#In%C3%ADcio')
-  await page.getByRole('button',{name:/Baralhos — Ver todas as cartas/}).click()
+  if(width<=800){
+   const compact=page.getByRole('region',{name:'Conjuntos de cartas'}).locator('.mobile-deck-row')
+   await expect(compact.getByRole('button',{name:'Prévia',exact:true})).toHaveAttribute('aria-expanded','false')
+   await compact.getByRole('button',{name:/Baralhos.*136 cartas/}).click()
+  }else await page.getByRole('button',{name:/Baralhos — Ver todas as cartas/}).click()
   const library=page.getByRole('region',{name:'Biblioteca de cartas'})
   await expect(library).toBeVisible();await expect(library.getByRole('status')).toHaveText('136 cartas')
   await expect(library.locator('.library-grid button')).toHaveCount(136)
@@ -338,6 +342,11 @@ for(const width of [320,390,768,1440,1649]){
   await page.setViewportSize({width,height:width===320?640:width===390?844:900})
   await page.goto('./#In%C3%ADcio')
   const deck=page.getByRole('region',{name:'Conjuntos de cartas'}),fan=deck.locator('.deck-fixed-fan'),cards=fan.locator('button[data-slot]')
+  if(width<=800){
+   await expect(fan).toBeHidden()
+   await deck.getByRole('button',{name:'Prévia',exact:true}).click()
+   await expect(deck.getByRole('button',{name:'Recolher',exact:true})).toHaveAttribute('aria-expanded','true')
+  }
   await expect(cards).toHaveCount(5)
   await expect(fan.locator('img[data-face="front"]')).toHaveCount(5)
   for(const card of await cards.all())await expect(card).toBeVisible()

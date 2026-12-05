@@ -107,3 +107,13 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
  .arena-workspace-mobile .arena-action-zone p{font-size:11px}
  .arena-workspace-mobile .arena-match-modal{max-height:calc(100dvh - 12px)}
 }
+
+/* Mobile V2 fitting: remove the intrinsic SVG height from flex/grid sizing.
+   The unexpanded viewport is the sole sizing authority; expanded maps retain
+   their intentional independent scrolling and intrinsic art dimensions. */
+.local-game.arena-workspace-mobile .lg-main-board .board-view{min-height:0;min-width:0}
+.local-game.arena-workspace-mobile .lg-main-board .board-window:not(.expanded){position:relative;display:block;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;padding:0}
+.local-game.arena-workspace-mobile .lg-main-board .board-window:not(.expanded) .board-paper{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
+.local-game.prep-theme.arena-workspace-mobile .lg-main-board .board-window:not(.expanded) .board-paper>svg{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;margin:0}
+.local-game.arena-workspace-mobile .lg-main-board .board-window.expanded{flex:1 1 0;min-height:0;overflow:auto}
+.local-game.arena-workspace-mobile .lg-main-board .board-window.expanded .board-paper>svg{height:auto;width:100%;max-height:none}
