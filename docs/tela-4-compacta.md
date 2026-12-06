@@ -9,3 +9,6 @@ Cabeçalhos sem códigos do catálogo: Investigação e Conferência; nomes tem�
 
 ## Carta como fonte única e critérios responsivos
 A carta B ampliável substitui o painel visual de pistas. A descrição associada à imagem permanece disponível a tecnologias assistivas via aria-describedby; só é renderizada visualmente se a arte frontal não carregar. Sem alteração de pistas, identificação ou regras. Prioridade de acabamento: desktop e mobile retrato usuais; 320×568 e 667×375 são casos de estresse, para verificar alcance, ausência de cortes impeditivos e rolagem, não modelos que devem ditar o layout geral. Em paisagem baixa os controles audiovisuais usam espaço lateral. Teste de arte indisponível e retorno da investigação.
+
+## Versos oficiais recuperados
+Ambos os WebP foram rasterizados da página 2 dos PDFs de impressão Baralho_A_A4_frente_e_verso.pdf e Baralho_B_A4_frente_e_verso.pdf (recorte da primeira carta inteira, sem marcas de impressão), 949×1573, qualidade 94. Preservam fundo, logo, textos e proporção do PDF; não são upscale da miniatura. Testes verificam dimensões e uso das três cartas ocultas no Conhecimento. Capturas adicionais de Atlas para auditoria visual da tela 5.

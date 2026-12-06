@@ -281,3 +281,12 @@ test('Carta B indisponível: transcrição de contingência sem revelar resposta
  await modal.getByRole('button',{name:'Mestre: revelar resposta'}).click()
  await expect(modal.locator('#chamber-card-transcript')).toHaveCount(0)
 })
+
+// Official print art, recovered from the back pages of the two A4 deck PDFs.
+test('versos A e B recuperados em alta resolução, sem miniaturas',async({page})=>{
+ await page.goto('./?modo=local')
+ const sizes=await page.evaluate(async()=>Promise.all(['elementosA','elementosB'].map(async deck=>{
+  const img=new Image();img.src=new URL('cartas/'+deck+'-back.webp',document.baseURI).href;await img.decode();return [img.naturalWidth,img.naturalHeight]
+ })))
+ expect(sizes).toEqual([[949,1573],[949,1573]])
+})
