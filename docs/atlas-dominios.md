@@ -6,3 +6,6 @@ Escopo: mesa local, preserva a condição de vitória e os 50 elementos elegíve
 - Bônus de identificação de santuário: não consome nem aplica nos santuários de uma ação; fica reservado para Origem. Decisão provisória até definição explícita; cartas atuais não atribuem este flag.
 - Atlas: avatar oficial renderizado PNG transparente (fallback WebP original), filtro e consulta, família em foco, histórico, resultado; consulta de respostas indisponível durante encontro pendente. Vitória ao encerramento de turno.
 - Mesa online, homologação linguística e autorização de redistribuição não fazem parte desta entrega.
+
+## Atlas como segundo tabuleiro da partida
+O modal Atlas de Domínios foi removido: não replica a tabela, cartas, Libras, progresso ou histórico. O tabuleiro físico mantém os 118 elementos, avatares, proteção, ampliação e filtros visuais de domínio e família no próprio tabuleiro, sem mudar a posição das células. Progresso continua na doca existente; histórico no painel do mestre até a revisão da tela 6. Os três modais de santuário e o resultado permanecem intactos. Testes verificam filtros no tabuleiro real, ausência do modal redundante, ampliação, retorno à árvore e acesso ao progresso. Escopo local.

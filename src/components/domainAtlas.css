@@ -3,3 +3,12 @@
 .domain-reference summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.domain-reference img{max-width:100%;max-height:48dvh;display:block;margin:0 auto;object-fit:contain}
 
 .sanctuary-banner{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid #9d885e;border-radius:9px;background:#263c2e;min-width:0}.sanctuary-banner>svg:first-child{width:116px;height:96px;flex:none;border-radius:6px;border:1px solid #9d885e}.sanctuary-banner>div{flex:1;min-width:0}.sanctuary-banner h3{margin:2px 0;color:#eed8a6}.sanctuary-families{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.sanctuary-acquired{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.sanctuary-acquired figure{margin:0;display:grid;justify-items:center;gap:4px}.sanctuary-acquired img{width:auto;height:min(42dvh,270px);object-fit:contain;max-width:100%}.sanctuary-acquired figcaption{font-size:12px}.sanctuary-modal .domain-targets button{flex:1 1 120px}@media(max-width:420px){.sanctuary-banner{gap:7px}.sanctuary-banner>svg:first-child{width:78px;height:70px}}@media(max-height:500px){.sanctuary-banner>svg:first-child{height:60px;width:80px}.sanctuary-acquired img{height:32dvh}}
+
+
+/* The board itself is the Atlas; filters do not open a second workspace. */
+.local-game .lg-atlas-view .atlas-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none;padding:4px 0}
+.local-game .lg-atlas-view .atlas-quick label{display:flex;align-items:center;gap:6px;min-width:0}
+.local-game .lg-atlas-view .atlas-quick label>span{font-size:12px;flex:none}
+.local-game .lg-atlas-view .atlas-quick select{flex:1;min-width:0;width:100%;min-height:44px;padding:5px 7px;box-sizing:border-box}
+@media(min-width:801px){.local-game .lg-atlas-view .atlas-quick{grid-template-columns:repeat(2,minmax(0,240px));justify-content:start}}
+@media(max-width:420px){.local-game .lg-atlas-view .atlas-quick label{display:grid;gap:2px}}

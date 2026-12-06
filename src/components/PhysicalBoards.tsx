@@ -40,7 +40,7 @@ export function atlasCell(a:(typeof atoms)[number]){
  const f=a.row>=8
  return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-8)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
 }
-export function PhysicalAtlas({marks,filter='all',activeSeat,protectedSymbols=[],onSelect}:{marks:{symbol:string;seat:number}[];filter?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}){
+export function PhysicalAtlas({marks,filter='all',family='all',activeSeat,protectedSymbols=[],onSelect}:{marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}){
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
  const playable=new Set(playableElements.map(e=>e.symbol))
  return <BoardViewport label="Atlas" width={1600}><svg viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
@@ -59,8 +59,8 @@ export function PhysicalAtlas({marks,filter='all',activeSeat,protectedSymbols=[]
    <rect x="484" y="349" width="20" height="20" rx="3" fill="#e6ebee" stroke="#b9c8cd"/><text x="514" y="365" fontSize="12" fill="#182636">Elemento de referência</text>
    {atoms.map(a=>{
      const {x,y,w,h}=atlasCell(a),seat=owners.get(a.symbol),available=playable.has(a.symbol)
-     const visible=filter==='all'||filter==='free'&&available&&!seat||filter==='mine'&&!!seat&&seat===activeSeat||filter==='rival'&&!!seat&&seat!==activeSeat
-     return <g key={a.symbol} data-element={a.symbol} data-owner={seat} data-protected={protectedSymbols.includes(a.symbol)} onClick={onSelect?()=>onSelect(a.z):undefined} style={{cursor:onSelect?'pointer':undefined}} transform={`translate(${x} ${y})`}>
+     const visible=(family==='all'||a.group===Number(family))&&(filter==='all'||filter==='free'&&available&&!seat||filter==='mine'&&!!seat&&seat===activeSeat||filter==='rival'&&!!seat&&seat!==activeSeat)
+     return <g key={a.symbol} data-element={a.symbol} data-owner={seat} data-protected={protectedSymbols.includes(a.symbol)} data-match={visible} onClick={onSelect?()=>onSelect(a.z):undefined} style={{cursor:onSelect?'pointer':undefined}} transform={`translate(${x} ${y})`}>
        <title>{a.symbol} · {seat?guardians[seat-1]:available?'Livre':'Referência'}</title>
        {available&&<rect x="33" y="20" width="62" height="68" rx="3" fill="#fcf8e8"/>}
        {seat&&<><rect x="1" y="1" width={w-2} height={h-2} rx="4" fill="none" stroke={pigments[seat-1]} strokeWidth="3"/><g className="domain-avatar" data-guardian={seat} transform="translate(29 18)"><Guardian seat={seat} size={65}/></g></>}
