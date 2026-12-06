@@ -1,0 +1,48 @@
+/* Adapted from the Tabela Periódica accessibility drawer. All changes opt-in. */
+.raizes-access-trigger{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0!important;border:1px solid #9e8759!important;border-radius:7px!important;background:#263e2e!important;color:#f5dfb0!important;box-sizing:border-box}
+.raizes-access-trigger svg{width:22px;height:22px;flex:none}
+@media(max-width:650px){.exp-game-menu .game-header-lobby .game-header-settings{display:none!important}}
+.raizes-access-filters{position:absolute;overflow:hidden;pointer-events:none}
+.raizes-access-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;padding:0;box-sizing:border-box;overflow:auto;background:#182c21;color:#f4e4c4;border:1px solid #a58e5b;border-radius:12px 0 0 12px;color-scheme:dark;font-family:system-ui,sans-serif;font-size:14px}
+.raizes-access-dialog::backdrop{background:#06100bd1}
+.raizes-access-head{display:flex;position:sticky;top:0;z-index:2;align-items:center;justify-content:space-between;padding:12px 14px;background:#243c2b;border-bottom:1px solid #a58e5b;gap:10px}
+.raizes-access-head h2{margin:0;color:#ffe3a6;font:600 20px/1.25 Georgia,serif}
+.raizes-access-dialog button,.raizes-access-dialog select{min-height:44px;border:1px solid #8e9c79;background:#2c4531;color:#f5e3bd;border-radius:7px;padding:8px 10px;font:inherit}
+.raizes-access-head button{display:grid;place-items:center;width:44px;padding:0;flex:none}
+.raizes-access-body{display:grid;gap:8px;padding:12px 14px 24px}
+.raizes-access-body h3{font-size:13px;color:#f7da9c;margin:8px 0 2px;border-bottom:1px solid #84906b;padding-bottom:6px}
+.raizes-access-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;flex-wrap:wrap}
+.raizes-access-row input[type=checkbox]{width:23px;height:23px;accent-color:#e6c78d;cursor:pointer;flex:none}
+.raizes-access-select{display:grid;gap:5px;color:#f4e4c4}
+.raizes-access-note{font-size:12px;line-height:1.5;color:#dbe0cc;margin:0}
+.raizes-font-control{display:flex;align-items:center;gap:6px}
+.raizes-font-control output{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.raizes-font-control button{min-width:44px;padding:4px}
+.raizes-access-dialog button:disabled{opacity:.55;cursor:not-allowed}
+.raizes-access-dialog :focus-visible,.raizes-access-trigger:focus-visible{outline:3px solid #ffe3a6;outline-offset:-3px}
+.raizes-access-reset{width:100%;margin-top:6px}
+.raizes-text-scaled #root :is(main,dialog):not(.raizes-access-dialog) :where(p,li,label,button,input,select,textarea,summary,dt,dd,td,th,a){font-size:calc(1rem * var(--raizes-font-scale))!important;line-height:1.35!important;overflow-wrap:anywhere}
+.raizes-text-scaled #root :is(main,dialog):not(.raizes-access-dialog) :where(h1){font-size:calc(1.5rem * var(--raizes-font-scale))!important}
+.raizes-text-scaled #root :is(main,dialog):not(.raizes-access-dialog) :where(h2,h3){font-size:calc(1.2rem * var(--raizes-font-scale))!important}
+.raizes-text-scaled #root :is(main,dialog):not(.raizes-access-dialog) :where(small){font-size:calc(.8rem * var(--raizes-font-scale))!important}
+.raizes-text-scaled #root .raizes-access-body{font-size:calc(.875rem * var(--raizes-font-scale))}
+.raizes-letter-spacing #root :where(main,dialog){letter-spacing:.045em}
+.raizes-letter-spacing #root :where(button,input,select,textarea){letter-spacing:inherit}
+.raizes-simple-reading #root :where(main,header,article,section,aside,button,dialog){box-shadow:none!important;text-shadow:none!important}
+.raizes-reduce-motion *, .raizes-reduce-motion *::before,.raizes-reduce-motion *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.raizes-high-contrast #root :where(main,header,article,section,aside,nav,dialog,button,input,select,textarea,fieldset){background:#000!important;color:#fff!important;border-color:#fff!important;box-shadow:none!important;text-shadow:none!important}
+.raizes-high-contrast #root :where(h1,h2,h3,h4,p,span,small,strong,b,label,li,summary,legend,output,a){color:#fff!important;text-shadow:none!important}
+.raizes-high-contrast #root :where(button[aria-pressed=true],button[aria-current=page],button[aria-selected=true]){background:#ffe66d!important;color:#000!important}
+.raizes-high-contrast #root :where(button[aria-pressed=true],button[aria-current=page],button[aria-selected=true]) :where(span,small,strong,b){color:#000!important}
+.raizes-high-contrast #root :where(input,textarea)::placeholder{color:#ddd!important;opacity:1}
+.raizes-high-contrast #root :focus-visible{outline:3px solid #ffe66d!important;outline-offset:-3px}
+html[data-raizes-palette=redgreen]{--raizes-guardian-1:#0072b2;--raizes-guardian-2:#e69f00;--raizes-guardian-3:#56b4e9;--raizes-guardian-4:#cc79a7}
+html[data-raizes-palette=blueyellow]{--raizes-guardian-1:#b63685;--raizes-guardian-2:#009e73;--raizes-guardian-3:#ec7357;--raizes-guardian-4:#8e81d3}
+html[data-raizes-palette=mono]{--raizes-guardian-1:#ddd;--raizes-guardian-2:#999;--raizes-guardian-3:#666;--raizes-guardian-4:#fff}
+/* Filter artwork/board graphics only; never transform the app layout or dialog. */
+html[data-raizes-simulation=protanopia] #root main :is(img,svg,canvas):not(.raizes-access-filters){filter:url(#raizes-cd-protanopia)!important}
+html[data-raizes-simulation=deuteranopia] #root main :is(img,svg,canvas):not(.raizes-access-filters){filter:url(#raizes-cd-deuteranopia)!important}
+html[data-raizes-simulation=tritanopia] #root main :is(img,svg,canvas):not(.raizes-access-filters){filter:url(#raizes-cd-tritanopia)!important}
+html[data-raizes-simulation=acromatopsia] #root main :is(img,svg,canvas):not(.raizes-access-filters){filter:url(#raizes-cd-acromatopsia)!important}
+#raizes-vlibras-host[hidden]{display:none!important}
+@media(max-width:540px){.raizes-access-dialog{border-radius:0;width:100vw}}

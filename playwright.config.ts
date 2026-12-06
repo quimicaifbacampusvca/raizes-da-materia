@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: /(?:responsividade|local-game|home-redesign|guardians|arena-mobile|encounter-chamber|domain-atlas)\.spec\.ts/,
+  testMatch: /(?:responsividade|local-game|home-redesign|guardians|arena-mobile|encounter-chamber|domain-atlas|accessibility)\.spec\.ts/,
   timeout: 30_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,

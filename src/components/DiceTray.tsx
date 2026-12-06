@@ -1,3 +1,4 @@
+import {accessReducedMotion} from './Accessibility'
 import {useEffect,useRef,type CSSProperties} from 'react'
 import './diceTray.css'
 
@@ -5,7 +6,7 @@ export type Direction=1|-1|0
 export type DiceResult={value:number;direction:Direction|null;distance?:number;forced?:string;rolledDirection?:Direction|null;directionFace?:number;chosenDirection?:1|-1;showDirection:boolean}
 export const directionFaces:Direction[]=[1,1,1,-1,-1,0]
 export const directionText=(d:Direction|null)=>d===1?'Avanço':d===-1?'Retorno':d===0?'Livre escolha':'Não lançado'
-export const diceDuration=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?180:2450
+export const diceDuration=()=>accessReducedMotion()?180:2450
 const angles=[{x:0,y:0},{x:-90,y:0},{x:0,y:-90},{x:0,y:90},{x:90,y:0},{x:0,y:180}]
 const transforms=['translateZ(var(--half))','rotateX(90deg) translateZ(var(--half))','rotateY(90deg) translateZ(var(--half))','rotateY(-90deg) translateZ(var(--half))','rotateX(-90deg) translateZ(var(--half))','rotateY(180deg) translateZ(var(--half))']
 const pips=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]]
