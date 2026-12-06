@@ -126,9 +126,24 @@ test('partida real: chegada abre o Conhecimento, pausa sem perder seleção e co
  await page.goto('./?modo=local');await page.getByRole('button',{name:'Iniciar partida'}).click()
  const actions=page.getByRole('region',{name:'Ações do turno'})
  async function walk(from:number,to:number){
-  await page.evaluate(n=>{let first=true;Math.random=()=>{if(first){first=false;return (n-.5)/6}return 0}},to-from)
-  await actions.getByRole('button',{name:/Lançar (dado numérico|os dois dados)/}).click()
-  for(let id=from+1;id<=to;id++)await actions.getByRole('button',{name:'Casa '+(id+1)+' · '+(houses[id].name||labels[houses[id].kind]),exact:true}).click()
+  const distance=to-from
+  const roll=actions.getByRole('button',{name:/Lançar (dado numérico|os dois dados)/})
+  // Scope the constant RNG to the actual click, not to an arbitrary interval
+  // before it: async WebGL/React work can also consume Math.random().
+  await roll.evaluate((el,n)=>{el.addEventListener('click',()=>{const original=Math.random;Math.random=()=>(n-.5)/6;queueMicrotask(()=>{Math.random=original})},{capture:true,once:true})},distance)
+  await roll.click()
+  // A fixed 6 on the direction die means free choice, not forced advance.
+  if(from!==0&&distance===6){
+   await expect(actions.getByRole('heading',{name:'Escolha o sentido',exact:true})).toBeVisible()
+   await actions.getByRole('button',{name:'↑ Avançar',exact:true}).click()
+  }
+  await expect(actions.getByRole('heading',{name:/Movimentação · Jogador/})).toBeVisible()
+  for(let id=from+1;id<=to;id++){
+   await expect(actions).toContainText((to-id+1)+' movimento(s) restante(s)')
+   const target=actions.getByRole('button',{name:'Casa '+(id+1)+' · '+(houses[id].name||labels[houses[id].kind]),exact:true})
+   await expect(target,'Destino obrigatório: casa '+(id+1)+' de '+(from+1)+' até '+(to+1)).toBeVisible()
+   await target.click()
+  }
  }
  for(const [from,to] of [[0,6],[0,6],[6,12],[6,12]]){await walk(from,to);await actions.getByRole('button',{name:'Próximo jogador'}).click()}
  await walk(12,13)
