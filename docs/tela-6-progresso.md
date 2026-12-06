@@ -5,3 +5,6 @@
 - Resultado final usa o vencedor fornecido pelo motor, família, domínios conquistados, rodada e resumo dos jogadores. Modo de teste identificado e limiar de 3 apenas quando já ativado pelo usuário.
 - A consulta de progresso após vitória não reinicia a partida.
 - Escopo: mesa local. Sem persistência entre partidas, sem alteração de regras, sem afirmar paridade online. Capturas e testes de progresso e histórico em dimensões usuais e de limite; validação visual da vitória ainda necessária.
+
+## Correção de regressão
+Os testes antigos procuravam classes e células retiradas intencionalmente da interface local. Agora verificam oito barras acessíveis, grupos exatos e capacidade total de 50. O painel online mantém a implementação validada anterior até receber histórico estruturado do seu próprio motor, evitando contraste insuficiente e histórico vazio enganoso. Nenhum teste foi desativado.

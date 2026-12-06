@@ -9,7 +9,13 @@ export function familyStats(player:DomainPlayer){
  const owned=new Set(player.symbols)
  return families.map(group=>{const members=playableElements.filter(e=>e.group===group);const won=members.filter(e=>owned.has(e.symbol)).length;return {group,members,won,remaining:members.length-won}})
 }
-export default function FamilyProgress({players,activeSeat,events=[],round,fast=false}:{players:DomainPlayer[];activeSeat?:number|null;events?:readonly DomainEvent[];round?:number;fast?:boolean}){
+type ProgressProps={players:DomainPlayer[];activeSeat?:number|null;events?:readonly DomainEvent[];round?:number;fast?:boolean}
+export default function FamilyProgress(props:ProgressProps){
+ // The local engine supplies structured events. Until the online engine does
+ // likewise, retain its existing validated view rather than claim an empty log.
+ return props.events===undefined?<OnlineFamilyProgress players={props.players} activeSeat={props.activeSeat}/>:<LocalFamilyProgress {...props}/>
+}
+function LocalFamilyProgress({players,activeSeat,events=[],round,fast=false}:ProgressProps){
  const [selection,setSelection]=useState<number|null>(null),[tab,setTab]=useState<'families'|'history'>('families')
  const selected=players.find(p=>p.seat===(selection??activeSeat))??players[0]
  if(!selected)return null
@@ -30,3 +36,20 @@ export default function FamilyProgress({players,activeSeat,events=[],round,fast=
  })}</div></>:<div className="expedition-history" aria-label="Histórico de domínios">{events.length===0?<p className="expedition-empty">Nenhuma conquista ou duelo registrado.</p>:<ol>{[...events].reverse().map((e,i)=><li key={i}><span className="expedition-event-icon"><UiIcon name={e.kind==='conquest'?'check':e.won?'flip':'focus'}/></span><div><strong>{e.symbol} · {e.kind==='conquest'?'Conquista':e.won?'Transferência':e.attack===e.defense?'Empate':'Defesa'}</strong><p>{e.kind==='conquest'?players[e.actor]?.name??'Guardião':e.won?(players[e.defender]?.name??'Guardião')+' → '+(players[e.actor]?.name??'Guardião'):(players[e.defender]?.name??'Guardião')+' manteve o domínio'}</p>{e.kind==='duel'&&<small>{players[e.actor]?.name} {e.attack} × {e.defense} {players[e.defender]?.name}</small>}</div><small>R{e.round}</small></li>)}</ol>}</div>}
  </section>
 }
+
+function OnlineFamilyProgress({players,activeSeat}:{players:DomainPlayer[];activeSeat?:number|null}){
+ const [selection,setSelection]=useState<number|null>(null)
+ const selected=players.find(p=>p.seat===(selection??activeSeat))??players[0]
+ if(!selected)return null
+ const owned=new Set(selected.symbols)
+ const occupied=new Set(players.filter(p=>p.seat!==selected.seat).flatMap(p=>p.symbols))
+ const groups=families.map(group=>{const members=playableElements.filter(e=>e.group===group);return {group,members,won:members.filter(e=>owned.has(e.symbol)).length}})
+ return <section className="family-progress" aria-label="Conquistas por família">
+ <header><div><span>Atlas · Domínios da partida</span><h2>Conquistas por família</h2></div><strong>{owned.size}/50</strong></header>
+ <nav aria-label="Consultar conquistas do jogador">{players.map(p=><button key={p.seat} aria-pressed={selected.seat===p.seat} onClick={()=>setSelection(p.seat)}><Guardian seat={p.seat} size={30}/><span>{p.name}</span></button>)}</nav>
+ <div className="family-legend"><span>Guardião selecionado</span><span>Outro guardião</span><span>Disponível</span></div>
+ <div className="family-grid">{groups.map(({group,members,won})=><article key={group} aria-label={'Grupo '+group+': '+won+' de '+members.length}><div className="family-row"><strong>Grupo {group}</strong><span>{won}/{members.length}</span></div><progress value={won} max={members.length} aria-label={'Progresso do grupo '+group}/><div className="family-elements">{members.map(e=><span key={e.symbol} data-state={owned.has(e.symbol)?'owned':occupied.has(e.symbol)?'occupied':'free'} title={e.name+' · '+(owned.has(e.symbol)?'Conquistado por '+selected.name:occupied.has(e.symbol)?'Conquistado por outro guardião':'Disponível')}>{(owned.has(e.symbol)||occupied.has(e.symbol))&&<Guardian seat={players.find(p=>p.symbols.includes(e.symbol))!.seat} size={22}/>}<b>{e.symbol}</b></span>)}</div></article>)}</div>
+ <p>Vence quem completar uma família ao encerrar o turno. Os domínios pertencem apenas à partida atual.</p>
+ </section>
+}
+
