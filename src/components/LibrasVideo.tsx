@@ -2,9 +2,9 @@ import {useState,useRef} from 'react'
 import UiIcon from './UiIcon'
 import {clipForAtomicNumber} from '../game/librasClips'
 import './librasVideo.css'
-export default function LibrasVideo({z,identified=false,compact=false}:{z:number;identified?:boolean;compact?:boolean}){
+export default function LibrasVideo({z,identified=false,compact=false,initiallyOpen=false}:{z:number;identified?:boolean;compact?:boolean;initiallyOpen?:boolean}){
  const clip=clipForAtomicNumber(z),video=useRef<HTMLVideoElement>(null)
- const [open,setOpen]=useState(false),[failed,setFailed]=useState(false),[rate,setRate]=useState(1),[playing,setPlaying]=useState(false)
+ const [open,setOpen]=useState(initiallyOpen),[failed,setFailed]=useState(false),[rate,setRate]=useState(1),[playing,setPlaying]=useState(false)
  if(!clip)return null
  const title=identified?'Sinalização em Libras · '+clip.name:'Sinalização em Libras'
  function play(){const v=video.current;if(v){v.currentTime=0;void v.play().catch(()=>setPlaying(false))}}
