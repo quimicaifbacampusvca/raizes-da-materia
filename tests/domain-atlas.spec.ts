@@ -128,10 +128,16 @@ test('partida real: chegada abre o Conhecimento, pausa sem perder seleção e co
  async function walk(from:number,to:number){
   const distance=to-from
   const roll=actions.getByRole('button',{name:/Lançar (dado numérico|os dois dados)/})
-  // Scope the constant RNG to the actual click, not to an arbitrary interval
-  // before it: async WebGL/React work can also consume Math.random().
-  await roll.evaluate((el,n)=>{el.addEventListener('click',()=>{const original=Math.random;Math.random=()=>(n-.5)/6;queueMicrotask(()=>{Math.random=original})},{capture:true,once:true})},distance)
-  await roll.click()
+  // Keep the deterministic RNG active through the synchronous DOM click
+  // and React's delegated handler, restoring it only after click() returns.
+  // Native pointer-driven dispatch may run microtasks between listeners.
+  await expect(roll).toBeVisible()
+  await expect(roll).toBeEnabled()
+  await roll.evaluate((el,n)=>{
+   const original=Math.random
+   try{Math.random=()=>(n-.5)/6;(el as HTMLButtonElement).click()}
+   finally{Math.random=original}
+  },distance)
   // A fixed 6 on the direction die means free choice, not forced advance.
   if(from!==0&&distance===6){
    await expect(actions.getByRole('heading',{name:'Escolha o sentido',exact:true})).toBeVisible()
