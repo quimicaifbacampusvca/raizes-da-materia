@@ -12,3 +12,36 @@
 .libras-manual-list button{min-height:44px;text-align:left}
 .libras-manual-list button[aria-pressed=true]{outline:2px solid #cbb580;outline-offset:-2px}
 @media(max-height:500px){.libras-video-panel video{max-height:40dvh}}
+
+/* Compact variant scoped to the encounter; other video screens keep their copy. */
+.libras-video-panel.is-compact{padding:7px;margin:5px 0;gap:5px}
+.libras-video-panel.is-compact .libras-video-heading h3{font-size:15px}
+.libras-video-panel.is-compact video{max-height:45dvh}
+.libras-video-panel.is-compact .libras-video-note{font-size:11px;line-height:1.3}
+.libras-video-source summary{cursor:pointer;font-size:12px;color:#e0dfcf;min-height:30px;display:list-item;padding:5px 0}
+.libras-video-source p{margin:3px 0}
+@media(max-width:600px){.libras-video-panel.is-compact video{max-height:36dvh}}
+@media(max-height:500px){.libras-video-panel.is-compact video{max-height:48dvh}}
+
+.libras-video-panel.is-compact button{min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:5px 8px}
+.libras-video-panel.is-compact .libras-video-controls{justify-content:center}
+.libras-video-panel.is-compact .libras-video-source summary{display:flex;align-items:center;gap:5px}
+.libras-video-panel.is-compact .libras-video-source .ui-icon{width:16px;height:16px;flex:none}
+@media(max-width:600px),(max-height:500px){
+ .libras-video-panel.is-compact{padding:4px;margin:3px 0;gap:3px}
+ .libras-video-panel.is-compact .libras-video-heading h3{font-size:13px}
+ .libras-video-panel.is-compact video{max-height:32dvh}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .libras-video-panel.is-compact video{max-height:26dvh}
+}
+
+@media(max-height:500px) and (orientation:landscape){
+ .libras-video-panel.is-compact[data-open=true]{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .libras-video-panel.is-compact[data-open=true] .libras-video-heading,
+ .libras-video-panel.is-compact[data-open=true]>.libras-video-note,
+ .libras-video-panel.is-compact[data-open=true]>.libras-video-source,
+ .libras-video-panel.is-compact[data-open=true]>[role=status]{grid-column:1/-1}
+ .libras-video-panel.is-compact[data-open=true] video{grid-column:1;max-height:32dvh}
+ .libras-video-panel.is-compact[data-open=true] .libras-video-controls{grid-column:2;flex-wrap:wrap;max-width:180px}
+}
