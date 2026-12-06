@@ -28,7 +28,7 @@ test('Transformação: vitória transfere exatamente um domínio, empate e derro
  expect(duelTargets(ps,1,protectedUntil,1).some(t=>t.atom.z===50)).toBeFalsy()
  expect(duelTargets(ps,1,protectedUntil,2).some(t=>t.atom.z===50)).toBeTruthy()
 })
-for(const [width,height] of [[1440,900],[390,844],[844,390]])test('Atlas interativo · '+width+'x'+height,async({page},info)=>{
+for(const [width,height] of [[1440,900],[1366,768],[390,844],[844,390]])test('Atlas interativo · '+width+'x'+height,async({page},info)=>{
  await page.setViewportSize({width,height})
  await page.goto('./?modo=local')
  await page.getByRole('button',{name:'Iniciar partida'}).click()
@@ -41,6 +41,18 @@ for(const [width,height] of [[1440,900],[390,844],[844,390]])test('Atlas interat
  await page.getByRole('button',{name:'Consultar domínios'}).click()
  const modal=page.getByRole('dialog',{name:'Atlas de Domínios'})
  await expect(modal).toBeVisible()
+ const cells=modal.locator('.atlas-element-grid>button')
+ await expect(cells).toHaveCount(118)
+ await expect(cells.first()).toHaveAttribute('data-state','free')
+ await expect(cells.nth(25)).toHaveAttribute('data-state','reference')
+ const geometry=await cells.evaluateAll(nodes=>nodes.every(n=>{
+  const r=n.getBoundingClientRect(),z=n.querySelector('small')!.getBoundingClientRect(),symbol=n.querySelector('b')!.getBoundingClientRect()
+  return r.height>=67&&z.top>=r.top&&symbol.bottom<=r.bottom&&z.bottom<=symbol.top&&symbol.left>=r.left&&symbol.right<=r.right
+ }))
+ expect(geometry).toBeTruthy()
+ const filters=await modal.locator('.domain-filters select').evaluateAll(nodes=>nodes.map(n=>({left:n.getBoundingClientRect().left,right:n.getBoundingClientRect().right})))
+ expect(filters[0].right).toBeLessThanOrEqual(filters[1].left)
+ await expect(modal.locator('.atlas-state-legend')).toBeVisible()
  await page.screenshot({path:info.outputPath('atlas-elementos-'+width+'x'+height+'.png'),animations:'disabled'})
  await modal.getByLabel('Família',{exact:true}).selectOption('1')
  await expect(modal.getByRole('group',{name:'Elementos filtrados'}).getByRole('button')).toHaveCount(7)
