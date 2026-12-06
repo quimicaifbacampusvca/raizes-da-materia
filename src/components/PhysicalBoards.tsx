@@ -9,6 +9,7 @@ import art from '../assets/yggdrasil-v2.png'
 
 export const guardians=['Dáinn · cervo','Veðrfölnir · falcão','Ratatoskr · esquilo','Níðhöggr · serpente']
 export const pigments=['#226da5','#288164','#c35345','#7957a6']
+const guardianInk=(index:number)=>'var(--raizes-guardian-'+(index+1)+','+pigments[index]+')'
 export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId}:{pawns:{seat:number;nodeId:number}[];targets:number[];onMove:(id:number)=>void;busy:boolean;focusedNodeId:number}){
  const node=houses[focusedNodeId]??houses[0]
  return <section><BoardViewport label="árvore" width={960} focus={{x:node.x/600,y:node.y/637}}><svg role="group" viewBox="0 0 600 637" preserveAspectRatio="xMidYMid meet" aria-label="Tabuleiro de exploração Yggdrasil"><image href={art} width="600" height="637"/>{houses.map(h=>{
@@ -22,12 +23,12 @@ export function Guardian({seat,size=24}:{seat:number;size?:number}){
  return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={guardians[i]}>
    <title>{guardians[i]}</title>
    <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" style={{clipPath:'circle(48%)'}}/>
-   <circle cx="50" cy="50" r="47" fill="none" stroke={pigments[i]} strokeWidth="6"/>
+   <circle cx="50" cy="50" r="47" fill="none" stroke={guardianInk(i)} strokeWidth="6"/>
  </svg>
 }
 export function GuardianPicker({value,onChange,label}:{value:number;onChange:(v:number)=>void;label:string}){
  return <fieldset className="my-3"><legend>{label}</legend><div className="grid grid-cols-2 gap-2">
- {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm" style={{borderColor:value===i+1?pigments[i]:undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+pigments[i]:undefined}}>
+ {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm" style={{borderColor:value===i+1?guardianInk(i):undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+guardianInk(i):undefined}}>
  <Guardian seat={i+1} size={48}/><span>{name}</span></button>)}</div></fieldset>
 }
 export function DomainAvatar({seat}:{seat:number}){
@@ -63,7 +64,7 @@ export function PhysicalAtlas({marks,filter='all',family='all',activeSeat,protec
      return <g key={a.symbol} data-element={a.symbol} data-owner={seat} data-protected={protectedSymbols.includes(a.symbol)} data-match={visible} onClick={onSelect?()=>onSelect(a.z):undefined} style={{cursor:onSelect?'pointer':undefined}} transform={`translate(${x} ${y})`}>
        <title>{a.symbol} · {seat?guardians[seat-1]:available?'Livre':'Referência'}</title>
        {available&&<rect x="33" y="20" width="62" height="68" rx="3" fill="#fcf8e8"/>}
-       {seat&&<><rect x="1" y="1" width={w-2} height={h-2} rx="4" fill="none" stroke={pigments[seat-1]} strokeWidth="3"/><g className="domain-avatar" data-guardian={seat} transform="translate(29 18)"><Guardian seat={seat} size={65}/></g></>}
+       {seat&&<><rect x="1" y="1" width={w-2} height={h-2} rx="4" fill="none" stroke={guardianInk(seat-1)} strokeWidth="3"/><g className="domain-avatar" data-guardian={seat} transform="translate(29 18)"><Guardian seat={seat} size={65}/></g></>}
        {protectedSymbols.includes(a.symbol)&&<text x="91" y="14" textAnchor="end" fontSize="12" fill="#192d22">◆</text>}
        {!visible&&<rect width={w} height={h} fill="#f9f6e9" opacity=".76" rx="4" pointerEvents="none"/>}
        <rect width={w} height={h} fill="transparent"/>

@@ -1,3 +1,4 @@
+import {AccessibilityButton} from './components/Accessibility'
 import Arena from './components/Arena'
 import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
@@ -313,7 +314,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           <p className="game-header-match-subtitle">Mesa online · {room?(room.phase==='lobby'?'Sala de espera':'Expedição em andamento'):'Preparação'}</p>
           <h1 className="truncate font-serif text-lg font-bold tracking-wide text-[#efdaad] sm:text-2xl">Raízes da Matéria</h1>
         </div></div>
-        <div className="game-header-match-actions flex min-w-0 flex-wrap items-center gap-2">
+        <div className="game-header-match-actions flex min-w-0 flex-wrap items-center gap-2"><AccessibilityButton/>
           {room&&<button type="button" className={skin.secondary+' max-w-[44vw] truncate text-xs sm:max-w-none sm:text-sm'} onClick={copyInvite}
             aria-label={'Copiar convite da sala '+room.code} title="Copiar convite">
             Sala {room.code}
