@@ -214,7 +214,7 @@ for(const screen of screens){
   await capture(page,info,'menu-aberto')
   await page.goto('./#Cartas')
   await page.getByLabel('Buscar carta').fill('Hidrogênio')
-  await page.getByRole('button',{name:'Hidrogênio',exact:true}).click()
+  await page.getByRole('button',{name:'Hidrogênio — Conquista (A)',exact:true}).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await capture(page,info,'carta-aberta')
  })
