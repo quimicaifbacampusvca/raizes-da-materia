@@ -35,3 +35,13 @@
 @media(max-height:500px) and (orientation:landscape){
  .libras-video-panel.is-compact video{max-height:26dvh}
 }
+
+@media(max-height:500px) and (orientation:landscape){
+ .libras-video-panel.is-compact[data-open=true]{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .libras-video-panel.is-compact[data-open=true] .libras-video-heading,
+ .libras-video-panel.is-compact[data-open=true]>.libras-video-note,
+ .libras-video-panel.is-compact[data-open=true]>.libras-video-source,
+ .libras-video-panel.is-compact[data-open=true]>[role=status]{grid-column:1/-1}
+ .libras-video-panel.is-compact[data-open=true] video{grid-column:1;max-height:32dvh}
+ .libras-video-panel.is-compact[data-open=true] .libras-video-controls{grid-column:2;flex-wrap:wrap;max-width:180px}
+}

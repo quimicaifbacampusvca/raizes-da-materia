@@ -6,3 +6,6 @@ Controles utilitários com SVG, nomes acessíveis e títulos; ações decisivas 
 
 ## Separação entre metadados e apresentação
 Cabeçalhos sem códigos do catálogo: Investigação e Conferência; nomes temáticos para efeitos. Identificadores permanecem exclusivamente para lookup e arquivos, não nas legendas ou alt da carta B. Removidos textos que repetiam ação, baralho e resposta; dados A e instruções de efeitos disponíveis em detalhes expansíveis, abertos se faltar a arte. Libras tem título curto na Câmara. Testes verificam títulos sem código, texto alternativo e consulta da resposta.
+
+## Carta como fonte única e critérios responsivos
+A carta B ampliável substitui o painel visual de pistas. A descrição associada à imagem permanece disponível a tecnologias assistivas via aria-describedby; só é renderizada visualmente se a arte frontal não carregar. Sem alteração de pistas, identificação ou regras. Prioridade de acabamento: desktop e mobile retrato usuais; 320×568 e 667×375 são casos de estresse, para verificar alcance, ausência de cortes impeditivos e rolagem, não modelos que devem ditar o layout geral. Em paisagem baixa os controles audiovisuais usam espaço lateral. Teste de arte indisponível e retorno da investigação.

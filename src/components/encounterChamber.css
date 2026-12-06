@@ -119,3 +119,13 @@
 .chamber-answer summary,.chamber-effect-copy summary{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;font-weight:600;color:var(--chamber-accent)}
 .chamber-answer summary .ui-icon,.chamber-effect-copy summary .ui-icon{flex:none}
 @media(max-height:500px) and (orientation:landscape){.chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy>section[aria-label="Resposta da carta A"]{grid-column:1}}
+
+/* A carta é a referência principal. A transcrição só é visível quando falta a arte. */
+.chamber-copy .chamber-art-fallback{padding:8px;border:1px solid #86734e;border-radius:6px}
+@media(min-width:360px) and (max-width:600px) and (min-height:700px) and (orientation:portrait){
+ .chamber-layout[data-enlarged=false] .chamber-flip,.chamber-layout[data-enlarged=false] .chamber-back-card{width:min(100%,280px,calc(48dvh * .584))}
+}
+/* Janelas baixas são testes de alcance: preserve o scroll e os alvos, sem redesenhar o desktop. */
+@media(max-height:500px) and (orientation:landscape){
+ .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy{display:block}
+}

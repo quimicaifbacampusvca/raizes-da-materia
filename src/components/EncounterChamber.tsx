@@ -35,10 +35,12 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
  // Never use a catalog or file identifier as player-facing copy.
  const displayTitle=screen.atom||faceDown?names[deck]:(screen.card?.name??names[deck])
  const artworkAlt=screen.atom?(screen.revealed?'Carta de resposta: '+(pair?.a?.name??screen.atom.symbol):'Carta de investigação em Libras'):(screen.card?.name??names[deck])
- const [zoom,setZoom]=useState(false),[artError,setArtError]=useState(false),[cluesOpen,setCluesOpen]=useState(false)
+ const [zoom,setZoom]=useState(false),[artError,setArtError]=useState(false)
+ const investigationText=!faceDown&&!restricted&&screen.atom&&!screen.revealed?pair?.b?.description:undefined
+ const missingFront=artError||!front
  const handled=useRef<Screen|null>(null),contentRef=useRef<HTMLDivElement>(null),stageRef=useRef<HTMLOListElement>(null)
  const artworkKey=deck+':'+(faceDown?'verso':screen.card?.id??card?.id??'sem-arte')
- useEffect(()=>{setZoom(false);setArtError(false);setCluesOpen(false);const dialog=contentRef.current?.closest('dialog');if(dialog)dialog.scrollTop=0;const body=contentRef.current?.querySelector('.chamber-layout');if(body)body.scrollTop=0;stageRef.current?.focus({preventScroll:true})},[artworkKey])
+ useEffect(()=>{setZoom(false);setArtError(false);const dialog=contentRef.current?.closest('dialog');if(dialog)dialog.scrollTop=0;const body=contentRef.current?.querySelector('.chamber-layout');if(body)body.scrollTop=0;stageRef.current?.focus({preventScroll:true})},[artworkKey])
  const invoke=(choice:Screen['choices'][number])=>{if(handled.current===screen)return;handled.current=screen;choice.run()}
  return <MatchModal title={displayTitle} className="chamber-modal" onClose={onClose}>
   <div ref={contentRef} className="encounter-chamber" data-deck={deck} data-stage={stage}>
@@ -49,14 +51,14 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
      {restricted?<p className="chamber-art-note">Somente datilologia. O mestre apresenta a carta física.</p>:artError||!faceDown&&!front?<p role="status" className="chamber-art-note">Arte indisponível. Consulte a carta física correspondente; a tentativa continua disponível.</p>:<figure className="chamber-figure">
       {faceDown?<img key={artworkKey} className="chamber-back-card" src={backArt(deck)} alt={'Verso de '+names[deck]} onError={()=>setArtError(true)}/>:<div key={artworkKey} className="chamber-flip">
        <img className="chamber-flip-back" src={backArt(deck)} alt="" aria-hidden="true"/>
-       <img className="chamber-flip-front" src={front} alt={artworkAlt} onError={()=>setArtError(true)}/>
+       <img className="chamber-flip-front" src={front} alt={artworkAlt} aria-describedby={investigationText?'chamber-card-transcript':undefined} onError={()=>setArtError(true)}/>
       </div>}
      </figure>}
      {!restricted&&!artError&&(faceDown||front)&&<button type="button" className="chamber-zoom chamber-icon-button" aria-label={zoom?'Reduzir carta':'Ampliar carta'} title={zoom?'Reduzir carta':'Ampliar carta'} aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><UiIcon name={zoom?'minimize':'maximize'}/></button>}
     </div>
     <div className="chamber-copy">
      {!faceDown&&!screen.atom&&<details className="chamber-effect-copy" open={artError||!front||undefined}><summary><UiIcon name="book"/> Instruções</summary><p>{screen.detail}</p></details>}
-     {!faceDown&&!restricted&&screen.atom&&!screen.revealed&&pair?.b&&<section className="chamber-clues" aria-label="Pistas da carta B"><button type="button" className="chamber-icon-label" aria-label={cluesOpen?'Recolher pistas':'Ler pistas'} title={cluesOpen?'Recolher pistas':'Ler pistas'} aria-expanded={cluesOpen} aria-controls="chamber-clue-text" onClick={()=>setCluesOpen(x=>!x)}><UiIcon name="lightbulb"/><span>Pistas</span><UiIcon name="chevron-down"/></button><p id="chamber-clue-text" hidden={!cluesOpen}>{pair.b.description}</p></section>}
+     {investigationText&&<p id="chamber-card-transcript" className={missingFront?'chamber-art-fallback':'chamber-sr-only'} aria-hidden={missingFront?undefined:true}>{investigationText}</p>}
      {screen.atom&&screen.revealed&&<section aria-label="Resposta da carta A"><details className="chamber-answer" open={artError||!front||undefined}><summary><UiIcon name="info"/> Dados do elemento</summary><h3>{pair?.a?.name??screen.atom.symbol} · {screen.atom.symbol}</h3><p>Número atômico {screen.atom.z} · período {screen.atom.period} · {screen.atom.group?'grupo '+screen.atom.group:'bloco f'}</p></details></section>}
      {!faceDown&&!restricted&&screen.atom&&<LibrasVideo key={screen.atom.z+':'+!!screen.revealed} z={screen.atom.z} identified={!!screen.revealed} compact/>}
     </div>
