@@ -1,0 +1,37 @@
+name: Regressão focalizada — chegada ao Conhecimento
+on:
+  pull_request:
+    branches: [fix/modais-atlas-libras]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  conhecimento:
+    name: Percurso — ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Verificar sintaxe dos workflows alterados
+        run: |
+          ruby -e "require 'yaml'; ARGV.each { |path| YAML.parse_file(path); puts path + ' OK' }" .github/workflows/atlas-dominios.yml .github/workflows/regressao-conhecimento.yml
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Repetir somente o cenário que falhou
+        run: |
+          npx playwright test tests/domain-atlas.spec.ts --grep 'partida real: chegada' --project=${{ matrix.browser }} --repeat-each=3 --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conhecimento-regressao-${{ matrix.browser }}
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore

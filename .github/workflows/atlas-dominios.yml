@@ -25,7 +25,8 @@ jobs:
       - run: python3 scripts/validate_libras.py --dist
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Regressão focalizada — percurso e chegada ao Conhecimento (3 execuções)
-        run: npx playwright test tests/domain-atlas.spec.ts --grep 'partida real: chegada' --project=${{ matrix.browser }} --repeat-each=3 --retries=0
+        run: |
+          npx playwright test tests/domain-atlas.spec.ts --grep 'partida real: chegada' --project=${{ matrix.browser }} --repeat-each=3 --retries=0
       - run: npx playwright test tests/arena-mobile.spec.ts tests/encounter-chamber.spec.ts tests/domain-atlas.spec.ts --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
