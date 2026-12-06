@@ -150,11 +150,11 @@ test('Acontecimento A08 encadeia o baralho escolhido sem perder o turno',async({
  await expect(action(page).getByRole('heading',{name:'Fim do turno · Jogador 1'})).toBeVisible()
 })
 
-test('118 códigos de clipe únicos e 50 associações de cartas B',()=>{
- expect(librasClips).toHaveLength(118)
+test('50 códigos de clipe únicos e 50 associações de cartas B',()=>{
+ expect(librasClips).toHaveLength(50)
  expect(librasClips.every(c=>c.linguisticType==='a_verificar')).toBeTruthy()
- expect(new Set(librasClips.map(c=>c.file)).size).toBe(118)
- for(const atom of atoms)expect(clipForAtomicNumber(atom.z)?.file).toMatch(/^S\d{3}\.mp4$/)
+ expect(new Set(librasClips.map(c=>c.file)).size).toBe(50)
+ for(const atom of atoms){if(Object.prototype.hasOwnProperty.call(investigationByAtomicNumber,atom.z))expect(clipForAtomicNumber(atom.z)?.file).toMatch(/^S\d{3}\.mp4$/);else expect(clipForAtomicNumber(atom.z)).toBeUndefined()}
  for(const [z,id] of Object.entries(investigationByAtomicNumber))expect(atomicNumberForCard(id)).toBe(Number(z))
  expect(clipForAtomicNumber(1)?.file).toBe('S108.mp4')
  expect(clipForAtomicNumber(118)?.file).toBe('S021.mp4')
@@ -202,4 +202,15 @@ test('clipe real servido na investigação, sem revelar o elemento',async({page,
  }else test.info().annotations.push({type:'codec',description:'Runtime sem suporte declarado a H.264; verificado HTTP e cabeçalho MP4.'})
  await modal.getByRole('button',{name:'Mestre: revelar resposta'}).click()
  await expect(modal.getByRole('region',{name:'Resposta da carta A'})).toBeVisible()
+})
+
+test('manuário apresenta só os 50 elementos jogáveis',async({page})=>{
+ await page.goto('./#Libras')
+ const manual=page.getByRole('region',{name:'Manuário audiovisual de Libras'})
+ await expect(manual.getByRole('heading',{name:'Manuário audiovisual · 50 elementos jogáveis'})).toBeVisible()
+ await expect(manual.getByRole('group',{name:'Elementos do manuário'}).getByRole('button')).toHaveCount(50)
+ await manual.getByLabel('Buscar elemento').fill('Ferro')
+ await expect(manual.getByRole('group',{name:'Elementos do manuário'}).getByRole('button')).toHaveCount(0)
+ await manual.getByLabel('Buscar elemento').fill('Hidrogênio')
+ await expect(manual.getByRole('group',{name:'Elementos do manuário'}).getByRole('button')).toHaveCount(1)
 })
