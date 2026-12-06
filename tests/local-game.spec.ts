@@ -164,8 +164,11 @@ for(const width of [320,390,1440]){
   if(hadEncounter){await encounter.getByRole('button',{name:'Fechar modal'}).click();await expect(encounter).toHaveCount(0)}
   await page.getByRole('button',{name:'Progresso',exact:true}).click()
   const panel=page.getByRole('region',{name:'Conquistas por família'})
-  await expect(panel.locator('.family-grid article')).toHaveCount(8)
-  await expect(panel.locator('.family-elements span')).toHaveCount(50)
+  const bars=panel.getByRole('progressbar')
+  await expect(bars).toHaveCount(8)
+  const capacities=await bars.evaluateAll(nodes=>nodes.map(n=>({label:n.getAttribute('aria-label'),max:(n as HTMLProgressElement).max})))
+  expect(capacities.map(c=>c.label)).toEqual([1,2,13,14,15,16,17,18].map(g=>'Progresso do grupo '+g))
+  expect(capacities.reduce((n,c)=>n+c.max,0)).toBe(50)
   await panel.getByRole('button',{name:/Jogador 2/}).click()
   await expect(panel.getByRole('button',{name:/Jogador 2/})).toHaveAttribute('aria-pressed','true')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)

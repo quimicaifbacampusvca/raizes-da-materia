@@ -62,7 +62,27 @@ for(const [width,height] of [[1440,900],[1366,768],[390,844],[844,390]])test('At
  await board.getByRole('button',{name:'Ver mapa inteiro'}).click()
  await expect(board.locator('.board-window')).not.toHaveClass(/expanded/)
  await page.getByRole('button',{name:'Progresso',exact:true}).click()
- await expect(page.getByRole('region',{name:'Conquistas por família'})).toBeVisible()
+ const progress=page.getByRole('region',{name:'Conquistas por família'})
+ await expect(progress).toBeVisible()
+ await expect(progress.getByRole('progressbar')).toHaveCount(8)
+ const selectors=progress.getByRole('navigation',{name:'Consultar conquistas do jogador'}).getByRole('button')
+ await expect(selectors).toHaveCount(2)
+ await selectors.nth(1).click()
+ await expect(selectors.nth(1)).toHaveAttribute('aria-pressed','true')
+ const selectedContrast=await selectors.nth(1).evaluate(button=>{
+  const luminance=(color:string)=>{const channels=color.match(/[\d.]+/g)!.slice(0,3).map(n=>{const x=Number(n)/255;return x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4});return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722}
+  const bg=luminance(getComputedStyle(button).backgroundColor)
+  return [...button.querySelectorAll('.expedition-player-name,strong')].map(node=>{const fg=luminance(getComputedStyle(node).color);return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)})
+ })
+ expect(selectedContrast).toHaveLength(2)
+ expect(Math.min(...selectedContrast)).toBeGreaterThanOrEqual(4.5)
+ await expect(progress).toContainText('Nenhuma família iniciada')
+ await page.screenshot({path:info.outputPath('tela6-progresso-'+width+'x'+height+'.png'),animations:'disabled'})
+ await progress.getByRole('button',{name:'Histórico',exact:true}).click()
+ await expect(progress).toContainText('Nenhuma conquista ou duelo registrado')
+ await page.screenshot({path:info.outputPath('tela6-historico-'+width+'x'+height+'.png'),animations:'disabled'})
+ await progress.getByRole('button',{name:'Famílias',exact:true}).click()
+ await expect(progress.getByRole('progressbar')).toHaveCount(8)
  await page.getByRole('button',{name:'Fechar painel',exact:true}).click()
  await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Yggdrasil'}).click()
  await expect(board).toBeHidden()
@@ -95,7 +115,7 @@ test('motor real: santuário do Conhecimento encerra após uma única escolha, a
     if(game.screen.sanctuary.stage!=='summary')throw Error('Resumo da visita ausente')
     if(game.players[0].pos!==13)throw Error('Retorno antes da confirmação')
     game.screen.choices.find((c:any)=>c.label==='Retornar à raiz').run()
-    return {groups,cards,investigating,group,position:game.players[0].pos,owned:game.players[0].owned.size,title:game.screen.title}
+    return {groups,cards,investigating,group,position:game.players[0].pos,owned:game.players[0].owned.size,title:game.screen.title,events:game.domainEvents}
    }finally{Math.random=saved}
   }
   return [run(true,true),run(false,false)]
@@ -103,6 +123,9 @@ test('motor real: santuário do Conhecimento encerra após uma única escolha, a
  expect(results[0]).toMatchObject({cards:['Carta 1','Carta 2','Carta 3'],investigating:true,group:1,position:0,owned:2,title:'Fim do turno · Guardião 1'})
  expect(results[1]).toMatchObject({cards:['Carta 1','Carta 2','Carta 3'],investigating:true,group:1,position:0,owned:0,title:'Fim do turno · Guardião 1'})
  expect(results[1].groups).toHaveLength(8)
+ expect(results[0].events).toHaveLength(1)
+ expect(results[0].events[0]).toMatchObject({kind:'conquest',round:1,actor:0})
+ expect(results[1].events).toEqual([])
 })
 test('motor real: Transformação transfere Sn, não oferece período e verifica vitória ao retornar',async({page})=>{
  await page.goto('./?modo=local')
@@ -125,10 +148,10 @@ test('motor real: Transformação transfere Sn, não oferece período e verifica
    const before=game.ended
    const receipt=game.receipt
    game.screen.choices[0].run()
-   return {targets,before,receipt,ended:game.ended,position:game.players[0].pos,owned:game.players[0].owned.has(50),rival:game.players[1].owned.has(50),protection:game.protectedUntil.get(50),victory:game.victory}
+   return {targets,before,receipt,ended:game.ended,position:game.players[0].pos,owned:game.players[0].owned.has(50),rival:game.players[1].owned.has(50),protection:game.protectedUntil.get(50),victory:game.victory,events:game.domainEvents}
   }finally{Math.random=saved}
  })
- expect(result).toMatchObject({targets:['Sn · Guardião 2'],before:false,receipt:'Domínio transferido · Sn',ended:true,position:0,owned:true,rival:false,protection:2,victory:{player:0,group:14}})
+ expect(result).toMatchObject({targets:['Sn · Guardião 2'],before:false,receipt:'Domínio transferido · Sn',ended:true,position:0,owned:true,rival:false,protection:2,victory:{player:0,group:14},events:[{kind:'duel',round:1,actor:0,defender:1,symbol:'Sn',attack:6,defense:1,won:true}]})
 })
 
 test('Origem: ativação automática, duas identificações e retorno após resumo',async({page})=>{
@@ -191,4 +214,53 @@ test('partida real: chegada abre o Conhecimento, pausa sem perder seleção e co
  await expect(modal).toHaveCount(0)
  await expect(actions.getByRole('heading',{name:'Fim do turno · Jogador 1'})).toBeVisible()
  await expect(page.locator('.board-model-token[data-guardian="1"]')).toHaveAttribute('data-node-id','0')
+ await page.getByRole('button',{name:'Progresso',exact:true}).click()
+ const progress=page.getByRole('region',{name:'Conquistas por família'})
+ await expect(progress.getByRole('progressbar',{name:'Progresso do grupo 1',exact:true})).toHaveAttribute('value','1')
+ await expect(progress.locator('[data-group="1"]')).toHaveAttribute('data-nearest','true')
+ await page.screenshot({path:info.outputPath('tela6-progresso-conquista.png'),animations:'disabled'})
+ await progress.getByRole('button',{name:'Histórico',exact:true}).click()
+ await expect(progress.locator('.expedition-history li')).toHaveCount(1)
+ await expect(progress.locator('.expedition-history li')).toContainText('Conquista')
+ await expect(progress.locator('.expedition-history li')).toContainText('Jogador 1')
+ await page.screenshot({path:info.outputPath('tela6-historico-conquista.png'),animations:'disabled'})
+ await page.getByRole('button',{name:'Fechar painel',exact:true}).click()
+})
+
+for(const [width,height] of [[1440,900],[390,844],[844,390]])test('Tela 6 · resultado final · '+width+'x'+height,async({page},info)=>{
+ await page.setViewportSize({width,height})
+ await page.goto('./?modo=local')
+ await page.getByRole('button',{name:'Iniciar partida'}).click()
+ // Component-level fixture, mounted on the actual themed arena. The engine's
+ // victory condition is separately verified by the real transformation test.
+ await page.evaluate(async()=>{const {mountResultFixture}=await import(new URL('tests/fixtures/expedition-result.tsx',document.baseURI).href);mountResultFixture()})
+ const modal=page.getByRole('dialog',{name:'Expedição concluída'})
+ await expect(modal).toBeVisible()
+ await expect(modal.getByRole('heading',{name:'Guardião 1',exact:true})).toBeVisible()
+ await expect(modal).toContainText('Grupo 14 · 6/6 · Rodada 5')
+ await expect(modal.locator('.expedition-winning-elements span')).toHaveCount(6)
+ await expect(modal.locator('.expedition-final-players>div')).toHaveCount(2)
+ await expect(modal.locator('[data-winner=true]')).toHaveCount(1)
+ const fits=await modal.evaluate(el=>el.scrollWidth<=el.clientWidth+2)
+ expect(fits).toBeTruthy()
+ const close=modal.getByRole('button',{name:'Fechar modal'})
+ await close.focus()
+ await expect(close).toBeFocused()
+ const focusContrast=await close.evaluate(el=>{
+  const lum=(s:string)=>{const c=s.match(/[\d.]+/g)!.slice(0,3).map(n=>{const x=Number(n)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+  const bg=lum(getComputedStyle(el).backgroundColor),fg=lum(getComputedStyle(el.querySelector('svg')!).color)
+  return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)
+ })
+ expect(focusContrast).toBeGreaterThanOrEqual(4.5)
+ if(width===844){
+  const winner=await modal.locator('.expedition-winner').boundingBox(),others=await modal.locator('.expedition-final-players').boundingBox()
+  expect(winner).not.toBeNull();expect(others).not.toBeNull()
+  expect(others!.x).toBeGreaterThanOrEqual(winner!.x+winner!.width-1)
+  const buttons=await modal.locator('.expedition-result-actions button').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.bottom<=window.innerHeight&&r.top>=0&&!!hit&&(hit===el||el.contains(hit))}))
+  expect(buttons).toEqual([true,true])
+ }
+ await page.screenshot({path:info.outputPath('tela6-resultado-'+width+'x'+height+'.png'),animations:'disabled'})
+ await modal.getByRole('button',{name:'Consultar progresso'}).click()
+ await expect(modal).toHaveCount(0)
+ await expect(page.locator('[data-result-fixture]')).toHaveAttribute('data-action','progress')
 })

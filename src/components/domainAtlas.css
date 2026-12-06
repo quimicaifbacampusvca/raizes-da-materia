@@ -12,3 +12,94 @@
 .local-game .lg-atlas-view .atlas-quick select{flex:1;min-width:0;width:100%;min-height:44px;padding:5px 7px;box-sizing:border-box}
 @media(min-width:801px){.local-game .lg-atlas-view .atlas-quick{grid-template-columns:repeat(2,minmax(0,240px));justify-content:start}}
 @media(max-width:420px){.local-game .lg-atlas-view .atlas-quick label{display:grid;gap:2px}}
+
+/* Screen 6: tactical progress, not a duplicate periodic table. */
+.local-game .arena-match-drawer.left:has(.expedition-progress){width:min(520px,calc(100vw - 12px));max-width:calc(100vw - 12px)}
+.local-game .arena-match-drawer:has(.expedition-progress)>.arena-drawer-body{padding:12px;flex:1 1 auto;overflow:auto}
+.local-game .expedition-progress{display:grid;gap:12px;min-width:0;padding:0;background:none;border:0}
+.expedition-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}
+.expedition-progress-meta strong{color:#f1d49a}
+.local-game .expedition-progress .expedition-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+.local-game .expedition-players>button{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;justify-items:start;gap:3px 6px;padding:7px;min-height:66px;min-width:0;text-align:left;background:#263e30;border:1px solid #7b896a;border-radius:7px;color:#f4e7cb}
+.local-game .expedition-players>button>svg{grid-row:1/span 2;width:38px;height:38px;flex:none}
+.local-game .expedition-players>button[aria-pressed=true]{border-color:#e5c786;box-shadow:inset 0 0 0 1px #e5c786;background:#394c35}
+.expedition-player-name{font-size:13px;max-width:100%;overflow-wrap:anywhere}
+.expedition-players>button>strong{font-size:12px;color:#f1d49a}
+.expedition-turn-mark{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#e8d087}
+.local-game .expedition-progress .expedition-progress-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0}
+.local-game .expedition-progress-tabs>button,.expedition-result-actions>button{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px;min-height:44px}
+.local-game .expedition-progress-tabs>button[aria-pressed=true]{color:#182b20;background:#e2c687;border-color:#e2c687}
+.expedition-progress .ui-icon,.expedition-result-actions .ui-icon{width:18px;height:18px;flex:none}
+.expedition-goal{display:flex;align-items:center;gap:7px;font-size:13px;color:#f4dca6;margin:0}
+.expedition-families{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.expedition-families>article{display:grid;align-content:start;gap:5px;min-width:0;min-height:62px;border:1px solid #788569;border-radius:6px;padding:8px;background:#263b2e}
+.expedition-families>article[data-nearest=true]{border-color:#e2c687;background:#354c35}
+.expedition-family-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:13px}
+.expedition-family-heading>span{font-variant-numeric:tabular-nums;color:#ecd5a5}
+.expedition-families progress{width:100%;height:9px;accent-color:#e0c283}
+.expedition-rivals{display:flex;align-items:center;gap:4px;font-size:11px}
+.expedition-rivals .ui-icon{width:14px;height:14px}
+.expedition-history ol{margin:0;padding:0;display:grid;gap:7px;list-style:none}
+.expedition-history li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 5px;border-bottom:1px solid #69745c;overflow-wrap:anywhere}
+.expedition-history li p{margin:3px 0;font-size:13px}
+.expedition-history li small{font-size:11px;color:#d9c9a7}
+.expedition-event-icon{display:grid;place-items:center;width:25px;height:25px;color:#e7c98b}
+.expedition-empty{margin:8px 0;text-align:center;color:#d9c9a7;font-size:13px}
+.local-game .expedition-result-modal{width:min(720px,calc(100vw - 16px))!important}
+.expedition-result{gap:14px}
+.expedition-winner{display:grid;justify-items:center;gap:5px;padding:12px 6px;text-align:center;background:#2b4130;border:1px solid #b59a60;border-radius:9px}
+.expedition-winner h3{margin:0;font:clamp(24px,4vw,40px) Georgia,serif;color:#f4dba4;overflow-wrap:anywhere;max-width:100%}
+.expedition-winning-elements{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:7px}
+.expedition-winning-elements span{display:grid;place-items:center;width:40px;height:40px;background:#e4c68a;color:#14291c;border-radius:5px;font-weight:700}
+.expedition-final-players{display:grid;gap:6px}
+.expedition-final-players>div{display:flex;align-items:center;gap:9px;padding:7px;border:1px solid #728063;border-radius:7px;min-width:0}
+.expedition-final-players>div[data-winner=true]{border-color:#e7cb8b}
+.expedition-final-players>div>div{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.expedition-final-players small{font-size:12px;color:#ddcca8}
+.expedition-result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+@media(max-width:360px){.local-game .expedition-players>button{grid-template-columns:1fr;justify-items:center;text-align:center}.local-game .expedition-players>button>svg{grid-row:auto}.expedition-result-actions{grid-template-columns:1fr}}
+
+/* Follow-up visual inspection: neutralize legacy selected-player colors,
+   keep accessible native progress semantics, unify browser paint. */
+.local-game .expedition-progress .expedition-players>button[aria-pressed=true] .expedition-player-name{color:#f4e7cb}
+.local-game .expedition-progress .expedition-players>button[aria-pressed=true]>strong{color:#f1d49a}
+.local-game .expedition-families progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:10px;border:0;border-radius:5px;background:#70806d;overflow:hidden;accent-color:#e0c283}
+.local-game .expedition-families progress::-webkit-progress-bar{background:#70806d;border-radius:5px}
+.local-game .expedition-families progress::-webkit-progress-value{background:#e0c283;border-radius:5px}
+.local-game .expedition-families progress::-moz-progress-bar{background:#e0c283;border-radius:5px}
+@media(min-height:650px){
+ .local-game .expedition-families>article{min-height:74px;padding:10px;gap:8px}
+ .local-game .expedition-families progress{height:12px}
+}
+@media(max-height:500px) and (min-width:650px){
+ .local-game .arena-match-drawer.left:has(.expedition-progress){width:min(650px,calc(100vw - 12px))}
+ .local-game .arena-match-drawer:has(.expedition-progress)>.arena-drawer-body{padding:8px}
+ .local-game .expedition-progress{gap:7px}
+ .local-game .expedition-players>button{min-height:48px;padding:4px}
+ .local-game .expedition-families{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .local-game .expedition-families>article{min-height:49px;padding:5px;gap:3px}
+ .local-game .expedition-families progress{height:8px}
+}
+
+/* Final screen 6 polish: preserve focus affordance and keep result controls
+   in view on short, wide screens without clipping longer player lists. */
+.local-game .expedition-result-modal>header .ui-icon-button:focus,
+.local-game .expedition-result-modal>header .ui-icon-button:focus-visible{
+ background:#20382a;color:#f5dfac;border-color:#e2c687;outline:2px solid #f5dfac;outline-offset:-3px
+}
+.local-game .expedition-result-modal>header .ui-icon-button:focus .ui-icon{color:#f5dfac;stroke:currentColor}
+@media (max-height:500px) and (min-width:650px) and (orientation:landscape){
+ .local-game .expedition-result-modal{width:min(790px,calc(100vw - 16px))!important}
+ .local-game .expedition-result-modal>header{padding:5px 10px}
+ .local-game .expedition-result-modal>.arena-modal-body{padding:6px}
+ .local-game .expedition-result{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px;padding:4px}
+ .local-game .expedition-winner{gap:3px;padding:6px}
+ .local-game .expedition-winner>svg,.local-game .expedition-winner>img{width:58px;height:58px;max-width:100%;object-fit:contain}
+ .local-game .expedition-winner h3{font-size:24px;line-height:1.1}
+ .local-game .expedition-winner>strong,.local-game .expedition-winner>p{font-size:13px;line-height:1.2}
+ .local-game .expedition-winning-elements{gap:4px;padding:4px 0}
+ .local-game .expedition-winning-elements span{width:29px;height:29px;font-size:13px}
+ .local-game .expedition-final-players{gap:5px;align-content:start;max-height:calc(100dvh - 140px);overflow:auto}
+ .local-game .expedition-final-players>div{padding:5px;gap:6px}
+ .local-game .expedition-result-actions{grid-column:1/-1;position:sticky;bottom:0;background:#1b3024;padding:4px 0;z-index:1}
+}
