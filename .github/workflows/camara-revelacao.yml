@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - name: Conferir os 118 arquivos, pares e hashes de origem
+      - name: Conferir 50 clipes ativos e 68 arquivados, pares e hashes
         run: python3 scripts/validate_libras.py
       - name: Compilar
         run: npm run build

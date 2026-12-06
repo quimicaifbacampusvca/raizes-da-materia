@@ -24,7 +24,9 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         (out/name).write_bytes(data)
     for entry in archive.infolist():
         if pathlib.PurePosixPath(entry.filename).name=='indice_recortes.json':
-            (root/'public/libras/indice_recortes.json').write_bytes(archive.read(entry))
+            source=json.loads(archive.read(entry))
+            selected={c['z'] for c in manifest}
+            (root/'public/libras/indice_recortes.json').write_text(json.dumps([s for s in source if s['Z'] in selected],ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
             break
 print(f'Importados {len(files)} MP4 em {out}')
 print('Confira a autorização de reutilização antes de publicar. Git: add public/libras')
