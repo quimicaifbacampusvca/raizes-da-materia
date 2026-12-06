@@ -31,6 +31,9 @@ async function launch(page:Page,path:number[],shuffleValue=0){
  for(const id of path){await action(page).getByRole('button',{name:'Casa '+(id+1)+' · '+(houses[id].name??labels[houses[id].kind]),exact:true}).click()}
  await expect(chamber(page)).toBeVisible()
 }
+async function expectCentered(modal:import('@playwright/test').Locator,page:Page){
+ await expect.poll(async()=>{const b=await modal.boundingBox(),v=page.viewportSize();return !!b&&!!v&&Math.abs(b.x+b.width/2-v.width/2)<=3&&Math.abs(b.y+b.height/2-v.height/2)<=3&&b.x>=0&&b.y>=0&&b.x+b.width<=v.width+1&&b.y+b.height<=v.height+1}).toBeTruthy()
+}
 async function artLoaded(page:Page){
  await expect.poll(()=>chamber(page).locator('.chamber-figure img:not([aria-hidden=true])').evaluateAll(imgs=>imgs.length>0&&imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
 }
@@ -40,6 +43,7 @@ for(const [width,height] of [[1440,900],[390,844],[667,375]]){
   await page.setViewportSize({width,height})
   await launch(page,[1])
   const modal=chamber(page),content=modal.locator('.encounter-chamber')
+  await expectCentered(modal,page)
   await expect(content).toHaveAttribute('data-stage','sorteio')
   await expect(content).toHaveAttribute('data-deck','elementosB')
   await expect(modal.getByRole('button',{name:'Mestre: revelar resposta'})).toHaveCount(0)
@@ -63,6 +67,7 @@ for(const [width,height] of [[1440,900],[390,844],[667,375]]){
   await page.screenshot({path:info.outputPath('camara-B-'+width+'.png'),animations:'disabled'})
   await modal.getByRole('button',{name:'Mestre: revelar resposta'}).click()
   await expect(content).toHaveAttribute('data-deck','elementosA')
+  await expectCentered(modal,page)
   await expect(modal.getByRole('region',{name:'Resposta da carta A'})).toBeVisible()
   await artLoaded(page)
   await page.screenshot({path:info.outputPath('camara-A-'+width+'.png'),animations:'disabled'})
@@ -147,6 +152,7 @@ test('Acontecimento A08 encadeia o baralho escolhido sem perder o turno',async({
 
 test('118 códigos de clipe únicos e 50 associações de cartas B',()=>{
  expect(librasClips).toHaveLength(118)
+ expect(librasClips.every(c=>c.linguisticType==='a_verificar')).toBeTruthy()
  expect(new Set(librasClips.map(c=>c.file)).size).toBe(118)
  for(const atom of atoms)expect(clipForAtomicNumber(atom.z)?.file).toMatch(/^S\d{3}\.mp4$/)
  for(const [z,id] of Object.entries(investigationByAtomicNumber))expect(atomicNumberForCard(id)).toBe(Number(z))
@@ -178,6 +184,7 @@ test('clipe real servido na investigação, sem revelar o elemento',async({page,
  await modal.getByRole('button',{name:'Virar carta',exact:true}).click()
  const panel=modal.getByRole('region',{name:'Sinalização em Libras',exact:true})
  await panel.getByRole('button',{name:'Exibir vídeo'}).click()
+ await expect(panel).toContainText('Não é uma referência de sinal-termo homologada')
  const video=panel.locator('video')
  await expect(video).toHaveAttribute('src',/\/libras\/videos\/S\d{3}\.mp4$/)
  const url=await video.evaluate(v=>(v as HTMLVideoElement).src)

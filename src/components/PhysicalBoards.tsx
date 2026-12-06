@@ -35,30 +35,42 @@ export function DomainAvatar({seat}:{seat:number}){
  useEffect(()=>{let alive=true;setPng(null);renderGuardianToken(seat).then(url=>{if(alive)setPng(url)},()=>{});return()=>{alive=false}},[seat])
  return <image key={seat} className="domain-avatar" data-guardian={seat} data-format={png?'png':'webp-fallback'} href={png??import.meta.env.BASE_URL+'peoes/'+portraits[seat-1]+'.webp'} x="3" y="0" width="35" height="35" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
 }
+// Coordinates measured on the unchanged 1888 × 1335 physical Atlas artwork.
+export function atlasCell(a:(typeof atoms)[number]){
+ const f=a.row>=8
+ return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-8)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
+}
 export function PhysicalAtlas({marks,filter='all',activeSeat,protectedSymbols=[],onSelect}:{marks:{symbol:string;seat:number}[];filter?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}){
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
  const playable=new Set(playableElements.map(e=>e.symbol))
- return <BoardViewport label="Atlas" width={1250}><svg viewBox="0 0 800 490" preserveAspectRatio="xMidYMid meet" role="img" aria-label={'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
-   <rect width="800" height="490" rx="6" fill="#f8f2e4"/>
-   <rect width="800" height="54" fill="#14251e"/>
-   <text x="18" y="34" fontSize="21" fontFamily="Georgia,serif" fill="#f4dfb3">Atlas periódico de domínios</text>
-   <text x="777" y="32" textAnchor="end" fill="#f4dfb3" fontSize="13">{owners.size} / 50</text>
-   {Array.from({length:18},(_,i)=><text key={i} x={44+i*42} y="73" textAnchor="middle" fill="#60523d" fontSize="10">{i+1}</text>)}
+ return <BoardViewport label="Atlas" width={1600}><svg viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
+   <image className="atlas-original-art" data-art-source="original" href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} x="0" y="0" width="1888" height="1335" preserveAspectRatio="xMidYMid meet"/>
+   {/* The physical artwork is kept intact as a source. Overlay only obsolete rules and the former multi-owner token wells. */}
+   <rect x="1200" y="45" width="640" height="66" fill="#0c1727"/>
+   <text x="1830" y="70" textAnchor="end" fill="#e8cc90" fontSize="16" fontWeight="bold">118 ELEMENTOS · 50 JOGÁVEIS</text>
+   <text x="1830" y="98" textAnchor="end" fill="#fffaf0" fontSize="17">{owners.size} / 50 conquistados · complete uma família</text>
+   <rect x="269" y="198" width="550" height="191" fill="#f9f6e9"/>
+   <text x="277" y="231" fill="#0c1727" fontSize="23" fontFamily="Georgia,serif">Como registrar uma conquista</text>
+   <line x1="277" x2="776" y1="245" y2="245" stroke="#bcae8d"/>
+   <text x="277" y="272" fill="#182636" fontSize="13">Leia a carta B e identifique o elemento.</text>
+   <text x="277" y="298" fill="#182636" fontSize="13">Ao acertar, receba a carta A e registre seu domínio.</text>
+   <text x="277" y="324" fill="#182636" fontSize="13">Cada elemento jogável pertence a um único guardião.</text>
+   <rect x="277" y="349" width="20" height="20" rx="3" fill="#fcf8e8" stroke="#987335" strokeWidth="1.5"/><text x="307" y="365" fontSize="12" fill="#182636">Casa de conquista</text>
+   <rect x="484" y="349" width="20" height="20" rx="3" fill="#e6ebee" stroke="#b9c8cd"/><text x="514" y="365" fontSize="12" fill="#182636">Elemento de referência</text>
    {atoms.map(a=>{
-     const x=24+(a.col-1)*42,y=80+(a.row-1)*39
-     const seat=owners.get(a.symbol),available=playable.has(a.symbol)
+     const {x,y,w,h}=atlasCell(a),seat=owners.get(a.symbol),available=playable.has(a.symbol)
      const visible=filter==='all'||filter==='free'&&available&&!seat||filter==='mine'&&!!seat&&seat===activeSeat||filter==='rival'&&!!seat&&seat!==activeSeat
-     return <g key={a.symbol} data-element={a.symbol} data-owner={seat} data-protected={protectedSymbols.includes(a.symbol)} opacity={visible?1:.25} onClick={onSelect?()=>onSelect(a.z):undefined} style={{cursor:onSelect?'pointer':undefined}} transform={`translate(${x} ${y})`}><title>{a.symbol} · {seat?guardians[seat-1]:available?'Livre':'Referência'}</title>
-       <rect width="40" height="37" rx="3" fill={seat?'#fcf2dc':available?'#fffbf1':'#e3e6e2'} stroke={seat?pigments[seat-1]:available?'#b79866':'#c8cec6'}/>
-       {seat&&<><DomainAvatar key={seat} seat={seat}/>
-       <rect x="1" y="24" width={a.symbol.length===1?12:18} height="12" rx="2" fill="#fff9e9"/></>}
-       {seat&&<rect x="1" y="1" width="16" height="11" rx="2" fill="#fff9e9"/>}<text x="3" y="10" fontSize="8" fill="#595448">{a.z}</text>{protectedSymbols.includes(a.symbol)&&<text x="37" y="10" textAnchor="end" fontSize="9" fill="#192d22">◆</text>}
-       <text x="3" y="34" fontFamily="Georgia,serif" fontSize={seat?12:15} fill="#15231c">{a.symbol}</text>
-
+     return <g key={a.symbol} data-element={a.symbol} data-owner={seat} data-protected={protectedSymbols.includes(a.symbol)} onClick={onSelect?()=>onSelect(a.z):undefined} style={{cursor:onSelect?'pointer':undefined}} transform={`translate(${x} ${y})`}>
+       <title>{a.symbol} · {seat?guardians[seat-1]:available?'Livre':'Referência'}</title>
+       {available&&<rect x="33" y="20" width="62" height="68" rx="3" fill="#fcf8e8"/>}
+       {seat&&<><rect x="1" y="1" width={w-2} height={h-2} rx="4" fill="none" stroke={pigments[seat-1]} strokeWidth="3"/><g className="domain-avatar" data-guardian={seat} transform="translate(29 18)"><Guardian seat={seat} size={65}/></g></>}
+       {protectedSymbols.includes(a.symbol)&&<text x="91" y="14" textAnchor="end" fontSize="12" fill="#192d22">◆</text>}
+       {!visible&&<rect width={w} height={h} fill="#f9f6e9" opacity=".76" rx="4" pointerEvents="none"/>}
+       <rect width={w} height={h} fill="transparent"/>
      </g>
    })}
-   <text x="160" y="120" fill="#263d2e" fontSize="15">Cada elemento jogável pertence a um único jogador.</text>
-   <text x="160" y="143" fill="#574f3f" fontSize="11">Creme · livre　　Cor e peão · conquistado　　Cinza · referência</text>
-   {guardians.map((name,i)=><g key={name} transform={`translate(${30+i*190} 446)`}><Guardian seat={i+1} size={30}/><text x="35" y="20" fill="#293729" fontSize="13">{name}</text></g>)}
+   <rect x="52" y="1110" width="1785" height="125" fill="#f9f6e9"/>
+   <text x="54" y="1145" fill="#0c1727" fontSize="24" fontFamily="Georgia,serif">Marcas dos guardiões</text>
+   {guardians.map((name,i)=><g key={name} transform={`translate(${58+i*435} 1160)`}><Guardian seat={i+1} size={48}/><text x="60" y="30" fill="#182636" fontSize="20" fontFamily="Georgia,serif">{name}</text></g>)}
  </svg></BoardViewport>
 }

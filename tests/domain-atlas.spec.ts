@@ -1,3 +1,4 @@
+import {houses,labels} from '../src/game/yggdrasilV2'
 import {test,expect} from '@playwright/test'
 import {knowledgeGroups,knowledgePool,duelTargets,resolveDuel} from '../src/game/sanctuaryRules'
 const player=(...z:number[])=>({owned:new Set(z)})
@@ -33,6 +34,10 @@ for(const [width,height] of [[1440,900],[390,844],[844,390]])test('Atlas interat
  await page.getByRole('button',{name:'Iniciar partida'}).click()
  await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Atlas periódico'}).click()
  await expect(page.getByRole('img',{name:/Atlas periódico, 0 de 50/})).toBeVisible()
+ const art=page.locator('.atlas-original-art');await expect(art).toHaveAttribute('href',/atlas-conquistas\.webp$/)
+ await expect(page.locator('svg:has(.atlas-original-art) [data-element]')).toHaveCount(118)
+ await expect(page.locator('svg:has(.atlas-original-art) [data-element][data-owner]')).toHaveCount(0)
+ const response=await page.request.get(new URL((await art.getAttribute('href'))!,page.url()).href);expect(response.ok()).toBeTruthy();expect((await response.body()).subarray(8,12).toString()).toBe('WEBP')
  await page.getByRole('button',{name:'Consultar domínios'}).click()
  const modal=page.getByRole('dialog',{name:'Atlas de Domínios'})
  await expect(modal).toBeVisible()
@@ -63,7 +68,6 @@ test('motor real: santuário do Conhecimento encerra após uma única escolha, a
    try{
     game.screen.choices[0].run();game.screen.roll.finish()
     game.screen.choices.find((c:any)=>c.node===13).run()
-    game.screen.choices[0].run()
     const groups=game.screen.choices.map((c:any)=>c.label)
     if(!existing)game.screen.choices.find((c:any)=>c.label==='Grupo 1').run()
     const cards=game.screen.choices.map((c:any)=>c.label)
@@ -72,6 +76,9 @@ test('motor real: santuário do Conhecimento encerra após uma única escolha, a
     const group=game.screen.atom.group
     game.screen.choices.find((c:any)=>c.label==='Mestre: revelar resposta').run()
     game.screen.choices.find((c:any)=>c.label===(ok?'Acertou':'Errou')).run()
+    if(game.screen.sanctuary.stage!=='summary')throw Error('Resumo da visita ausente')
+    if(game.players[0].pos!==13)throw Error('Retorno antes da confirmação')
+    game.screen.choices.find((c:any)=>c.label==='Retornar à raiz').run()
     return {groups,cards,investigating,group,position:game.players[0].pos,owned:game.players[0].owned.size,title:game.screen.title}
    }finally{Math.random=saved}
   }
@@ -95,7 +102,6 @@ test('motor real: Transformação transfere Sn, não oferece período e verifica
    Math.random=()=>0
    game.screen.choices[0].run();game.screen.roll.finish()
    game.screen.choices.find((c:any)=>c.node===30).run()
-   game.screen.choices[0].run()
    const targets=game.screen.choices.map((c:any)=>c.label)
    game.screen.choices[0].run()
    Math.random=()=>.99;game.screen.choices[0].run()
@@ -107,4 +113,64 @@ test('motor real: Transformação transfere Sn, não oferece período e verifica
   }finally{Math.random=saved}
  })
  expect(result).toMatchObject({targets:['Sn · Guardião 2'],before:false,receipt:'Domínio transferido · Sn',ended:true,position:0,owned:true,rival:false,protection:2,victory:{player:0,group:14}})
+})
+
+test('Origem: ativação automática, duas identificações e retorno após resumo',async({page})=>{
+ await page.goto('./?modo=local');const result=await page.evaluate(async()=>{const {createGame}=await import(new URL('src/LocalGame.tsx',document.baseURI).href);const {houses,adjacent}=await import(new URL('src/game/yggdrasilV2.ts',document.baseURI).href);const node=houses.find((h:any)=>h.name==='Origem');const game=createGame(2,false,()=>{},['G1','G2']);game.players[0].pos=adjacent(node.id,-1)[0];game.start();const saved=Math.random;try{Math.random=()=>0;game.screen.choices[0].run();game.screen.roll.finish();game.screen.choices.find((c:any)=>c.node===node.id).run();const family=game.screen.sanctuary.stage;game.screen.choices.find((c:any)=>c.label==='Grupo 1').run();for(let i=0;i<2;i++){game.screen.choices.find((c:any)=>c.label==='Virar carta').run();game.screen.choices.find((c:any)=>c.label==='Mestre: revelar resposta').run();game.screen.choices.find((c:any)=>c.label==='Acertou').run()}const summary=game.screen.sanctuary;game.screen.choices[0].run();return {family,stage:summary.stage,acquired:summary.acquired.length,pos:game.players[0].pos,owned:game.players[0].owned.size}}finally{Math.random=saved}});expect(result).toEqual({family:'family',stage:'summary',acquired:2,pos:0,owned:2})
+})
+
+test('partida real: chegada abre o Conhecimento, pausa sem perder seleção e confirma retorno',async({page})=>{
+ test.setTimeout(90000)
+ await page.setViewportSize({width:1440,height:900})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto('./?modo=local');await page.getByRole('button',{name:'Iniciar partida'}).click()
+ const actions=page.getByRole('region',{name:'Ações do turno'})
+ async function walk(from:number,to:number){
+  const distance=to-from
+  const roll=actions.getByRole('button',{name:/Lançar (dado numérico|os dois dados)/})
+  // Keep the deterministic RNG active through the synchronous DOM click
+  // and React's delegated handler, restoring it only after click() returns.
+  // Native pointer-driven dispatch may run microtasks between listeners.
+  await expect(roll).toBeVisible()
+  await expect(roll).toBeEnabled()
+  await roll.evaluate((el,n)=>{
+   const original=Math.random
+   try{Math.random=()=>(n-.5)/6;(el as HTMLButtonElement).click()}
+   finally{Math.random=original}
+  },distance)
+  // A fixed 6 on the direction die means free choice, not forced advance.
+  if(from!==0&&distance===6){
+   await expect(actions.getByRole('heading',{name:'Escolha o sentido',exact:true})).toBeVisible()
+   await actions.getByRole('button',{name:'↑ Avançar',exact:true}).click()
+  }
+  await expect(actions.getByRole('heading',{name:/Movimentação · Jogador/})).toBeVisible()
+  for(let id=from+1;id<=to;id++){
+   await expect(actions).toContainText((to-id+1)+' movimento(s) restante(s)')
+   const target=actions.getByRole('button',{name:'Casa '+(id+1)+' · '+(houses[id].name||labels[houses[id].kind]),exact:true})
+   await expect(target,'Destino obrigatório: casa '+(id+1)+' de '+(from+1)+' até '+(to+1)).toBeVisible()
+   await target.click()
+  }
+ }
+ for(const [from,to] of [[0,6],[0,6],[6,12],[6,12]]){await walk(from,to);await actions.getByRole('button',{name:'Próximo jogador'}).click()}
+ await walk(12,13)
+ const modal=page.locator('dialog.sanctuary-modal')
+ await expect(modal).toBeVisible()
+ await expect(modal.locator('[data-stage=family]')).toHaveCount(1)
+ await expect(modal.getByRole('img',{name:'Arte do Santuário Conhecimento'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Receber benefício'})).toHaveCount(0)
+ await modal.getByRole('button',{name:'Grupo 1',exact:true}).click()
+ await expect(modal.getByRole('group',{name:'Cartas ocultas'}).getByRole('button')).toHaveCount(3)
+ await modal.getByRole('button',{name:'Fechar modal'}).click()
+ await actions.getByRole('button',{name:'Abrir santuário'}).click()
+ await expect(modal.getByRole('group',{name:'Cartas ocultas'}).getByRole('button')).toHaveCount(3)
+ await modal.getByRole('button',{name:'Carta 1',exact:true}).click()
+ const chamber=page.locator('dialog.chamber-modal')
+ await chamber.getByRole('button',{name:'Mestre: revelar resposta'}).click()
+ await chamber.getByRole('button',{name:'Acertou',exact:true}).click()
+ await expect(modal.locator('[data-stage=summary]')).toHaveCount(1)
+ await expect(modal.locator('.sanctuary-acquired img')).toHaveCount(1)
+ await modal.getByRole('button',{name:'Retornar à raiz'}).click()
+ await expect(modal).toHaveCount(0)
+ await expect(actions.getByRole('heading',{name:'Fim do turno · Jogador 1'})).toBeVisible()
+ await expect(page.locator('.board-model-token[data-guardian="1"]')).toHaveAttribute('data-node-id','0')
 })

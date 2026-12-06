@@ -86,3 +86,6 @@
  .play-modes-v2 .play-portal-art{height:100%;min-height:145px;max-height:none;box-sizing:border-box}
  .play-modes-v2 .journey-mode-copy{min-height:0}
 }
+
+/* Leave room for fractional layout rounding and the portal's elevated shadow. */
+@media(min-width:801px){.exp-game-menu[data-page="Jogar"] .exp-content{padding-bottom:calc(clamp(12px,2dvh,22px) + 8px)}.play-modes-v2 .journey-mode-grid{padding-bottom:10px}}
