@@ -69,6 +69,13 @@ for(const [width,height] of [[1440,900],[1366,768],[390,844],[844,390]])test('At
  await expect(selectors).toHaveCount(2)
  await selectors.nth(1).click()
  await expect(selectors.nth(1)).toHaveAttribute('aria-pressed','true')
+ const selectedContrast=await selectors.nth(1).evaluate(button=>{
+  const luminance=(color:string)=>{const channels=color.match(/[\d.]+/g)!.slice(0,3).map(n=>{const x=Number(n)/255;return x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4});return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722}
+  const bg=luminance(getComputedStyle(button).backgroundColor)
+  return [...button.querySelectorAll('.expedition-player-name,strong')].map(node=>{const fg=luminance(getComputedStyle(node).color);return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)})
+ })
+ expect(selectedContrast).toHaveLength(2)
+ expect(Math.min(...selectedContrast)).toBeGreaterThanOrEqual(4.5)
  await expect(progress).toContainText('Nenhuma família iniciada')
  await page.screenshot({path:info.outputPath('tela6-progresso-'+width+'x'+height+'.png'),animations:'disabled'})
  await progress.getByRole('button',{name:'Histórico',exact:true}).click()
@@ -218,4 +225,26 @@ test('partida real: chegada abre o Conhecimento, pausa sem perder seleção e co
  await expect(progress.locator('.expedition-history li')).toContainText('Jogador 1')
  await page.screenshot({path:info.outputPath('tela6-historico-conquista.png'),animations:'disabled'})
  await page.getByRole('button',{name:'Fechar painel',exact:true}).click()
+})
+
+for(const [width,height] of [[1440,900],[390,844],[844,390]])test('Tela 6 · resultado final · '+width+'x'+height,async({page},info)=>{
+ await page.setViewportSize({width,height})
+ await page.goto('./?modo=local')
+ await page.getByRole('button',{name:'Iniciar partida'}).click()
+ // Component-level fixture, mounted on the actual themed arena. The engine's
+ // victory condition is separately verified by the real transformation test.
+ await page.evaluate(async()=>{const {mountResultFixture}=await import(new URL('tests/fixtures/expedition-result.tsx',document.baseURI).href);mountResultFixture()})
+ const modal=page.getByRole('dialog',{name:'Expedição concluída'})
+ await expect(modal).toBeVisible()
+ await expect(modal.getByRole('heading',{name:'Guardião 1',exact:true})).toBeVisible()
+ await expect(modal).toContainText('Grupo 14 · 6/6 · Rodada 5')
+ await expect(modal.locator('.expedition-winning-elements span')).toHaveCount(6)
+ await expect(modal.locator('.expedition-final-players>div')).toHaveCount(2)
+ await expect(modal.locator('[data-winner=true]')).toHaveCount(1)
+ const fits=await modal.evaluate(el=>el.scrollWidth<=el.clientWidth+2)
+ expect(fits).toBeTruthy()
+ await page.screenshot({path:info.outputPath('tela6-resultado-'+width+'x'+height+'.png'),animations:'disabled'})
+ await modal.getByRole('button',{name:'Consultar progresso'}).click()
+ await expect(modal).toHaveCount(0)
+ await expect(page.locator('[data-result-fixture]')).toHaveAttribute('data-action','progress')
 })

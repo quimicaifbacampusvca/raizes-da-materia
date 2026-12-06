@@ -8,3 +8,6 @@
 
 ## Correção de regressão
 Os testes antigos procuravam classes e células retiradas intencionalmente da interface local. Agora verificam oito barras acessíveis, grupos exatos e capacidade total de 50. O painel online mantém a implementação validada anterior até receber histórico estruturado do seu próprio motor, evitando contraste insuficiente e histórico vazio enganoso. Nenhum teste foi desativado.
+
+## Inspeção visual do commit ddb4c4d
+Capturas reais revelaram baixo contraste do nome selecionado, diferenças nas barras nativas e baixa ocupação em paisagem. Ajuste restrito ao painel local: cores explícitas, barras consistentes, altura maior em telas regulares e quatro colunas em paisagem curta. Teste de contraste computado >=4,5:1 e auditoria visual dos estados selecionado e histórico. Fixture de desenvolvimento captura o componente de resultado em desktop, retrato e paisagem; não substitui teste de vitória pelo motor real. Sem merge antes de conferir as novas capturas.

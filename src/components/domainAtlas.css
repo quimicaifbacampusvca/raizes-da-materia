@@ -58,3 +58,25 @@
 .expedition-final-players small{font-size:12px;color:#ddcca8}
 .expedition-result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 @media(max-width:360px){.local-game .expedition-players>button{grid-template-columns:1fr;justify-items:center;text-align:center}.local-game .expedition-players>button>svg{grid-row:auto}.expedition-result-actions{grid-template-columns:1fr}}
+
+/* Follow-up visual inspection: neutralize legacy selected-player colors,
+   keep accessible native progress semantics, unify browser paint. */
+.local-game .expedition-progress .expedition-players>button[aria-pressed=true] .expedition-player-name{color:#f4e7cb}
+.local-game .expedition-progress .expedition-players>button[aria-pressed=true]>strong{color:#f1d49a}
+.local-game .expedition-families progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:10px;border:0;border-radius:5px;background:#70806d;overflow:hidden;accent-color:#e0c283}
+.local-game .expedition-families progress::-webkit-progress-bar{background:#70806d;border-radius:5px}
+.local-game .expedition-families progress::-webkit-progress-value{background:#e0c283;border-radius:5px}
+.local-game .expedition-families progress::-moz-progress-bar{background:#e0c283;border-radius:5px}
+@media(min-height:650px){
+ .local-game .expedition-families>article{min-height:74px;padding:10px;gap:8px}
+ .local-game .expedition-families progress{height:12px}
+}
+@media(max-height:500px) and (min-width:650px){
+ .local-game .arena-match-drawer.left:has(.expedition-progress){width:min(650px,calc(100vw - 12px))}
+ .local-game .arena-match-drawer:has(.expedition-progress)>.arena-drawer-body{padding:8px}
+ .local-game .expedition-progress{gap:7px}
+ .local-game .expedition-players>button{min-height:48px;padding:4px}
+ .local-game .expedition-families{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .local-game .expedition-families>article{min-height:49px;padding:5px;gap:3px}
+ .local-game .expedition-families progress{height:8px}
+}
