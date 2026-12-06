@@ -112,3 +112,10 @@
  .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy>.chamber-brief{grid-column:1}
  .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy>.chamber-clues{grid-column:1}
 }
+
+/* Player-facing labels are semantic, never catalog IDs. */
+.chamber-copy:empty{display:none}
+.chamber-art-panel .chamber-zoom{top:4px}
+.chamber-answer summary,.chamber-effect-copy summary{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;font-weight:600;color:var(--chamber-accent)}
+.chamber-answer summary .ui-icon,.chamber-effect-copy summary .ui-icon{flex:none}
+@media(max-height:500px) and (orientation:landscape){.chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy>section[aria-label="Resposta da carta A"]{grid-column:1}}
