@@ -13,7 +13,7 @@ type Deck='elementosA'|'elementosB'|'C'|'D'|'A'
 const names:Record<Deck,string>={elementosA:'A · Conquista',elementosB:'B · Investigação',C:'Cotidiano',D:'Desafio',A:'Acontecimento'}
 const purposes:Record<Deck,string>={elementosA:'Referência do mestre · confira o elemento antes de validar a conquista.',elementosB:'Identificação · interprete a datilologia e as pistas.',C:'Resposta correta: avance uma casa.',D:'Resposta correta: avance duas casas.',A:'Execute a instrução da carta; algumas ficam em reserva.'}
 const backArt=(deck:Deck)=>deck==='elementosA'||deck==='elementosB'?import.meta.env.BASE_URL+'cartas/'+deck+'-back.webp':cardArt(deck+'-back')
-export default function EncounterChamber({screen,round,player,onClose}:{screen:Screen;round:number;player:string;onClose:()=>void}){
+export default function EncounterChamber({screen,round,onClose}:{screen:Screen;round:number;player:string;onClose:()=>void}){
  const pair=screen.atom?encounterPair(screen.atom):undefined
  const faceDown=!!screen.back||!!screen.atom&&!screen.investigating
  const deck:Deck=screen.atom?(screen.revealed?'elementosA':'elementosB'):(screen.card?.id[0]??screen.back) as Deck
@@ -23,38 +23,36 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
  const front=faceDown||restricted?undefined:screen.card?cardArt(screen.card.id):card?import.meta.env.BASE_URL+card.art:undefined
  const stage=faceDown?'sorteio':screen.atom?(screen.revealed?'validacao':'investigacao'):deck==='A'?'resolucao':'investigacao'
  const step=faceDown?0:screen.revealed||deck==='A'?2:1
- const [zoom,setZoom]=useState(false),[artError,setArtError]=useState(false)
+ const [zoom,setZoom]=useState(false),[artError,setArtError]=useState(false),[cluesOpen,setCluesOpen]=useState(false)
  const handled=useRef<Screen|null>(null),contentRef=useRef<HTMLDivElement>(null),stageRef=useRef<HTMLOListElement>(null)
  const artworkKey=deck+':'+(faceDown?'verso':screen.card?.id??card?.id??'sem-arte')
- useEffect(()=>{setZoom(false);setArtError(false);const dialog=contentRef.current?.closest('dialog');if(dialog)dialog.scrollTop=0;stageRef.current?.focus({preventScroll:true})},[artworkKey])
+ useEffect(()=>{setZoom(false);setArtError(false);setCluesOpen(false);const dialog=contentRef.current?.closest('dialog');if(dialog)dialog.scrollTop=0;const body=contentRef.current?.querySelector('.chamber-layout');if(body)body.scrollTop=0;stageRef.current?.focus({preventScroll:true})},[artworkKey])
  const invoke=(choice:Screen['choices'][number])=>{if(handled.current===screen)return;handled.current=screen;choice.run()}
  return <MatchModal title={screen.title} className="chamber-modal" onClose={onClose}>
   <div ref={contentRef} className="encounter-chamber" data-deck={deck} data-stage={stage}>
-   <div className="chamber-context"><span>Câmara de Revelação</span><span>Rodada {round} · {player}</span></div>
+   <div className="chamber-context"><span>Câmara de Revelação</span><span>Rodada {round}</span></div>
    <ol ref={stageRef} tabIndex={-1} className="chamber-steps" aria-label="Etapas do encontro">{['Sorteio','Revelação','Resolução'].map((name,i)=><li key={name} data-complete={i<step} aria-current={i===step?'step':undefined}>{i+1}. {name}</li>)}</ol>
-   <div className="chamber-layout" data-enlarged={zoom}>
+   <div className="chamber-layout" data-enlarged={zoom} data-closed-card={faceDown}>
     <div className="chamber-art-panel">
      <span className="chamber-deck-name">{names[deck]}</span>
-     {restricted?<p className="chamber-art-note">Somente datilologia: o mestre apresenta a carta física sem mostrar as pistas.</p>:artError||!faceDown&&!front?<p role="status" className="chamber-art-note">Arte indisponível. Consulte a carta física correspondente; a tentativa continua disponível.</p>:<figure className="chamber-figure">
+     {restricted?<p className="chamber-art-note">Somente datilologia. O mestre apresenta a carta física.</p>:artError||!faceDown&&!front?<p role="status" className="chamber-art-note">Arte indisponível. Consulte a carta física correspondente; a tentativa continua disponível.</p>:<figure className="chamber-figure">
       {faceDown?<img key={artworkKey} className="chamber-back-card" src={backArt(deck)} alt={'Verso de '+names[deck]} onError={()=>setArtError(true)}/>:<div key={artworkKey} className="chamber-flip">
        <img className="chamber-flip-back" src={backArt(deck)} alt="" aria-hidden="true"/>
        <img className="chamber-flip-front" src={front} alt={screen.card?.name??(screen.revealed?card?.name:card?.name??'Carta de investigação')} onError={()=>setArtError(true)}/>
       </div>}
-      <figcaption>{faceDown?'Carta compartilhada · aguarda revelação':screen.card?.id??card?.id.replace('elemento-','')}</figcaption>
+      <figcaption>{faceDown?'Carta compartilhada':screen.card?.id??card?.id.replace('elemento-','')}</figcaption>
      </figure>}
      {!restricted&&!artError&&(faceDown||front)&&<button type="button" className="chamber-zoom" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><UiIcon name={zoom?'minimize':'maximize'}/><span>{zoom?'Reduzir carta':'Ampliar carta'}</span></button>}
     </div>
     <div className="chamber-copy">
-     <span className="chamber-kicker">{faceDown?'Baralho selecionado':screen.revealed?'Conferência do mestre':deck==='A'?'Efeito do acontecimento':'Investigação em andamento'}</span>
-     <p>{screen.detail}</p>
-     {!faceDown&&!restricted&&screen.atom&&!screen.revealed&&pair?.b&&<section aria-label="Pistas da carta B"><h3>Pistas</h3><p>{pair.b.description}</p></section>}
+     {faceDown?<p className="chamber-brief">Vire a carta para começar.</p>:screen.atom?<p className="chamber-brief">{screen.revealed?'Confira a resposta.':restricted?'Identifique pela datilologia.':'Identifique o elemento.'}</p>:<p className="chamber-brief">{screen.detail}</p>}
+     {!faceDown&&!restricted&&screen.atom&&!screen.revealed&&pair?.b&&<section className="chamber-clues" aria-label="Pistas da carta B"><button type="button" aria-expanded={cluesOpen} aria-controls="chamber-clue-text" onClick={()=>setCluesOpen(x=>!x)}>{cluesOpen?'Recolher pistas':'Ler pistas'} <UiIcon name="chevron-down"/></button><p id="chamber-clue-text" hidden={!cluesOpen}>{pair.b.description}</p></section>}
      {screen.atom&&screen.revealed&&<section aria-label="Resposta da carta A"><h3>{pair?.a?.name??screen.atom.symbol} · {screen.atom.symbol}</h3><p>Número atômico {screen.atom.z} · período {screen.atom.period} · {screen.atom.group?'grupo '+screen.atom.group:'bloco f'}</p></section>}
-     {!faceDown&&!restricted&&screen.atom&&<LibrasVideo key={screen.atom.z+':'+!!screen.revealed} z={screen.atom.z} identified={!!screen.revealed}/>}
-     <p className="chamber-purpose">{purposes[deck]}</p>
-     <p className="chamber-pause">Fechar esta janela não resolve nem descarta a carta. Retome pelo painel de ações.</p>
+     {!faceDown&&!restricted&&screen.atom&&<LibrasVideo key={screen.atom.z+':'+!!screen.revealed} z={screen.atom.z} identified={!!screen.revealed} compact/>}
+     {!faceDown&&!screen.atom&&<p className="chamber-purpose">{purposes[deck]}</p>}
     </div>
    </div>
-   <div className="lg-actions chamber-actions" aria-label="Resolver encontro">{screen.choices.map((choice,i)=><button type="button" key={choice.label} className={i===0?'chamber-primary':''} onClick={()=>invoke(choice)}>{choice.label}</button>)}</div>
+   <div className="chamber-footer"><p className="chamber-pause">Fechar pausa o encontro.</p><div className="lg-actions chamber-actions" aria-label="Resolver encontro">{screen.choices.map((choice,i)=><button type="button" key={choice.label} className={i===0?'chamber-primary':''} onClick={()=>invoke(choice)}>{choice.label}</button>)}</div></div>
   </div>
  </MatchModal>
 }

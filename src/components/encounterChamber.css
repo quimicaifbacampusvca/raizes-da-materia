@@ -39,3 +39,48 @@
 @media(max-width:600px) and (orientation:portrait){.chamber-layout{grid-template-columns:1fr}.encounter-chamber{padding:8px;gap:7px}.chamber-copy,.chamber-art-panel{padding:8px}.chamber-flip,.chamber-back-card{width:min(100%,200px,calc(36dvh * .584))}}
 @media(max-height:500px) and (orientation:landscape){.encounter-chamber{gap:5px;padding:8px}.chamber-art-panel,.chamber-copy{padding:6px}.chamber-copy p{font-size:12px}.chamber-flip,.chamber-back-card{width:min(100%,140px,calc(40dvh * .584))}.chamber-modal header{padding:5px 8px}.chamber-modal header h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.chamber-flip,.chamber-back-card{animation:none}}
+
+/* Tela 4 compacta: cabeçalho e ações permanecem acessíveis; somente o conteúdo rola. */
+.local-game dialog.arena-match-modal.chamber-modal[open]{display:flex;flex-direction:column;width:min(1080px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:hidden}
+.local-game .chamber-modal>header{position:static;flex:none;padding:6px 12px}
+.local-game .chamber-modal>.arena-modal-body{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
+.chamber-modal .encounter-chamber{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:8px;padding:10px}
+.chamber-context,.chamber-steps,.chamber-footer{flex:none}
+.chamber-steps li{padding:4px 2px;font-size:11px}
+.chamber-layout{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:14px;padding:2px 3px 4px}
+.chamber-art-panel,.chamber-copy{border:0;border-radius:6px;background:transparent;padding:5px}
+.chamber-art-panel{align-self:start}
+.chamber-figure figcaption{font-size:10px}
+.chamber-flip,.chamber-back-card{width:min(100%,300px,calc(56dvh * .584))}
+.chamber-layout[data-closed-card=true]{grid-template-columns:1fr;gap:4px}
+.chamber-layout[data-closed-card=true] .chamber-copy{text-align:center}
+.chamber-layout[data-enlarged=true]{grid-template-columns:1fr}
+.chamber-layout[data-enlarged=true] .chamber-flip,.chamber-layout[data-enlarged=true] .chamber-back-card{width:min(100%,460px,calc(72dvh * .584))}
+.chamber-copy .chamber-brief{font-weight:600;font-size:15px;line-height:1.35;margin:0 0 5px}
+.chamber-clues{margin:4px 0}
+.chamber-clues>button{display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%;min-height:44px}
+.chamber-clues>button[aria-expanded=true] .ui-icon{transform:rotate(180deg)}
+.chamber-clues p[hidden]{display:none}
+.chamber-footer{border-top:1px solid #8a7750;padding-top:4px}
+.chamber-footer .chamber-pause{font-size:11px;color:#d8decf;margin:0 0 4px;text-align:center}
+.local-game .chamber-footer .chamber-actions{position:static;border:0;padding:0;margin:0}
+@media(max-width:600px) and (orientation:portrait){
+ .local-game dialog.arena-match-modal.chamber-modal[open]{width:calc(100vw - 12px);max-width:calc(100vw - 12px)}
+ .chamber-modal .encounter-chamber{padding:6px;gap:5px}
+ .chamber-layout{grid-template-columns:1fr;gap:6px;align-items:start}
+ .chamber-flip,.chamber-back-card{width:min(100%,235px,calc(42dvh * .584))}
+ .chamber-layout[data-enlarged=true] .chamber-flip,.chamber-layout[data-enlarged=true] .chamber-back-card{width:min(100%,380px)}
+ .chamber-art-panel{gap:3px;padding:3px}
+ .chamber-copy{padding:3px}
+ .chamber-modal>header h2{font-size:18px}
+ .chamber-footer .chamber-pause{font-size:10px}
+ .local-game .chamber-footer .chamber-actions button{flex:1 1 100px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .local-game dialog.arena-match-modal.chamber-modal[open]{width:calc(100vw - 16px);max-height:calc(100dvh - 10px)}
+ .chamber-modal .encounter-chamber{padding:5px 8px;gap:4px}
+ .chamber-layout{grid-template-columns:minmax(0,.75fr) minmax(0,1fr);gap:8px;align-items:start}
+ .chamber-flip,.chamber-back-card{width:min(100%,160px,calc(53dvh * .584))}
+ .chamber-layout[data-enlarged=true] .chamber-flip,.chamber-layout[data-enlarged=true] .chamber-back-card{width:min(100%,300px)}
+ .chamber-footer .chamber-pause{margin:0 0 2px}
+}

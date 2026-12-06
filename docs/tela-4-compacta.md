@@ -1,0 +1,2 @@
+# Tela 4 compacta
+Reduz textos duplicados, mantém pistas transcritas sob demanda e fonte/limitação de Libras em seção expansível, com aviso curto visível. Desktop em duas colunas, retrato em sequência vertical, paisagem compacta; ações fixas enquanto somente conteúdo rola. Sem mudança do motor, cartas ou 50 clipes. Testes de quatro viewports, pistas, vídeo, validação e ações no viewport. Versos originais A/B de maior resolução ainda precisam ser recuperados; não houve upscale artificial.
