@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test'
-for(const width of [320,390,442,768,1280,1440,1649]){
+for(const width of [320,390,442,768,1280,1366,1440,1649,1920]){
  test('Início remodelado · '+width,async({page},info)=>{
   test.setTimeout(60000)
-  await page.setViewportSize({width,height:width===320?640:width===442?916:width===1280?720:width===1649?854:width<768?844:900})
+  await page.setViewportSize({width,height:width===320?640:width===442?916:width===1280?720:width===1649?854:width===1366?768:width===1920?1080:width<768?844:900})
   await page.goto('./#In%C3%ADcio')
   const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
   await expect(stage.getByRole('heading',{name:'Raízes da Matéria',exact:true})).toBeVisible()
@@ -96,6 +96,16 @@ for(const width of [320,390,442,768,1280,1440,1649]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   // Compact phone windows may scroll vertically; every control must remain
   // reachable and inside the document, never clipped to the viewport.
+  if(width>=1051){
+   const occupancy=await stage.evaluate(el=>{
+    const header=document.querySelector('.exp-topbar')!.getBoundingClientRect(),box=el.getBoundingClientRect()
+    const left=el.querySelector('.deck-library-entry')!.getBoundingClientRect(),right=el.querySelector('.home-shortcuts-v4')!.getBoundingClientRect()
+    return {width:box.width/innerWidth,height:box.height/(innerHeight-header.bottom),bottom:Math.abs(left.bottom-right.bottom)}
+   })
+   expect(occupancy.width).toBeGreaterThan(.90)
+   expect(occupancy.height).toBeGreaterThan(.90)
+   expect(occupancy.bottom).toBeLessThanOrEqual(4)
+  }
   const fullHeight=await page.evaluate(()=>document.documentElement.scrollHeight)
   if(width>=801)expect(fullHeight).toBeLessThanOrEqual(page.viewportSize()!.height+2)
   for(const item of await stage.locator('button').all()){
