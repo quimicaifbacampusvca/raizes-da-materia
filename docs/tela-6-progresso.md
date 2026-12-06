@@ -1,0 +1,7 @@
+# Tela 6 — Progresso e resultados da expedição
+- Reutiliza o painel Progresso da arena, sem modal do Atlas, sem repetir células químicas.
+- Seleção de guardião, totais complementares, oito famílias, progresso e proximidade da meta, rivalidades por família.
+- Histórico estruturado no motor local: conquistas efetivamente registradas e duelos (transferência, empate, defesa), rodada, participantes e dados. Não transforma quantidade de elementos em ranking nem altera a condição de vitória.
+- Resultado final usa o vencedor fornecido pelo motor, família, domínios conquistados, rodada e resumo dos jogadores. Modo de teste identificado e limiar de 3 apenas quando já ativado pelo usuário.
+- A consulta de progresso após vitória não reinicia a partida.
+- Escopo: mesa local. Sem persistência entre partidas, sem alteração de regras, sem afirmar paridade online. Capturas e testes de progresso e histórico em dimensões usuais e de limite; validação visual da vitória ainda necessária.

@@ -1,7 +1,7 @@
 import UiIcon from './components/UiIcon'
 import Arena from './components/Arena'
 import GuardianBoardTokens from './components/GuardianBoardTokens'
-import FamilyProgress from './components/FamilyProgress'
+import FamilyProgress,{type DomainEvent} from './components/FamilyProgress'
 import BoardViewport from './components/BoardViewport'
 import {Guardian,GuardianPicker,PhysicalAtlas} from './components/PhysicalBoards'
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react'
@@ -40,6 +40,7 @@ export function createGame(count:number,fast:boolean,notify:()=>void,names:strin
  let current=0,round=1,dir:Dir=1,rolls=[0,0],used=0,voluntary=false,ended=false
  let blocks:{node:number;owner:number}[]=[]
  let history:string[]=[]
+ const domainEvents:DomainEvent[]=[]
  let decks:Record<string,string[]>={},discard:Record<string,string[]>={}
  for(const k of ['C','D','A']){decks[k]=shuffle(cards.filter(c=>c.id[0]===k).map(c=>c.id));discard[k]=[]}
  let screen:Screen={title:'',detail:'',choices:[]}
@@ -113,7 +114,7 @@ export function createGame(count:number,fast:boolean,notify:()=>void,names:strin
   }
   display(selected,false)
  }
- function grant(pid:number,a:Atom):void{if(players.some(p=>p.owned.has(a.z)))return;players[pid].owned.add(a.z);receipt='Conquista registrada no Atlas · '+a.symbol;log(players[pid].name+' conquistou '+a.symbol)}
+ function grant(pid:number,a:Atom):void{if(players.some(p=>p.owned.has(a.z)))return;players[pid].owned.add(a.z);domainEvents.push({kind:'conquest',round,actor:pid,symbol:a.symbol});receipt='Conquista registrada no Atlas · '+a.symbol;log(players[pid].name+' conquistou '+a.symbol)}
  function many(pid:number,n:number,f:Filter,all:boolean,done:()=>void,silent=false):void{const won:Atom[]=[],except:number[]=[];function step(i:number){if(i>=n){if(all&&won.length===n)won.forEach(a=>grant(pid,a));if(all&&won.length!==n)log('Tudo ou nada: sem conquistas.');return done()}identify(pid,f,except,silent,false,(a,ok)=>{if(a){except.push(a.z);if(ok){won.push(a);if(!all)grant(pid,a)}}step(i+1)})}step(0)}
  function sanctuary(name:string,done:()=>void):void{
   const pl=p(),bonus=pl.flags.sanct||0
@@ -150,6 +151,7 @@ export function createGame(count:number,fast:boolean,notify:()=>void,names:strin
      show('Duelo de domínios · '+a.symbol,'Agora o defensor lança seu dado.',[opt('Lançar dado do defensor',()=>{
       const defense=d6()
       const won=resolveDuel(players,current,defender,target,attack,defense,protectedUntil,round)
+      domainEvents.push({kind:'duel',round,actor:current,defender,symbol:a.symbol,attack,defense,won})
       receipt=won?'Domínio transferido · '+a.symbol:attack===defense?'Empate · domínio preservado · '+a.symbol:'Domínio defendido · '+a.symbol
       log('Duelo '+a.symbol+' · '+pl.name+' '+attack+' × '+players[defender].name+' '+defense+' · '+(won?'Transferido a '+pl.name:'Mantido por '+players[defender].name))
       show('Resultado do duelo · '+a.symbol,receipt,[opt('Retornar à raiz',back)],{sanctuary:{...context,stage:'result',attack,defense}})
@@ -196,7 +198,7 @@ export function createGame(count:number,fast:boolean,notify:()=>void,names:strin
   }
  }
  function end():void{for(const pl of players)for(const v of domainFamilies){const set=atoms.filter(a=>a.group!==null && (a.group<=2 || a.group>=13) && a.group===v);if(set.length&&set.filter(a=>pl.owned.has(a.z)).length>=(fast?Math.min(3,set.length):set.length)){ended=true;victory={player:players.indexOf(pl),group:v};return show('Vitória · '+pl.name,'Família '+v+' completa no Atlas.'+(fast?' · teste rápido':''),[])}}show('Fim do turno · '+p().name,'Confira os domínios no Atlas. Se nenhuma família estiver completa, passe a vez ao próximo guardião.',[opt('Próximo jogador',()=>{current=(current+1)%count;if(current===0)round++;startTurn()})])}
- return {start:startTurn,get players(){return players},get screen(){return screen},get current(){return current},get round(){return round},get rolls(){return rolls},get lastRoll(){return lastRoll},get blocks(){return blocks},get history(){return history},get decks(){return decks},get used(){return used},get receipt(){return receipt},get sanctuaryReturn(){return sanctuaryReturn},get ended(){return ended},get protectedUntil(){return protectedUntil},get victory(){return victory}}
+ return {start:startTurn,get players(){return players},get screen(){return screen},get current(){return current},get round(){return round},get rolls(){return rolls},get lastRoll(){return lastRoll},get blocks(){return blocks},get history(){return history},get domainEvents(){return domainEvents},get decks(){return decks},get used(){return used},get receipt(){return receipt},get sanctuaryReturn(){return sanctuaryReturn},get ended(){return ended},get protectedUntil(){return protectedUntil},get victory(){return victory}}
 }
 const mobileQuery='(max-width: 899px), (max-width: 1050px) and (max-height: 500px) and (orientation: landscape)'
 type MobilePanel='actions'|'decks'|'players'|null
@@ -255,7 +257,7 @@ export default function LocalGame({onExit}:{onExit:()=>void}){
  const marks=players.flatMap((p,i)=>Array.from(p.owned,z=>({symbol:atoms[z-1].symbol,seat:markers[i]})))
  const domainPlayers=players.map((p,i)=>({seat:markers[i],name:p.name,symbols:Array.from(p.owned,z=>atoms[z-1].symbol)}))
  const protection=atoms.filter(a=>(g?.protectedUntil.get(a.z)??0)>(g?.round??1)).map(a=>a.symbol)
- const progress=<FamilyProgress players={players.map((p,i)=>({seat:markers[i],name:p.name,symbols:Array.from(p.owned,z=>atoms[z-1].symbol)}))} activeSeat={markers[g?.current??0]}/>
+ const progress=<FamilyProgress players={domainPlayers} activeSeat={markers[g?.current??0]} events={g?.domainEvents} round={g?.round} fast={fast}/>
  const deckCounts=g?{C:g.decks.C.length,D:g.decks.D.length,A:g.decks.A.length}:undefined
  useEffect(()=>{if(!rollEvent)return;const timer=window.setTimeout(rollEvent.finish,diceDuration());return()=>window.clearTimeout(timer)},[rollEvent])
  useEffect(()=>{if(started&&mobile)window.scrollTo(0,0)},[started,mobile])
@@ -279,7 +281,7 @@ export default function LocalGame({onExit}:{onExit:()=>void}){
  {started&&g&&s&&drawer&&!encounterOpen&&!sanctuaryOpen&&!rollEvent&&!showDice&&<MatchDrawer side={drawer==='progress'?'left':'right'} title={drawer==='progress'?'Progresso da expedição':'Painel do mestre'} onClose={()=>setDrawer(null)}>{drawer==='progress'?progress:<><p>Rodada {g.round} · Vez de {players[g.current]?.name}</p><p>O mestre conduz os encontros e valida as respostas no modal da carta.</p><h3>Histórico</h3><ol>{g.history.slice(-15).reverse().map((h,i)=><li key={i}>{h}</li>)}</ol><button onClick={()=>{if(g.ended||window.confirm('Reiniciar partida?')){game.current=null;setDrawer(null);setStarted(false)}}}>{g.ended?'Nova partida':'Reiniciar'}</button></>}</MatchDrawer>}
  {started&&g&&s&&encounterOpen&&!rollEvent&&<EncounterChamber screen={s} round={g.round} player={players[g.current]?.name??'Guardião'} onClose={()=>{setClosedEncounter(s);if(mobile){setDrawer(null);setMobilePanel('actions')}}}/>}
  {started&&g&&s?.sanctuary&&sanctuaryOpen&&!arrivalPending&&!rollEvent&&<SanctuaryDialog key={s.title+':'+s.sanctuary.stage} title={s.title} detail={s.detail} state={s.sanctuary} choices={s.choices} challenger={domainPlayers[g.current]} nodeId={arrivalNode} defender={s.sanctuary.defender===undefined?undefined:domainPlayers[s.sanctuary.defender]} onClose={()=>{setClosedEncounter(s);if(mobile)setMobilePanel('actions')}}/>}
- {started&&g?.victory&&!victoryClosed&&<VictoryDialog player={domainPlayers[g.victory.player]} group={g.victory.group} onClose={()=>setVictoryClosed(true)}/>}
+ {started&&g?.victory&&!victoryClosed&&<VictoryDialog player={domainPlayers[g.victory.player]} players={domainPlayers} group={g.victory.group} round={g.round} fast={fast} onClose={()=>setVictoryClosed(true)} onProgress={()=>{setVictoryClosed(true);setDrawer('progress');setShowDice(false);if(mobile)setMobilePanel(null)}}/>}
  {started&&g&&showDice&&!rollEvent&&!encounterOpen&&!sanctuaryOpen&&<MatchModal title="Dados do turno" onClose={()=>setShowDice(false)}><DiceTray result={g.lastRoll} showDirection={players[g.current]?.pos!==start&&adjacent(players[g.current]?.pos??start,1).length>0}/><DiceLegend/>{mobile&&s?.choices.filter(o=>o.label.startsWith("Lançar")).map(o=><button key={o.label} onClick={()=>{setShowDice(false);setMobilePanel("actions");o.run()}}>{o.label}</button>)}</MatchModal>}
  </main>
 }

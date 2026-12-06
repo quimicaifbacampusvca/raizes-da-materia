@@ -62,7 +62,20 @@ for(const [width,height] of [[1440,900],[1366,768],[390,844],[844,390]])test('At
  await board.getByRole('button',{name:'Ver mapa inteiro'}).click()
  await expect(board.locator('.board-window')).not.toHaveClass(/expanded/)
  await page.getByRole('button',{name:'Progresso',exact:true}).click()
- await expect(page.getByRole('region',{name:'Conquistas por família'})).toBeVisible()
+ const progress=page.getByRole('region',{name:'Conquistas por família'})
+ await expect(progress).toBeVisible()
+ await expect(progress.getByRole('progressbar')).toHaveCount(8)
+ const selectors=progress.getByRole('navigation',{name:'Consultar conquistas do jogador'}).getByRole('button')
+ await expect(selectors).toHaveCount(2)
+ await selectors.nth(1).click()
+ await expect(selectors.nth(1)).toHaveAttribute('aria-pressed','true')
+ await expect(progress).toContainText('Nenhuma família iniciada')
+ await page.screenshot({path:info.outputPath('tela6-progresso-'+width+'x'+height+'.png'),animations:'disabled'})
+ await progress.getByRole('button',{name:'Histórico',exact:true}).click()
+ await expect(progress).toContainText('Nenhuma conquista ou duelo registrado')
+ await page.screenshot({path:info.outputPath('tela6-historico-'+width+'x'+height+'.png'),animations:'disabled'})
+ await progress.getByRole('button',{name:'Famílias',exact:true}).click()
+ await expect(progress.getByRole('progressbar')).toHaveCount(8)
  await page.getByRole('button',{name:'Fechar painel',exact:true}).click()
  await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Yggdrasil'}).click()
  await expect(board).toBeHidden()
@@ -95,7 +108,7 @@ test('motor real: santuário do Conhecimento encerra após uma única escolha, a
     if(game.screen.sanctuary.stage!=='summary')throw Error('Resumo da visita ausente')
     if(game.players[0].pos!==13)throw Error('Retorno antes da confirmação')
     game.screen.choices.find((c:any)=>c.label==='Retornar à raiz').run()
-    return {groups,cards,investigating,group,position:game.players[0].pos,owned:game.players[0].owned.size,title:game.screen.title}
+    return {groups,cards,investigating,group,position:game.players[0].pos,owned:game.players[0].owned.size,title:game.screen.title,events:game.domainEvents}
    }finally{Math.random=saved}
   }
   return [run(true,true),run(false,false)]
@@ -103,6 +116,9 @@ test('motor real: santuário do Conhecimento encerra após uma única escolha, a
  expect(results[0]).toMatchObject({cards:['Carta 1','Carta 2','Carta 3'],investigating:true,group:1,position:0,owned:2,title:'Fim do turno · Guardião 1'})
  expect(results[1]).toMatchObject({cards:['Carta 1','Carta 2','Carta 3'],investigating:true,group:1,position:0,owned:0,title:'Fim do turno · Guardião 1'})
  expect(results[1].groups).toHaveLength(8)
+ expect(results[0].events).toHaveLength(1)
+ expect(results[0].events[0]).toMatchObject({kind:'conquest',round:1,actor:0})
+ expect(results[1].events).toEqual([])
 })
 test('motor real: Transformação transfere Sn, não oferece período e verifica vitória ao retornar',async({page})=>{
  await page.goto('./?modo=local')
@@ -125,10 +141,10 @@ test('motor real: Transformação transfere Sn, não oferece período e verifica
    const before=game.ended
    const receipt=game.receipt
    game.screen.choices[0].run()
-   return {targets,before,receipt,ended:game.ended,position:game.players[0].pos,owned:game.players[0].owned.has(50),rival:game.players[1].owned.has(50),protection:game.protectedUntil.get(50),victory:game.victory}
+   return {targets,before,receipt,ended:game.ended,position:game.players[0].pos,owned:game.players[0].owned.has(50),rival:game.players[1].owned.has(50),protection:game.protectedUntil.get(50),victory:game.victory,events:game.domainEvents}
   }finally{Math.random=saved}
  })
- expect(result).toMatchObject({targets:['Sn · Guardião 2'],before:false,receipt:'Domínio transferido · Sn',ended:true,position:0,owned:true,rival:false,protection:2,victory:{player:0,group:14}})
+ expect(result).toMatchObject({targets:['Sn · Guardião 2'],before:false,receipt:'Domínio transferido · Sn',ended:true,position:0,owned:true,rival:false,protection:2,victory:{player:0,group:14},events:[{kind:'duel',round:1,actor:0,defender:1,symbol:'Sn',attack:6,defense:1,won:true}]})
 })
 
 test('Origem: ativação automática, duas identificações e retorno após resumo',async({page})=>{
@@ -191,4 +207,15 @@ test('partida real: chegada abre o Conhecimento, pausa sem perder seleção e co
  await expect(modal).toHaveCount(0)
  await expect(actions.getByRole('heading',{name:'Fim do turno · Jogador 1'})).toBeVisible()
  await expect(page.locator('.board-model-token[data-guardian="1"]')).toHaveAttribute('data-node-id','0')
+ await page.getByRole('button',{name:'Progresso',exact:true}).click()
+ const progress=page.getByRole('region',{name:'Conquistas por família'})
+ await expect(progress.getByRole('progressbar',{name:'Progresso do grupo 1',exact:true})).toHaveAttribute('value','1')
+ await expect(progress.locator('[data-group="1"]')).toHaveAttribute('data-nearest','true')
+ await page.screenshot({path:info.outputPath('tela6-progresso-conquista.png'),animations:'disabled'})
+ await progress.getByRole('button',{name:'Histórico',exact:true}).click()
+ await expect(progress.locator('.expedition-history li')).toHaveCount(1)
+ await expect(progress.locator('.expedition-history li')).toContainText('Conquista')
+ await expect(progress.locator('.expedition-history li')).toContainText('Jogador 1')
+ await page.screenshot({path:info.outputPath('tela6-historico-conquista.png'),animations:'disabled'})
+ await page.getByRole('button',{name:'Fechar painel',exact:true}).click()
 })

@@ -3,7 +3,8 @@ import {MatchModal} from './MatchLayers'
 import {Guardian} from './PhysicalBoards'
 import {encounterPair} from '../game/encounterCatalog'
 import {DomainDie,diceDuration} from './DiceTray'
-import type {DomainPlayer} from './FamilyProgress'
+import {familyStats,type DomainPlayer} from './FamilyProgress'
+import UiIcon from './UiIcon'
 import {atoms} from '../game/localAtoms'
 import {houses} from '../game/yggdrasilV2'
 import mapArt from '../assets/yggdrasil-v2.png'
@@ -22,4 +23,7 @@ export function SanctuaryDialog({title,detail,state,choices,challenger,defender,
  <p>Elemento: {state.target?atoms[state.target-1].symbol:''} · Empate favorece o defensor.</p><div className="domain-targets">{choices.map(c=><button key={c.label} disabled={rolling} onClick={()=>invoke(c)}>{c.label}</button>)}</div></>}
  </div></MatchModal>
 }
-export function VictoryDialog({player,group,onClose}:{player:DomainPlayer;group:number;onClose:()=>void}){const members=atoms.filter(a=>a.group===group);return <MatchModal title="Expedição concluída" className="domain-modal" onClose={onClose}><div className="domain-content domain-victory"><Guardian seat={player.seat} size={92}/><h3>{player.name} venceu!</h3><p>Grupo {group} · {members.filter(a=>player.symbols.includes(a.symbol)).length}/{members.length} domínios</p><div className="domain-elements">{members.map(a=><div key={a.z}>{player.symbols.includes(a.symbol)&&<Guardian seat={player.seat} size={38}/>}<b>{a.symbol}</b></div>)}</div><button onClick={onClose}>Consultar resultado da expedição</button></div></MatchModal>}
+export function VictoryDialog({player,players=[player],group,round,fast=false,onClose,onProgress}:{player:DomainPlayer;players?:DomainPlayer[];group:number;round?:number;fast?:boolean;onClose:()=>void;onProgress?:()=>void}){
+ const members=atoms.filter(a=>a.group===group),won=members.filter(a=>player.symbols.includes(a.symbol)),target=fast?Math.min(3,members.length):members.length
+ return <MatchModal title="Expedição concluída" className="domain-modal expedition-result-modal" onClose={onClose}><div className="domain-content expedition-result"><div className="expedition-winner"><Guardian seat={player.seat} size={108}/><h3>{player.name}</h3><strong>{fast?'Vitória de teste':'Guardião vencedor'}</strong><p>Grupo {group} · {won.length}/{target}{round!==undefined?' · Rodada '+round:''}</p><div className="expedition-winning-elements" aria-label="Domínios da família vencedora">{won.map(a=><span key={a.z}>{a.symbol}</span>)}</div></div><section className="expedition-final-players" aria-label="Resultado dos guardiões">{players.map(p=>{const stats=familyStats(p);const best=Math.min(...stats.map(g=>Math.max(0,(fast?Math.min(3,g.members.length):g.members.length)-g.won)));return <div key={p.seat} data-winner={p.seat===player.seat}><Guardian seat={p.seat} size={38}/><div><strong>{p.name}</strong><small>{p.seat===player.seat?'Vencedor':best===0?'Meta atingida':best===1?'A 1 elemento da meta':'A '+best+' elementos da meta'}</small></div><b>{p.symbols.length}/50</b></div>})}</section><div className="expedition-result-actions"><button onClick={onProgress??onClose}><UiIcon name="chart"/>Consultar progresso</button><button onClick={onClose}><UiIcon name="map"/>Voltar à mesa</button></div></div></MatchModal>
+}
