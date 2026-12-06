@@ -22,3 +22,16 @@
 .libras-video-source p{margin:3px 0}
 @media(max-width:600px){.libras-video-panel.is-compact video{max-height:36dvh}}
 @media(max-height:500px){.libras-video-panel.is-compact video{max-height:48dvh}}
+
+.libras-video-panel.is-compact button{min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:5px 8px}
+.libras-video-panel.is-compact .libras-video-controls{justify-content:center}
+.libras-video-panel.is-compact .libras-video-source summary{display:flex;align-items:center;gap:5px}
+.libras-video-panel.is-compact .libras-video-source .ui-icon{width:16px;height:16px;flex:none}
+@media(max-width:600px),(max-height:500px){
+ .libras-video-panel.is-compact{padding:4px;margin:3px 0;gap:3px}
+ .libras-video-panel.is-compact .libras-video-heading h3{font-size:13px}
+ .libras-video-panel.is-compact video{max-height:32dvh}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .libras-video-panel.is-compact video{max-height:26dvh}
+}

@@ -1,6 +1,14 @@
 import type {ReactNode} from 'react'
-type Name='x'|'chevron-down'|'panel-close'|'panel-open'|'panel-left'|'reset'|'actions'|'layers'|'dice'|'users'|'chart'|'book'|'maximize'|'minimize'|'route'|'map'|'hand'|'orbit'|'minus'|'plus'|'focus'
+type Name='x'|'chevron-down'|'panel-close'|'panel-open'|'panel-left'|'reset'|'actions'|'layers'|'dice'|'users'|'chart'|'book'|'maximize'|'minimize'|'route'|'map'|'hand'|'orbit'|'minus'|'plus'|'focus'|'eye'|'check'|'play'|'pause'|'info'|'lightbulb'|'flip'|'archive'
 const paths:Record<Name,ReactNode>={
+ eye:<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+ check:<path d="m5 12 4 4L19 6"/>,
+ play:<path d="m8 5 12 7-12 7Z"/>,
+ pause:<><path d="M9 5v14M15 5v14"/></>,
+ info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>,
+ lightbulb:<><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/></>,
+ flip:<><rect x="4" y="3" width="11" height="18" rx="2"/><path d="M17 7h4v4m0-4-4 4m4 6h-4"/></>,
+ archive:<><rect x="4" y="4" width="16" height="5" rx="1"/><path d="M6 9v11h12V9m-8 4h4"/></>,
  x:<path d="m6 6 12 12M18 6 6 18"/>,
  'chevron-down':<path d="m6 9 6 6 6-6"/>,
  'panel-close':<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16m-7-12 4 4-4 4"/></>,

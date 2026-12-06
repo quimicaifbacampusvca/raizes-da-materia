@@ -84,3 +84,31 @@
  .chamber-layout[data-enlarged=true] .chamber-flip,.chamber-layout[data-enlarged=true] .chamber-back-card{width:min(100%,300px)}
  .chamber-footer .chamber-pause{margin:0 0 2px}
 }
+
+/* Pictogramas da Câmara: sem redundância, com nomes acessíveis e ações explícitas. */
+.chamber-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.chamber-context>span{display:flex;align-items:center;gap:4px}
+.chamber-context .ui-icon,.chamber-steps .ui-icon{width:15px;height:15px;flex:none}
+.chamber-steps li{display:flex;justify-content:center;align-items:center;gap:4px;border-top-width:2px}
+.chamber-art-panel{position:relative}
+.chamber-art-panel .chamber-zoom{position:absolute;right:4px;top:20px;z-index:2}
+.local-game .chamber-modal .chamber-icon-button{min-height:44px;min-width:44px;display:grid;place-items:center;padding:6px;background:#20372a;border:1px solid #aa9363;border-radius:7px}
+.chamber-clues>button.chamber-icon-label{justify-content:flex-start}
+.chamber-clues .chamber-icon-label span{flex:1;text-align:left}
+.chamber-clues>button[aria-expanded=true] .ui-icon:first-child{transform:none}
+.local-game .chamber-actions button{display:flex;align-items:center;justify-content:center;gap:7px}
+.chamber-footer{padding-top:3px}
+@media(max-width:600px),(max-height:500px){
+ .chamber-modal .encounter-chamber{gap:4px}
+ .chamber-context{font-size:11px}
+ .chamber-steps li{font-size:10px;padding:2px}
+ .chamber-layout:has(.libras-video-panel[data-open=true]){grid-template-columns:minmax(0,1fr);align-items:start}
+ .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-art-panel{display:none}
+ .chamber-copy .chamber-brief{font-size:13px;margin:0 0 3px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy{display:grid;grid-template-columns:minmax(100px,.6fr) minmax(0,1.4fr);gap:5px;align-items:start}
+ .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy>.libras-video-panel{grid-column:2;grid-row:1/span 3}
+ .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy>.chamber-brief{grid-column:1}
+ .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy>.chamber-clues{grid-column:1}
+}
