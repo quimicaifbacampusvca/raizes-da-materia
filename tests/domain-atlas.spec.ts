@@ -243,6 +243,22 @@ for(const [width,height] of [[1440,900],[390,844],[844,390]])test('Tela 6 · res
  await expect(modal.locator('[data-winner=true]')).toHaveCount(1)
  const fits=await modal.evaluate(el=>el.scrollWidth<=el.clientWidth+2)
  expect(fits).toBeTruthy()
+ const close=modal.getByRole('button',{name:'Fechar modal'})
+ await close.focus()
+ await expect(close).toBeFocused()
+ const focusContrast=await close.evaluate(el=>{
+  const lum=(s:string)=>{const c=s.match(/[\d.]+/g)!.slice(0,3).map(n=>{const x=Number(n)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+  const bg=lum(getComputedStyle(el).backgroundColor),fg=lum(getComputedStyle(el.querySelector('svg')!).color)
+  return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)
+ })
+ expect(focusContrast).toBeGreaterThanOrEqual(4.5)
+ if(width===844){
+  const winner=await modal.locator('.expedition-winner').boundingBox(),others=await modal.locator('.expedition-final-players').boundingBox()
+  expect(winner).not.toBeNull();expect(others).not.toBeNull()
+  expect(others!.x).toBeGreaterThanOrEqual(winner!.x+winner!.width-1)
+  const buttons=await modal.locator('.expedition-result-actions button').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.bottom<=window.innerHeight&&r.top>=0&&!!hit&&(hit===el||el.contains(hit))}))
+  expect(buttons).toEqual([true,true])
+ }
  await page.screenshot({path:info.outputPath('tela6-resultado-'+width+'x'+height+'.png'),animations:'disabled'})
  await modal.getByRole('button',{name:'Consultar progresso'}).click()
  await expect(modal).toHaveCount(0)
