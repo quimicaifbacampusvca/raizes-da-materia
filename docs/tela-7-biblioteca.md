@@ -13,3 +13,6 @@
 - Busca única, filtros laterais em desktop e faixa horizontal em mobile, contador, seletor automático/lista/1–4 colunas. Artes inteiras, sem recorte; primeiras oito carregam imediatamente, restantes sob demanda.
 - Visualizador com nome e contador, setas laterais, ampliação real da imagem com rolagem interna e painéis opcionais de informação e Libras (recorte preliminar em revisão). Preserva busca, filtro e foco de origem. IDs e regras de partida não alterados.
 - Testes das 136 artes com decode real em navegador, layouts e fluxo de consulta em 1440×900, 390×844, 320×568 e 844×390. As capturas e a validação CI são necessárias antes do merge. Não afirmar que os arquivos estão íntegros antes dos resultados.
+
+## Refinamentos pós-inspeção
+Reserva de duas linhas para nomes, botão de deslocamento dos filtros no mobile, setas compactas junto às ações no retrato e controles laterais no landscape, preservando a área de arte. Testes de geometria e navegação sem redução de critérios anteriores.

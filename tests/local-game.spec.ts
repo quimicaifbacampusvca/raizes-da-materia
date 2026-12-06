@@ -500,6 +500,7 @@ for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]])test('Tel
  const first=(await img.boundingBox())!
  expect(first.y).toBeLessThan(height*.65)
  await page.screenshot({path:info.outputPath('tela7-biblioteca-'+width+'x'+height+'.png'),animations:'disabled'})
+ if(width<=800){const filters=library.getByRole('navigation',{name:'Baralhos oficiais'});const before=await filters.evaluate(el=>el.scrollLeft);await library.getByRole('button',{name:'Deslizar filtros'}).click();await expect.poll(()=>filters.evaluate(el=>el.scrollLeft)).toBeGreaterThan(before)}
  const layout=library.getByLabel('Visualização das cartas')
  for(const mode of ['list','1','2','3','4','auto']){
   await layout.selectOption(mode);await expect(library.locator('.library-grid')).toHaveAttribute('data-layout',mode)
@@ -514,6 +515,9 @@ for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]])test('Tel
  await expect(viewer).toBeVisible()
  await expect.poll(()=>viewer.locator('.library-art-scroll img').evaluate((el:HTMLImageElement)=>el.naturalWidth)).toBeGreaterThan(0)
  await expect(viewer.getByRole('region',{name:'Informações da carta'})).toHaveCount(0)
+ const artwork=viewer.locator('.library-art-scroll'),artBox=(await artwork.boundingBox())!,dialogBox=(await viewer.boundingBox())!
+ if(width<=540){expect(artBox.width).toBeGreaterThan(dialogBox.width*.85);await expect(viewer.locator('.library-side-arrow').first()).toBeHidden();await expect(viewer.locator('.library-compact-arrow').first()).toBeVisible()}
+ if(height<=500&&width>540){const controls=(await viewer.locator('.library-detail-nav').boundingBox())!;expect(controls.x).toBeGreaterThan(artBox.x);expect(artBox.height).toBeGreaterThan(height*.65)}
  await page.screenshot({path:info.outputPath('tela7-visualizador-'+width+'x'+height+'.png'),animations:'disabled'})
  await viewer.getByRole('button',{name:'Ampliar',exact:true}).click()
  await expect(viewer.locator('.library-art-scroll')).toHaveAttribute('data-zoom','true')
