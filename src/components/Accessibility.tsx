@@ -59,7 +59,7 @@ export function AccessibilityProvider({children}:{children:ReactNode}){
   const script=document.createElement('script')
   script.id='raizes-vlibras-script';script.src='https://vlibras.gov.br/app/vlibras-plugin.js';script.async=true
   translatorLoading=true;setStatus('Carregando VLibras…')
-  const fail=()=>{translatorLoading=false;script.remove();setState(s=>({...s,libras:false}));setStatus('Não foi possível carregar o VLibras. Confira a conexão e tente novamente.')}
+  const fail=()=>{translatorLoading=false;script.remove();if(document.getElementById('raizes-vlibras-host')?.hidden)return;setState(s=>({...s,libras:false}));setStatus('Não foi possível carregar o VLibras. Confira a conexão e tente novamente.')}
   script.onload=()=>{try{const Widget=(window as TranslatorWindow).VLibras?.Widget;if(!Widget)throw new Error('VLibras indisponível');new Widget('https://vlibras.gov.br/app');translatorReady=true;translatorLoading=false;setStatus('VLibras disponível. Feche o painel para utilizar.')}catch{fail()}}
   script.onerror=fail;document.body.appendChild(script)
  },[state.libras])
@@ -79,7 +79,7 @@ export function AccessibilityProvider({children}:{children:ReactNode}){
    {opened&&<div className="raizes-access-body">
     <h3>Visual e leitura</h3>
     {toggles.map(([k,label])=><label className="raizes-access-row" key={k}><span>{label}</span><input type="checkbox" role="switch" checked={state[k]} onChange={e=>change(k,e.target.checked)}/></label>)}
-    <div className="raizes-access-row"><span id="raizes-font-label">Tamanho do texto</span><div className="raizes-font-control" role="group" aria-labelledby="raizes-font-label"><button type="button" aria-label="Diminuir texto" disabled={state.scale<=.8} onClick={()=>change('scale',Math.max(.8,Math.round((state.scale-.1)*10)/10))}>A−</button><output aria-live="polite">{Math.round(state.scale*100)}%</output><button type="button" aria-label="Aumentar texto" disabled={state.scale>=2} onClick={()=>change('scale',Math.min(2,Math.round((state.scale+.1)*10)/10))}>A+</button></div></div>
+    <div className="raizes-access-row"><span id="raizes-font-label">Tamanho do texto</span><div className="raizes-font-control" role="group" aria-labelledby="raizes-font-label"><button type="button" aria-label="Diminuir texto" disabled={state.scale<=.8} onClick={()=>change('scale',Math.max(.8,Math.round((state.scale-.1)*10)/10))}>A−</button><output aria-label="Escala do texto" aria-live="polite">{Math.round(state.scale*100)}%</output><button type="button" aria-label="Aumentar texto" disabled={state.scale>=2} onClick={()=>change('scale',Math.min(2,Math.round((state.scale+.1)*10)/10))}>A+</button></div></div>
     <h3>Visão de cores</h3>
     <label className="raizes-access-select"><span>Paleta dos indicadores dos guardiões</span><select value={state.palette} onChange={e=>change('palette',e.target.value as Preferences['palette'])}><option value="original">Original</option><option value="redgreen">Alternativa azul</option><option value="blueyellow">Alternativa magenta</option><option value="mono">Monocromática</option></select></label>
     <label className="raizes-access-select"><span>Simular daltonismo</span><select value={state.simulation} onChange={e=>change('simulation',e.target.value as Preferences['simulation'])}><option value="none">Nenhum</option><option value="protanopia">Protanopia</option><option value="deuteranopia">Deuteranopia</option><option value="tritanopia">Tritanopia</option><option value="acromatopsia">Acromatopsia</option></select></label>
@@ -88,7 +88,7 @@ export function AccessibilityProvider({children}:{children:ReactNode}){
     <label className="raizes-access-row"><span>Tradutor de Libras (VLibras)</span><input type="checkbox" role="switch" checked={state.libras} onChange={e=>{change('libras',e.target.checked);if(!e.target.checked)setStatus('Tradutor ocultado. O serviço externo já carregado permanece nesta página até recarregar.')}}/></label>
     <p className="raizes-access-note">Tradução automática via serviço externo; requer internet. Não substitui o manuário de sinais químicos em revisão.</p>
     <button type="button" className="raizes-access-reset" onClick={reset}>Restaurar padrões</button>
-    <p role="status" aria-live="polite" className="raizes-access-note">{status}</p>
+    <p role="status" aria-label="Estado do VLibras" aria-live="polite" className="raizes-access-note">{status}</p>
    </div>}
   </dialog>
   <div id="raizes-vlibras-host" hidden={!state.libras}><div {...{vw:''}} className="enabled"><div {...{'vw-access-button':''}} className="active"/><div {...{'vw-plugin-wrapper':''}}><div className="vw-plugin-top-wrapper"/></div></div></div>

@@ -44,8 +44,17 @@ test('VLibras é opt-in; erro de rede permite nova tentativa',async({page})=>{
  await page.getByRole('button',{name:'Acessibilidade',exact:true}).click()
  const panel=page.getByRole('dialog',{name:'Acessibilidade',exact:true})
  expect(attempts).toBe(0)
- await panel.getByRole('switch',{name:'Tradutor de Libras (VLibras)'}).check()
- await expect(panel.getByRole('status')).toContainText('Não foi possível carregar')
- await expect(panel.getByRole('switch',{name:'Tradutor de Libras (VLibras)'})).not.toBeChecked()
- expect(attempts).toBe(1)
+ const toggle=panel.getByRole('switch',{name:'Tradutor de Libras (VLibras)'})
+ const status=panel.getByRole('status',{name:'Estado do VLibras'})
+ await expect(toggle).not.toBeChecked()
+ for(const attempt of [1,2]){
+  // A network error may reset the switch before Playwright's check() returns.
+  // Assert the request, error and final unchecked state independently.
+  await toggle.click()
+  await expect.poll(()=>attempts).toBe(attempt)
+  await expect(status).toContainText('Não foi possível carregar')
+  await expect(toggle).not.toBeChecked()
+  await expect(page.locator('#raizes-vlibras-host')).toBeHidden()
+  await expect(page.locator('#raizes-vlibras-script')).toHaveCount(0)
+ }
 })
