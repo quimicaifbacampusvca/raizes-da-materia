@@ -1,0 +1,137 @@
+.history-page{--hi-bg:#182d22;--hi-panel:#263c2d;--hi-line:#8c805a;--hi-gold:#f2d79e;--hi-fg:#e8eee0;width:100%;max-width:1440px;margin:0 auto;display:grid;gap:16px;min-width:0;color:var(--hi-fg)}
+/* Keep text contrast stable from the first rendered frame, including WebKit. */
+.exp-game-menu[data-page="História"] .exp-content{width:100%;max-width:1500px;box-sizing:border-box;padding:clamp(12px,2.5vw,32px);animation:none;opacity:1;transform:none}
+.exp-game-menu .history-page button{box-sizing:border-box;min-height:44px;color:var(--hi-fg);border:1px solid var(--hi-line);background:var(--hi-panel);border-radius:9px;padding:10px 12px}
+.history-page button:focus-visible{outline:3px solid #ffe3a6;outline-offset:3px}
+.exp-game-menu .history-heading{max-width:none;width:100%;margin:0;border:0;display:flex;gap:14px;align-items:center;justify-content:flex-start;flex-wrap:wrap}
+.history-heading>div{min-width:0;flex:1}
+.exp-game-menu .history-page .history-heading h1{font-size:clamp(25px,3vw,40px);line-height:1.15;color:var(--hi-gold);margin:0 0 4px}
+.exp-game-menu .history-page p{font-size:14px;line-height:1.5;color:var(--hi-fg);margin:0;overflow-wrap:break-word}
+.exp-game-menu .history-page :is(h2,h3,h4){color:var(--hi-gold);margin:0;line-height:1.25;overflow-wrap:break-word}
+.exp-game-menu .history-back{display:flex;align-items:center;justify-content:center;gap:5px;flex:none}
+.history-premise{display:flex;align-items:center;gap:16px;padding:16px 18px;background:var(--hi-bg);border:1px solid var(--hi-line);border-radius:10px}
+.history-premise>.ui-icon{width:40px;height:40px;flex:none;color:var(--hi-gold)}
+.history-premise>div{display:grid;gap:5px;min-width:0}
+.history-premise h2{font-size:clamp(19px,2.4vw,27px)}
+.history-collections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.exp-game-menu .history-collections button{display:grid;grid-template-columns:32px minmax(0,1fr) 20px;align-items:center;gap:10px;text-align:left;padding:14px;min-height:92px}
+.history-collections button[aria-pressed=true]{border-color:#f0d39c;background:#364c36;box-shadow:inset 0 -3px #e1c183}
+.history-collections button>.ui-icon:first-child{width:30px;height:30px;color:var(--hi-gold)}
+.history-collections button span{display:grid;gap:4px;min-width:0}
+.history-collections strong,.history-card strong{color:var(--hi-gold);font-size:17px;line-height:1.2;overflow-wrap:break-word}
+.history-collections small,.history-card small{font-size:12px;line-height:1.4;color:#d7e2d2}
+.history-library{background:var(--hi-bg);border:1px solid var(--hi-line);padding:16px;border-radius:10px;display:grid;gap:12px}
+.history-library-head{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.history-library-head h2{font-size:23px}
+.history-library-head>span{color:#d8e5d2;font-size:12px}
+.history-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.exp-game-menu .history-card{display:grid;grid-template-columns:86px minmax(0,1fr) 20px;align-items:center;gap:12px;text-align:left;min-height:105px}
+.history-card-art{display:grid;place-items:center;height:80px;background:#12251a;border:1px solid #82936d;border-radius:6px;min-width:0}
+.history-card-art img{display:block;width:100%;height:100%;max-height:76px;object-fit:contain}
+.history-card-art svg{width:32px;height:32px;color:var(--hi-gold)}
+.history-card-copy{display:grid;gap:5px;min-width:0}
+.history-status{font-size:11px;color:#f0dbb0;line-height:1.3}
+.history-status[data-ready=true]{color:#d4efc8}
+.history-empty{display:grid;justify-items:center;text-align:center;gap:10px;min-height:160px;align-content:center;padding:15px}
+.history-empty .ui-icon{width:42px;height:42px;color:var(--hi-gold)}
+.history-reader{scroll-margin-top:12px;min-width:0}
+.history-story{display:grid;gap:16px}
+.history-story-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding:16px;background:var(--hi-bg);border:1px solid var(--hi-line);border-radius:10px}
+.history-art{display:grid;place-items:center;min-width:0;overflow:hidden;box-sizing:border-box;background:#101e16;border:1px solid #657b5b;border-radius:8px;padding:8px}
+.history-art img{display:block;max-width:100%;width:auto;height:auto;max-height:clamp(220px,55dvh,560px);object-fit:contain}
+.history-art-pending{display:grid;justify-items:center;align-content:center;gap:8px;min-height:180px;color:#e3d5b7;text-align:center;padding:8px}
+.history-art-pending .ui-icon{width:42px;height:42px}
+.history-intro{display:grid;gap:10px;min-width:0}
+.history-kicker{font-size:12px;color:#dfcba2;letter-spacing:.04em}
+.history-intro h2{font-size:clamp(28px,3.2vw,42px)}
+.history-intro h3,.history-guardian-section h3,.history-chapters h3,.history-chapter h3{font-size:19px}
+.history-destinations{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.history-destinations li{display:flex;align-items:center;gap:8px;line-height:1.4}
+.history-destinations .ui-icon{flex:none;color:var(--hi-gold)}
+.history-chapters,.history-guardian-section{display:grid;gap:12px}
+.history-chapter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.history-chapter{display:grid;align-content:start;gap:7px;padding:14px;background:var(--hi-bg);border:1px solid var(--hi-line);border-radius:9px;min-width:0}
+.history-chapter h4{font-size:18px}
+.history-guardians{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.history-guardians>div{min-width:0;display:grid;justify-items:center;text-align:center;gap:8px;padding:12px;background:var(--hi-bg);border:1px solid var(--hi-line);border-radius:8px}
+.history-guardians span{font-size:13px;overflow-wrap:break-word}
+.history-story-actions{display:flex;justify-content:flex-end}
+.exp-game-menu .history-story-actions button{display:flex;align-items:center;justify-content:center;gap:10px;color:#172b21;background:#e9cb90;border-color:#f0d9ac;font-weight:700;min-height:48px}
+.history-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:800px){.history-page{gap:12px}.history-heading>div{min-width:155px}.history-premise{padding:12px;gap:10px}.history-premise>.ui-icon{width:28px;height:28px}.history-collections,.history-card-grid,.history-chapter-grid,.history-story-top{grid-template-columns:1fr}.exp-game-menu .history-collections button{min-height:64px;padding:10px}.history-library{padding:12px}.history-story-top{padding:12px;gap:12px}.history-art img{max-height:42dvh}.history-guardians{grid-template-columns:repeat(2,minmax(0,1fr))}.history-story-actions button{width:100%}}
+@media(min-width:801px) and (max-width:1100px){.history-collections button{grid-template-columns:24px minmax(0,1fr);gap:8px}.history-collections button>.ui-icon:last-child{display:none}.history-collections button>.ui-icon:first-child{width:23px;height:23px}}
+@media(max-height:550px) and (min-width:801px){.history-page{gap:10px}.history-premise{padding:10px}.exp-game-menu .history-collections button{min-height:68px;padding:8px}.history-art img{max-height:240px}.history-story-top{gap:12px;padding:12px}}
+
+/* Visual refinement: compact collection navigation and illustrated chronicle. */
+.history-page{gap:12px}
+.exp-game-menu .history-page .history-heading h1{font-size:clamp(23px,2.7vw,34px);margin:0 0 2px}
+.history-heading>div{min-width:0}
+.exp-game-menu .history-heading{gap:10px;flex-wrap:nowrap}
+.history-collections{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.exp-game-menu .history-collections button{grid-template-columns:26px minmax(0,1fr);gap:8px;min-height:56px;padding:8px 12px}
+.history-collections button>.ui-icon:first-child{width:24px;height:24px;display:block}
+.history-collections strong{font-size:15px}
+.history-library{gap:12px;padding:clamp(10px,1.4vw,18px)}
+.history-library-head{align-items:start}
+.history-library-head>div{min-width:0;flex:1}
+.exp-game-menu .history-library-head p{font-size:13px;color:#d7e2d2;margin-top:3px}
+.history-card-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.exp-game-menu .history-card-grid:not([data-featured=true]) .history-card{grid-column:span 2;grid-template-columns:56px minmax(0,1fr) 18px;gap:9px;min-height:110px;padding:10px}
+.exp-game-menu .history-card-grid:not([data-featured=true]) .history-card:nth-last-child(-n+2){grid-column:span 3}
+.history-card-grid:not([data-featured=true]) .history-card-art{height:68px}
+.history-card-grid[data-featured=true]{grid-template-columns:minmax(0,1fr)}
+.exp-game-menu .history-card-grid[data-featured=true] .history-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,36px);padding:clamp(12px,2vw,24px);min-height:clamp(200px,36dvh,380px);background:linear-gradient(110deg,#14291d,#2b4431)}
+.history-card-grid[data-featured=true] .history-card-art{height:clamp(176px,37dvh,340px);background:#13251b}
+.history-card-grid[data-featured=true] .history-card-art img{max-height:100%;height:100%;object-fit:contain}
+.history-card-grid[data-featured=true] .history-card-copy{gap:9px;align-content:center}
+.history-card-grid[data-featured=true] .history-card-copy strong{font:clamp(26px,3.7vw,48px)/1.05 Georgia,serif}
+.history-card-description{font-size:14px;line-height:1.5;color:var(--hi-fg)}
+.history-card-link{display:inline-flex;align-items:center;gap:4px;color:var(--hi-gold);font-size:14px;font-weight:700}
+.history-card-link .ui-icon{width:18px;height:18px}
+.history-story-top{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-areas:"art intro" "art chapters";gap:12px 20px;align-items:start}
+.history-story-top .history-art{grid-area:art;align-self:start}
+.history-story-top .history-intro{grid-area:intro;gap:6px}
+.history-story-top>.history-chapters,.history-story-top>.history-chapter{grid-area:chapters;min-width:0}
+.history-story-top .history-chapter-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+.history-story-top .history-chapter{padding:8px 10px;gap:3px;background:#213729}
+.history-story-top .history-chapter h4{font-size:16px}
+.history-story-top .history-chapter p{font-size:13px}
+.history-story-top .history-chapters{gap:7px}
+.history-story-top .history-art img{max-height:clamp(220px,68dvh,650px);width:100%;height:auto}
+.history-story-top .history-intro h2{font-size:clamp(25px,3vw,38px)}
+.history-story-top .history-destinations{gap:4px}
+.history-guardian-section{gap:8px}
+.history-guardians>div{padding:8px;gap:5px}
+.history-guardians>div>svg{width:52px;height:52px}
+.history-story{gap:12px}
+@media(max-width:800px){
+ .history-page{gap:9px}
+ .exp-game-menu[data-page="História"] .exp-content{padding:10px}
+ .exp-game-menu .history-page .history-heading h1{font-size:22px}
+ .history-heading>div{min-width:0}
+ .exp-game-menu .history-back{padding:6px 8px;min-width:44px;font-size:12px}
+ .history-collections{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .exp-game-menu .history-collections button{grid-template-columns:minmax(0,1fr);grid-template-rows:20px auto;justify-items:center;align-content:center;text-align:center;gap:4px;padding:6px 3px;min-height:70px}
+ .history-collections button>.ui-icon:first-child{width:20px;height:20px}
+ .history-collections strong{font-size:12px;line-height:1.2}
+ .history-card-grid{grid-template-columns:minmax(0,1fr);gap:7px}
+ .exp-game-menu .history-card-grid:not([data-featured=true]) .history-card,.exp-game-menu .history-card-grid:not([data-featured=true]) .history-card:nth-last-child(-n+2){grid-column:1;min-height:76px;padding:7px;grid-template-columns:44px minmax(0,1fr) 18px}
+ .history-card-grid:not([data-featured=true]) .history-card-art{height:48px}
+ .history-card-grid:not([data-featured=true]) .history-card-art svg{width:24px;height:24px}
+ .exp-game-menu .history-card-grid[data-featured=true] .history-card{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px}
+ .history-card-grid[data-featured=true] .history-card-art{height:clamp(140px,24dvh,230px)}
+ .history-card-grid[data-featured=true] .history-card-copy{gap:5px}
+ .history-card-grid[data-featured=true] .history-card-copy strong{font-size:28px}
+ .history-card-description{font-size:13px;line-height:1.4}
+ .history-story-top{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "intro" "chapters";gap:10px;padding:10px}
+ .history-story-top .history-art img{width:auto;max-height:38dvh;max-width:100%}
+ .history-guardians{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .history-guardians>div>svg{width:44px;height:44px}
+}
+@media(min-width:801px) and (max-height:550px){
+ .exp-game-menu .history-collections button{min-height:48px;padding:6px 8px}
+ .history-card-grid[data-featured=true] .history-card-art{height:170px}
+ .history-story-top .history-art img{max-height:240px}
+ .exp-game-menu .history-card-grid:not([data-featured=true]) .history-card{min-height:80px}
+ .history-card-grid:not([data-featured=true]) .history-card-art{height:50px}
+}

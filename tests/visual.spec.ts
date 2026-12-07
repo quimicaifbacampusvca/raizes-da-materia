@@ -153,7 +153,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
 }
 
 
-const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História','Treino']
+const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História']
 async function capture(page:Page,info:TestInfo,state:string){
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
  const libraryState=state==='rota-Baralhos'||state==='rota-Cartas'
@@ -207,7 +207,7 @@ for(const screen of screens){
    await page.goto('./#'+encodeURIComponent(route))
    await expect(page.locator('main')).toBeVisible()
    if(route==='Início')await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
-   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route,exact:true})).toBeVisible()
+   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
    await capture(page,info,'rota-'+route)
   })
  }

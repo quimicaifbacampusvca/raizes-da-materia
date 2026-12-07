@@ -120,7 +120,8 @@ for(const width of [320,390,442,768,1280,1366,1440,1649,1920]){
   await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
   await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toBeVisible()
   const modes=page.getByRole('region',{name:'Escolher modalidade'})
-  await expect(modes.locator('.journey-mode-card')).toHaveCount(4)
+  await expect(modes.locator('.journey-mode-card')).toHaveCount(3)
+  expect(await modes.locator('.journey-mode-card').evaluateAll(cards=>cards.map(c=>c.getAttribute('data-mode')))).toEqual(['Local','Online','Tutorial'])
   for(const card of await modes.locator('.journey-mode-card').all()){
    await expect(card).toBeVisible()
    expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(48)
@@ -141,10 +142,12 @@ for(const width of [320,390,442,768,1280,1366,1440,1649,1920]){
    await expect(first).toHaveCSS('transform','none')
   }
   await page.getByRole('button',{name:/Mesa local/}).click()
+  await page.getByRole('button',{name:'Yggdrasil',exact:true}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();
   await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
   await page.goto('./#In%C3%ADcio')
   await stage.getByRole('button',{name:/Jogar —/}).click()
   await page.getByRole('button',{name:/Mesa online/}).click()
+  await page.getByRole('button',{name:'Yggdrasil',exact:true}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
  })
 }

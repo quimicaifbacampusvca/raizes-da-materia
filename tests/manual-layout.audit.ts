@@ -39,9 +39,3 @@ for(const [width,height] of [[844,390],[390,844],[1440,900]])test('Tela 8 · con
  await dialog.getByRole('button',{name:'Fechar pista'}).click()
  await expect(hint).toBeFocused()
 })
-for(const [width,height] of [[390,844],[1440,900]])test('Tela 9 · referência visual atual · '+width+'x'+height,async({page},info)=>{
- await page.setViewportSize({width,height});await page.goto('./#Treino')
- await expect(page.getByRole('heading',{name:'Treino',exact:true})).toBeVisible()
- await expect(page.getByText(/Qual é o símbolo de /)).toBeVisible()
- await page.screenshot({path:info.outputPath('tela9-atual-'+width+'.png'),animations:'disabled'})
-})

@@ -15,7 +15,7 @@ O objetivo é dominar uma família completa. No online, o mestre abre a sala por
 - Estrutura inicial: [database/initial_multiplayer.sql](database/initial_multiplayer.sql).
 - Rotas de madeira e saída da sala: [database/board_routes_and_room_exit.sql](database/board_routes_and_room_exit.sql).
 - Baralho, chat e validação: [database/digital_cards_and_dialogue.sql](database/digital_cards_and_dialogue.sql) (migração já aplicada ao projeto Supabase atual).
-- Detalhes de segurança e arquitetura: [docs/arquitetura-multijogador.md](documentation/arquitetura-multijogador.md).
+- Detalhes de segurança e arquitetura: [documentation/arquitetura-multijogador.md](documentation/arquitetura-multijogador.md).
 
 ## Desenvolvimento
 ```bash
@@ -44,4 +44,11 @@ As imagens e a programação do tabuleiro são autorais. A técnica de dado CSS 
 A branch `main` mantém o código do jogo, mídias ativas, migrações, testes e documentação necessária. Os arquivos históricos de Libras e prévias estão preservados na [branch de pesquisa](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/pesquisa-libras-118). A publicação deve usar apenas o resultado de `npm run build` (`dist/`), não a raiz do código-fonte. Retirar arquivos da branch principal não remove o histórico Git.
 
 ## Publicação automática
-`main:/docs` contém exclusivamente o jogo compilado. `documentation/` contém os documentos técnicos. O workflow Pages compila o Vite, valida os 50 clipes, grava a distribuição em `/docs`, solicita o build do Pages e verifica a abertura pública. Não editar os arquivos gerados manualmente.
+`main:/docs` contém exclusivamente o jogo compilado. `documentation/` contém os documentos técnicos ativos; os registros históricos ficam nos arquivos temáticos abaixo. O workflow Pages compila o Vite, valida os 50 clipes, grava a distribuição em `/docs`, solicita o build do Pages e verifica a abertura pública. Não editar os arquivos gerados manualmente.
+
+## Arquivos temáticos de desenvolvimento
+Os documentos históricos foram preservados em três branches de consulta, cada uma com `INDICE-ARQUIVO.md` e um snapshot íntegro da revisão `8be38a7e82714b3f174a30d462b64f21e84172ff`:
+- [Interface, identidade e acessibilidade](https://github.com/quimicaifbacampusvca/raizes-da-materia/blob/arquivo/desenvolvimento-interface/INDICE-ARQUIVO.md)
+- [Mecânicas, domínios e encontros](https://github.com/quimicaifbacampusvca/raizes-da-materia/blob/arquivo/desenvolvimento-mecanicas/INDICE-ARQUIVO.md)
+- [Libras, pesquisa e validação audiovisual](https://github.com/quimicaifbacampusvca/raizes-da-materia/blob/arquivo/desenvolvimento-libras/INDICE-ARQUIVO.md)
+As branches são arquivos de referência, não devem ser mescladas à main. O acervo anterior de 118 elementos continua preservado separadamente. A main mantém regras, arquitetura, mapa das telas, checklist, escopo Libras e hashes exigidos pelos testes.
