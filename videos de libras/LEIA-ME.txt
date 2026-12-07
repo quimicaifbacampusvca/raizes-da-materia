@@ -1,8 +1,0 @@
-Envio dos 118 clipes — PR #18
-
-1. Extraia todo este ZIP numa pasta.
-2. Confirme a autorização para reutilizar os clipes no repositório.
-3. Com Git para Windows instalado, execute Enviar_videos_Libras.cmd.
-4. Se solicitado, autentique-se no GitHub pelo gerenciador de credenciais do Git.
-
-O script clona a branch feat/camara-revelacao, verifica o ZIP e a correspondência dos 118 arquivos com o manifesto, adiciona cada MP4 ao Git, cria um único commit, envia e verifica os hashes Git de cada vídeo remoto. Não realiza merge. O Git deve estar configurado para sua identidade e ter permissão de escrita. Caso a branch seja removida ou o manifesto alterado, interrompe em vez de sobrescrever.
