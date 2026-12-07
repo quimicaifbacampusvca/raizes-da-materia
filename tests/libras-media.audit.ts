@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test'
-import manifest from '../src/game/librasClips.json'
+import {readFileSync} from 'node:fs'
+const manifest: {z:number;name:string;file:string}[]=JSON.parse(readFileSync(new URL('../src/game/librasClips.json',import.meta.url),'utf8'))
 
 test('50 recortes reais: primeiro quadro e progresso da reprodução',async({page},info)=>{
  await page.goto('./#Libras')
