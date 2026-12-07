@@ -1,3 +1,4 @@
+import UiIcon from './components/UiIcon'
 import {AccessibilityButton} from './components/Accessibility'
 import Arena from './components/Arena'
 import FamilyProgress from './components/FamilyProgress'
@@ -459,7 +460,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       role="region" aria-label={'Painel flutuante: '+panelTitle}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-serif text-xl text-[#f4dba8]">{panelTitle}</h2>
-        <button className={skin.secondary+' shrink-0'} type="button" onClick={()=>setPanel(null)} aria-label="Fechar painel">Fechar</button>
+        <button className={skin.secondary+' shrink-0 inline-flex items-center justify-center min-w-11'} type="button" onClick={()=>setPanel(null)} aria-label="Fechar painel" title="Fechar painel"><UiIcon name="x"/></button>
       </div>
       {panel==='pessoas'&&<>
         <p className="mb-3 text-sm text-[#bcc9b8]">Mestre: {host?'você':'conectado'} · {activePlayers.length}/4 participantes ativos</p>

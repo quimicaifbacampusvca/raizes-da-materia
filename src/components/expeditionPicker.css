@@ -78,3 +78,5 @@
 @media(max-width:800px){.expedition-picker{gap:10px}.ep-detail-body{grid-template-columns:1fr}}
 @media(max-width:1100px) and (max-height:550px){.ep-dialog .ep-detail-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.ep-dialog .ep-map img{max-height:390px;width:auto;max-width:100%}.ep-dialog .ep-detail-head .ep-kicker{width:auto}.ep-dialog .ep-detail-head{padding-block:6px}.ep-dialog .ep-availability{padding:4px 6px}.ep-dialog .ep-actions{padding:6px 12px}.ep-dialog .ep-actions button{min-height:44px}}
 @media(max-width:360px){.expedition-picker[data-compact=true] .ep-option-copy strong{font-size:14px}.ep-dialog .ep-guardians{grid-template-columns:1fr}}
+
+.ep-chevron{display:grid;place-items:center;width:20px;height:20px}.ep-chevron .ui-icon{width:20px;height:20px}

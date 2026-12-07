@@ -1,3 +1,4 @@
+import UiIcon from './UiIcon'
 import {useState} from 'react'
 type Deck={id:string;name:string;src:string;example:string;description:string;sampleId:string}
 export default function DeckShowcase({cards,total,onOpen,onInspect}:{cards:Deck[];total:number;onOpen:()=>void;onInspect:(id:string)=>void}){
@@ -9,7 +10,7 @@ export default function DeckShowcase({cards,total,onOpen,onInspect}:{cards:Deck[
  const active=display.find(card=>card.id===highlighted)??cards[0]
  const chosen=display.find(card=>card.id===selected)??cards[0]
  return <section className="home-decks-v4 deck-free deck-wide deck-showcase" aria-label="Conjuntos de cartas">
-  <div className="mobile-deck-row"><button type="button" onClick={onOpen}><img alt="" src={chosen.src}/><span><strong>Baralhos</strong><small>{total} cartas para consultar</small></span></button><button type="button" aria-expanded={expanded} aria-controls="home-deck-preview" onClick={()=>setExpanded(!expanded)}>{expanded?'Recolher':'Prévia'}</button></div>
+  <div className="mobile-deck-row"><button type="button" onClick={onOpen}><img alt="" src={chosen.src}/><span><strong>Baralhos</strong><small>{total} cartas para consultar</small></span></button><button type="button" aria-expanded={expanded} aria-controls="home-deck-preview" onClick={()=>setExpanded(!expanded)}><span>{expanded?'Recolher':'Prévia'}</span><UiIcon name={expanded?'chevron-up':'chevron-down'}/></button></div>
   <div id="home-deck-preview" className="deck-free-open" data-expanded={expanded}>
    <div className="deck-fixed-fan" role="group" aria-label="Exposição das cinco cartas oficiais" onPointerLeave={()=>setHovered(null)}>
     {display.map((card,index)=><button key={card.id} type="button" className="deck-preview-card" data-deck={card.id} data-slot={index} data-position={index-2} data-visible="true" data-highlighted={highlighted===card.id} aria-pressed={selected===card.id}

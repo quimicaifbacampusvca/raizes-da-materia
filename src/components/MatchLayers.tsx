@@ -8,5 +8,5 @@ export function MatchModal({title,children,onClose,className=''}:{title:string;c
 export function MatchDrawer({side,title,children,onClose}:{side:'left'|'right';title:string;children:ReactNode;onClose:()=>void}){
  const ref=useRef<HTMLElement>(null)
  useEffect(()=>{const prev=document.activeElement as HTMLElement|null;ref.current?.focus({preventScroll:true});return()=>{if(prev?.isConnected)prev.focus({preventScroll:true})}},[title])
- return <aside ref={ref} tabIndex={-1} className={'arena-match-drawer '+side} aria-label={title} onKeyDown={e=>{if(e.key==='Escape')onClose()}}><header><h2>{title}</h2><button className="ui-icon-button" aria-label="Fechar painel" title="Recolher painel" onClick={onClose}><UiIcon name={side==='left'?'panel-left':'panel-close'}/></button></header><div className="arena-drawer-body">{children}</div></aside>
+ return <aside ref={ref} tabIndex={-1} className={'arena-match-drawer '+side} aria-label={title} onKeyDown={e=>{if(e.key==='Escape')onClose()}}><header><h2>{title}</h2><button className="ui-icon-button" aria-label="Fechar painel" title="Recolher painel" onClick={onClose}><UiIcon name={side==='left'?'chevron-left':'chevron-right'}/></button></header><div className="arena-drawer-body">{children}</div></aside>
 }

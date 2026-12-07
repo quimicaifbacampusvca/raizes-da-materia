@@ -80,3 +80,6 @@ Jogar → Mesa local ou Mesa online → Escolha a expedição. Yggdrasil é a ú
 
 ### Refinamento visual do seletor
 Em telas compactas, a lista de mapas é a única vista inicial. Cada opção abre um diálogo nativo acessível com mapa, destinos, guardiões e ação de continuar fixa; fechamento por botão ou Escape restaura o foco. Desktop mantém catálogo e prévia lado a lado. Paisagem curta utiliza o mesmo diálogo. A arte regional continua pendente de importação.
+
+### Convenção de ícones funcionais
+Todos os controles de fechamento de diálogos usam X (UiIcon x). Recolhimento lateral usa chevron na direção do recolhimento; reabertura usa a direção inversa. Painéis inferiores usam chevron-down; expansão de conteúdo inline usa chevron-down e recolhimento chevron-up. Ampliar/reduzir usa os cantos convencionais maximize/minimize. Manter aria-label, title quando útil, foco e comportamento; não substituir ícones funcionais por runas, emblemas ou ornamentos. A decoração permanece reservada às artes e à narrativa.
