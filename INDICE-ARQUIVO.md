@@ -37,3 +37,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 02 — interfaces 13 a 24, propostas técnicas e critérios](documentation/inventario-visual-grupo-02.md) · 07/12/2026 · PR #42.
 
 - [Grupo 03 — interfaces 25 a 36, estados internos da mesa local](documentation/inventario-visual-grupo-03.md) · 07/12/2026 · PR #42.
+
+- [Grupo 04 — interfaces 37 a 48, estados da mesa online e propostas por papel](documentation/inventario-visual-grupo-04.md) · 07/12/2026 · PR #42.
