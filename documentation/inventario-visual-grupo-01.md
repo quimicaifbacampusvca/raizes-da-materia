@@ -110,3 +110,67 @@ Data: 07/12/2026. Registro da discussão com o autor; propostas de melhoria, nã
 - Prioridade média: Início, Arena, Câmara, Atlas e Progresso, com alterações pontuais.
 - Prioridade baixa: Jogar, Biblioteca, Manuário, com preservação do que está funcionando.
 - História: manter homologação.
+
+## Especificações de implementação propostas — o que e como mudar
+
+Estas instruções complementam os checklists acima; são propostas para prototipação e validação, não código já alterado. Caminhos abreviados `components/` são relativos a `src/`. Confirmar seletores e arquivos na main antes de implementar.
+
+### 01 — Início
+- **Ponto de intervenção:** src/App.tsx; components/homeLayout.css, livingCards.css, DeckCarousel.tsx.
+- **Como mudar:** Manter o leque fixo e remover duplicidades de títulos/contexto somente se ainda existirem após a #41. Em desktop, usar grade de duas áreas: cartas e identidade à esquerda, Jogar e atalhos à direita; preservar os limites de ocupação já testados. Em mobile, empilhar identidade, cartas, Jogar e atalhos, sem carrossel automático. Reutilizar a paleta e componentes existentes, sem recriar o logo.
+- **Preservar e validar:** Não alterar arte, ordem A/B, interação individual ou rotas. Comparar antes/depois em 320, 390, paisagem e 1440; manter testes home-redesign e ausência de overflow.
+
+### 02 — Jogar
+- **Ponto de intervenção:** src/App.tsx; components/playModes.css; ExpeditionPicker.tsx.
+- **Como mudar:** Preservar os três portais e suas artes. Só ajustar se a inspeção revelar corte: grid de três colunas no desktop e linhas horizontais compactas em retrato; usar minmax(0,1fr) e textos com quebra natural. Evitar títulos e descrições repetidos.
+- **Preservar e validar:** Testar os três destinos, retorno, foco, ausência de Treino e seleção de expedição. Não introduzir novos modos.
+
+### 03 — Arena
+- **Ponto de intervenção:** src/LocalGame.tsx; localWorkspace.css; arenaWorkspace.css; components/Arena.tsx, BoardViewport.tsx, boardViewport.css.
+- **Como mudar:** Medir a caixa real do tabuleiro após descontar cabeçalho, trilho e painéis; calcular enquadramento com base nessa área, mantendo proporção e margem dos guardiões. No desktop, manter o painel redimensionável e usar a área liberada quando recolhido; no mobile, mapa como área principal e doca/painéis sob demanda. Investigar carregamento do SVG/GLB e distinguir mapa 2D de projeção 3D.
+- **Preservar e validar:** Não mover casas ou alvos, alterar dados/regras nem esticar a arte. Validar pan, órbita, pinça, alternância Atlas, seleção de casas e turno preservado.
+
+### 04 — Câmara
+- **Ponto de intervenção:** src/components/EncounterChamber.tsx; MatchLayers.tsx; cardMotion.css; src/LocalGame.tsx.
+- **Como mudar:** Inspecionar primeiro o estado da carta e do vídeo. Quando não houver mídia lateral legítima, usar uma coluna central com a carta ampliada dentro do espaço disponível; quando houver vídeo, usar duas colunas com proporções flexíveis. Em mobile empilhar com ações sempre alcançáveis; utilizar estados loading/ready/error em vez de caixa vazia. Informações adicionais sob demanda.
+- **Preservar e validar:** Preservar verso e frente originais, etapas sorteio/revelação/resolução, pistas ocultas e validação do mestre. Testar 5 baralhos e fechar/retomar; não reabrir toda a interface aprovada.
+
+### 05 — Atlas
+- **Ponto de intervenção:** src/components/PhysicalBoards.tsx; BoardViewport.tsx; domainAtlas.css; src/LocalGame.tsx e OnlineRoom.tsx.
+- **Como mudar:** Ajustar o container ao espaço disponível com escala proporcional ao viewBox 1888×1335. Manter legenda e filtros compactos acima ou ao lado, sem cobrir células. Em mobile, permitir ampliar e navegar pelo tabuleiro; detalhe do elemento em fluxo vertical ou painel sob demanda. Não rasterizar novamente a arte.
+- **Preservar e validar:** Conferir 118 elementos, 50 jogáveis, estados livres/ocupados, guardiões, filtros e retorno à Arena; nenhuma mudança de regras.
+
+### 06 — Progresso
+- **Ponto de intervenção:** src/components/FamilyProgress.tsx; MatchLayers.tsx; DomainAtlas.tsx; domainAtlas.css.
+- **Como mudar:** Reorganizar cabeçalho com guardião e progresso total; preservar abas Famílias/Histórico. Usar grade de famílias com colunas adaptáveis conforme largura do painel, barras proporcionais e resumo da família mais próxima. No mobile, painel rolável sem ocultar ações de fechar; ajustar largura no desktop apenas após medir impacto na Arena. Resultado final mantém modal próprio.
+- **Preservar e validar:** Não replicar Atlas nem inventar métricas. Testar seleção de jogadores, histórico vazio/preenchido, duelo, vitória e reabertura do painel.
+
+### 07 — Biblioteca
+- **Ponto de intervenção:** src/App.tsx; components/cardLibrary.css; CardDetail.tsx; MediaCardArt.tsx.
+- **Como mudar:** Manter rail de filtros e grade adaptável, com dimensões mínimas das cartas e proporção original. Em largura pequena, manter filtros acessíveis sem ocupar a área de leitura. No detalhe, preservar arte central, ampliar/reduzir e painéis Libras/Informações sob demanda. Se houver mídia não carregada, corrigir lazy loading e fallback antes de mudar layout.
+- **Preservar e validar:** Consulta pública, não coleção pessoal. Testar nomes químicos, cinco baralhos, busca vazia, navegação anterior/próxima, zoom, vídeo e foco de retorno.
+
+### 08 — Manuário
+- **Ponto de intervenção:** src/components/LibrasManual.tsx; librasManual.css; gameHeaderUnified.css (PR #41).
+- **Como mudar:** Preservar modos Consultar/Praticar. Em desktop, catálogo à esquerda e player na área principal; em retrato, seleção de elemento em diálogo e vídeo prioritário; em paisagem, respeitar cabeçalho de até 50 px, vídeo de pelo menos 180 px e controles na área visível. Exibir feedback de carregamento/erro e repetir vídeo sem perder seleção.
+- **Preservar e validar:** Preservar 50 clipes e associações. Manter alvos 44 px, pista B e identificação sem vazamento de resposta. A revisão linguística é independente.
+
+### 09 — Tutorial
+- **Ponto de intervenção:** src/App.tsx (rota Tutorial, estado step); proposta: extrair componente Tutorial e CSS próprio.
+- **Como mudar:** Criar quatro painéis com indicador de etapa 1–4, ilustração oficial e mensagem curta. Etapa 1: guardiões e preparação; 2: dados e percurso; 3: encontro e carta; 4: família completa e vitória. Desktop com demonstração visual à esquerda e explicação/ações à direita; mobile empilhado com navegação anterior/próximo e conclusão para Jogar. Usar componentes reais em demonstrações não mutáveis; partida guiada é projeto posterior sujeito a aprovação.
+- **Preservar e validar:** Preservar regras atuais. Não iniciar partida real nem consumir carta durante tutorial. Testar todas as etapas, voltar e concluir; protótipo visual aprovado antes do desenvolvimento.
+
+### 10 — História
+- **Ponto de intervenção:** src/pages/History.tsx; history.css; src/game/expeditions.ts.
+- **Como mudar:** Não remodelar. Somente verificar integração do cabeçalho, focos e regressões. Adicionar futuras narrativas e artes ao catálogo após aprovação específica, sem alterar a composição compacta, nem abrir todos os capítulos por padrão.
+- **Preservar e validar:** 12 testes/72 capturas na homologação; manter arte, três coleções e capítulos exclusivos. Sem nova remodelação por este inventário.
+
+### 11 — Perfil
+- **Ponto de intervenção:** src/App.tsx (rota Perfil); components/PhysicalBoards.tsx (Guardian e GuardianPicker); proposta: CSS/componente próprio.
+- **Como mudar:** Desktop: painel principal com gravura ampliada do guardião escolhido, nome e formulário; painel secundário com quatro opções oficiais selecionáveis. Mobile: guardião em destaque, nome editável e opções em grade 2×2. Usar seleção clara por borda/ícone e rótulo acessível; reutilizar armazenamento local já existente. Explicitar que é perfil deste aparelho.
+- **Preservar e validar:** Não criar conta, inventário ou estatística fictícia. Testar nome até 32 caracteres, troca de guardião, persistência, foco e reflexão no cabeçalho.
+
+### 12 — Configurações
+- **Ponto de intervenção:** src/App.tsx (rota Configurações); components/Accessibility.tsx; proposta: CSS/componente próprio.
+- **Como mudar:** Organizar preferências em seções: Visualização da mesa (opção de perspectiva existente) e Acessibilidade (atalho ao painel global). Usar linhas com título, breve descrição e controle à direita; mobile em coluna, controles de toque amplos. Não duplicar switches do painel global nem criar opções sem implementação. Seções adicionais apenas após inventário e aprovação.
+- **Preservar e validar:** Testar armazenamento local e efeito da perspectiva na mesa online, abertura/fechamento do painel de acessibilidade, contraste e responsividade.

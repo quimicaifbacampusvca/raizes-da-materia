@@ -32,4 +32,6 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Acervo histórico de 118 elementos](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/pesquisa-libras-118)
 
 ## Inventário visual e pendências
-- [Grupo 01 — primeiras 12 interfaces, prioridades e critérios](documentation/inventario-visual-grupo-01.md) · 07/12/2026 · PR #42.
+- [Grupo 01 — primeiras 12 interfaces, instruções de implementação e critérios](documentation/inventario-visual-grupo-01.md) · 07/12/2026 · PR #42.
+
+- [Grupo 02 — interfaces 13 a 24, propostas técnicas e critérios](documentation/inventario-visual-grupo-02.md) · 07/12/2026 · PR #42.
