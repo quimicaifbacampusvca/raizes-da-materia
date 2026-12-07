@@ -156,6 +156,9 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
 const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História','Treino']
 async function capture(page:Page,info:TestInfo,state:string){
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
+ const libraryState=state==='rota-Baralhos'||state==='rota-Cartas'
+ async function visibleArtReady(){if(!libraryState)return;await expect.poll(()=>page.locator('.library-grid .media-card-art').evaluateAll(nodes=>{const visible=nodes.filter(n=>{const r=n.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0});return visible.length>0&&visible.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)}),{timeout:20000}).toBeTruthy()}
+ await visibleArtReady()
  // WebKit cannot create a bitmap exceeding 32767 pixels. Long libraries
  // retain every card in the DOM; sample the viewport at top, middle and end
  // and run the same whole-document contrast audit below.
@@ -165,6 +168,7 @@ async function capture(page:Page,info:TestInfo,state:string){
    for(const [suffix,fraction] of [['',0],['-meio',.5],['-fim',1]] as const){
     await page.evaluate(f=>window.scrollTo({top:(document.documentElement.scrollHeight-window.innerHeight)*f,behavior:'instant'}),fraction)
     await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    await visibleArtReady()
     await page.screenshot({path:info.outputPath(state+suffix+'.png'),fullPage:false,animations:'disabled'})
    }
    console.log('CAPTURA PARCIAL '+state+' — início, meio e fim; contraste auditado no documento inteiro')

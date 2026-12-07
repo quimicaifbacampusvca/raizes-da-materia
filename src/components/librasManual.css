@@ -99,3 +99,72 @@
  .manual-video video{max-height:52dvh;min-height:0}
  .manual-element-list{max-height:max(110px,calc(100dvh - 225px))}
 }
+
+/* Final compact arrangement: a single wrapping controls strip, responsive media and native art dialogs. */
+.manual-video{--manual-video-limit:max(180px,calc(100dvh - 226px));gap:6px;align-content:start}
+.manual-video-frame{position:relative;display:grid;place-items:center;width:min(100%,calc(var(--manual-ratio,1.77778) * var(--manual-video-limit)));aspect-ratio:var(--manual-ratio,1.77778);max-width:100%;max-height:var(--manual-video-limit);margin-inline:auto;min-width:0;background:#101b15;border:1px solid #718162;border-radius:7px;overflow:hidden;box-sizing:border-box}
+.exp-game-menu .manual-video-frame video{width:100%;height:100%;max-height:100%;aspect-ratio:auto;border:0;border-radius:0;object-fit:contain;min-height:0}
+.manual-media-message{position:absolute;inset:0 0 auto;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;color:#f4e3bf;background:#101b15e8;font-size:12px;text-align:center;pointer-events:none}
+.manual-media-error{position:static;width:100%;height:100%;box-sizing:border-box;padding:16px}
+.manual-controls{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-width:0}
+.manual-controls .manual-video-tools,.manual-controls .manual-actions{gap:6px;margin:0}
+.manual-controls .manual-actions button:last-child{margin:0}
+.manual-controls .manual-source{flex:0 1 auto;margin-left:auto}
+.manual-controls .manual-source[open]{flex:1 1 100%;margin:0}
+.manual-controls .manual-source summary{padding:4px;min-height:44px;box-sizing:border-box}
+.manual-video-tools button .ui-icon,.manual-question-actions button .ui-icon{flex:0 0 18px;width:18px;height:18px}
+.manual-question{align-content:start;align-self:start}
+.manual-question fieldset{margin:0}
+.manual-option{min-height:44px;box-sizing:border-box;padding:5px 8px;line-height:1.25;overflow-wrap:anywhere}
+.manual-question-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.exp-game-menu .manual-question-actions button{display:inline-flex;justify-content:center;align-items:center;gap:4px;flex:1 1 auto;padding:5px 8px}
+.manual-card-dialog{box-sizing:border-box;max-height:calc(100dvh - 16px)}
+.manual-card-dialog .media-card-art{height:min(76dvh,700px)}
+.manual-card-dialog .media-card-art img{width:100%;height:100%;max-height:none;object-fit:contain}
+.manual-card-dialog .manual-dialog-head h2{margin:0}
+.manual-card-dialog::backdrop{background:#07140ce8}
+.manual-card-dialog button:focus-visible,.manual-workspace button:focus-visible{outline:2px solid #ffe2a5;outline-offset:-2px}
+@media(min-width:801px) and (min-height:501px){
+ .manual-main{grid-template-rows:auto auto;align-content:start}
+ .manual-grid,.manual-practice-grid{align-items:start}
+ .manual-practice-grid{grid-template-columns:minmax(0,1fr) minmax(300px,32%)}
+ .manual-controls .manual-source{margin-left:auto}
+}
+@media(max-width:800px) and (min-height:501px){
+ .manual-video{--manual-video-limit:58dvh}
+ .manual-main,.manual-question{padding:6px;gap:6px}
+ .manual-workspace,.manual-grid,.manual-practice-grid{gap:6px}
+ .manual-controls{gap:4px 8px}
+ .manual-controls .manual-source{margin-left:0}
+ .manual-question fieldset{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .manual-question legend{margin-bottom:3px}
+ .manual-question-actions{gap:4px}
+}
+@media(max-width:359px) and (min-height:501px){
+ .manual-video-tools label>span{display:none}
+ .manual-question-actions button{font-size:12px}
+}
+@media(max-height:500px) and (min-width:650px){
+ .exp-game-menu[data-page="Libras"] .exp-content{padding:4px 8px}
+ .manual-workspace,.manual-grid,.manual-practice-grid{gap:5px}
+ .manual-grid{grid-template-columns:minmax(166px,24%) minmax(0,1fr);align-items:start}
+ .manual-practice-grid{grid-template-columns:minmax(0,1fr) minmax(260px,42%);align-items:start}
+ .manual-sidebar,.manual-main,.manual-question{padding:5px;gap:4px}
+ .manual-sidebar .manual-filter{gap:2px}
+ .manual-sidebar .manual-element-list{max-height:max(80px,calc(100dvh - 245px));gap:3px}
+ .manual-current h2,.manual-main h2,.manual-question h2{font-size:16px}
+ .manual-symbol{display:flex;align-items:center;gap:5px;min-width:0;padding:4px 6px}
+ .manual-symbol strong{font-size:19px}
+ .manual-video{--manual-video-limit:max(125px,calc(100dvh - 206px));gap:4px}
+ .manual-controls{gap:3px 6px}
+ .manual-controls .manual-source{margin-left:0}
+ .manual-controls button,.manual-controls select{padding:4px 6px}
+ .manual-video-tools label>span{display:none}
+ .manual-question fieldset{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .manual-question legend{margin-bottom:2px}
+ .manual-option{padding:4px 6px;gap:5px}
+ .manual-question-actions{gap:4px}
+ .manual-card-dialog{width:min(540px,calc(100vw - 16px));padding:6px}
+ .manual-card-dialog .manual-dialog-head{margin-bottom:4px}
+ .manual-card-dialog .media-card-art{height:calc(100dvh - 80px)}
+}
