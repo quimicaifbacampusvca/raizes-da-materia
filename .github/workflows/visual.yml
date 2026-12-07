@@ -2,13 +2,34 @@ name: Auditoria visual e contraste
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'database/**'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'index.html'
+      - 'playwright.config.ts'
+      - '!src/components/librasManual.css'
+      - 'playwright.visual.config.ts'
+      - 'tests/visual.spec.ts'
+      - 'tests/fixtures/**'
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - 'documentation/**'
-      - '.github/workflows/pages.yml'
-      - 'README.md'
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'database/**'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'index.html'
+      - 'playwright.config.ts'
+      - '!src/components/librasManual.css'
+      - 'playwright.visual.config.ts'
+      - 'tests/visual.spec.ts'
+      - 'tests/fixtures/**'
   workflow_dispatch:
 permissions:
   contents: read

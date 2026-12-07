@@ -17,3 +17,6 @@
 
 ## Publicação por branch
 Settings > Pages > Deploy from a branch > main > /docs. `docs/` é exclusivamente a distribuição gerada pelo Vite; a documentação técnica fica em `documentation/`. O workflow solicita explicitamente um build Pages após o commit de distribuição e valida a abertura pública. O GITHUB_TOKEN sozinho não aciona Pages por push; se a solicitação explícita falhar, use um secret PAGES_BUILD_TOKEN com Pages: write ou solicite uma publicação por push autenticado. Não inserir tokens no código.
+
+## Execução seletiva
+Workflows gerais usam caminhos das dependências e testes respectivos. Alteração isolada em `librasManual.css` usa `manual-layout.yml`, com geometria, alvos de toque, contraste, pista e capturas de referência da Tela 9 nos três navegadores. Baterias gerais continuam acessíveis por workflow_dispatch. Não desativar proteção de branch indiscriminadamente; verificar checks exigidos antes do merge. A publicação permanece em main:/docs; nunca sobrescrever essa distribuição em PR de interface.
