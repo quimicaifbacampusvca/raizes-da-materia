@@ -5,7 +5,7 @@ O Manuário, as cartas e a Câmara oferecem vídeo para os 50 elementos elegíve
 - `public/libras/videos/`: 50 MP4 originais, sem recodificação.
 - `public/libras/indice_recortes.json`: índice temporal dos 50 recortes.
 - `src/game/librasClips.json`: correspondência em uso pelo jogo.
-- `docs/libras-video-blobs.json`: hashes Git dos arquivos ativos.
+- `documentation/libras-video-blobs.json`: hashes Git dos arquivos ativos.
 
 `python3 scripts/validate_libras.py` verifica a correspondência com os elementos jogáveis, o índice, os cabeçalhos, os hashes e a quantidade exata de arquivos. `--dist` verifica a distribuição compilada.
 

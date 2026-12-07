@@ -9,7 +9,7 @@ args=parser.parse_args()
 def load(path): return json.loads((root/path).read_text(encoding='utf-8'))
 manifest=load('src/game/librasClips.json')
 source=load('public/libras/indice_recortes.json')
-hashes=load('docs/libras-video-blobs.json')
+hashes=load('documentation/libras-video-blobs.json')
 board=(root/'src/game/board.ts').read_text(encoding='utf-8')
 playable={int(n) for n in re.findall(r"\['[^']+','[^']+',(\d+),\d+\]",board)}
 assert len(playable)==50

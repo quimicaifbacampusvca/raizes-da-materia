@@ -4,7 +4,7 @@
 
 ## Como jogar
 
-[Regras do jogo digital — mesa local e sala online](docs/regras-do-jogo-digital.md)
+[Regras do jogo digital — mesa local e sala online](documentation/regras-do-jogo-digital.md)
 
 O objetivo é dominar uma família completa. No online, o mestre abre a sala por convite e até quatro jogadores acompanham os encontros em seus aparelhos. No modo local, dois a quatro participantes compartilham a tela. A árvore atual tem 75 casas e 80 conexões. O Atlas registra um único dono por elemento.
 
@@ -15,7 +15,7 @@ O objetivo é dominar uma família completa. No online, o mestre abre a sala por
 - Estrutura inicial: [database/initial_multiplayer.sql](database/initial_multiplayer.sql).
 - Rotas de madeira e saída da sala: [database/board_routes_and_room_exit.sql](database/board_routes_and_room_exit.sql).
 - Baralho, chat e validação: [database/digital_cards_and_dialogue.sql](database/digital_cards_and_dialogue.sql) (migração já aplicada ao projeto Supabase atual).
-- Detalhes de segurança e arquitetura: [docs/arquitetura-multijogador.md](docs/arquitetura-multijogador.md).
+- Detalhes de segurança e arquitetura: [docs/arquitetura-multijogador.md](documentation/arquitetura-multijogador.md).
 
 ## Desenvolvimento
 ```bash
@@ -42,3 +42,6 @@ As imagens e a programação do tabuleiro são autorais. A técnica de dado CSS 
 
 ## Acervo de pesquisa e distribuição
 A branch `main` mantém o código do jogo, mídias ativas, migrações, testes e documentação necessária. Os arquivos históricos de Libras e prévias estão preservados na [branch de pesquisa](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/pesquisa-libras-118). A publicação deve usar apenas o resultado de `npm run build` (`dist/`), não a raiz do código-fonte. Retirar arquivos da branch principal não remove o histórico Git.
+
+## Publicação automática
+`main:/docs` contém exclusivamente o jogo compilado. `documentation/` contém os documentos técnicos. O workflow Pages compila o Vite, valida os 50 clipes, grava a distribuição em `/docs`, solicita o build do Pages e verifica a abertura pública. Não editar os arquivos gerados manualmente.
