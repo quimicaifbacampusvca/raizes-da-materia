@@ -142,10 +142,12 @@ for(const width of [320,390,442,768,1280,1366,1440,1649,1920]){
    await expect(first).toHaveCSS('transform','none')
   }
   await page.getByRole('button',{name:/Mesa local/}).click()
+  await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();
   await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
   await page.goto('./#In%C3%ADcio')
   await stage.getByRole('button',{name:/Jogar —/}).click()
   await page.getByRole('button',{name:/Mesa online/}).click()
+  await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
  })
 }
