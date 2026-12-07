@@ -116,7 +116,7 @@ for(const width of [320,390,768,1440]){
   await noOverflow()
   await page.reload()
   await expect(page.getByLabel('Nome de exibição neste aparelho')).toHaveValue('Explorador de teste')
-  await page.getByRole('button',{name:'Raízes da Matéria — início'}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await page.getByRole('region',{name:'Expedição de Yggdrasil'}).getByRole('button',{name:/Jogar/}).click()
   await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
   await noOverflow()
@@ -298,7 +298,7 @@ for(const width of [390,1440]){
   await next.getByRole('button',{name:'Fechar',exact:true}).click()
   await expect(library.getByRole('status')).toHaveText('12 cartas')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  await page.getByRole('button',{name:'← Voltar',exact:true}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
  })
 }
@@ -352,14 +352,17 @@ for(const [width,height] of [[320,640],[390,844],[442,916],[768,900],[1280,720],
 }
 
 for(const width of [320,390,768,1440,1649]){
- test('Cabeçalho Yggdrasil · '+width,async({page},info)=>{
+ test('Cabeçalho global V2 · '+width,async({page},info)=>{
   await page.setViewportSize({width,height:width===320?640:width===390?844:900})
   for(const route of ['Início','Jogar','Baralhos','Cartas','Atlas','Libras','Perfil','Configurações']){
    await page.goto('./#'+encodeURIComponent(route));const header=page.locator('.game-header-lobby')
-   await expect(header).toBeVisible();await expect(header.locator('.game-header-context')).toHaveAttribute('aria-label','Área atual: '+route)
+   await expect(header).toBeVisible()
+   if(route==='Início')await expect(header.locator('.game-header-context')).toHaveAttribute('aria-label','Área atual: Início')
+   else await expect(header.locator('.gh-title')).toHaveText(route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route)
    await expect(header.getByRole('button',{name:'Menu',exact:true})).toBeVisible();await expect(header.getByRole('button',{name:'Abrir perfil'})).toBeVisible()
-   if(route==='Início')await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toHaveCount(0)
-   else await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toBeVisible()
+   if(route==='Início')await expect(header.getByRole('button',{name:'Voltar',exact:true})).toHaveCount(0)
+   else await expect(header.getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
+   await expect(header.locator('.gh-room')).toHaveCount(0)
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
    const box=(await header.boundingBox())!;expect(box.height).toBeLessThanOrEqual(76)
    if(route==='Início'||route==='Jogar')await page.screenshot({path:info.outputPath('cabecalho-'+route+'-'+width+'.png'),animations:'disabled'})

@@ -304,7 +304,7 @@ for(const screen of screens){
   await capture(page,info,'online-jogadores')
   await page.getByRole('button',{name:'Ações',exact:true}).click()
   await capture(page,info,'online-acoes')
-  await page.getByRole('button',{name:/Sair da sala/}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await expect(page.getByRole('dialog',{name:'Encerrar sala?'})).toBeVisible()
   await capture(page,info,'online-confirmar-saida')
  })

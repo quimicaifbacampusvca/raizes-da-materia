@@ -1,0 +1,59 @@
+name: Cabeçalho global V2 — validação focalizada
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/components/GameHeader.tsx'
+      - 'src/components/gameHeaderUnified.css'
+      - 'src/App.tsx'
+      - 'src/LocalGame.tsx'
+      - 'src/OnlineRoom.tsx'
+      - 'src/pages/History.tsx'
+      - 'src/components/librasManual.css'
+      - 'tests/history.audit.ts'
+      - 'tests/header.audit.ts'
+      - 'playwright.header.config.ts'
+      - '.github/workflows/header-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: header-v2-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  header:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      VITE_SUPABASE_URL: https://mock.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_web_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npx playwright test --config=playwright.header.config.ts --project=${{ matrix.browser }}
+      - name: Confirmar capturas do convite
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          expected={f'header-{state}-{width}.png' for width in (320,390,844,1440) for state in ('historia','libras','local','local-partida','online','convite')}
+          found={p.name for p in Path('test-results').rglob('header-*.png') if p.stat().st_size>0}
+          if expected-found: raise SystemExit('Capturas ausentes: '+', '.join(sorted(expected-found)))
+          print(f'Capturas confirmadas: {len(expected)}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cabecalho-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/

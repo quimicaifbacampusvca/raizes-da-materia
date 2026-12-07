@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {forwardRef,useEffect,useImperativeHandle,useRef,useState} from 'react'
 import {expeditions,type Expedition} from '../game/expeditions'
 import {Guardian} from '../components/PhysicalBoards'
 import UiIcon from '../components/UiIcon'
@@ -28,7 +28,7 @@ function Story({entry,onPlay}:{entry:Expedition;onPlay:()=>void}){
  </div>
 }
 
-export default function History({onBack,onPlay}:{onBack:()=>void;onPlay:()=>void}){
+const History=forwardRef<{back:()=>void},{onBack:()=>void;onPlay:()=>void}>(function History({onBack,onPlay},ref){
  const [collection,setCollection]=useState<Collection>('Mitológica')
  const [entry,setEntry]=useState<Expedition|null>(null)
  const heading=useRef<HTMLHeadingElement>(null)
@@ -38,12 +38,13 @@ export default function History({onBack,onPlay}:{onBack:()=>void;onPlay:()=>void
  const list=expeditions.filter(e=>e.collection===collection)
  useEffect(()=>{if(entry){heading.current?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}else if(trigger.current){const button=root.current?.querySelector<HTMLButtonElement>('[data-history-id="'+trigger.current+'"]');button?.focus();trigger.current=null}},[entry])
  function selectCollection(name:Collection){setEntry(null);setCollection(name)}
- function closeStory(){setEntry(null)}
+ useImperativeHandle(ref,()=>({back:()=>entry?setEntry(null):onBack()}),[entry,onBack])
  return <section ref={root} className="history-page" aria-label="História das expedições">
-  <header className="history-heading"><button className="history-back" type="button" onClick={entry?closeStory:onBack} aria-label="Voltar" title="Voltar"><UiIcon name="chevron-left"/></button><div><h1>História das expedições</h1></div></header>
+  <header className="history-heading"><div><h1>História das expedições</h1></div></header>
   {!entry?<><nav className="history-collections" aria-label="Coleções narrativas">{collections.map(c=><button key={c.name} type="button" aria-pressed={collection===c.name} onClick={()=>selectCollection(c.name)}><UiIcon name={c.icon}/><span><strong>{c.name}</strong></span></button>)}</nav>
   <section className="history-library" aria-label={'Expedições — '+collection}><h2 className="history-sr-only">{collection}</h2>
    {list.length?<div className="history-card-grid" data-featured={list.length===1}>{list.map(e=><button key={e.id} type="button" className="history-card" aria-label={'Ler história de '+e.name} data-history-id={e.id} onClick={()=>{trigger.current=e.id;setEntry(e)}}><span className="history-card-art">{e.id==='yggdrasil'?<img src={tree} alt=""/>:<UiIcon name="map"/>}</span><span className="history-card-copy">{e.region&&<small>{e.region}</small>}<strong>{e.name}</strong>{!e.available&&<span className="history-status" data-ready={false}>Em preparo</span>}{e.available&&<span className="history-card-link"><UiIcon name="book"/> Ler história <UiIcon name="chevron-right"/></span>}</span>{!e.available&&<UiIcon name="chevron-right"/>}</button>)}</div>:<div className="history-empty"><UiIcon name="orbit"/><h3>Novas crônicas em elaboração</h3><p>Mapas e narrativas em desenvolvimento.</p></div>}
   </section></>:<div ref={story} className="history-reader" role="region" aria-label={'História de '+entry.name}><h2 className="history-sr-only" ref={heading} tabIndex={-1}>História de {entry.name}</h2><Story entry={entry} onPlay={onPlay}/></div>}
  </section>
-}
+})
+export default History
