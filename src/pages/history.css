@@ -1,5 +1,6 @@
 .history-page{--hi-bg:#182d22;--hi-panel:#263c2d;--hi-line:#8c805a;--hi-gold:#f2d79e;--hi-fg:#e8eee0;width:100%;max-width:1440px;margin:0 auto;display:grid;gap:16px;min-width:0;color:var(--hi-fg)}
-.exp-game-menu[data-page="História"] .exp-content{width:100%;max-width:1500px;box-sizing:border-box;padding:clamp(12px,2.5vw,32px)}
+/* Keep text contrast stable from the first rendered frame, including WebKit. */
+.exp-game-menu[data-page="História"] .exp-content{width:100%;max-width:1500px;box-sizing:border-box;padding:clamp(12px,2.5vw,32px);animation:none;opacity:1;transform:none}
 .exp-game-menu .history-page button{box-sizing:border-box;min-height:44px;color:var(--hi-fg);border:1px solid var(--hi-line);background:var(--hi-panel);border-radius:9px;padding:10px 12px}
 .history-page button:focus-visible{outline:3px solid #ffe3a6;outline-offset:3px}
 .exp-game-menu .history-heading{max-width:none;width:100%;margin:0;border:0;display:flex;gap:14px;align-items:center;justify-content:flex-start;flex-wrap:wrap}

@@ -27,3 +27,7 @@
 .exp-game-menu .exp-topbar.game-header-lobby.game-header-unified{grid-template-columns: minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);min-height:58px;position:sticky}
 .exp-game-menu .game-header-unified .gh-profile svg{display:block}
 @media(max-width:650px){.exp-game-menu .exp-topbar.game-header-lobby.game-header-unified,.local-game.prep-theme .lg-head.game-header-match.game-header-unified{grid-template-columns:44px minmax(0,1fr) 44px;min-height:52px}}
+
+.game-header-unified .gh-title,.local-game .lg-head.game-header-unified h1.gh-title{margin:0;font:clamp(16px,1.8vw,23px)/1.15 Georgia,serif;color:#ffe5af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(min-width:651px){.game-header.game-header-online.game-header-unified{grid-template-columns:minmax(160px,1fr) minmax(0,auto) minmax(160px,1fr)}}
+@media(max-width:650px){.game-header-unified .gh-title,.local-game .lg-head.game-header-unified h1.gh-title{font-size:16px}}

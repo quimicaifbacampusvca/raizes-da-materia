@@ -207,7 +207,7 @@ for(const screen of screens){
    await page.goto('./#'+encodeURIComponent(route))
    await expect(page.locator('main')).toBeVisible()
    if(route==='Início')await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
-   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route,exact:true})).toBeVisible()
+   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
    await capture(page,info,'rota-'+route)
   })
  }
@@ -304,7 +304,7 @@ for(const screen of screens){
   await capture(page,info,'online-jogadores')
   await page.getByRole('button',{name:'Ações',exact:true}).click()
   await capture(page,info,'online-acoes')
-  await page.getByRole('button',{name:/Sair da sala/}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await expect(page.getByRole('dialog',{name:'Encerrar sala?'})).toBeVisible()
   await capture(page,info,'online-confirmar-saida')
  })
