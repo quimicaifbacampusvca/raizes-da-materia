@@ -47,3 +47,11 @@
  .game-header-unified .gh-room svg{display:block;width:22px;height:22px}
  .game-header.game-header-online.game-header-unified .gh-title{font-size:clamp(15px,4.5vw,16px)}
 }
+
+/* The audiovisual manual has a stricter landscape height budget. Keep 44px
+   controls and preserve the previous 50px ceiling; no clipping. */
+@media (orientation:landscape) and (max-height:550px) and (max-width:1100px){
+ .exp-game-menu[data-page="Libras"] .exp-topbar.game-header-lobby.game-header-unified{
+  min-height:48px;padding-block:1px;border-top-width:0;border-bottom-width:1px;
+ }
+}

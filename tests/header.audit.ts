@@ -77,8 +77,12 @@ async function checkHeader(page:Page,width:number,activeRoom=false){
  expect(b.x+b.width).toBeLessThanOrEqual(p.x+1);expect(p.x+p.width).toBeLessThanOrEqual(m.x+1)
  expect(m.x+m.width).toBeLessThanOrEqual(bar.x+bar.width+1)
  const context=await h.evaluate(e=>e.closest('main')?.getAttribute('data-page')||e.querySelector('.gh-title')?.textContent||'mesa')
- expect(bar.height,context+' — altura mínima do cabeçalho').toBeGreaterThanOrEqual(width<=650?51:57)
- expect(bar.height,context+' — altura máxima do cabeçalho').toBeLessThanOrEqual(width<=650?56:62)
+ const viewport=page.viewportSize()!
+ const compactManual=context==='Libras'&&viewport.width>viewport.height&&viewport.height<=550&&viewport.width<=1100
+ const minHeight=compactManual?47:width<=650?51:57
+ const maxHeight=compactManual?50:width<=650?56:62
+ expect(bar.height,context+' — altura mínima do cabeçalho').toBeGreaterThanOrEqual(minHeight)
+ expect(bar.height,context+' — altura máxima do cabeçalho').toBeLessThanOrEqual(maxHeight)
  for(const [name,box] of [['Voltar',b],['Perfil',p],['Menu',m]] as const){
   expect(box.width,context+' — largura de '+name).toBeGreaterThanOrEqual(43.5)
   expect(box.height,context+' — altura de '+name).toBeGreaterThanOrEqual(43.5)
