@@ -76,8 +76,15 @@ async function checkHeader(page:Page,width:number,activeRoom=false){
  const [bar,b,p,m]=boxes.map(x=>x!)
  expect(b.x+b.width).toBeLessThanOrEqual(p.x+1);expect(p.x+p.width).toBeLessThanOrEqual(m.x+1)
  expect(m.x+m.width).toBeLessThanOrEqual(bar.x+bar.width+1)
- expect(bar.height).toBeGreaterThanOrEqual(width<=650?51:57)
- expect(bar.height).toBeLessThanOrEqual(width<=650?56:62)
+ const context=await h.evaluate(e=>e.closest('main')?.getAttribute('data-page')||e.querySelector('.gh-title')?.textContent||'mesa')
+ expect(bar.height,context+' — altura mínima do cabeçalho').toBeGreaterThanOrEqual(width<=650?51:57)
+ expect(bar.height,context+' — altura máxima do cabeçalho').toBeLessThanOrEqual(width<=650?56:62)
+ for(const [name,box] of [['Voltar',b],['Perfil',p],['Menu',m]] as const){
+  expect(box.width,context+' — largura de '+name).toBeGreaterThanOrEqual(43.5)
+  expect(box.height,context+' — altura de '+name).toBeGreaterThanOrEqual(43.5)
+  expect(box.y,context+' — '+name+' dentro da barra').toBeGreaterThanOrEqual(bar.y-1)
+  expect(box.y+box.height,context+' — '+name+' dentro da barra').toBeLessThanOrEqual(bar.y+bar.height+1)
+ }
  expect(await h.evaluate(e=>getComputedStyle(e).position)).toBe('sticky')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
 }
@@ -88,6 +95,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]]){
   await expect(page.locator('.game-header-unified')).toHaveCount(0)
   for(const route of routes){
    await page.goto('./#'+encodeURIComponent(route));await expect(page.locator('main')).toHaveAttribute('data-page',route);await checkHeader(page,width)
+   if(route==='Libras')await page.screenshot({path:info.outputPath('header-libras-'+width+'.png'),animations:'disabled'})
   }
   await page.goto('./#Hist%C3%B3ria')
   await expect(page.locator('main')).toHaveAttribute('data-page','História')
