@@ -1,0 +1,59 @@
+name: Auditoria real dos vídeos de Libras
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/libras/videos/**'
+      - 'src/game/librasClips*'
+      - 'src/components/LibrasManual.tsx'
+      - 'src/components/LibrasVideo.tsx'
+      - 'src/components/librasManual.css'
+      - 'scripts/audit-libras-media.py'
+      - 'tests/libras-media.audit.ts'
+      - 'playwright.libras.config.ts'
+      - '.github/workflows/libras-media.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar FFmpeg
+        run: command -v ffprobe && command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Metadados, ordem dos átomos MP4 e decodificação completa
+        run: python3 scripts/audit-libras-media.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: libras-assets-audit
+          path: media-audit/
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - name: Decodificar e reproduzir os 50 recortes no build
+        run: npx playwright test --config=playwright.libras.config.ts --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: libras-media-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/

@@ -180,3 +180,21 @@
  .manual-workspace,.manual-grid,.manual-practice-grid{gap:4px}
  .manual-main,.manual-sidebar,.manual-question{padding-block:4px;gap:3px}
 }
+
+/* Landscape-only navigation chrome. Explicit border-box prevents inherited
+   padding and intrinsic profile height from inflating the 44px touch targets.
+   Scaled text can grow naturally; no content is clipped. */
+@media(orientation:landscape) and (max-height:500px) and (min-width:650px){
+ .exp-game-menu[data-page="Libras"] .exp-topbar.game-header-lobby{box-sizing:border-box;min-height:46px;height:auto;padding-block:1px;border-top-width:0;border-bottom-width:1px}
+ .exp-game-menu[data-page="Libras"] .game-header-leading,.exp-game-menu[data-page="Libras"] .game-header-actions{align-items:center;gap:4px}
+ .exp-game-menu[data-page="Libras"] .game-header-lobby :is(.game-header-menu,.game-header-home,.game-header-settings,.game-header-profile,.raizes-access-trigger){box-sizing:border-box;min-height:44px;height:44px;min-width:44px;padding-block:0;margin-block:0;line-height:1.2}
+ .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-profile>span{display:none}
+ .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-profile>svg{display:block;width:34px;height:34px}
+ .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-home img{width:34px;height:34px}
+ .exp-game-menu[data-page="Libras"] .game-header-context-copy>span{font-size:17px;line-height:1.15}
+ .exp-game-menu[data-page="Libras"] .manual-controls{column-gap:4px;row-gap:2px}
+ .exp-game-menu[data-page="Libras"] .manual-controls .manual-actions,.exp-game-menu[data-page="Libras"] .manual-controls .manual-video-tools{gap:4px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:650px){
+ .raizes-text-scaled .exp-game-menu[data-page="Libras"] .game-header-lobby :is(.game-header-menu,.game-header-home,.game-header-settings,.game-header-profile){height:auto;min-height:44px;padding-block:3px}
+}

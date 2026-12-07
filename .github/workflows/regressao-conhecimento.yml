@@ -63,7 +63,7 @@ on:
       - 'public/cartas/**'
       - 'public/libras/**'
       - 'scripts/validate_libras.py'
-      - 'docs/libras-video-blobs.json'
+      - 'documentation/libras-video-blobs.json'
       - 'tests/encounter-chamber.spec.ts'
       - 'src/components/DomainAtlas.tsx'
       - 'src/components/domainAtlas.css'

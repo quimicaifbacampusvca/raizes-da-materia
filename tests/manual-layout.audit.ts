@@ -12,9 +12,13 @@ for(const [width,height] of [[844,390],[390,844],[1440,900]])test('Tela 8 · con
  const header=(await page.locator('.game-header-lobby').boundingBox())!
  const player=(await video.boundingBox())!, controls=(await manual.locator('.manual-controls').boundingBox())!
  if(width===844){
-  expect(header.height).toBeLessThanOrEqual(50)
-  expect(player.height).toBeGreaterThanOrEqual(180)
-  expect(controls.y+controls.height).toBeLessThanOrEqual(height+2)
+  const buttons=await page.locator('.game-header-lobby button:visible').evaluateAll(nodes=>nodes.map(n=>({label:n.getAttribute('aria-label')||n.textContent,height:n.getBoundingClientRect().height,width:n.getBoundingClientRect().width})))
+  console.log('GEOMETRIA_PAISAGEM '+JSON.stringify({header,player,controls,buttons}))
+  await page.screenshot({path:info.outputPath('tela8-geometria-paisagem.png'),animations:'disabled'})
+  expect.soft(header.height).toBeLessThanOrEqual(50)
+  expect.soft(player.height).toBeGreaterThanOrEqual(180)
+  expect.soft(controls.y+controls.height).toBeLessThanOrEqual(height+2)
+  expect.soft(buttons.every(b=>b.height>=43.5&&b.width>=43.5)).toBeTruthy()
  }
  if(width===390)expect(player.width).toBeGreaterThan(width*.83)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
