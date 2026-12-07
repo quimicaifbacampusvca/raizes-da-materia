@@ -1,0 +1,32 @@
+# Interface, identidade e acessibilidade
+
+Arquivo temático de desenvolvimento de Raízes da Matéria.
+
+Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch é um arquivo de consulta, não uma versão de distribuição nem uma branch a mesclar na main. Os documentos registram decisões, implementações e validações históricas; regras e código vigentes devem ser conferidos na main. Os arquivos originais foram preservados byte a byte.
+
+## Documentos migrados da main
+- [acessibilidade-global.md](documentation/acessibilidade-global.md)
+- [arena-camera-v3.md](documentation/arena-camera-v3.md)
+- [arena-mobile-v2.md](documentation/arena-mobile-v2.md)
+- [arena-workspace.md](documentation/arena-workspace.md)
+- [cabecalho-global.md](documentation/cabecalho-global.md)
+- [direcao-visual-yggdrasil.md](documentation/direcao-visual-yggdrasil.md)
+- [guardioes-3d.md](documentation/guardioes-3d.md)
+- [guardioes-nitidez.md](documentation/guardioes-nitidez.md)
+- [home-carrossel-cartas.md](documentation/home-carrossel-cartas.md)
+- [logo-e-cabecalho.md](documentation/logo-e-cabecalho.md)
+- [pagina-inicial.md](documentation/pagina-inicial.md)
+- [refinamento-arena-mobile.md](documentation/refinamento-arena-mobile.md)
+- [regressao-rotacao-chromium.md](documentation/regressao-rotacao-chromium.md)
+- [tela-01-biblioteca.md](documentation/tela-01-biblioteca.md)
+- [tela-01-carrossel.md](documentation/tela-01-carrossel.md)
+- [tela-01-inicio.md](documentation/tela-01-inicio.md)
+- [tela-02-menu.md](documentation/tela-02-menu.md)
+- [tela-03-cards-vivos.md](documentation/tela-03-cards-vivos.md)
+- [tela-03-jogar.md](documentation/tela-03-jogar.md)
+- [tela-4-compacta.md](documentation/tela-4-compacta.md)
+- [tela-7-biblioteca.md](documentation/tela-7-biblioteca.md)
+
+## Referências
+- [Main atual](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/main)
+- [Acervo histórico de 118 elementos](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/pesquisa-libras-118)
