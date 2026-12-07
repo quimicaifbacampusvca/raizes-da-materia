@@ -13,7 +13,10 @@ on:
       - 'playwright.config.ts'
       - '!src/components/librasManual.css'
   push:
-    branches: [feat/mapa-yggdrasil-v01]
+    branches:
+      - 'arquivo/desenvolvimento-interface'
+      - 'arquivo/desenvolvimento-libras'
+      - 'arquivo/desenvolvimento-mecanicas'
     paths:
       - 'src/**'
       - 'public/**'

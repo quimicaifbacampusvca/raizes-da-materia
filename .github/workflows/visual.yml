@@ -15,6 +15,7 @@ on:
       - 'playwright.visual.config.ts'
       - 'tests/visual.spec.ts'
       - 'tests/fixtures/**'
+      - '.github/workflows/visual.yml'
   push:
     branches: [main]
     paths:
@@ -30,6 +31,7 @@ on:
       - 'playwright.visual.config.ts'
       - 'tests/visual.spec.ts'
       - 'tests/fixtures/**'
+      - '.github/workflows/visual.yml'
   workflow_dispatch:
 permissions:
   contents: read

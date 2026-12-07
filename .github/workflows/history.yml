@@ -1,13 +1,19 @@
 name: História das expedições — validação focalizada
 on:
   push:
-    branches: [arquivo/desenvolvimento-interface]
+    branches:
+      - 'arquivo/desenvolvimento-interface'
     paths:
       - 'src/pages/History.tsx'
       - 'src/pages/history.css'
+      - 'src/game/expeditions.ts'
       - 'tests/history.audit.ts'
+      - 'playwright.history.config.ts'
+      - 'playwright.config.ts'
+      - 'package*.json'
       - '.github/workflows/history.yml'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - 'src/pages/History.tsx'
@@ -15,17 +21,19 @@ on:
       - 'src/game/expeditions.ts'
       - 'tests/history.audit.ts'
       - 'playwright.history.config.ts'
+      - 'playwright.config.ts'
+      - 'package*.json'
       - '.github/workflows/history.yml'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: history-${{ github.ref }}
+  group: history-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   history:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -37,12 +45,32 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run build
-      - run: npx playwright test --config=playwright.history.config.ts --project=${{ matrix.browser }}
+      - name: Identificar revisão sob teste
+        run: |
+          git rev-parse HEAD
+          echo "Evento: ${{ github.event_name }}"
+          echo "Ref: ${{ github.ref }}"
+      - name: Compilar aplicativo
+        run: npm run build
+      - name: Testes e capturas da tela 10
+        run: npx playwright test --config=playwright.history.config.ts --project=${{ matrix.browser }}
+      - name: Conferir evidências da execução
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          expected = {f'historia-{state}-{width}.png' for state in ('colecoes','yggdrasil','brasil','regional','quimica','capitulo-aberto') for width in (320,390,844,1440)}
+          found = {p.name for p in Path('test-results').rglob('historia-*.png') if p.stat().st_size > 0}
+          missing = expected - found
+          print(f'Capturas esperadas: {len(expected)}; encontradas: {len(expected & found)}')
+          if missing:
+              raise SystemExit('Capturas ausentes: ' + ', '.join(sorted(missing)))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: historia-${{ matrix.browser }}
+          retention-days: 14
+          if-no-files-found: warn
           path: |
             playwright-report/
             test-results/
