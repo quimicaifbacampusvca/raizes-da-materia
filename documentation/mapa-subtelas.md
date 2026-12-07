@@ -13,7 +13,7 @@
 | Configurações | Conta, idioma e volumes de áudio | Preferência de vista da árvore | Parcial |
 | Tutorial | Lições | Introdução em quatro passos | Parcial |
 | Casual | Público, amigos ou link | Mesa local, criar sala, entrar por convite, espera e início pelo mestre | Sem lista pública |
-| Contra bot e prática | Configurar baralhos, primeiro jogador, velocidade, mesa; praticar com painel | Treino de símbolos e modo de teste local | Sem adversário automático |
+| Contra bot e prática | Configurar baralhos, primeiro jogador, velocidade, mesa; praticar com painel | Modo de teste local; aprendizagem no Tutorial | Sem adversário automático |
 | História | Sequência de adversários | Três capítulos e acesso à partida local | Sem campanha de adversários |
 | Classificação | Fila competitiva e placar | Acesso à sala e contagem de domínios na partida | Sem fila ou ranking entre partidas |
 | Preparação e mesa | Preparar, iniciar, mesa 2D ou 3D, inspecionar cartas, ações do turno e registro | Guardiões, Yggdrasil, Atlas, cartas, ações do mestre e vista em perspectiva compartilhada entre mesa local e online | Equivalência de ponta a ponta pendente |
@@ -39,7 +39,7 @@ A referência externa não abriu nesta sessão, inclusive a URL de login. O rela
 ## Revisão V4 — objetivos do Raízes, não propriedade de cartas
 O objetivo normativo é completar uma família de elementos jogáveis durante a partida (grupos 1, 2 e 13–18). O Atlas tem 118 elementos, dos quais 50 estão em disputa. A biblioteca atual contém 136 cartas: 50 A, 50 B e 12 de cada conjunto de Cotidiano, Desafio e Acontecimento. O catálogo é exclusivamente de consulta; não há criação, cópia, favoritos, compra, inventário de cartas nem progresso de propriedade. Dados locais antigos de conjuntos não são apagados, mas não são usados na interface. A reserva de A04 durante a partida é mantida pelas regras existentes.
 - Início: Jogar e Baralhos, com objetivo explícito; atalhos Atlas, Libras, Materiais e Regras.
-- Jogar: mesa local, sala online, treino e tutorial. Bot e classificação competitiva não aparecem como modos disponíveis.
+- Jogar: mesa local, sala online e tutorial. Bot e classificação competitiva não aparecem como modos disponíveis.
 - Baralhos: cinco categorias oficiais, consulta individual, busca e leitura das artes. Antigas rotas de baralho pessoal apontam para consulta.
 - Atlas: tabela de referência sem domínios persistentes; oito famílias jogáveis listadas.
 - Libras: consulta da carta B e prática de identificação com revelação da carta A correspondente. Sinais-termo independentes ainda não integrados.
@@ -71,3 +71,9 @@ O workspace local passa a preencher a altura disponível após o cabeçalho; o m
 
 ## Revisão editorial e capas oficiais
 Versos de A (Conquista) e B (Investigação) extraídos da segunda página dos PDFs oficiais Baralho_A_A4_frente_e_verso.pdf e Baralho_B_A4_frente_e_verso.pdf, na pasta 01 - Baralhos A e B do Drive. Miniaturas WebP de 128 × 219 px para a bancada e catálogo; a arte permanece a mesma, inclusive a identidade impressa. Substituem as capas provisórias em ambas as visualizações da mesa. Textos de abertura, consulta, perfil, tutorial, instruções dos dados, encontros, identificação, santuários e ingresso online foram revisados para distinguir a ação do guardião da validação pelo mestre. Não foram modificadas regras ou cartas oficiais.
+
+## Simplificação da navegação
+A modalidade Treino foi removida; Jogar oferece somente Mesa local, Mesa online e Tutorial. O Tutorial existente permanece, e o endereço legado #Treino redireciona para #Tutorial. Uma futura partida guiada será avaliada separadamente.
+
+## Seleção de expedições (primeira etapa)
+Jogar → Mesa local ou Mesa online → Escolha a expedição. Yggdrasil é a única expedição habilitada; as cinco regionais do Brasil estão catalogadas para consulta, sem reutilizar os guardiões mitológicos. História da Química permanece em elaboração. Na mesa online, entrada por convite pula a escolha; por enquanto o servidor só opera Yggdrasil. A expansão futura exige ID e versão do mapa autoritativos na sala, grafo, validação das casas, guardiões próprios e sincronização. A seleção inicial não modifica o motor nem grava uma escolha inexistente no servidor.

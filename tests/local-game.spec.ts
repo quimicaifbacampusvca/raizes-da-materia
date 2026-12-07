@@ -333,7 +333,7 @@ for(const [width,height] of [[320,640],[390,844],[442,916],[768,900],[1280,720],
  test('Tela Jogar — portais e navegação · '+width,async({page},info)=>{
   await page.setViewportSize({width,height});await page.goto('./#Jogar')
   const modes=page.getByRole('region',{name:'Escolher modalidade'}),portals=modes.locator('.play-portal')
-  await expect(portals).toHaveCount(4)
+  await expect(portals).toHaveCount(3)
   await expect(modes.getByRole('button',{name:/Mesa local/})).toBeVisible()
   await expect(modes.getByRole('button',{name:/Mesa online/})).toBeVisible()
   await expect.poll(()=>modes.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
@@ -342,12 +342,12 @@ for(const [width,height] of [[320,640],[390,844],[442,916],[768,900],[1280,720],
   if(width>800){for(let i=1;i<boxes.length;i++){expect(Math.abs(boxes[i]!.y-boxes[0]!.y)).toBeLessThan(2);expect(boxes[i]!.x).toBeGreaterThan(boxes[i-1]!.x)};expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(height+2)}
   else{for(let i=1;i<boxes.length;i++)expect(boxes[i]!.y).toBeGreaterThanOrEqual(boxes[i-1]!.y+boxes[i-1]!.height-1)}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  if(width===390||width===442)expect(boxes[3]!.y+boxes[3]!.height).toBeLessThanOrEqual(height+2)
+  if(width===390||width===442)expect(boxes[2]!.y+boxes[2]!.height).toBeLessThanOrEqual(height+2)
   await page.screenshot({path:info.outputPath('jogar-v2-'+width+'.png'),fullPage:true,animations:'disabled'})
-  await modes.getByRole('button',{name:/Treino —/}).click();await expect(page.getByRole('heading',{name:'Treino',exact:true})).toBeVisible()
+  await expect(modes.getByRole('button',{name:/Treino —/})).toHaveCount(0)
   await page.goto('./#Jogar');await modes.getByRole('button',{name:/Tutorial —/}).click();await expect(page.getByRole('heading',{name:'Tutorial',exact:true})).toBeVisible()
-  await page.goto('./#Jogar');await modes.getByRole('button',{name:/Mesa local/}).click();await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
-  await page.goto('./#Jogar');await modes.getByRole('button',{name:/Mesa online/}).click();await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
+  await page.goto('./#Jogar');await modes.getByRole('button',{name:/Mesa local/}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
+  await page.goto('./#Jogar');await modes.getByRole('button',{name:/Mesa online/}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
  })
 }
 
@@ -365,8 +365,8 @@ for(const width of [320,390,768,1440,1649]){
    if(route==='Início'||route==='Jogar')await page.screenshot({path:info.outputPath('cabecalho-'+route+'-'+width+'.png'),animations:'disabled'})
   }
   await page.goto('./#Jogar');await page.getByRole('button',{name:'Menu',exact:true}).click();await expect(page.getByRole('dialog',{name:'Menu',exact:true})).toBeVisible();await page.keyboard.press('Escape')
-  await page.getByRole('button',{name:/Mesa local/}).click();await expect(page.locator('.game-header-match')).toBeVisible();await expect(page.locator('.game-header-match').getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
-  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online/}).click();await expect(page.locator('.game-header-online')).toBeVisible();await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
+  await page.getByRole('button',{name:/Mesa local/}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.locator('.game-header-match')).toBeVisible();await expect(page.locator('.game-header-match').getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
+  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online/}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.locator('.game-header-online')).toBeVisible();await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
  })
 }
 

@@ -153,7 +153,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
 }
 
 
-const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História','Treino']
+const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História']
 async function capture(page:Page,info:TestInfo,state:string){
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
  const libraryState=state==='rota-Baralhos'||state==='rota-Cartas'
