@@ -7,11 +7,10 @@
 .play-modes-v2{max-width:none;margin:0}
 .play-mode-head{margin:0 0 12px}
 .exp-game-menu .play-mode-head p{margin:5px 0 0;color:#dae5d5;font-size:14px;line-height:1.4}
-.play-modes-v2 .journey-mode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.3vw,20px);align-items:stretch}
+.play-modes-v2 .journey-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.3vw,20px);align-items:stretch}
 .exp-game-menu .play-modes-v2 .play-portal{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:9px;padding:8px;min-height:0;min-width:0;box-sizing:border-box;box-shadow:0 4px 0 #0c1710}
 .play-modes-v2 .play-portal-art{height:clamp(210px,calc(100dvh - 350px),520px);aspect-ratio:auto;min-height:0;background:radial-gradient(ellipse at 50% 45%,#f6e8c5,#d0b57b);border-radius:7px}
 .play-portal[data-mode="Online"] .play-portal-art{background:radial-gradient(ellipse at 50% 45%,#e5ede1,#a7c1bf)}
-.play-portal[data-mode="Treino"] .play-portal-art{background:radial-gradient(ellipse at 50% 45%,#fff0c9,#d3b270)}
 .play-portal[data-mode="Tutorial"] .play-portal-art{background:radial-gradient(ellipse at 50% 45%,#f0e4dc,#c3b4cb)}
 .play-modes-v2 .journey-art-seal{top:12px;left:12px}
 .play-art-emblem{position:absolute;right:12px;top:12px;width:32px;height:32px;opacity:.88}
@@ -22,8 +21,6 @@
 .play-modes-v2 .journey-network-lines{top:17%;height:66%}
 .play-modes-v2 .journey-network-guardians{inset:25% 12% 23%;align-content:space-around}
 .play-modes-v2 .journey-network-guardians>svg{width:min(100%,74px);height:auto}
-.play-modes-v2 .journey-sample-cards{inset:14% 7% 14%}
-.play-modes-v2 .journey-sample-cards img{width:62%;height:83%}
 .play-modes-v2 .journey-tutorial-art{inset:16% 8% 16%}
 .play-art-tag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 9px;border-radius:4px;background:#263e2e;color:#ffedc4;font-size:11px;font-weight:650;white-space:nowrap;z-index:3}
 .play-modes-v2 .journey-mode-copy{gap:5px;padding:3px 5px 4px}
