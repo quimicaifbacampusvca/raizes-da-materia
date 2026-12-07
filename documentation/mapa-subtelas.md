@@ -86,3 +86,6 @@ Todos os controles de fechamento de diálogos usam X (UiIcon x). Recolhimento la
 
 ### Organização visual — seletor de expedições
 Lista com status curto e legível, prévia de mapa sem sobreposição, informações agrupadas em Sobre, Guardiões e Santuários/Destinos. Modal com cabeçalho e ação fixos e corpo rolável; em paisagem, imagem inteira e informações lado a lado. Teste geométrico verifica limites da imagem, separação entre mapa e informações, status e alcance do último destino.
+
+## Tela 10 — História das expedições
+A rota História usa um componente independente, `src/pages/History.tsx`, com as coleções Mitológica, Raízes do Brasil e História da Química. Consulta narrativa separada da escolha de partida; os dados de territórios, destinos, disponibilidade e guardiões vêm do catálogo compartilhado. Os três capítulos originais foram adaptados como narrativa ficcional de Yggdrasil. Os cinco territórios brasileiros exibem os destinos já cadastrados, sem inventar guardiões, fatos históricos ou artes ausentes. Mapas históricos em desenvolvimento aparecem como coleção, sem inventar títulos. A Tela 1, Tutorial, motor e servidor permanecem inalterados. Testes dedicados em 320×640, 390×844, 844×390 e 1440×900, três navegadores, contraste, geometria e navegação.
