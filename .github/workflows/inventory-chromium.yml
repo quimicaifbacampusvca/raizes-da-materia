@@ -1,0 +1,56 @@
+name: Inventário visual completo — Chromium
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/inventory-chromium.yml'
+      - 'playwright.inventory.config.ts'
+      - 'tests/inventory.audit.ts'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    name: Capturas Chromium — ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [rotas-e-mesas, estados-e-subtelas]
+    env:
+      VITE_SUPABASE_URL: https://mock.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_web_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Navegação geral e mesas
+        if: matrix.suite == 'rotas-e-mesas'
+        run: npx playwright test --config=playwright.visual.config.ts --project=chromium --grep 'celular-320|celular-390|paisagem-667|desktop-1440'
+      - name: Estados específicos e janelas internas
+        if: matrix.suite == 'estados-e-subtelas'
+        run: npx playwright test --config=playwright.inventory.config.ts --project=chromium
+      - name: Indexar evidências
+        if: always()
+        run: |
+          mkdir -p inventory-index
+          git rev-parse HEAD > inventory-index/revisao.txt
+          find visual-results inventory-results -type f -name '*.png' 2>/dev/null | sort > inventory-index/capturas.txt || true
+          echo "Capturas: $(wc -l < inventory-index/capturas.txt)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inventario-chromium-${{ matrix.suite }}
+          path: |
+            visual-report/
+            visual-results/
+            inventory-report/
+            inventory-results/
+            inventory-index/
+          retention-days: 14
+          if-no-files-found: warn
