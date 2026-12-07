@@ -92,3 +92,5 @@
 
 /* Margem adicional para arredondamento de alturas fracionárias em desktop. */
 @media(min-width:801px){.exp-game-menu[data-page="Jogar"] .exp-content{padding-bottom:calc(clamp(12px,2dvh,22px) + 12px)}.play-modes-v2 .journey-mode-grid{padding-bottom:12px}}
+
+@media(min-width:801px){.exp-game-menu[data-page="Jogar"] .exp-workspace{min-height:0!important;flex:1 1 0}.exp-game-menu[data-page="Jogar"] .exp-content{min-height:0!important}.play-modes-v2 .journey-mode-grid{padding-bottom:14px}}

@@ -222,7 +222,8 @@ test('clipe real servido na investigação, sem revelar o elemento',async({page,
 test('manuário apresenta só os 50 elementos jogáveis',async({page})=>{
  await page.goto('./#Libras')
  const manual=page.getByRole('region',{name:'Manuário audiovisual de Libras'})
- await expect(manual.getByRole('heading',{name:'Manuário audiovisual · 50 elementos jogáveis'})).toBeVisible()
+ await expect(manual.getByRole('heading',{name:'Manuário de Libras',exact:true})).toBeVisible()
+ await expect(manual.getByText('50 elementos · Em revisão',{exact:true})).toBeVisible()
  await expect(manual.getByRole('group',{name:'Elementos do manuário'}).getByRole('button')).toHaveCount(50)
  await manual.getByLabel('Buscar elemento').fill('Ferro')
  await expect(manual.getByRole('group',{name:'Elementos do manuário'}).getByRole('button')).toHaveCount(0)

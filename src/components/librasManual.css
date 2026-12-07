@@ -63,3 +63,39 @@
  .manual-picker-open{display:none!important}
  .manual-video video{height:clamp(150px,52dvh,240px)}
 }
+
+/* Área útil: retirar cabeçalhos repetidos, preservar mídia e permitir rolagem quando necessária. */
+.exp-game-menu[data-page="Libras"] .exp-content{padding:clamp(8px,1.4vw,20px);min-width:0}
+.exp-game-menu[data-page="Libras"] .game-header-context-copy small{display:none}
+.manual-workspace{gap:8px}
+.manual-toolbar{justify-content:flex-start;gap:6px}
+.exp-game-menu .manual-toolbar .manual-back{display:grid;place-items:center;width:44px;min-width:44px;padding:0}
+.manual-toolbar>span{margin-inline-start:auto}
+.manual-grid,.manual-practice-grid{gap:10px;align-items:stretch}
+.manual-grid{grid-template-columns:clamp(225px,22%,320px) minmax(0,1fr)}
+.manual-main,.manual-question,.manual-sidebar{padding:10px;gap:8px;align-content:start}
+.manual-current{gap:8px}
+.manual-video video{height:auto;aspect-ratio:var(--manual-ratio,1.77778);max-height:max(180px,calc(100dvh - 280px));object-fit:contain}
+.manual-video-tools{gap:6px}
+.manual-element-list{max-height:max(220px,calc(100dvh - 260px))}
+.manual-no-result{margin:0!important;padding:12px;color:#e0dfcf}
+@media(min-width:801px) and (min-height:650px){
+ .manual-main{grid-template-rows:auto auto auto auto}
+ .manual-video video{max-height:max(280px,calc(100dvh - 258px))}
+ .manual-question{align-self:start}
+}
+@media(max-width:800px){
+ .manual-grid,.manual-practice-grid{grid-template-columns:minmax(0,1fr)}
+ .manual-toolbar>span{font-size:11px;margin-inline-start:0}
+ .manual-main,.manual-question{padding:7px;gap:6px}
+ .manual-video video{width:100%;height:auto;max-height:58dvh;aspect-ratio:var(--manual-ratio,1.77778)}
+ .manual-symbol{min-width:40px;padding:4px 7px}
+ .manual-symbol strong{font-size:22px}
+ .manual-picker-open{padding:5px 8px!important;font-size:12px!important}
+}
+@media(max-height:500px) and (min-width:650px){
+ .manual-grid{grid-template-columns:minmax(180px,25%) minmax(0,1fr)}
+ .manual-practice-grid{grid-template-columns:minmax(0,1fr) minmax(220px,35%)}
+ .manual-video video{max-height:52dvh;min-height:0}
+ .manual-element-list{max-height:max(110px,calc(100dvh - 225px))}
+}

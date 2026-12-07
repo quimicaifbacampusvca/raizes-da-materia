@@ -548,6 +548,12 @@ for(const [width,height] of [[1920,1080],[1440,900],[390,844],[320,568],[844,390
  await expect(manual.locator('video')).toHaveAttribute('src',/S038\.mp4$/)
  await manual.getByRole('button',{name:'Ver carta B'}).click()
  const dialog=manual.getByRole('dialog',{name:'Carta B de Hélio'});await expect(dialog).toBeVisible();await expect(dialog.locator('img')).toHaveAttribute('src',/B33/i);await dialog.getByRole('button',{name:'Fechar carta'}).click()
+ const media=manual.locator('video');await expect(media).toBeVisible()
+ const area=(await manual.boundingBox())!,player=(await media.boundingBox())!
+ if(width>=1100)expect(area.width).toBeGreaterThan(width*.94)
+ expect(player.width).toBeGreaterThan(0)
+ if(width<=540)expect(player.width).toBeGreaterThan(width*.83)
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
  await page.screenshot({path:info.outputPath('tela8-consultar-'+width+'.png'),animations:'disabled'})
  await manual.getByRole('button',{name:'Praticar',exact:true}).click()
  await expect(manual.getByRole('radio')).toHaveCount(4)
@@ -558,3 +564,5 @@ for(const [width,height] of [[1920,1080],[1440,900],[390,844],[320,568],[844,390
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
 })
 test('Tela 7 · largura útil desktop',async({page})=>{await page.setViewportSize({width:1920,height:1080});await page.goto('./#Cartas');const section=page.getByRole('region',{name:'Biblioteca de cartas'});const box=await section.boundingBox();expect(box!.width).toBeGreaterThan(1820);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1922)})
+
+test('Rotas independentes preservadas após remodelação do manuário',async({page})=>{await page.goto('./#Perfil');await expect(page.getByLabel('Nome de exibição neste aparelho')).toBeVisible();await page.goto('./#Configurações');await expect(page.getByLabel('Abrir a árvore online em perspectiva')).toBeVisible();await page.goto('./#Amigos');await expect(page.getByLabel('Código da sala de um amigo')).toBeVisible()})

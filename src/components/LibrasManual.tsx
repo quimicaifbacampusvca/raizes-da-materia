@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,type CSSProperties} from 'react'
 import {atoms} from '../game/localAtoms'
 import {librasClips} from '../game/librasClips'
 import {encounterPair} from '../game/encounterCatalog'
@@ -12,15 +12,15 @@ type Clip=(typeof clips)[number]
 
 function ManualVideo({clip,identified}:{clip:Clip;identified:boolean}){
  const ref=useRef<HTMLVideoElement>(null)
- const [failed,setFailed]=useState(false),[rate,setRate]=useState(1)
- return <section className="manual-video" aria-label={identified?'Vídeo de '+clip.name:'Vídeo de identificação'}>
-  {failed?<p role="status">Vídeo indisponível. Tente novamente ou consulte a carta B.</p>:<video ref={ref} aria-label={identified?'Sinalização em Libras de '+clip.name:'Sinalização em Libras para identificação'} src={import.meta.env.BASE_URL+'libras/videos/'+clip.file} controls playsInline preload="metadata" muted onError={()=>setFailed(true)} onLoadedMetadata={()=>{if(ref.current)ref.current.playbackRate=rate}}/>}
+ const [failed,setFailed]=useState(false),[rate,setRate]=useState(1),[ratio,setRatio]=useState(16/9)
+ return <section className="manual-video" style={{"--manual-ratio":ratio} as CSSProperties} aria-label={identified?'Vídeo de '+clip.name:'Vídeo de identificação'}>
+  {failed?<p role="status">Vídeo indisponível. Tente novamente ou consulte a carta B.</p>:<video ref={ref} aria-label={identified?'Sinalização em Libras de '+clip.name:'Sinalização em Libras para identificação'} src={import.meta.env.BASE_URL+'libras/videos/'+clip.file} controls playsInline preload="metadata" muted onError={()=>setFailed(true)} onLoadedMetadata={()=>{const el=ref.current;if(el){el.playbackRate=rate;if(el.videoWidth&&el.videoHeight)setRatio(el.videoWidth/el.videoHeight)}}}/>}
   <div className="manual-video-tools"><button type="button" onClick={()=>{if(failed){setFailed(false);return}const el=ref.current;if(el){el.currentTime=0;void el.play().catch(()=>{})}}}><UiIcon name="reset"/> {failed?'Tentar novamente':'Repetir'}</button><label>Velocidade <select value={rate} onChange={e=>{const n=Number(e.target.value);setRate(n);if(ref.current)ref.current.playbackRate=n}} aria-label="Velocidade do vídeo"><option value={1}>1×</option><option value={.75}>0,75×</option><option value={.5}>0,5×</option></select></label></div>
  </section>
 }
 function SourceNote(){return <details className="manual-source"><summary><UiIcon name="info"/> Fonte e classificação</summary><p>Recorte audiovisual do Projeto Tabela Periódica em Libras (UFSM). Classificação linguística em revisão: pode conter datilologia, sinal-termo ou ambos. Não constitui sinal-termo homologado; reutilização sujeita à autorização. A prática é de estudo e não certifica proficiência.</p></details>}
 
-export default function LibrasManual(){
+export default function LibrasManual({onBack}:{onBack:()=>void}){
  const [mode,setMode]=useState<'consultar'|'praticar'>('consultar'),[selected,setSelected]=useState(clips[0].z),[query,setQuery]=useState(''),[group,setGroup]=useState('all')
  const [step,setStep]=useState(0),[answer,setAnswer]=useState<number|null>(null),[confirmed,setConfirmed]=useState(false),[hint,setHint]=useState(false)
  const picker=useRef<HTMLDialogElement>(null),cardDialog=useRef<HTMLDialogElement>(null),pickerButton=useRef<HTMLButtonElement>(null),cardButton=useRef<HTMLButtonElement>(null)
@@ -34,13 +34,13 @@ export default function LibrasManual(){
  function next(){setStep(s=>s+1);setAnswer(null);setConfirmed(false);setHint(false)}
  function filters(){return <><label className="manual-filter">Buscar elemento<input type="search" placeholder="Nome, símbolo ou Z" value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="manual-filter">Família química<select value={group} onChange={e=>setGroup(e.target.value)}><option value="all">Todas</option>{groups.map(g=><option key={g} value={g}>Grupo {g}</option>)}</select></label><p className="manual-count">{visible.length} / {clips.length} elementos</p><div className="manual-element-list" role="group" aria-label="Elementos do manuário">{visible.map(c=><button key={c.z} type="button" aria-pressed={selected===c.z} onClick={()=>pick(c.z)}><span>{c.z}</span><strong>{atoms[c.z-1].symbol}</strong><span>{c.name}</span></button>)}{!visible.length&&<p>Nenhum elemento encontrado.</p>}</div></>}
  return <section className="manual-workspace" aria-label="Manuário audiovisual de Libras">
-  <div className="manual-toolbar"><nav aria-label="Modos do manuário"><button type="button" aria-pressed={mode==='consultar'} onClick={()=>setMode('consultar')}>Consultar</button><button type="button" aria-pressed={mode==='praticar'} onClick={()=>setMode('praticar')}>Praticar</button></nav><span>50 elementos · Em revisão</span></div>
+  <h1 className="library-semantic-title">Manuário de Libras</h1><div className="manual-toolbar"><button className="manual-back" type="button" aria-label="← Voltar" title="Voltar" onClick={onBack}>←</button><nav aria-label="Modos do manuário"><button type="button" aria-pressed={mode==='consultar'} onClick={()=>setMode('consultar')}>Consultar</button><button type="button" aria-pressed={mode==='praticar'} onClick={()=>setMode('praticar')}>Praticar</button></nav><span>{clips.length} elementos · Em revisão</span></div>
   {mode==='consultar'?<div className="manual-grid">
    <aside className="manual-sidebar" aria-label="Catálogo de elementos">{filters()}</aside>
    <div className="manual-main">
     <div className="manual-current"><div className="manual-symbol"><small>{atom.z}</small><strong>{atom.symbol}</strong></div><h2>{current.name}</h2><button ref={pickerButton} type="button" className="manual-picker-open" onClick={()=>picker.current?.showModal()} aria-haspopup="dialog">Escolher elemento <UiIcon name="chevron-down"/></button></div>
-    <ManualVideo key={current.z} clip={current} identified/>
-    <div className="manual-actions"><button type="button" disabled={index<=0} aria-label="Elemento anterior" onClick={()=>pick(visible[index-1].z)}>←</button><span>{index<0?0:index+1} / {visible.length}</span><button type="button" disabled={index<0||index===visible.length-1} aria-label="Próximo elemento" onClick={()=>pick(visible[index+1].z)}>→</button><button ref={cardButton} type="button" disabled={!pair.b} onClick={()=>cardDialog.current?.showModal()}>Ver carta B</button></div>
+    {visible.length?<ManualVideo key={current.z} clip={current} identified/>:<p className="manual-no-result" role="status">Nenhum elemento corresponde ao filtro.</p>}
+    <div className="manual-actions"><button type="button" disabled={index<=0} aria-label="Elemento anterior" onClick={()=>pick(visible[index-1].z)}>←</button><span>{index<0?0:index+1} / {visible.length}</span><button type="button" disabled={index<0||index===visible.length-1} aria-label="Próximo elemento" onClick={()=>pick(visible[index+1].z)}>→</button><button ref={cardButton} type="button" disabled={!pair.b||!visible.length} onClick={()=>cardDialog.current?.showModal()}>Ver carta B</button></div>
     <SourceNote/>
    </div>
    <dialog className="manual-dialog manual-picker-dialog" ref={picker} aria-label="Escolher elemento" onClose={()=>pickerButton.current?.focus({preventScroll:true})}><div className="manual-dialog-head"><h2>Escolher elemento</h2><button type="button" aria-label="Fechar seleção" onClick={()=>picker.current?.close()}><UiIcon name="x"/></button></div>{filters()}</dialog>

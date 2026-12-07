@@ -203,7 +203,7 @@ for(const screen of screens){
    await page.goto('./#'+encodeURIComponent(route))
    await expect(page.locator('main')).toBeVisible()
    if(route==='Início')await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
-   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route,exact:true})).toBeVisible()
+   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route,exact:true})).toBeVisible()
    await capture(page,info,'rota-'+route)
   })
  }
