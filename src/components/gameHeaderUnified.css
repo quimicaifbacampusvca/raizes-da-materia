@@ -1,6 +1,6 @@
 /* Global header model approved by the user. Home retains its previous layout pending review. */
-.exp-game-menu .exp-topbar.game-header-unified,.local-game .lg-head.game-header-unified,.game-header-online.game-header-unified{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);align-items:center;gap:6px;min-height:58px;padding:6px clamp(8px,2vw,24px);width:100%;max-width:none;box-sizing:border-box;border-width:0 0 1px;border-bottom-color:#a58c5b;background:linear-gradient(105deg,#1c3023,#263d2b 48%,#172a20);color:#ffe5af}
-.game-header-online.game-header-unified{z-index:60;grid-template-columns:44px minmax(0,1fr) auto}
+.exp-game-menu .exp-topbar.game-header-lobby.game-header-unified,.local-game.prep-theme .lg-head.game-header-match.game-header-unified,.game-header.game-header-online.game-header-unified{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);align-items:center;gap:6px;min-height:58px;padding:6px clamp(8px,2vw,24px);width:100%;max-width:none;box-sizing:border-box;border-width:0 0 1px;border-bottom-color:#a58c5b;background:linear-gradient(105deg,#1c3023,#263d2b 48%,#172a20);color:#ffe5af}
+.game-header.game-header-online.game-header-unified{z-index:60;grid-template-columns:44px minmax(0,1fr) auto}
 .game-header-unified .gh-left,.game-header-unified .gh-center,.game-header-unified .gh-right{display:flex;align-items:center;gap:4px;min-width:0}
 .game-header-unified .gh-center{justify-content:center}
 .game-header-unified .gh-right{justify-content:flex-end}
@@ -21,4 +21,9 @@
 .gh-profile-detail{justify-items:center}
 .gh-dialog-body .raizes-access-trigger{width:100%;justify-content:flex-start;gap:10px}
 .gh-dialog-body .raizes-access-trigger::after,.exp-drawer .raizes-access-trigger::after{content:"Acessibilidade";font:14px system-ui,sans-serif}
-@media(max-width:650px){.exp-game-menu .exp-topbar.game-header-unified,.local-game .lg-head.game-header-unified,.game-header-online.game-header-unified{min-height:52px;padding:3px 5px;gap:3px;grid-template-columns:44px minmax(0,1fr) 44px}.game-header-online.game-header-unified:has(.gh-room){grid-template-columns:44px minmax(0,1fr) auto}.game-header-unified .gh-title{font-size:16px}.game-header-unified .gh-room span{font-size:10px;max-width:10ch}.game-header-unified .gh-room svg{display:none}.game-header-unified .gh-profile svg{width:30px;height:30px}.game-header-unified .gh-center,.game-header-unified .gh-right{gap:2px}}
+@media(max-width:650px){.exp-game-menu .exp-topbar.game-header-lobby.game-header-unified,.local-game.prep-theme .lg-head.game-header-match.game-header-unified,.game-header.game-header-online.game-header-unified{min-height:52px;padding:3px 5px;gap:3px;grid-template-columns:44px minmax(0,1fr) 44px}.game-header.game-header-online.game-header-unified:has(.gh-room){grid-template-columns:44px minmax(0,1fr) auto}.game-header-unified .gh-title{font-size:16px}.game-header-unified .gh-room span{font-size:10px;max-width:10ch}.game-header-unified .gh-room svg{display:none}.game-header-unified .gh-profile svg{width:30px;height:30px}.game-header-unified .gh-center,.game-header-unified .gh-right{gap:2px}}
+
+/* Keep the new chrome above earlier lobby/match rules, including mobile arena. */
+.exp-game-menu .exp-topbar.game-header-lobby.game-header-unified{grid-template-columns: minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);min-height:58px;position:sticky}
+.exp-game-menu .game-header-unified .gh-profile svg{display:block}
+@media(max-width:650px){.exp-game-menu .exp-topbar.game-header-lobby.game-header-unified,.local-game.prep-theme .lg-head.game-header-match.game-header-unified{grid-template-columns:44px minmax(0,1fr) 44px;min-height:52px}}

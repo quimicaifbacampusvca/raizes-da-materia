@@ -1,0 +1,46 @@
+name: Cabeçalho global V2 — validação focalizada
+on:
+  pull_request:
+    branches: [main, feat/historia-expedicoes]
+    paths:
+      - 'src/components/GameHeader.tsx'
+      - 'src/components/gameHeaderUnified.css'
+      - 'src/App.tsx'
+      - 'src/LocalGame.tsx'
+      - 'src/OnlineRoom.tsx'
+      - 'tests/header.audit.ts'
+      - 'playwright.header.config.ts'
+      - '.github/workflows/header-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: header-v2-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  header:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      VITE_SUPABASE_URL: https://mock.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_web_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npx playwright test --config=playwright.header.config.ts --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cabecalho-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
