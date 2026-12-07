@@ -41,5 +41,107 @@
 .exp-game-menu .ep-actions button{color:#172416;background:#e9cb90;border:1px solid #f2dba8;border-radius:8px;font-weight:700;padding:10px 16px}
 .exp-game-menu .ep-actions button:disabled{color:#e1e5d9;background:#354438;border-color:#7d8c6b;opacity:1;cursor:not-allowed}
 .expedition-picker button:focus-visible{outline:3px solid #ffe3a6;outline-offset:2px}
-@media(max-width:800px){.ep-layout{grid-template-columns:1fr}.ep-catalog{padding:10px;gap:8px}.ep-options{grid-template-columns:repeat(2,minmax(0,1fr))}.ep-options button{flex-wrap:wrap}.ep-option-icon{flex-basis:24px;height:24px}.ep-status{max-width:none;text-align:left;width:100%;padding-left:3px}.ep-detail-body{grid-template-columns:1fr}.ep-map img{max-height:55dvh}.ep-detail{padding:10px}.ep-heading{gap:8px}.ep-guardians{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:360px){.ep-options{grid-template-columns:1fr}}
+
+/* Desktop retains its split panel; compact screens show only the catalog. */
+.expedition-picker .ep-heading{max-width:none;width:100%;border:0;box-sizing:border-box}
+.exp-game-menu .expedition-picker .ep-detail{max-width:none;width:100%;margin:0;box-sizing:border-box}
+.ep-detail .ep-map img{max-height:clamp(280px,60dvh,620px)}
+.ep-option-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:4px}
+.ep-chevron{font-size:26px;line-height:1;color:#eed5a4;flex:none}
+.expedition-picker[data-compact=true] .ep-layout{grid-template-columns:minmax(0,1fr)}
+.expedition-picker[data-compact=true] .ep-catalog{max-width:760px;width:100%;box-sizing:border-box;margin:auto;padding:10px;gap:10px}
+.expedition-picker[data-compact=true] .ep-options{grid-template-columns:1fr;gap:5px}
+.exp-game-menu .expedition-picker[data-compact=true] .ep-options button{min-height:52px;padding:6px 9px;gap:9px;flex-wrap:nowrap}
+.expedition-picker[data-compact=true] .ep-option-icon{flex:0 0 38px;height:38px}
+.expedition-picker[data-compact=true] .ep-option-copy strong{font-size:16px;line-height:1.2}
+.expedition-picker[data-compact=true] .ep-status{max-width:94px;text-align:right}
+.expedition-picker[data-compact=true] .ep-heading{gap:8px}
+.exp-game-menu .expedition-picker[data-compact=true] .ep-heading h1{font-size:25px;margin:2px 0}
+.exp-game-menu .expedition-picker[data-compact=true] .ep-heading .ep-back{padding:6px 9px}
+.exp-game-menu .ep-dialog{position:fixed;inset:0;margin:auto;width:min(calc(100vw - 16px),840px);max-width:none;height:min(calc(100dvh - 16px),840px);max-height:none;box-sizing:border-box;padding:0;border:1px solid #ad9362;border-radius:12px;background:#182d22;color:#f2e6c9;overflow:hidden;box-shadow:0 16px 60px #0009}
+.ep-dialog:not([open]){display:none}
+.ep-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.ep-dialog::backdrop{background:#050c08c9}
+.exp-game-menu .ep-dialog .ep-detail-head{position:relative;padding:12px 62px 10px 14px;border-bottom:1px solid #806d46;gap:6px}
+.exp-game-menu .ep-dialog .ep-detail-head h2{font-size:clamp(24px,6vw,34px);margin:0}
+.exp-game-menu .ep-dialog .ep-detail-head .ep-kicker{font-size:11px}
+.exp-game-menu .ep-dialog .ep-close{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;padding:0;background:#263e2d;color:#f3d79f;border:1px solid #a18b5b;border-radius:8px}
+.ep-dialog .ep-detail-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;display:grid;grid-template-columns:1fr;align-content:start;gap:12px}
+.ep-dialog .ep-map{min-height:0}
+.ep-dialog .ep-map img{width:100%;height:auto;max-height:none;object-fit:contain}
+.ep-dialog .ep-copy{gap:10px}
+.ep-dialog .ep-guardians{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ep-dialog .ep-guardians>div{min-height:56px}
+.ep-dialog .ep-guardians span{font-size:13px;line-height:1.35}
+.ep-dialog .ep-actions{padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#182d22}
+.ep-dialog .ep-actions button{width:100%;min-height:48px}
+@media(max-width:800px){.expedition-picker{gap:10px}.ep-detail-body{grid-template-columns:1fr}}
+@media(max-width:1100px) and (max-height:550px){.ep-dialog .ep-detail-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.ep-dialog .ep-map img{max-height:390px;width:auto;max-width:100%}.ep-dialog .ep-detail-head .ep-kicker{width:auto}.ep-dialog .ep-detail-head{padding-block:6px}.ep-dialog .ep-availability{padding:4px 6px}.ep-dialog .ep-actions{padding:6px 12px}.ep-dialog .ep-actions button{min-height:44px}}
+@media(max-width:360px){.expedition-picker[data-compact=true] .ep-option-copy strong{font-size:14px}.ep-dialog .ep-guardians{grid-template-columns:1fr}}
+
+.ep-chevron{display:grid;place-items:center;width:20px;height:20px}.ep-chevron .ui-icon{width:20px;height:20px}
+
+/* Explicit sizing: a map must never paint outside its figure or overlap text.
+   Scroll the modal body, not the title or the primary action. */
+.exp-game-menu[data-page="Expedição local"] .exp-content,
+.exp-game-menu[data-page="Expedição online"] .exp-content{max-width:1500px;padding:clamp(12px,2vw,28px);box-sizing:border-box}
+.expedition-picker .ep-layout{grid-template-columns:minmax(235px,300px) minmax(0,1fr);gap:16px}
+.exp-game-menu .expedition-picker .ep-heading{justify-content:flex-start;gap:12px}
+.exp-game-menu .expedition-picker .ep-heading h1{margin:2px 0 0}
+.expedition-picker .ep-catalog{gap:14px}
+.exp-game-menu .ep-options button{display:grid;grid-template-columns:38px minmax(0,1fr) max-content;gap:9px;align-items:center;min-height:58px;padding:8px 10px}
+.exp-game-menu .ep-options button[aria-pressed=true]{padding:7px 9px}
+.ep-option-icon{width:38px;height:38px;min-width:0}
+.ep-option-copy strong{font-size:15px;line-height:1.25;overflow-wrap:normal;word-break:normal}
+.ep-option-copy small{font-size:12px}
+.ep-status{max-width:none;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:11px;color:#e1d4b7}
+.ep-status[data-available=true]{color:#c7e6bd}
+.ep-detail{padding:16px;gap:16px}
+.ep-detail-head{gap:6px 12px}
+.ep-detail .ep-detail-body{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.expedition-picker .ep-map{height:auto;min-height:0;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0;padding:8px}
+.expedition-picker .ep-map img{display:block;position:static;flex:none;width:auto;height:auto;max-width:100%;max-height:min(65dvh,650px);object-fit:contain}
+.ep-copy{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ep-info-group{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid #65775b;border-radius:8px;background:#21372a}
+.exp-game-menu .ep-info-group h3{margin:0;font-size:15px;color:#f3d79f}
+.ep-info-group .ep-guardians{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ep-info-group .ep-guardians>div{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;min-height:90px;border:1px solid #63775b;border-radius:6px;padding:8px 4px;background:#182d22;box-sizing:border-box}
+.ep-info-group .ep-guardians span{font-size:13px;line-height:1.3;overflow-wrap:normal}
+.ep-info-group .ep-guardians svg{width:56px;height:56px;flex:none}
+.ep-copy .ep-destinations{list-style:none;padding:0;margin:0;gap:6px}
+.ep-destinations li{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;line-height:1.35}
+.ep-destinations svg{width:18px;height:18px;flex:none;color:#e5c98e}
+.ep-detail .ep-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px 14px}
+.ep-detail .ep-actions button{min-width:min(100%,230px)}
+.ep-detail .ep-actions p{flex:1;min-width:180px}
+.expedition-picker[data-compact=true] .ep-layout{grid-template-columns:1fr}
+.expedition-picker[data-compact=true] .ep-catalog{max-width:760px;padding:10px;gap:10px}
+.exp-game-menu .expedition-picker[data-compact=true] .ep-options button{display:grid;grid-template-columns:38px minmax(0,1fr) max-content 20px;gap:8px;min-height:58px;padding:7px 9px}
+.exp-game-menu .ep-dialog .ep-detail-head{padding:10px 62px 10px 14px;min-height:62px;box-sizing:border-box}
+.ep-dialog .ep-detail-body{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ep-dialog .ep-detail-body>*{flex:0 0 auto;min-width:0;min-height:0}
+.ep-dialog .ep-map img{width:auto;max-width:100%;max-height:clamp(180px,42dvh,430px);height:auto}
+.ep-dialog .ep-map-pending{min-height:130px}
+.ep-dialog .ep-actions{padding:10px 12px max(10px,env(safe-area-inset-bottom))}
+.ep-dialog .ep-actions button{width:100%;min-height:48px}
+@media(max-width:800px){
+ .exp-game-menu[data-page="Expedição local"] .exp-content,.exp-game-menu[data-page="Expedição online"] .exp-content{padding:10px 12px}
+ .expedition-picker .ep-heading>div{min-width:0}
+ .exp-game-menu .expedition-picker[data-compact=true] .ep-heading h1{font-size:24px;line-height:1.2}
+ .ep-dialog .ep-info-group{padding:10px}
+}
+@media(max-width:1100px) and (max-height:550px){
+ .ep-dialog .ep-detail-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:max-content;align-items:start;gap:12px;padding:10px}
+ .ep-dialog .ep-map img{max-height:clamp(130px,calc(100dvh - 165px),350px);width:auto;max-width:100%;height:auto}
+ .ep-dialog .ep-detail-head{min-height:50px}
+ .ep-dialog .ep-actions{padding:6px 12px}
+ .ep-dialog .ep-actions button{min-height:44px}
+ .ep-dialog .ep-info-group{padding:8px}
+ .ep-dialog .ep-info-group .ep-guardians>div{min-height:78px}
+}
+@media(max-width:360px){
+ .exp-game-menu .expedition-picker[data-compact=true] .ep-options button{grid-template-columns:30px minmax(0,1fr) max-content 16px;gap:6px}
+ .ep-option-icon{width:30px;height:30px}
+ .ep-status{font-size:10px}
+ .ep-dialog .ep-info-group .ep-guardians{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

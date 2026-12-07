@@ -77,3 +77,12 @@ A modalidade Treino foi removida; Jogar oferece somente Mesa local, Mesa online 
 
 ## Seleção de expedições (primeira etapa)
 Jogar → Mesa local ou Mesa online → Escolha a expedição. Yggdrasil é a única expedição habilitada; as cinco regionais do Brasil estão catalogadas para consulta, sem reutilizar os guardiões mitológicos. História da Química permanece em elaboração. Na mesa online, entrada por convite pula a escolha; por enquanto o servidor só opera Yggdrasil. A expansão futura exige ID e versão do mapa autoritativos na sala, grafo, validação das casas, guardiões próprios e sincronização. A seleção inicial não modifica o motor nem grava uma escolha inexistente no servidor.
+
+### Refinamento visual do seletor
+Em telas compactas, a lista de mapas é a única vista inicial. Cada opção abre um diálogo nativo acessível com mapa, destinos, guardiões e ação de continuar fixa; fechamento por botão ou Escape restaura o foco. Desktop mantém catálogo e prévia lado a lado. Paisagem curta utiliza o mesmo diálogo. A arte regional continua pendente de importação.
+
+### Convenção de ícones funcionais
+Todos os controles de fechamento de diálogos usam X (UiIcon x). Recolhimento lateral usa chevron na direção do recolhimento; reabertura usa a direção inversa. Painéis inferiores usam chevron-down; expansão de conteúdo inline usa chevron-down e recolhimento chevron-up. Ampliar/reduzir usa os cantos convencionais maximize/minimize. Manter aria-label, title quando útil, foco e comportamento; não substituir ícones funcionais por runas, emblemas ou ornamentos. A decoração permanece reservada às artes e à narrativa.
+
+### Organização visual — seletor de expedições
+Lista com status curto e legível, prévia de mapa sem sobreposição, informações agrupadas em Sobre, Guardiões e Santuários/Destinos. Modal com cabeçalho e ação fixos e corpo rolável; em paisagem, imagem inteira e informações lado a lado. Teste geométrico verifica limites da imagem, separação entre mapa e informações, status e alcance do último destino.

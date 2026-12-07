@@ -1,10 +1,13 @@
 name: Jogar — três modalidades
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/remover-treino]
     paths:
       - 'src/App.tsx'
       - 'src/components/playModes.css'
+      - 'src/components/ExpeditionPicker.tsx'
+      - 'src/components/expeditionPicker.css'
+      - 'src/game/expeditions.ts'
       - 'tests/play-modes.audit.ts'
       - 'playwright.play-modes.config.ts'
       - '.github/workflows/play-modes.yml'
