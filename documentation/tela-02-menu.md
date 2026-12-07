@@ -1,2 +1,0 @@
-# Tela 02 — Menu lateral
-Gaveta esquerda de altura integral, sobreposição escurecida e fundo opaco. Modal nativo para foco, bloqueio do conteúdo de fundo, Esc, fechar e toque fora. Categorias Partidas, Exploração e aprendizagem, Recursos e preferências. Perfil incluído; mesas exclusivamente em Jogar. Navegação interna rolável independentemente, com alvos de 48 px em mobile. Testes e capturas em 320, 390 e 1440 px. Não altera o carrossel, que permanece em PR separada.
