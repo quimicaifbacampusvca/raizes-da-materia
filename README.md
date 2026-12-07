@@ -39,3 +39,6 @@ O teste usa um backend **mockado**, verifica ausência de rolagem horizontal glo
 - A versão atual ainda **não é um jogo completo homologado**.
 
 As imagens e a programação do tabuleiro são autorais. A técnica de dado CSS 3D foi escolhida após avaliar projetos abertos, sem incorporar bibliotecas ou código de terceiros.
+
+## Acervo de pesquisa e distribuição
+A branch `main` mantém o código do jogo, mídias ativas, migrações, testes e documentação necessária. Os arquivos históricos de Libras e prévias estão preservados na [branch de pesquisa](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/pesquisa-libras-118). A publicação deve usar apenas o resultado de `npm run build` (`dist/`), não a raiz do código-fonte. Retirar arquivos da branch principal não remove o histórico Git.
