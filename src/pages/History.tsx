@@ -7,9 +7,9 @@ import './history.css'
 
 type Collection='Mitológica'|'Raízes do Brasil'|'História da Química'
 const collections=[
- {name:'Mitológica',icon:'book',description:'A árvore original e o universo simbólico dos guardiões.'},
- {name:'Raízes do Brasil',icon:'map',description:'Cinco territórios, árvores e paisagens brasileiras.'},
- {name:'História da Química',icon:'orbit',description:'Territórios, épocas e práticas da ciência em elaboração.'}
+ {name:'Mitológica',icon:'book'},
+ {name:'Raízes do Brasil',icon:'map'},
+ {name:'História da Química',icon:'orbit'}
 ] as const
 const yggChapters=[
  ['A raiz','Na narrativa do jogo, Yggdrasil representa a origem de uma jornada pelo universo dos elementos. Cada guardião percorre seus caminhos em busca de conhecimentos e conquistas.'],
@@ -20,10 +20,10 @@ const yggChapters=[
 function Story({entry,onPlay}:{entry:Expedition;onPlay:()=>void}){
  const original=entry.id==='yggdrasil'
  return <div className="history-story">
-  <div className="history-story-top" data-original={original}><div className="history-art">{original?<img src={tree} alt="Arte oficial do tabuleiro de Yggdrasil"/>:<div className="history-art-pending"><UiIcon name="map"/><span>Arte do mapa a integrar</span></div>}</div>
-  <div className="history-intro"><span className="history-kicker">{entry.collection}{entry.region?' · '+entry.region:''}</span><h2>{entry.name}</h2><span className="history-status" data-ready={entry.available}>{entry.available?'Expedição disponível':'Em desenvolvimento'}</span><p>{entry.description}</p><h3>{original?'Santuários':'Destinos do território'}</h3><ul className="history-destinations">{entry.destinations.map(d=><li key={d}><UiIcon name="map"/><span>{d}</span></li>)}</ul></div>
-  {original?<section className="history-chapters" aria-label="Capítulos da expedição"><h3>Narrativa do jogo</h3><div className="history-chapter-grid">{yggChapters.map(([title,body],i)=><section key={title} className="history-chapter"><span className="history-kicker">Capítulo {i+1}</span><h4>{title}</h4><p>{body}</p></section>)}</div></section>:<section className="history-chapter"><h3>Contexto cultural e científico</h3><p>O mapa integra a coleção Raízes do Brasil. A narrativa específica, os vínculos com a Química e os textos de cada destino ainda serão desenvolvidos e revisados.</p></section>}</div>
-  <section className="history-guardian-section" aria-label="Guardiões da expedição"><h3>Guardiões da expedição</h3>{original?<div className="history-guardians">{entry.guardians.map((name,i)=><div key={name}><Guardian seat={i+1} size={64}/><span>{name}</span></div>)}</div>:<p>Os guardiões próprios deste território ainda estão em desenvolvimento.</p>}</section>
+  <div className="history-story-top" data-original={original}><div className="history-art">{original?<img src={tree} alt="Arte oficial do tabuleiro de Yggdrasil"/>:<div className="history-art-pending"><UiIcon name="map"/><span>Mapa em preparo</span></div>}</div>
+  <div className="history-intro">{entry.region&&<span className="history-kicker">{entry.region}</span>}<h2>{entry.name}</h2>{!original&&<><span className="history-status" data-ready={false}>Em desenvolvimento</span><p>{entry.description}</p></>}<h3>{original?'Santuários':'Destinos'}</h3><ul className="history-destinations">{entry.destinations.map(d=><li key={d}><UiIcon name="map"/><span>{d}</span></li>)}</ul></div>
+  {original?<section className="history-chapters" aria-label="Capítulos da expedição"><h3>História</h3><div className="history-chapter-grid">{yggChapters.map(([title,body],i)=><details key={title} name="history-chapter" className="history-chapter"><summary><h4><span className="history-chapter-number">{i+1}</span><span>{title}</span><UiIcon name="chevron-right"/></h4></summary><div className="history-chapter-body"><p>{body}</p>{i===0&&<p>{entry.description}</p>}</div></details>)}</div></section>:<section className="history-chapter history-regional-context"><h3>História</h3><p>Narrativa e contexto químico em preparo.</p></section>}</div>
+  <section className="history-guardian-section" aria-label="Guardiões da expedição"><h3>Guardiões</h3>{original?<div className="history-guardians">{entry.guardians.map((name,i)=><div key={name}><Guardian seat={i+1} size={64}/><span>{name}</span></div>)}</div>:<p>Em desenvolvimento.</p>}</section>
   {entry.available&&<footer className="history-story-actions"><button type="button" onClick={onPlay}><UiIcon name="play"/> Ir para Jogar <UiIcon name="chevron-right"/></button></footer>}
  </div>
 }
@@ -40,10 +40,10 @@ export default function History({onBack,onPlay}:{onBack:()=>void;onPlay:()=>void
  function selectCollection(name:Collection){setEntry(null);setCollection(name)}
  function closeStory(){setEntry(null)}
  return <section ref={root} className="history-page" aria-label="História das expedições">
-  <header className="history-heading"><button className="history-back" type="button" onClick={entry?closeStory:onBack}><UiIcon name="chevron-left"/> Voltar</button><div><h1>História das expedições</h1>{!entry&&<p>Diferentes raízes, uma mesma matéria.</p>}</div></header>
+  <header className="history-heading"><button className="history-back" type="button" onClick={entry?closeStory:onBack} aria-label="Voltar" title="Voltar"><UiIcon name="chevron-left"/></button><div><h1>História das expedições</h1></div></header>
   {!entry?<><nav className="history-collections" aria-label="Coleções narrativas">{collections.map(c=><button key={c.name} type="button" aria-pressed={collection===c.name} onClick={()=>selectCollection(c.name)}><UiIcon name={c.icon}/><span><strong>{c.name}</strong></span></button>)}</nav>
-  <section className="history-library" aria-label={'Expedições — '+collection}><div className="history-library-head"><div><h2>{collection}</h2><p>{collections.find(c=>c.name===collection)?.description}</p></div>{list.length>1&&<span>{list.length} expedições</span>}</div>
-   {list.length?<div className="history-card-grid" data-featured={list.length===1}>{list.map(e=><button key={e.id} type="button" className="history-card" aria-label={'Ler história de '+e.name} data-history-id={e.id} onClick={()=>{trigger.current=e.id;setEntry(e)}}><span className="history-card-art">{e.id==='yggdrasil'?<img src={tree} alt=""/>:<UiIcon name="map"/>}</span><span className="history-card-copy">{e.region&&<small>{e.region}</small>}<strong>{e.name}</strong>{e.available&&<span className="history-card-description">{e.description}</span>}<span className="history-status" data-ready={e.available}>{e.available?'Disponível':'Em preparo'}</span>{e.available&&<span className="history-card-link">Ler crônica <UiIcon name="chevron-right"/></span>}</span>{!e.available&&<UiIcon name="chevron-right"/>}</button>)}</div>:<div className="history-empty"><UiIcon name="orbit"/><h3>Novas crônicas em elaboração</h3><p>Os mapas históricos da Química estão sendo desenvolvidos. As histórias serão publicadas quando os territórios e seus contextos estiverem definidos.</p></div>}
+  <section className="history-library" aria-label={'Expedições — '+collection}><h2 className="history-sr-only">{collection}</h2>
+   {list.length?<div className="history-card-grid" data-featured={list.length===1}>{list.map(e=><button key={e.id} type="button" className="history-card" aria-label={'Ler história de '+e.name} data-history-id={e.id} onClick={()=>{trigger.current=e.id;setEntry(e)}}><span className="history-card-art">{e.id==='yggdrasil'?<img src={tree} alt=""/>:<UiIcon name="map"/>}</span><span className="history-card-copy">{e.region&&<small>{e.region}</small>}<strong>{e.name}</strong>{!e.available&&<span className="history-status" data-ready={false}>Em preparo</span>}{e.available&&<span className="history-card-link"><UiIcon name="book"/> Ler história <UiIcon name="chevron-right"/></span>}</span>{!e.available&&<UiIcon name="chevron-right"/>}</button>)}</div>:<div className="history-empty"><UiIcon name="orbit"/><h3>Novas crônicas em elaboração</h3><p>Mapas e narrativas em desenvolvimento.</p></div>}
   </section></>:<div ref={story} className="history-reader" role="region" aria-label={'História de '+entry.name}><h2 className="history-sr-only" ref={heading} tabIndex={-1}>História de {entry.name}</h2><Story entry={entry} onPlay={onPlay}/></div>}
  </section>
 }
