@@ -204,3 +204,16 @@
  .exp-game-menu .library-viewer .library-art-scroll img{height:calc(100dvh - 90px);max-height:calc(100dvh - 90px)}
 }
 .exp-game-menu .library-viewer .library-art-scroll[data-zoom=true] img{width:180%;max-width:none;height:auto;max-height:none}
+
+/* Wide desktop: use available width without changing card proportions or explicit column choices. */
+@media(min-width:1100px){.exp-game-menu[data-page="Baralhos"] .exp-content,.exp-game-menu[data-page="Cartas"] .exp-content{max-width:none;width:100%;padding-inline:clamp(16px,2vw,32px)}.exp-game-menu[data-page="Baralhos"] .exp-workspace,.exp-game-menu[data-page="Cartas"] .exp-workspace,.exp-game-menu[data-page="Libras"] .exp-workspace{max-width:none;width:100%}.library-workspace{grid-template-columns:clamp(190px,15vw,260px) minmax(0,1fr)}}
+@media(min-width:1600px){.exp-game-menu .library-v2 .library-grid[data-layout="auto"]{--cols:5}}
+@media(min-width:2000px){.exp-game-menu .library-v2 .library-grid[data-layout="auto"]{--cols:6}}
+
+/* Reserve the actual card footprint during decoding; lazy-load beyond the first two wide rows. */
+.media-card-art{position:relative;display:block;min-width:0;width:100%;max-width:100%;overflow:hidden;isolation:isolate;border-radius:4px}
+.media-card-art img{display:block}
+.media-card-art[data-media-state="loading"] img,.media-card-art[data-media-state="error"] img{opacity:0}
+.media-card-message{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:6px;background:#1a2b20;color:#eadcba;font:500 12px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}
+.exp-game-menu .library-v2 .library-grid[data-layout="list"] .media-card-art{width:62px}
+.raizes-high-contrast #root .media-card-message{background:#000!important;color:#fff!important;outline:1px solid #fff}
