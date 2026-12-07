@@ -1,0 +1,37 @@
+name: Tela 8 — layout focalizado
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/librasManual.css'
+      - 'src/components/LibrasManual.tsx'
+      - 'tests/manual-layout.audit.ts'
+      - 'playwright.manual-layout.config.ts'
+      - '.github/workflows/manual-layout.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npx playwright test --config=playwright.manual-layout.config.ts --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: manual-layout-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/

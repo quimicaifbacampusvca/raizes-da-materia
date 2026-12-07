@@ -2,8 +2,29 @@ name: Verificação do protótipo
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'database/**'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'index.html'
+      - 'playwright.config.ts'
+      - '!src/components/librasManual.css'
   push:
     branches: [feat/mapa-yggdrasil-v01]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'database/**'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'index.html'
+      - 'playwright.config.ts'
+      - '!src/components/librasManual.css'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

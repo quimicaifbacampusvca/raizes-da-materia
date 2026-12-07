@@ -169,3 +169,14 @@
  .manual-card-dialog .manual-dialog-head{margin-bottom:4px}
  .manual-card-dialog .media-card-art{height:calc(100dvh - 80px)}
 }
+
+/* Tela 8: compactar apenas a moldura em paisagem; manter vídeo e alvos de 44 px. */
+@media(orientation:landscape) and (max-height:500px) and (min-width:650px){
+ .exp-game-menu[data-page="Libras"] .exp-topbar.game-header-lobby{min-height:46px;padding-block:1px;padding-inline:8px;gap:8px}
+ .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-profile{padding-block:0}
+ .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-profile>svg{width:35px;height:35px}
+ .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-menu,.exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-settings{padding-block:4px}
+ .exp-game-menu[data-page="Libras"] .exp-content{padding-block:3px}
+ .manual-workspace,.manual-grid,.manual-practice-grid{gap:4px}
+ .manual-main,.manual-sidebar,.manual-question{padding-block:4px;gap:3px}
+}

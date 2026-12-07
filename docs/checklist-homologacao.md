@@ -14,3 +14,9 @@
 - Priorizar a área útil real da janela: reduzir margens e títulos duplicados, usar largura responsiva e painéis recolhíveis. Não fixar limites de largura arbitrários em telas de consulta.
 - Preservar proporções de cartas, tabuleiros e vídeos; não distorcer conteúdo para preencher espaço. Manter alvos de toque, legibilidade, foco, ampliação e rolagem acessível.
 - Verificar geometria e capturas em desktop amplo, notebook, celular compacto, celular comum e paisagem; conferir que rotas não relacionadas permanecem funcionais. Evitar rolagem desnecessária, não ocultar conteúdo para forçar encaixe.
+
+## Execução seletiva
+- Workflows gerais executam somente quando seus arquivos de aplicação, dependências compartilhadas ou testes relevantes mudam. Alterações de configuração devem ser revisadas; as baterias completas continuam disponíveis por workflow_dispatch.
+- A mudança isolada em librasManual.css tem workflow focalizado (manual-layout.yml), que compila o jogo, testa a geometria, contraste e pista em três navegadores, sem repetir Arena, Câmara ou auditoria de todos os clipes. Alterações compartilhadas voltam a disparar regressões.
+- Se houver proteção de branch exigindo checks que ficaram pendentes por filtros de caminho, revisar os checks obrigatórios nas configurações do repositório, sem desativar a proteção indiscriminadamente.
+- Publicação: Settings > Pages > Source: GitHub Actions, workflow restrito à main. Não publicar a raiz com /src/main.tsx. Nome do artefato inclui run_id e run_attempt; dist/version.json identifica o commit servido. Validar o SHA após a publicação.

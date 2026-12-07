@@ -2,6 +2,32 @@ name: Revisão visual da tela inicial
 on:
   push:
     branches: [feat/inicio-redesign, feat/cards-vivos, fix/carrossel-circular, fix/leque-proporcoes]
+    paths:
+      - 'src/App.tsx'
+      - 'src/main.tsx'
+      - 'src/style.css'
+      - 'src/expedition.css'
+      - 'src/components/Accessibility.tsx'
+      - 'src/components/accessibility.css'
+      - 'src/components/UiIcon.tsx'
+      - 'src/components/gameHeader.css'
+      - 'src/components/navigationDrawer.css'
+      - 'src/lib/**'
+      - 'package*.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'index.html'
+      - 'playwright.config.ts'
+      - 'src/components/homeLayout.css'
+      - 'src/components/LivingCard.tsx'
+      - 'src/components/livingCards.css'
+      - 'src/components/DeckCarousel.tsx'
+      - 'src/components/cardLibrary.css'
+      - 'src/components/playModes.css'
+      - 'src/assets/**'
+      - 'public/cartas/**'
+      - 'public/logo-raizes.png'
+      - 'tests/home-redesign.spec.ts'
   workflow_dispatch:
 permissions:
   contents: read
