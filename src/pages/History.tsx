@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {forwardRef,useEffect,useImperativeHandle,useRef,useState} from 'react'
 import {expeditions,type Expedition} from '../game/expeditions'
 import {Guardian} from '../components/PhysicalBoards'
 import UiIcon from '../components/UiIcon'
@@ -28,7 +28,7 @@ function Story({entry,onPlay}:{entry:Expedition;onPlay:()=>void}){
  </div>
 }
 
-export default function History({onBack,onPlay}:{onBack:()=>void;onPlay:()=>void}){
+const History=forwardRef<{back:()=>void},{onBack:()=>void;onPlay:()=>void}>(function History({onBack,onPlay},ref){
  const [collection,setCollection]=useState<Collection>('Mitológica')
  const [entry,setEntry]=useState<Expedition|null>(null)
  const heading=useRef<HTMLHeadingElement>(null)
@@ -38,13 +38,14 @@ export default function History({onBack,onPlay}:{onBack:()=>void;onPlay:()=>void
  const list=expeditions.filter(e=>e.collection===collection)
  useEffect(()=>{if(entry){heading.current?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}else if(trigger.current){const button=root.current?.querySelector<HTMLButtonElement>('[data-history-id="'+trigger.current+'"]');button?.focus();trigger.current=null}},[entry])
  function selectCollection(name:Collection){setEntry(null);setCollection(name)}
- function closeStory(){setEntry(null)}
+ useImperativeHandle(ref,()=>({back:()=>entry?setEntry(null):onBack()}),[entry,onBack])
  return <section ref={root} className="history-page" aria-label="História das expedições">
-  <header className="history-heading"><button className="history-back" type="button" onClick={entry?closeStory:onBack}><UiIcon name="chevron-left"/> Voltar</button><div><h1>História das expedições</h1><p>Uma jornada pela matéria, pelos territórios e pelo conhecimento.</p></div></header>
+  <header className="history-heading"><div><h1>História das expedições</h1><p>Uma jornada pela matéria, pelos territórios e pelo conhecimento.</p></div></header>
   {!entry?<><section className="history-premise"><UiIcon name="book"/><div><h2>Diferentes raízes, uma mesma matéria</h2><p>Os elementos químicos conectam as expedições. Cada território possui sua identidade, seus caminhos e seus guardiões.</p></div></section>
   <nav className="history-collections" aria-label="Coleções narrativas">{collections.map(c=><button key={c.name} type="button" aria-pressed={collection===c.name} onClick={()=>selectCollection(c.name)}><UiIcon name={c.icon}/><span><strong>{c.name}</strong><small>{c.description}</small></span><UiIcon name="chevron-right"/></button>)}</nav>
   <section className="history-library" aria-label={'Expedições — '+collection}><div className="history-library-head"><h2>{collection}</h2><span>{list.length?list.length+' '+(list.length===1?'expedição':'expedições'):'Em elaboração'}</span></div>
    {list.length?<div className="history-card-grid">{list.map(e=><button key={e.id} type="button" className="history-card" aria-label={'Ler história de '+e.name} data-history-id={e.id} onClick={()=>{trigger.current=e.id;setEntry(e)}}><span className="history-card-art">{e.id==='yggdrasil'?<img src={tree} alt=""/>:<UiIcon name="map"/>}</span><span className="history-card-copy"><small>{e.region??e.collection}</small><strong>{e.name}</strong><span className="history-status" data-ready={e.available}>{e.available?'Disponível':'Em preparo'}</span></span><UiIcon name="chevron-right"/></button>)}</div>:<div className="history-empty"><UiIcon name="orbit"/><h3>Novas crônicas em elaboração</h3><p>Os mapas históricos da Química estão sendo desenvolvidos. As histórias serão publicadas quando os territórios e seus contextos estiverem definidos.</p></div>}
   </section></>:<div ref={story} className="history-reader" role="region" aria-label={'História de '+entry.name}><h2 className="history-sr-only" ref={heading} tabIndex={-1}>História de {entry.name}</h2><Story entry={entry} onPlay={onPlay}/></div>}
  </section>
-}
+})
+export default History

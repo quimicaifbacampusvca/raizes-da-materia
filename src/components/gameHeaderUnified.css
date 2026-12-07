@@ -1,0 +1,24 @@
+/* Global header model approved by the user. Home retains its previous layout pending review. */
+.exp-game-menu .exp-topbar.game-header-unified,.local-game .lg-head.game-header-unified,.game-header-online.game-header-unified{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);align-items:center;gap:6px;min-height:58px;padding:6px clamp(8px,2vw,24px);width:100%;max-width:none;box-sizing:border-box;border-width:0 0 1px;border-bottom-color:#a58c5b;background:linear-gradient(105deg,#1c3023,#263d2b 48%,#172a20);color:#ffe5af}
+.game-header-online.game-header-unified{z-index:60;grid-template-columns:44px minmax(0,1fr) auto}
+.game-header-unified .gh-left,.game-header-unified .gh-center,.game-header-unified .gh-right{display:flex;align-items:center;gap:4px;min-width:0}
+.game-header-unified .gh-center{justify-content:center}
+.game-header-unified .gh-right{justify-content:flex-end}
+.game-header-unified .gh-title{font:clamp(16px,1.8vw,23px)/1.15 Georgia,serif;color:#ffe5af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.exp-game-menu .game-header-unified .gh-control,.local-game .game-header-unified .gh-control,.game-header-unified .gh-control{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;flex:none;padding:3px 6px;margin:0;box-sizing:border-box;border:1px solid transparent;border-radius:7px;background:transparent;color:#f5dfb0;font:12px/1.2 system-ui,sans-serif}
+.game-header-unified .gh-control:hover,.game-header-unified .gh-control:focus-visible{border-color:#d4b77d;background:#354b35;outline-offset:2px}
+.game-header-unified .gh-profile svg{flex:none;width:34px;height:34px}
+.game-header-unified .gh-room span{max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-header-unified .gh-room svg{width:17px;height:17px}
+.exp-game-menu:not([data-page="Início"]) .exp-nav-dialog{inset:0 0 0 auto;border-left:1px solid #96845b;border-right:0}
+.exp-game-menu:not([data-page="Início"]) .exp-nav-dialog[open]{animation:none}
+.gh-match-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(330px,calc(100vw - 24px));max-width:none;height:100dvh;max-height:none;padding:16px;box-sizing:border-box;background:#1a3024;color:#f1e6cc;border:0;border-left:1px solid #96845b;overflow:auto}
+.gh-match-dialog::backdrop{background:#09130db8}
+.gh-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #81744b;padding-bottom:12px}
+.gh-dialog-head h2{font:22px Georgia,serif;margin:0;color:#ffe5af}
+.gh-match-dialog button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px;border:1px solid #88764e;border-radius:7px;color:#f5dfb0;background:#263b2c}
+.gh-dialog-body,.gh-profile-detail{display:grid;gap:12px;padding-block:16px}
+.gh-profile-detail{justify-items:center}
+.gh-dialog-body .raizes-access-trigger{width:100%;justify-content:flex-start;gap:10px}
+.gh-dialog-body .raizes-access-trigger::after,.exp-drawer .raizes-access-trigger::after{content:"Acessibilidade";font:14px system-ui,sans-serif}
+@media(max-width:650px){.exp-game-menu .exp-topbar.game-header-unified,.local-game .lg-head.game-header-unified,.game-header-online.game-header-unified{min-height:52px;padding:3px 5px;gap:3px;grid-template-columns:44px minmax(0,1fr) 44px}.game-header-online.game-header-unified:has(.gh-room){grid-template-columns:44px minmax(0,1fr) auto}.game-header-unified .gh-title{font-size:16px}.game-header-unified .gh-room span{font-size:10px;max-width:10ch}.game-header-unified .gh-room svg{display:none}.game-header-unified .gh-profile svg{width:30px;height:30px}.game-header-unified .gh-center,.game-header-unified .gh-right{gap:2px}}

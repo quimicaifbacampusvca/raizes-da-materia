@@ -22,7 +22,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('His
  expect(im!.y+im!.height).toBeLessThanOrEqual(fig!.y+fig!.height+1)
  if(width<=800)expect(fig!.y+fig!.height).toBeLessThanOrEqual(txt!.y+1);else expect(fig!.x+fig!.width).toBeLessThanOrEqual(txt!.x+1)
  await page.screenshot({path:info.outputPath('historia-yggdrasil-'+width+'.png'),fullPage:true,animations:'disabled'})
- await area.getByRole('button',{name:'Voltar',exact:true}).click()
+ await page.getByRole('button',{name:'Voltar',exact:true}).click()
  await expect(area.getByRole('button',{name:'Ler história de Yggdrasil'})).toBeFocused()
  await collections.getByRole('button',{name:/Raízes do Brasil/}).click()
  await expect(area.locator('.history-card')).toHaveCount(5)
@@ -36,7 +36,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('His
   await expect(regional.getByRole('button',{name:/Ir para Jogar/})).toHaveCount(0)
   if(name==='Samaúma'){await expect(regional.getByText('Belém · PA',{exact:true})).toBeVisible();await page.screenshot({path:info.outputPath('historia-regional-'+width+'.png'),fullPage:true,animations:'disabled'})}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  await area.getByRole('button',{name:'Voltar',exact:true}).click()
+  await page.getByRole('button',{name:'Voltar',exact:true}).click()
  }
  await collections.getByRole('button',{name:/História da Química/}).click()
  await expect(area.getByRole('heading',{name:'Novas crônicas em elaboração'})).toBeVisible()

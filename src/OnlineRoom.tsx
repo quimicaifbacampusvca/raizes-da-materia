@@ -1,5 +1,5 @@
 import UiIcon from './components/UiIcon'
-import {AccessibilityButton} from './components/Accessibility'
+import {MatchHeader} from './components/GameHeader'
 import Arena from './components/Arena'
 import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
@@ -309,27 +309,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       {receipt.reserve?<img src={cardArt('A04')} alt=""/>:<b>{receipt.symbol}</b>}
       <span>{receipt.text}</span>
     </div>}
-    <header ref={headerRef} className="game-header game-header-match game-header-online sticky top-0 z-[60]">
-      <div className="game-header-online-inner mx-auto flex min-w-0 max-w-[1680px] flex-wrap items-center justify-between gap-2">
-        <div className="raizes-brand-heading game-header-match-brand min-w-0"><img className="raizes-brand-icon" src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={40} height={40}/><div className="min-w-0">
-          <p className="game-header-match-subtitle">Mesa online · {room?(room.phase==='lobby'?'Sala de espera':'Expedição em andamento'):'Preparação'}</p>
-          <h1 className="truncate font-serif text-lg font-bold tracking-wide text-[#efdaad] sm:text-2xl">Raízes da Matéria</h1>
-        </div></div>
-        <div className="game-header-match-actions flex min-w-0 flex-wrap items-center gap-2"><AccessibilityButton/>
-          {room&&<button type="button" className={skin.secondary+' max-w-[44vw] truncate text-xs sm:max-w-none sm:text-sm'} onClick={copyInvite}
-            aria-label={'Copiar convite da sala '+room.code} title="Copiar convite">
-            Sala {room.code}
-          </button>}
-          <span className="rounded-full border border-[#739a75]/40 bg-[#234633]/80 px-3 py-1.5 text-[11px] text-[#cfedc9]">
-            {room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')}
-          </span>
-          {room&&<button type="button" onClick={()=>setExitConfirm(true)}
-            className="min-h-11 rounded-lg border border-[#d09988]/55 bg-[#432820]/75 px-3 text-xs font-semibold text-[#f1c4ae]">
-            Sair da sala
-          </button>}
-        </div>
-      </div>
-    </header>
+    <MatchHeader headerRef={headerRef} className="game-header-match game-header-online sticky top-0 z-[60]" title="Mesa online" guardian={self?.guardian||guardian||1} profileName={self?.nickname||localStorage.getItem('raizes-profile-name')||'Explorador'} status={room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')} roomCode={room?.code} onCopyRoom={copyInvite} onBack={room?()=>setExitConfirm(true):onHome} onExit={room?()=>setExitConfirm(true):undefined} settings={<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir árvore em perspectiva</label>}/>
 
     <div className="mx-auto w-full max-w-[1680px] px-2 py-3 sm:px-4">
       <p role="status" aria-live="polite" title={notice}
@@ -347,7 +327,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </div>}
 
       {room&&room.phase!=='lobby'&&<EffectDecks/>}
-      {!room&&<section className="prep-entry"><span className="prep-kicker">Preparação · Sala online</span><h2>Reúna sua expedição</h2><p>O mestre organiza a partida e compartilha o convite. Até quatro guardiões exploram Yggdrasil em seus próprios dispositivos.</p><ol className="prep-steps"><li aria-current="step">1. Criar ou entrar</li><li>2. Sala de espera</li><li>3. Exploração</li></ol><div className="prep-entry-actions">{onHome&&<button className={skin.secondary} onClick={onHome}>Voltar</button>}{onLocal&&<button className={skin.secondary} onClick={onLocal}>Partida local</button>}</div>
+      {!room&&<section className="prep-entry"><span className="prep-kicker">Preparação · Sala online</span><h2>Reúna sua expedição</h2><p>O mestre organiza a partida e compartilha o convite. Até quatro guardiões exploram Yggdrasil em seus próprios dispositivos.</p><ol className="prep-steps"><li aria-current="step">1. Criar ou entrar</li><li>2. Sala de espera</li><li>3. Exploração</li></ol><div className="prep-entry-actions">{onLocal&&<button className={skin.secondary} onClick={onLocal}>Partida local</button>}</div>
       {configured&&<div className="prep-entry-grid">
         <section className="prep-entry-card">
           <span className="prep-kicker">Mestre · Criar sala</span>
