@@ -43,6 +43,9 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('Sel
  await expect(picker).toBeVisible()
  await expect(picker.getByRole('navigation',{name:'Coleções de expedições'}).getByRole('button')).toHaveCount(6)
  await expect(regional).toBeVisible()
+ for(const row of await picker.locator('.ep-options button').all()){
+  const label=row.locator('.ep-option-copy'),status=row.locator('.ep-status');const [a,b]=await Promise.all([label.boundingBox(),status.boundingBox()]);expect(a!.x+a!.width).toBeLessThanOrEqual(b!.x+1);expect(await status.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBeTruthy()
+ }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
  expect((await new AxeBuilder({page}).include('.expedition-picker').withRules(['color-contrast']).analyze()).violations).toEqual([])
  if(compact){await expect(modal).not.toBeVisible();await expect(picker.getByRole('button',{name:'Continuar com Yggdrasil',exact:true})).toHaveCount(0)}
@@ -59,11 +62,15 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('Sel
  await expect(details).toBeVisible()
  await expect(details.getByRole('img',{name:'Tabuleiro oficial de Yggdrasil'})).toBeVisible()
  await expect(details.locator('.ep-guardians span').filter({hasText:'Dáinn · cervo'})).toBeVisible()
+ const map=details.locator('.ep-map'),image=map.locator('img'),copy=details.locator('.ep-copy');await expect.poll(()=>image.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBeTruthy()
+ const [mb,ib,cb]=await Promise.all([map.boundingBox(),image.boundingBox(),copy.boundingBox()]);expect(ib!.x).toBeGreaterThanOrEqual(mb!.x-1);expect(ib!.y).toBeGreaterThanOrEqual(mb!.y-1);expect(ib!.x+ib!.width).toBeLessThanOrEqual(mb!.x+mb!.width+1);expect(ib!.y+ib!.height).toBeLessThanOrEqual(mb!.y+mb!.height+1)
+ if(compact&&width<=800&&height>550)expect(mb!.y+mb!.height).toBeLessThanOrEqual(cb!.y+1);else expect(mb!.x+mb!.width).toBeLessThanOrEqual(cb!.x+1)
+ console.log('GEOMETRIA_EXPEDICAO '+JSON.stringify({width,height,map:mb,image:ib,copy:cb}))
  const continueButton=details.getByRole('button',{name:'Continuar com Yggdrasil',exact:true})
  if(compact){
   const b=(await continueButton.boundingBox())!,d=(await modal.boundingBox())!,body=modal.locator('.ep-detail-body')
   expect(b.y).toBeGreaterThanOrEqual(d.y);expect(b.y+b.height).toBeLessThanOrEqual(height+1);expect(b.height).toBeGreaterThanOrEqual(44)
-  await body.evaluate(e=>{e.scrollTop=e.scrollHeight});await expect(continueButton).toBeInViewport()
+  await body.evaluate(e=>{e.scrollTop=e.scrollHeight});await expect(continueButton).toBeInViewport();await expect(details.locator('.ep-destinations li').last()).toBeInViewport()
   await page.screenshot({path:info.outputPath('expedicao-guardioes-'+width+'.png'),animations:'disabled'})
   await body.evaluate(e=>{e.scrollTop=0})
  }

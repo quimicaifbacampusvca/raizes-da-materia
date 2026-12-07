@@ -83,3 +83,6 @@ Em telas compactas, a lista de mapas é a única vista inicial. Cada opção abr
 
 ### Convenção de ícones funcionais
 Todos os controles de fechamento de diálogos usam X (UiIcon x). Recolhimento lateral usa chevron na direção do recolhimento; reabertura usa a direção inversa. Painéis inferiores usam chevron-down; expansão de conteúdo inline usa chevron-down e recolhimento chevron-up. Ampliar/reduzir usa os cantos convencionais maximize/minimize. Manter aria-label, title quando útil, foco e comportamento; não substituir ícones funcionais por runas, emblemas ou ornamentos. A decoração permanece reservada às artes e à narrativa.
+
+### Organização visual — seletor de expedições
+Lista com status curto e legível, prévia de mapa sem sobreposição, informações agrupadas em Sobre, Guardiões e Santuários/Destinos. Modal com cabeçalho e ação fixos e corpo rolável; em paisagem, imagem inteira e informações lado a lado. Teste geométrico verifica limites da imagem, separação entre mapa e informações, status e alcance do último destino.
