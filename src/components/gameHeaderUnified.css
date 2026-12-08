@@ -10,8 +10,7 @@
 .game-header-unified .gh-profile svg{flex:none;width:34px;height:34px}
 .game-header-unified .gh-room span{max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .game-header-unified .gh-room svg{width:17px;height:17px}
-.exp-game-menu .exp-nav-dialog{inset:0 0 0 auto;border-left:1px solid #96845b;border-right:0}
-.exp-game-menu .exp-nav-dialog[open]{animation:none}
+/* The navigation drawer owns its right-side positioning and animation. */
 .gh-match-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(330px,calc(100vw - 24px));max-width:none;height:100dvh;max-height:none;padding:16px;box-sizing:border-box;background:#1a3024;color:#f1e6cc;border:0;border-left:1px solid #96845b;overflow:auto}
 .gh-match-dialog::backdrop{background:#09130db8}
 .gh-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #81744b;padding-bottom:12px}
@@ -54,4 +53,56 @@
  .exp-game-menu[data-page="Libras"] .exp-topbar.game-header-lobby.game-header-unified{
   min-height:48px;padding-block:1px;border-top-width:0;border-bottom-width:1px;
  }
+}
+
+/* Shared menu surface for the lobby and the match: same placement, tokens,
+   heading, action rows and touch targets; match actions remain contextual. */
+.exp-game-menu .exp-nav-dialog.game-menu-panel,.gh-match-dialog.game-menu-panel{
+ position:fixed;inset:0 0 0 auto;margin:0;width:min(340px,calc(100vw - 24px));max-width:none;
+ height:100dvh;max-height:none;box-sizing:border-box;padding:0;border:0;border-left:1px solid #a58c5b;
+ background:#1a3024;color:#f1e6cc;box-shadow:-12px 0 40px #0008
+}
+.gh-match-dialog.game-menu-panel[open]{display:flex;flex-direction:column}
+.exp-game-menu .exp-nav-dialog.game-menu-panel .exp-drawer{background:#1a3024}
+.game-menu-panel .game-menu-heading,.exp-game-menu .game-menu-panel .game-menu-heading{
+ flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;
+ min-height:58px;box-sizing:border-box;border-bottom:1px solid #a58c5b;
+ background:linear-gradient(105deg,#1c3023,#263d2b 48%,#172a20);color:#ffe5af
+}
+.game-menu-panel .game-menu-heading h2{font:22px/1.15 Georgia,serif;color:#ffe5af;margin:0}
+.game-menu-panel .game-menu-heading img{width:34px;height:34px}
+.game-menu-panel .game-menu-heading button,.exp-game-menu .game-menu-panel .game-menu-heading button{
+ display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+ border:1px solid transparent;border-radius:7px;background:transparent;color:#f5dfb0
+}
+.game-menu-panel .game-menu-heading button:hover,.game-menu-panel .game-menu-heading button:focus-visible{border-color:#d4b77d;background:#354b35}
+.exp-game-menu .exp-nav-dialog.game-menu-panel .exp-drawer nav,.game-menu-panel .game-menu-match-body{
+ display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;
+ padding:8px 10px;gap:8px;scrollbar-width:thin;scrollbar-color:#a28c60 #172c21
+}
+.exp-game-menu .game-menu-panel .exp-drawer nav section,.game-menu-panel .game-menu-section{display:grid;gap:2px;margin:0}
+.exp-game-menu .game-menu-panel .exp-drawer nav p,.game-menu-panel .game-menu-section h3{
+ margin:0;padding:5px 8px 3px;color:#e2c994;font:600 10px/1.4 system-ui,sans-serif;
+ letter-spacing:.08em;text-transform:uppercase
+}
+.exp-game-menu .game-menu-panel .exp-drawer nav button,.game-menu-panel .game-menu-match-body>button,.game-menu-panel .game-menu-match-body .raizes-access-trigger{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:44px;
+ height:auto;padding:6px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:#f1e6cc;box-sizing:border-box
+}
+.exp-game-menu .game-menu-panel .exp-drawer nav button.raizes-access-trigger,.game-menu-panel .raizes-access-trigger{
+ padding:6px 10px!important;border:1px solid transparent!important;background:transparent!important;flex:none
+}
+.exp-game-menu .game-menu-panel .exp-drawer nav button[aria-current=page],.game-menu-panel button:hover,.game-menu-panel button:focus-visible{
+ background:#354b35;border-color:#ad9864;color:#ffe4ad
+}
+.exp-game-menu .game-menu-panel .exp-drawer nav button:focus-visible,.game-menu-panel button:focus-visible{outline:2px solid #ffe3a6;outline-offset:-2px}
+.game-menu-panel .game-menu-status{margin:0;padding:10px;border:1px solid #88764e;border-radius:7px;color:#f5dfb0;font-size:14px}
+.game-menu-panel .game-menu-setting{padding:8px 10px;border:1px solid #88764e;border-radius:7px;font-size:14px}
+.game-menu-panel .game-menu-setting h4{margin:0 0 8px;font-size:14px;color:#ffe5af}
+.game-menu-panel .game-menu-match-body .game-menu-exit{border-color:#88764e;color:#ffe5af}
+.exp-game-menu .game-menu-panel .exp-drawer .exp-sidebar-footer{padding:7px 12px;background:#172a20}
+@media(max-height:550px){
+ .game-menu-panel .game-menu-heading,.exp-game-menu .game-menu-panel .game-menu-heading{padding-block:3px;min-height:52px}
+ .exp-game-menu .exp-nav-dialog.game-menu-panel .exp-drawer nav,.game-menu-panel .game-menu-match-body{padding-block:4px;gap:4px}
+ .exp-game-menu .game-menu-panel .exp-drawer .exp-sidebar-footer{display:none}
 }
