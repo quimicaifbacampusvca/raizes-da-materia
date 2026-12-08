@@ -47,3 +47,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 07 — interfaces 73 a 84, Arena Mobile V2 e orientação horizontal](documentation/inventario-visual-grupo-07.md) · 07/12/2026 · PR #42.
 
 - [Grupo 08 — interfaces 85 a 96, Câmara, Atlas e resultado no mobile](documentation/inventario-visual-grupo-08.md) · 07/12/2026 · PR #42.
+
+- [Grupo 09 — interfaces 97 a 108, navegação e áreas auxiliares responsivas](documentation/inventario-visual-grupo-09.md) · 07/12/2026 · PR #42.
