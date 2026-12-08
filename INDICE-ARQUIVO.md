@@ -57,3 +57,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 12 — interfaces 133 a 144, Biblioteca e Manuário responsivos](documentation/inventario-visual-grupo-12.md) · 07/12/2026 · PR #42.
 
 - [Grupo 13 — interfaces 145 a 156, Tutorial e expedições responsivos](documentation/inventario-visual-grupo-13.md) · 07/12/2026 · PR #42.
+
+- [Grupo 14 — interfaces 157 a 168, mesa local em 320×640](documentation/inventario-visual-grupo-14.md) · 07/12/2026 · PR #42.
