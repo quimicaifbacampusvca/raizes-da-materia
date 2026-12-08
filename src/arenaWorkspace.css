@@ -267,3 +267,15 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
  .local-game.arena-workspace-local{--progress-drawer-width:clamp(360px,30vw,460px)}
  .arena-workspace-local:has(.arena-match-drawer.left:has(.expedition-progress)) .arena-workspace-grid{padding-left:var(--progress-drawer-width)}
 }
+
+/* Desktop-only refinements; preserve compact mobile geometry and routes. */
+@media(min-width:1100px) and (min-height:601px){
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-board-toolbar{padding-bottom:2px;gap:4px}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-view-controls{margin:0;gap:4px}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat]>.board-view{gap:0}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat] .board-zoom{margin-bottom:1px}
+ .local-game.prep-theme.prep-local .lg-main-board .board-window:not(.expanded) .board-paper>svg,
+ .local-game.prep-theme.prep-local .lg-main-board .arena-stage{height:clamp(300px,60dvh,660px)}
+ .local-game.prep-theme.prep-local .prep-local-seats{gap:8px;margin-block:8px}
+ .local-game.prep-theme.prep-local .prep-seat{padding:9px}
+}

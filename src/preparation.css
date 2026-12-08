@@ -37,3 +37,12 @@
 .online-dock button[data-dock-active=false]>span{color:#f4e6c7!important}
 .online-dock button[data-dock-active=true]>span{color:#142017!important}
 .online-dock button[data-dock-active],.online-dock button[data-dock-active]>span{transition:none!important}
+
+@media(min-width:1100px) and (min-height:601px){
+ .prep-entry .prep-entry-card{padding:16px;gap:6px}
+ .prep-entry .prep-entry-card h2{margin:3px 0;font-size:25px}
+ .prep-entry .prep-entry-card p{margin:0 0 6px;line-height:1.45}
+ .prep-entry .prep-entry-card[data-form=create]>button:last-child{margin-top:16px}
+ .prep-entry .prep-entry-grid{align-items:start}
+ .prep-entry .prep-entry-card{background:#22382a;border-color:#657854;border-radius:10px}
+}

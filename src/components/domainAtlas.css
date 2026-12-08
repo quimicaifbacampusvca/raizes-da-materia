@@ -261,3 +261,10 @@
  .local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view .board-tools .board-zoom{width:100%}
  .local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view .board-window{grid-column:2;grid-row:1;min-width:0;min-height:0;align-self:stretch}
 }
+
+@media(min-width:1100px) and (min-height:700px){
+ .local-game .arena-match-drawer:has(.expedition-progress)>.arena-drawer-body{display:flex;flex-direction:column}
+ .local-game .expedition-progress{flex:1;align-content:start;gap:12px}
+ .local-game .expedition-progress .expedition-families>article{min-height:clamp(70px,10dvh,96px);gap:8px;padding:10px}
+ .local-game .expedition-progress .expedition-players>button{min-height:68px}
+}

@@ -390,7 +390,7 @@ for(const width of [320,390,768,1440,1649]){
    await page.goto('./#'+encodeURIComponent(route));const header=page.locator('.game-header-lobby')
    await expect(header).toBeVisible()
    await expect(header).toHaveClass(/game-header-unified/)
-   await expect(header.locator('.gh-title')).toHaveText(route==='Início'?'Raízes da Matéria':route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route)
+   await expect(header.locator('.gh-title')).toHaveText(route==='Início'?'Raízes da Matéria':route==='Amigos'?'Convites':route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route)
    await expect(header.getByRole('button',{name:'Acessibilidade',exact:true})).toHaveCount(0)
    await expect(header.getByRole('button',{name:'Configurações',exact:true})).toHaveCount(0)
    await expect(header.getByRole('button',{name:'Menu',exact:true})).toBeVisible();await expect(header.getByRole('button',{name:'Abrir perfil'})).toBeVisible()

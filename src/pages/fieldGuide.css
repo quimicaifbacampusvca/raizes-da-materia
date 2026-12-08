@@ -32,3 +32,48 @@
  .reference-page .exp-materials{grid-template-columns:minmax(0,1fr)}.profile-portrait{display:flex;align-items:center;text-align:left}
 }
 @media(orientation:landscape) and (max-height:500px){.guide-plate img{height:clamp(98px,42vh,190px)}.guide-plate{padding:8px}.reference-page .exp-materials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Homologação 001–024: one title, content-led layouts, proportional official art. */
+.exp-game-menu .exp-content:has(.guide-lesson,.guide-rules,.profile-workspace,.preferences-workspace,.invite-workspace,.exp-materials)>.exp-page-intro{
+ width:min(100%,1080px);margin:0 auto 14px;line-height:1.45
+}
+.exp-game-menu .profile-workspace .profile-portrait{min-height:240px}
+.exp-game-menu .profile-workspace .profile-portrait svg{width:clamp(110px,19vw,220px);height:auto}
+.exp-game-menu .profile-workspace .pref-section{padding:clamp(12px,2vw,22px)}
+.exp-game-menu .preferences-workspace{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));align-items:start}
+.exp-game-menu .preferences-workspace .pref-section{padding:16px}
+.invite-workspace{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(12px,3vw,32px)}
+.invite-art figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.invite-form{display:grid;gap:10px;padding:clamp(12px,2vw,24px)}
+.invite-form label{min-height:0}.invite-form input{width:100%;min-height:44px;box-sizing:border-box}
+.exp-game-menu .invite-form>button{background:#ead09b;color:#1d2c20;font-weight:700}
+.material-art-button{position:relative;display:block;width:100%;padding:0!important;border:0!important;background:transparent!important}
+.material-zoom-icon{position:absolute;right:5px;top:5px;display:grid;place-items:center;width:44px;height:44px;border:1px solid #a58c5b;border-radius:7px;background:#20372a;color:#ffe5af}
+.material-preview-dialog{width:min(1100px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);padding:0;overflow:hidden;background:#1a3024;color:#f1e6cc;border:1px solid #a58c5b;border-radius:10px}
+.material-preview-dialog[open]{display:flex;flex-direction:column}
+.material-preview-dialog::backdrop{background:#09130dd9}
+.material-preview-dialog header{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;border-bottom:1px solid #a58c5b}
+.material-preview-dialog header h2{margin:0}.material-preview-dialog header button{min-width:44px;min-height:44px}
+.material-preview-scroll{overflow:auto;min-height:0;padding:8px;text-align:center}
+.material-preview-scroll img{max-width:100%;max-height:calc(100dvh - 95px);object-fit:contain}
+.guide-rules-desktop{display:none}
+@media(min-width:901px) and (min-height:601px){
+ .exp-game-menu .guide-lesson{min-height:min(560px,calc(100dvh - 170px));gap:clamp(24px,4vw,56px)}
+ .guide-lesson .guide-plate img{height:clamp(240px,45dvh,450px)}
+ .guide-lesson .guide-copy p{font-size:clamp(15px,1.4vw,19px)}
+ .guide-rules-desktop{display:grid;grid-template-columns:minmax(190px,.68fr) minmax(0,1.32fr);gap:14px;align-items:start}
+ .guide-rules-desktop nav{display:grid;gap:6px}
+ .guide-rules-desktop nav button{text-align:left;padding:8px 12px}
+ .exp-game-menu .guide-rules-desktop nav button[aria-pressed=true]{background:#e2c592;color:#172a1e}
+ .guide-topic-content{padding:12px;border:1px solid #87784f;border-radius:8px;background:#203427;min-width:0}
+ .guide-topic-content h3{font:23px Georgia,serif;margin:0;color:#f5ddb0}
+ .guide-topic-content .guide-plate img{height:clamp(150px,25dvh,260px)}
+ .guide-rules>.guide-topics{display:none}
+ .reference-page .exp-materials img{height:clamp(200px,42dvh,420px)}
+}
+@media(max-width:640px) and (orientation:portrait){
+ .invite-workspace{grid-template-columns:minmax(0,1fr)}
+ .invite-workspace .invite-art{order:2}.invite-art img{height:clamp(110px,22dvh,180px)}
+ .exp-game-menu .profile-workspace .profile-portrait{min-height:0}
+ .exp-game-menu .profile-workspace .profile-portrait svg{width:clamp(70px,25vw,110px)}
+}

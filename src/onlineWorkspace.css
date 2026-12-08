@@ -134,3 +134,15 @@
  .online-chamber .online-identification-media{grid-template-columns:minmax(0,1fr);gap:4px}
  .online-chamber .online-identification-card{width:min(100%,180px,calc(65dvh * 827 / 1417))}
 }
+
+/* Desktop shares the local arena's board / five decks / participants tracks.
+   The interactive dock remains available, including when a contextual panel opens. */
+.online-deck-rail{display:none}
+@media(min-width:1100px) and (min-height:601px){
+ .online-match:not(:has(>.online-turn-panel)) .online-content>.online-table{grid-template-columns:minmax(0,1fr) clamp(76px,7vw,108px) clamp(210px,25%,340px);gap:6px}
+ .online-match:not(:has(>.online-turn-panel)) .online-table>.online-state{grid-column:3;grid-row:1;background:#182b20;border:1px solid #88764e;border-radius:8px;padding:7px}
+ .online-match:not(:has(>.online-turn-panel)) .online-deck-rail{display:flex;grid-column:2;grid-row:1;min-height:0;overflow:auto;border:1px solid #88764e;border-radius:8px;background:#182b20;padding:4px}
+ .online-deck-rail>.arena-vertical-decks{width:100%;min-height:0}
+ .online-match .online-board{border-radius:8px}
+ .online-match .online-board .arena-heading{padding:3px 6px;margin:0}
+}

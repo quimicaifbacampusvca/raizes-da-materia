@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {DiceTray} from '../components/DiceTray'
 import {Guardian} from '../components/PhysicalBoards'
 import {encounterPair} from '../game/encounterCatalog'
@@ -45,9 +45,10 @@ export function Tutorial({step,onStep,onPlay}:{step:number;onStep:(step:number)=
 }
 
 export function Rules({onAtlas,onTutorial}:{onAtlas:()=>void;onTutorial:()=>void}){
+  const [active,setActive]=useState(0)
   return <section className="field-guide guide-rules">
     <div className="guide-objective"><LessonArt step={3}/><div><h2>Conquiste uma família completa</h2><p>{lessons[3].text}</p><button onClick={onAtlas}>Consultar famílias no Atlas</button></div></div>
-    <div className="guide-topics">{topics.map(topic=><details key={topic.title} name="regras"><summary>{topic.title}</summary><p>{topic.text}</p></details>)}</div>
+    <div className="guide-rules-desktop"><nav aria-label="Tópicos das regras">{topics.map((topic,i)=><button key={topic.title} type="button" aria-pressed={active===i} onClick={()=>setActive(i)}>{topic.title}</button>)}</nav><article className="guide-topic-content"><h3>{topics[active].title}</h3><p>{topics[active].text}</p>{active<3||active===5?<LessonArt step={active===5?3:active}/>:<LessonArt step={active===3?2:0}/>}</article></div><div className="guide-topics">{topics.map(topic=><details key={topic.title} name="regras"><summary>{topic.title}</summary><p>{topic.text}</p></details>)}</div>
     <button onClick={onTutorial}>Abrir tutorial</button>
   </section>
 }

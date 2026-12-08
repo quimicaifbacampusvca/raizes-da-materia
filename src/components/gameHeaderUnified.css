@@ -106,3 +106,6 @@
  .exp-game-menu .exp-nav-dialog.game-menu-panel .exp-drawer nav,.game-menu-panel .game-menu-match-body{padding-block:4px;gap:4px}
  .exp-game-menu .game-menu-panel .exp-drawer .exp-sidebar-footer{display:none}
 }
+
+.game-header-unified .gh-room[data-compact=true] span{display:none}
+.game-header-unified .gh-room[data-compact=true]{width:44px;padding:3px}
