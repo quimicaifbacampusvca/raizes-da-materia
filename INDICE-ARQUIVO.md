@@ -65,3 +65,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 16 — interfaces 181 a 192, mesa online e convites responsivos](documentation/inventario-visual-grupo-16.md) · 07/12/2026 · PR #42.
 
 - [Grupo 17 — interfaces 193 a 204, Câmara com Libras, Atlas e progresso](documentation/inventario-visual-grupo-17.md) · 07/12/2026 · PR #42.
+
+- [Grupo 18 — interfaces 205 a 216, Arena Mobile V2 em seis resoluções](documentation/inventario-visual-grupo-18.md) · 07/12/2026 · PR #42.
