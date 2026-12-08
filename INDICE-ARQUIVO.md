@@ -77,3 +77,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 22 — interfaces 253 a 264, Atlas de consulta e painéis mobile](documentation/inventario-visual-grupo-22.md) · 07/12/2026 · PR #42.
 
 - [Grupo 23 — interfaces 265 a 276, regressões, movimentação e estados complementares](documentation/inventario-visual-grupo-23.md) · 07/12/2026 · PR #42.
+
+- [Grupo 24 — interfaces 277 a 288, Arena desktop e História](documentation/inventario-visual-grupo-24.md) · 07/12/2026 · PR #42.
