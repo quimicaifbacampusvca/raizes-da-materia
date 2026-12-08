@@ -69,3 +69,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 18 — interfaces 205 a 216, Arena Mobile V2 em seis resoluções](documentation/inventario-visual-grupo-18.md) · 07/12/2026 · PR #42.
 
 - [Grupo 19 — interfaces 217 a 228, áreas auxiliares compactas e Tutorial](documentation/inventario-visual-grupo-19.md) · 07/12/2026 · PR #42.
+
+- [Grupo 20 — interfaces 229 a 240, História e seleção de expedições responsivas](documentation/inventario-visual-grupo-20.md) · 07/12/2026 · PR #42.
