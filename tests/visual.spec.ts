@@ -177,13 +177,17 @@ async function capture(page:Page,info:TestInfo,state:string){
   }finally{await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)}
  }else{
   if(libraryState){
-   const tiles=page.locator('.library-grid .media-card-art')
-   for(let i=0;i<await tiles.count();i+=6){
-    await tiles.nth(i).scrollIntoViewIfNeeded()
-    await visibleArtReady()
-   }
-   await tiles.last().scrollIntoViewIfNeeded();await visibleArtReady()
+   // A full-page capture must not silently skip lazy images between scroll stops.
+   // The application remains lazy; only the complete evidence loads every tile.
+   const images=page.locator('.library-grid .media-card-art img')
+   await images.evaluateAll(async nodes=>{
+    const imgs=nodes as HTMLImageElement[]
+    for(const img of imgs)img.loading='eager'
+    for(let i=0;i<imgs.length;i+=12)await Promise.all(imgs.slice(i,i+12).map(img=>img.decode()))
+   })
+   await expect.poll(()=>page.locator('.library-grid .media-card-art').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)),{timeout:30000}).toBeTruthy()
    await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)
+   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
   }
   await page.screenshot({path:info.outputPath(state+'.png'),fullPage:true,animations:'disabled'})
  }
@@ -219,6 +223,7 @@ for(const screen of screens){
    await expect(page.locator('main')).toBeVisible()
    if(route==='Início')await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
    else await expect(page.getByRole('heading',{name:route==='Casual'?'Jogar':route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
+   if(route==='Libras')await expect.poll(()=>page.locator('.manual-video video').evaluate((v:HTMLVideoElement)=>v.readyState>=2&&v.videoWidth>0),{timeout:20000}).toBeTruthy()
    await capture(page,info,'rota-'+route)
   })
  }

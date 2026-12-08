@@ -182,3 +182,44 @@ for(const [width,height] of [[320,568],[390,844],[1440,900]]){
     await evidence(page,info,'P06-previa-recolhida-'+width+'x'+height)
   })
 }
+
+
+// P09: exercise ordinary lazy loading at the start, middle and end of the long catalogue.
+for(const [width,height] of [[320,640],[390,844],[667,375],[1440,900]]){
+ test('Biblioteca: artes prontas no início, meio e fim · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height});await page.goto('./#Cartas')
+  const tiles=page.locator('.library-grid .media-card-art')
+  await expect(tiles).toHaveCount(136)
+  for(const [name,index] of [['inicio',0],['meio',67],['fim',135]] as const){
+   const tile=tiles.nth(index)
+   await tile.scrollIntoViewIfNeeded()
+   await expect(tile).toBeInViewport()
+   await expect.poll(()=>tiles.evaluateAll(nodes=>{
+    const visible=nodes.filter(n=>{const r=n.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0})
+    return visible.length>0&&visible.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)
+   }),{timeout:30000}).toBeTruthy()
+   await evidence(page,info,'P09-catalogo-'+name+'-'+width+'x'+height)
+  }
+ })
+}
+for(const [width,height] of [[667,375],[844,390]]){
+ test('Início: perfil e controles dentro do cabeçalho · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height});await page.goto('./#In%C3%ADcio')
+  const header=page.locator('.exp-topbar.game-header-lobby'),profile=header.getByRole('button',{name:'Abrir perfil'})
+  await expect(profile).toBeVisible()
+  const h=(await header.boundingBox())!,p=(await profile.boundingBox())!,icon=(await profile.locator('svg').boundingBox())!
+  expect(p.width).toBeGreaterThanOrEqual(44);expect(p.height).toBeGreaterThanOrEqual(44)
+  expect(p.x+p.width).toBeLessThanOrEqual(h.x+h.width+1)
+  expect(icon.x+icon.width).toBeLessThanOrEqual(p.x+p.width+1)
+  await expect(profile.locator('span')).toBeHidden()
+  await evidence(page,info,'P08-cabecalho-inicio-'+width+'x'+height)
+ })
+}
+test('Manuário 320: título inteiro e vídeo pronto',async({page},info)=>{
+ await page.setViewportSize({width:320,height:640});await page.goto('./#Libras')
+ const heading=page.locator('.manual-current h2')
+ await expect(heading).toHaveText('Hidrogênio')
+ await expect.poll(()=>heading.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getClientRects().length})).toBe(1)
+ await expect.poll(()=>page.locator('.manual-video video').evaluate((v:HTMLVideoElement)=>v.readyState>=2&&v.videoWidth>0),{timeout:20000}).toBeTruthy()
+ await evidence(page,info,'P10-manual-320x640-pronto')
+})

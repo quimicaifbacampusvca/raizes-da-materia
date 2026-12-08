@@ -24,9 +24,9 @@ const topics = [
 ]
 
 function LessonArt({step}:{step:number}){
-  if(step===0)return <figure className="guide-plate guide-board"><img src={tree} alt="Tabuleiro de Yggdrasil"/><figcaption>{[1,2,3,4].map(seat=><Guardian key={seat} seat={seat} size={50}/>)}</figcaption></figure>
+  if(step===0)return <figure className="guide-plate guide-board"><img src={tree} width={600} height={637} loading="eager" alt="Tabuleiro de Yggdrasil"/><figcaption>{[1,2,3,4].map(seat=><Guardian key={seat} seat={seat} size={50}/>)}</figcaption></figure>
   if(step===1)return <figure className="guide-plate"><DiceTray result={{value:3,direction:1,showDirection:true}}/><figcaption>Exemplo de movimento na árvore</figcaption></figure>
-  if(step===2)return <figure className="guide-plate guide-pair">{[pair.b,pair.a].map((c,i)=>c&&<div key={c.id}><img src={import.meta.env.BASE_URL+c.art} alt={i?'Carta A de Hidrogênio':'Carta B de investigação do Hidrogênio'}/><span>{i?'A · Conquista':'B · Investigação'}</span></div>)}</figure>
+  if(step===2)return <figure className="guide-plate guide-pair">{[pair.b,pair.a].map((c,i)=>c&&<div key={c.id}><img src={import.meta.env.BASE_URL+c.art} width={827} height={1417} loading="eager" alt={i?'Carta A de Hidrogênio':'Carta B de investigação do Hidrogênio'}/><span>{i?'A · Conquista':'B · Investigação'}</span></div>)}</figure>
   return <figure className="guide-plate"><div className="guide-family">{playableElements.filter(e=>e.group===1).map(e=><span key={e.atomic}><small>{e.atomic}</small>{e.symbol}</span>)}</div><figcaption>Grupo 1 · Família completa no Atlas</figcaption></figure>
 }
 
