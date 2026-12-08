@@ -279,3 +279,35 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
  .local-game.prep-theme.prep-local .prep-local-seats{gap:8px;margin-block:8px}
  .local-game.prep-theme.prep-local .prep-seat{padding:9px}
 }
+
+/* Icon-only controls, outside the actual playing surface. */
+.local-game .match-icon-control,.online-match .match-icon-control{
+ display:inline-grid!important;place-items:center;min-width:44px;min-height:44px;box-sizing:border-box;padding:5px!important;line-height:1;flex:none;touch-action:manipulation;color:#f1e6cf;border:1px solid #96825a;border-radius:7px;background:#263e2d
+}
+.local-game .match-icon-control:is([aria-pressed=true],[aria-expanded=true]),.online-match .match-icon-control:is([aria-pressed=true],[data-dock-active=true]){background:#e6cb94;color:#172b20;border-color:#f3dba7}
+.match-icon-control:focus-visible,.board-zoom:focus-visible{outline:2px solid #ffe3a6;outline-offset:-3px}
+.match-icon-control .ui-icon{width:22px;height:22px}
+.local-game.arena-workspace-local .board-zoom,.online-match .board-zoom,.prep-setup-preview .board-zoom{display:inline-grid!important;place-items:center;min-width:44px;min-height:44px;width:44px;padding:5px!important;margin:0;flex:none;touch-action:manipulation}
+.local-game.arena-workspace-local .board-zoom>span,.online-match .board-zoom>span,.prep-setup-preview .board-zoom>span{display:none}
+.local-game.arena-workspace-mobile .arena-mobile-navigation{display:flex;align-items:center;justify-content:flex-start;gap:4px;padding:3px 6px;flex-wrap:wrap}
+.local-game.arena-workspace-mobile .arena-mobile-navigation :is(.lg-board-tabs,.lg-view-controls){display:flex;flex:none;gap:4px;align-items:center}
+.local-game.arena-workspace-mobile .arena-mobile-navigation .arena-mobile-turn{flex:1;min-width:70px;max-width:none;white-space:normal}
+.local-game.arena-workspace-mobile .arena-mobile-dock{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+.local-game.arena-workspace-mobile .arena-dock-primary,.local-game.arena-workspace-mobile .arena-dock-secondary{display:flex;flex:none;gap:4px}
+.local-game.arena-workspace-mobile .arena-mobile-dock .match-icon-control{width:44px;height:44px;min-width:44px;min-height:44px}
+.local-game.arena-workspace-mobile .arena-dock-secondary .match-icon-control{flex:none}
+.local-game.arena-workspace-mobile .arena-heading .arena-camera-state{margin-left:auto}
+.local-game.arena-workspace-mobile .arena-heading{min-height:44px}
+@media(orientation:landscape) and (max-height:500px) and (min-width:600px){
+ .local-game.arena-workspace-local.arena-workspace-mobile{display:grid;grid-template-columns:52px minmax(0,1fr) 100px;grid-template-rows:auto minmax(0,1fr);gap:2px}
+ .local-game.arena-workspace-mobile>.lg-head{grid-column:1/-1;grid-row:1;width:100%;max-width:none}
+ .local-game.arena-workspace-mobile>.arena-mobile-navigation{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;align-items:center;flex-wrap:nowrap;padding:4px 2px;overflow:auto;border-right:1px solid #78694a;border-bottom:0}
+ .local-game.arena-workspace-mobile>.arena-mobile-navigation :is(.lg-board-tabs,.lg-view-controls){flex-direction:column}
+ .local-game.arena-workspace-mobile>.arena-mobile-navigation .arena-mobile-turn{min-width:0;max-width:44px;flex:none;overflow-wrap:anywhere;text-align:center;padding:2px 0}
+ .local-game.arena-workspace-mobile>.arena-workspace-grid{grid-column:2;grid-row:2;width:100%;height:100%}
+ .local-game.arena-workspace-mobile>.arena-mobile-dock{grid-column:3;grid-row:2;align-content:start;align-items:start;justify-content:center;padding:4px 2px;overflow:auto;border-left:1px solid #78694a;border-top:0}
+ .local-game.arena-workspace-mobile .arena-dock-primary,.local-game.arena-workspace-mobile .arena-dock-secondary{display:grid;grid-template-columns:repeat(2,44px);gap:4px}
+ .local-game.arena-workspace-mobile .lg-tree-view[data-view=flat]>.board-view{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:3px}
+ .local-game.arena-workspace-mobile .lg-tree-view[data-view=flat]>.board-view>.board-zoom{grid-column:1;grid-row:1;align-self:start}
+ .local-game.arena-workspace-mobile .lg-tree-view[data-view=flat]>.board-view>.board-window{grid-column:2;grid-row:1;height:100%}
+}

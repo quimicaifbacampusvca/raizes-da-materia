@@ -17,9 +17,9 @@ export default function BoardViewport({children,label,focus,width,controls}:{chi
     return ()=>observer.disconnect()
   },[expanded,x,y])
   return <section className="board-view">
-    {controls?<div className="board-tools">{controls}<button className="board-zoom" type="button" aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>
+    {controls?<div className="board-tools">{controls}<button className="board-zoom" type="button" aria-label={expanded?'Ver mapa inteiro':'Ampliar '+label} title={expanded?'Ver mapa inteiro':'Ampliar '+label} aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>
       <UiIcon name={expanded?'minimize':'maximize'}/><span>{expanded?'Ver mapa inteiro':'Ampliar '+label}</span>
-    </button></div>:<button className="board-zoom" type="button" aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>
+    </button></div>:<button className="board-zoom" type="button" aria-label={expanded?'Ver mapa inteiro':'Ampliar '+label} title={expanded?'Ver mapa inteiro':'Ampliar '+label} aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>
       <UiIcon name={expanded?'minimize':'maximize'}/><span>{expanded?'Ver mapa inteiro':'Ampliar '+label}</span>
     </button>}
 

@@ -54,7 +54,17 @@ for(const viewport of screens){
     await mockBackend(page,true)
     await page.goto('./')
     await expect(page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
-    await expect(page.getByRole('navigation',{name:'Doca de navegação'})).toBeVisible()
+    const dock=page.getByRole('navigation',{name:'Doca de navegação'})
+    await expect(dock).toBeVisible()
+    for(const b of await dock.getByRole('button').all()){
+      await expect(b).toHaveAttribute('aria-label',/\S/)
+      await expect(b.locator('svg.ui-icon')).toHaveCount(1)
+      expect((await b.textContent())?.trim()).toBe('')
+      const r=(await b.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44)
+    }
+    const map=page.locator('.online-board');const rect=(await map.boundingBox())!,db=(await dock.boundingBox())!
+    expect(db.x>=rect.x+rect.width-1||db.y>=rect.y+rect.height-1).toBeTruthy()
+    await expect(map.locator('.board-paper button.match-icon-control,.arena-stage button.match-icon-control,.board-window .board-zoom')).toHaveCount(0)
     await expect(page.getByRole('group',{name:/Yggdrasil/})).toBeVisible()
     await assertNoOverflow(page,viewport.width)
 

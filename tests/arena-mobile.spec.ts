@@ -18,6 +18,10 @@ async function fit(page:Page){
  for(const b of await dock(page).getByRole('button').all()){
   const r=(await b.boundingBox())!
   expect(r.height).toBeGreaterThanOrEqual(44)
+  expect(r.width).toBeGreaterThanOrEqual(44)
+  await expect(b).toHaveAttribute("aria-label",/\S/)
+  await expect(b.locator("svg.ui-icon")).toHaveCount(1)
+  expect((await b.textContent())?.trim()).toBe("")
   expect(r.x).toBeGreaterThanOrEqual(-1)
   expect(r.x+r.width).toBeLessThanOrEqual(width+1)
   expect(r.y+r.height).toBeLessThanOrEqual(height+1)
@@ -52,6 +56,16 @@ test.describe('Arena Mobile V2',()=>{
    const tree=page.getByRole('group',{name:/Yggdrasil v2/})
    await expect(tree).toBeVisible()
    await boardFit(page,'árvore')
+   const region=page.getByRole('region',{name:'árvore',exact:true})
+   const map=(await region.boundingBox())!
+   for(const control of await page.locator('.arena-mobile-navigation button,.arena-mobile-dock button,.board-zoom:visible').all()){
+    if(!await control.isVisible())continue
+    const b=(await control.boundingBox())!
+    expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44)
+    expect(b.x+b.width<=map.x+1||b.x>=map.x+map.width-1||b.y+b.height<=map.y+1||b.y>=map.y+map.height-1).toBeTruthy()
+    await expect(control).toHaveAttribute('aria-label',/\S/)
+   }
+   await expect(region.locator('button.match-icon-control,button.board-zoom')).toHaveCount(0)
    await tabs.getByRole('button',{name:'Atlas periódico'}).tap()
    await expect(tree).toBeHidden()
    await expect(page.getByRole('img',{name:/Atlas periódico, /})).toBeVisible()
