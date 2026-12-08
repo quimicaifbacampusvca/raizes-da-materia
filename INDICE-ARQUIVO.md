@@ -43,3 +43,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 05 — interfaces 49 a 60, Biblioteca e Manuário de Libras](documentation/inventario-visual-grupo-05.md) · 07/12/2026 · PR #42.
 
 - [Grupo 06 — interfaces 61 a 72, Tutorial, seleção e História das expedições](documentation/inventario-visual-grupo-06.md) · 07/12/2026 · PR #42.
+
+- [Grupo 07 — interfaces 73 a 84, Arena Mobile V2 e orientação horizontal](documentation/inventario-visual-grupo-07.md) · 07/12/2026 · PR #42.
