@@ -61,3 +61,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 14 — interfaces 157 a 168, mesa local em 320×640](documentation/inventario-visual-grupo-14.md) · 07/12/2026 · PR #42.
 
 - [Grupo 15 — interfaces 169 a 180, mesa local em paisagem 667×375](documentation/inventario-visual-grupo-15.md) · 07/12/2026 · PR #42.
+
+- [Grupo 16 — interfaces 181 a 192, mesa online e convites responsivos](documentation/inventario-visual-grupo-16.md) · 07/12/2026 · PR #42.
