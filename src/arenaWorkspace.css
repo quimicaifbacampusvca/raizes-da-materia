@@ -261,7 +261,7 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
 }
 /* The Atlas controls now live within BoardViewport; do not split the parent too. */
 @media(orientation:landscape) and (max-height:550px){
- .local-game.arena-workspace-mobile .lg-atlas-view:not([hidden]){display:flex;flex-direction:column;min-width:0;min-height:0}
+ .local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:0}
 }
 @media(min-width:1100px) and (min-height:600px){
  .local-game.arena-workspace-local{--progress-drawer-width:clamp(360px,30vw,460px)}

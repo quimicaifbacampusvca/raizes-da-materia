@@ -255,9 +255,9 @@
  .local-game.arena-workspace-local .arena-match-drawer.left:has(.expedition-progress){width:var(--progress-drawer-width,432px)}
 }
 @media(orientation:landscape) and (max-height:550px) and (min-width:600px){
- .local-game.arena-workspace-mobile .lg-atlas-view>.board-view{display:grid;grid-template-columns:minmax(112px,22%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:5px}
- .local-game.arena-workspace-mobile .lg-atlas-view .board-tools{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:auto}
- .local-game.arena-workspace-mobile .lg-atlas-view .board-tools .atlas-quick{grid-template-columns:minmax(0,1fr);flex:none}
- .local-game.arena-workspace-mobile .lg-atlas-view .board-tools .board-zoom{width:100%}
- .local-game.arena-workspace-mobile .lg-atlas-view .board-window{grid-column:2;grid-row:1}
+ .local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view>.board-view{display:grid;grid-template-columns:minmax(112px,22%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:5px;align-items:stretch;flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+ .local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view .board-tools{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:auto}
+ .local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view .board-tools .atlas-quick{grid-template-columns:minmax(0,1fr);flex:none}
+ .local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view .board-tools .board-zoom{width:100%}
+ .local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view .board-window{grid-column:2;grid-row:1;min-width:0;min-height:0;align-self:stretch}
 }

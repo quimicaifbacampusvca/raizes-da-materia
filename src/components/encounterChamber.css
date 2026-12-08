@@ -158,18 +158,23 @@
 .chamber-layout .chamber-answer summary .ui-icon,.chamber-layout .chamber-effect-copy summary .ui-icon{pointer-events:none}
 .chamber-layout .chamber-copy [role=status]{font-size:12px;line-height:1.4;color:#e0e6d8}
 .chamber-layout .libras-video-panel[data-media=loading] video{background:#101b15}
-@media(min-width:601px){
+@media(min-width:601px) and (min-height:501px){
  .chamber-layout[data-enlarged=false][data-closed-card=false]:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;justify-items:stretch}
 }
 @media(max-width:600px){
  .chamber-layout{grid-template-columns:minmax(0,1fr);align-items:start}
- .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-art-panel{display:grid}
- .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-copy{display:block}
 }
 @media(orientation:landscape) and (max-height:500px) and (min-width:601px){
- .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-art-panel{display:grid}
- .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-copy{display:block}
- .chamber-layout[data-enlarged=false][data-closed-card=false]:has(.libras-video-panel[data-open=true]){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
  .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .chamber-flip,
  .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .chamber-back-card{width:min(100%,180px,calc(55dvh * .584))}
+}
+
+/* Preserve the approved compact chamber: the video temporarily replaces the
+   card, which returns immediately when media is collapsed. */
+@media(max-width:600px),(max-height:500px){
+ .chamber-modal .chamber-layout:has(.libras-video-panel[data-open=true]){
+  grid-template-columns:minmax(0,1fr);align-items:start;justify-items:stretch
+ }
+ .chamber-modal .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-art-panel{display:none}
+ .chamber-modal .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-copy{width:100%;max-width:none;box-sizing:border-box;min-width:0}
 }
