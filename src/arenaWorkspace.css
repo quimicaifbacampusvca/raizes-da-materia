@@ -140,3 +140,33 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
 
 /* Prevent mobile double-tap zoom on dock controls, including after viewport rotation. */
 .arena-mobile-dock button,.arena-mobile-navigation button{touch-action:manipulation}
+
+
+/* Captura 003 — map fitting for a live local match only.
+   The preparation preview is deliberately excluded. Preserve the SVG viewBox,
+   house coordinates, movement targets and the independent zoom scroll. */
+@media(min-width:900px) and (min-height:600px){
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .arena-workspace-grid{min-height:0;min-width:0}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-main-board{padding:8px;box-sizing:border-box}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-board-toolbar{gap:6px;padding-bottom:5px}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-board-content{min-height:0;min-width:0;overflow:hidden}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;min-width:0;gap:3px}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat]>.board-view{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat] .board-window:not(.expanded){position:relative;display:block;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;padding:0}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat] .board-window:not(.expanded) .board-paper{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;overflow:hidden}
+ .local-game.prep-theme.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat] .board-window:not(.expanded) .board-paper>svg{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;margin:0}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat] .board-window.expanded{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view[data-view=flat] .board-window.expanded .board-paper>svg{position:static;display:block;width:100%;height:auto;max-height:none}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view>.lg-legend{margin:2px 0;gap:3px 10px}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view>.arena-room{display:flex;flex-direction:column;min-height:0;overflow:auto}
+ .local-game.arena-workspace-local:not(.arena-workspace-mobile) .lg-tree-view .arena-stage{height:0;min-height:0;max-height:none;flex:1 1 0}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .local-game.arena-workspace-mobile .arena-mobile-navigation{padding:2px 4px;gap:2px}
+ .local-game.arena-workspace-mobile .arena-mobile-dock{padding:2px 4px max(2px,env(safe-area-inset-bottom));gap:3px}
+ .local-game.arena-workspace-mobile .arena-workspace-grid{padding:2px}
+ .local-game.arena-workspace-mobile .lg-main-board{padding:3px}
+ .local-game.arena-workspace-mobile .lg-tree-view[data-view=flat] .board-zoom{margin-bottom:1px}
+ .local-game.arena-workspace-mobile .lg-tree-view[data-view=flat]>.board-view{gap:1px}
+ .local-game.arena-workspace-mobile .lg-tree-view[data-view=spatial] .arena-stage{height:0;flex:1 1 0;min-height:0}
+}
