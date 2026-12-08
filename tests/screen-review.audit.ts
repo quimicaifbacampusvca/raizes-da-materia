@@ -34,8 +34,9 @@ for (const [width,height] of [[667,375],[768,1024],[801,500]]) {
         expect(Math.abs(box.x-gridBox.x)).toBeLessThanOrEqual(1)
         expect(Math.abs(box.width-gridBox.width)).toBeLessThanOrEqual(1)
       }
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
       await readyForCapture(page)
-      await grid.screenshot({path:info.outputPath('P06-entrada-'+form+'-'+width+'x'+height+'.png'),animations:'disabled'})
+      await page.screenshot({path:info.outputPath('P06-entrada-'+form+'-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
     }
   })
 }
