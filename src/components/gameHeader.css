@@ -1,7 +1,7 @@
 /* Shared Yggdrasil navigation chrome: no external art or duplicate hero logo. */
 .game-header{--header-gold:#e8cb91;--header-ink:#e7e5d6;--header-border:#8d7951;position:relative;box-sizing:border-box;color:var(--header-ink);background:linear-gradient(105deg,#1c3023 0%,#263d2b 48%,#172a20 100%);border:1px solid #76694a;border-bottom-color:#ae935e;box-shadow:0 3px 0 #0e1b13,0 5px 16px #0003}
 .game-header::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#c4a46d66 26%,#e0bd7d99 50%,#c4a46d66 74%,transparent)}
-.exp-game-menu .exp-topbar.game-header-lobby,.exp-game-menu[data-page="Início"] .exp-topbar.game-header-lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:12px;min-height:62px;max-width:none;margin:0;padding:6px clamp(10px,2.5vw,34px);border-width:0 0 1px;border-bottom-color:#a58c5b;background:linear-gradient(105deg,#1c3023,#263d2b 48%,#172a20);backdrop-filter:none;box-shadow:0 3px 0 #0e1b13;position:relative}
+.exp-game-menu .exp-topbar.game-header-lobby:not(.game-header-unified),.exp-game-menu[data-page="Início"] .exp-topbar.game-header-lobby:not(.game-header-unified){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:12px;min-height:62px;max-width:none;margin:0;padding:6px clamp(10px,2.5vw,34px);border-width:0 0 1px;border-bottom-color:#a58c5b;background:linear-gradient(105deg,#1c3023,#263d2b 48%,#172a20);backdrop-filter:none;box-shadow:0 3px 0 #0e1b13;position:relative}
 .game-header-leading,.game-header-actions{display:flex;align-items:center;gap:8px;min-width:0}
 .game-header-leading{justify-content:flex-start}
 .exp-game-menu .game-header-lobby .game-header-menu,.exp-game-menu[data-page="Início"] .game-header-lobby .game-header-menu{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;margin:0;padding:8px 12px;border:1px solid #9e8759;border-radius:7px;background:linear-gradient(145deg,#344b32,#263a29);color:#f5dfb0;font-size:13px;flex-shrink:0}
@@ -36,7 +36,7 @@
 .game-header-online-inner{min-height:44px}
 @media(max-width:1050px){.game-header-settings>span{display:none}.game-header-ornament{max-width:30px}.game-header-context{gap:6px}}
 @media(max-width:650px){
- .exp-game-menu .exp-topbar.game-header-lobby,.exp-game-menu[data-page="Início"] .exp-topbar.game-header-lobby{min-height:54px;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;padding:4px 8px}
+ .exp-game-menu .exp-topbar.game-header-lobby:not(.game-header-unified),.exp-game-menu[data-page="Início"] .exp-topbar.game-header-lobby:not(.game-header-unified){min-height:54px;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;padding:4px 8px}
  .exp-game-menu .game-header-lobby .game-header-menu,.exp-game-menu[data-page="Início"] .game-header-lobby .game-header-menu{padding:5px;gap:0}
  .game-header-menu>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .game-header-leading,.exp-game-menu .game-header-lobby .game-header-actions{gap:4px}
@@ -58,7 +58,7 @@
 
 /* P08: landscape home keeps its original identity; use icon-only profile where the text column cannot fit. */
 @media(max-width:800px),(orientation:landscape) and (max-height:550px) and (max-width:1050px){
- .exp-game-menu[data-page="Início"] .exp-topbar.game-header-lobby{grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding-inline:8px}
+ .exp-game-menu[data-page="Início"] .exp-topbar.game-header-lobby:not(.game-header-unified){grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding-inline:8px}
  .exp-game-menu[data-page="Início"] .game-header-lobby .game-header-profile{flex:none;width:44px;min-width:44px;height:44px;box-sizing:border-box;padding:3px;justify-content:center}
  .exp-game-menu[data-page="Início"] .game-header-lobby .game-header-profile>span{display:none}
  .exp-game-menu[data-page="Início"] .game-header-lobby .game-header-actions{gap:4px}
