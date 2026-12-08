@@ -1,6 +1,8 @@
 import UiIcon from './components/UiIcon'
 import {MatchHeader} from './components/GameHeader'
 import Arena from './components/Arena'
+import {PreparationIntro,PreparationPreviewHeader} from './components/PreparationLayout'
+import {labels,tones,houses,type Kind} from './game/yggdrasilV2'
 import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
 import './onlineWorkspace.css'
@@ -84,6 +86,8 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [exitConfirm,setExitConfirm]=useState(false)
   const headerRef=useRef<HTMLElement>(null)
   const [entry,setEntry]=useState<'create'|'join'>(()=>inviteCode()||location.hash==='#Online?entrar'?'join':'create')
+  const [entryPreviewOpen,setEntryPreviewOpen]=useState(()=>!window.matchMedia('(max-width: 899px), (max-width: 1050px) and (max-height: 500px) and (orientation: landscape)').matches)
+  const [entryPreview3D,setEntryPreview3D]=useState(false)
   const [compactEntry,setCompactEntry]=useState(()=>window.innerWidth<=800||window.innerHeight<=500)
   useEffect(()=>{
     const syncEntryLayout=()=>setCompactEntry(window.innerWidth<=800||window.innerHeight<=500)
@@ -320,7 +324,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     </div>}
     <MatchHeader headerRef={headerRef} className="game-header-match game-header-online sticky top-0 z-[60]" title="Mesa online" guardian={self?.guardian||guardian||1} profileName={self?.nickname||localStorage.getItem('raizes-profile-name')||'Explorador'} status={room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')} roomCode={room?.code} roomCodeCompact={room?.phase==='lobby'} onCopyRoom={copyInvite} onBack={room?()=>setExitConfirm(true):onHome} onExit={room?()=>setExitConfirm(true):undefined} settings={<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir árvore em perspectiva</label>}/>
 
-    <div className="online-content mx-auto w-full max-w-[1680px] px-2 py-3 sm:px-4">
+    <div className={"online-content mx-auto w-full max-w-[1680px] px-2 py-3 sm:px-4"+(!room?" prep-online-content":"")}>
       <p role="status" aria-live="polite" title={notice}
         className={notice
           ?'mb-2 rounded-xl border border-[#b19565]/30 bg-[#24362a] px-3 py-2 text-sm leading-relaxed text-[#e4d5b5] '+(room?'max-h-12 overflow-hidden [@media(max-height:500px)]:max-h-8 [@media(max-height:500px)]:truncate':'')
@@ -336,36 +340,40 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </div>}
 
 
-      {!room&&<section className="prep-entry"><span className="prep-kicker">Preparação · Sala online</span><h2>Reúna sua expedição</h2><p>O mestre organiza a partida e compartilha o convite. Até quatro guardiões exploram Yggdrasil em seus próprios dispositivos.</p><ol className="prep-steps"><li aria-current="step">1. Criar ou entrar</li><li>2. Sala de espera</li><li>3. Exploração</li></ol><div className="prep-entry-actions">{onLocal&&<button className={skin.secondary} onClick={onLocal}>Partida local</button>}</div>
-      {configured&&<div className="prep-entry-grid" data-entry={entry} data-entry-layout={compactEntry?'compact':'wide'}>
-        <nav className="entry-mode" aria-label="Acesso à sala" hidden={!compactEntry}><button type="button" aria-pressed={entry==='create'} onClick={()=>setEntry('create')}>Criar sala</button><button type="button" aria-pressed={entry==='join'} onClick={()=>setEntry('join')}>Entrar por convite</button></nav>
-        <section className="prep-entry-card" data-form="create" hidden={compactEntry&&entry!=='create'}>
-          <span className="prep-kicker">Mestre · Criar sala</span>
-          <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Criar uma expedição</h2>
-          <p className="mb-4 text-sm text-[#c1cbbd]">Organize a expedição como mestre. Compartilhe o código de convite com até quatro participantes.</p>
-          <label htmlFor="room-name" className="mb-1 block text-sm">Nome da sala</label>
-          <input id="room-name" className={skin.field} value={title} maxLength={72}
-            onChange={e=>setTitle(e.target.value)}/>
-          <button type="button" className={skin.gold+' mt-3 w-full'} disabled={!userId||busy||title.trim().length<2} onClick={createRoom}>
-            Criar sala multiplayer
-          </button>
+      {!room&&<>
+      <PreparationIntro mode="online"/>
+      {onLocal&&<div className="prep-entry-actions"><button className={skin.secondary} onClick={onLocal}>Partida local</button></div>}
+      {configured&&<div className="prep-setup-grid prep-online-setup">
+        <section className="prep-setup-panel prep-setup-preview" data-preview-open={entryPreviewOpen}>
+          <PreparationPreviewHeader open={entryPreviewOpen} controls="online-preview-content" onToggle={()=>setEntryPreviewOpen(v=>!v)}/>
+          <div id="online-preview-content" className="prep-preview-content" hidden={!entryPreviewOpen}>
+            <nav className="prep-view-controls" aria-label="Visualização da mesa"><button type="button" aria-pressed={!entryPreview3D} onClick={()=>setEntryPreview3D(false)}>Mapa plano</button><button type="button" aria-pressed={entryPreview3D} onClick={()=>setEntryPreview3D(true)}>Mesa 3D</button></nav>
+            {entryPreview3D?<Arena pawns={[]} targets={[]} onMove={()=>{}} busy={false} gestureOnly hideDecks/>:<PhysicalTree pawns={[]} targets={[]} onMove={()=>{}} busy={false} focusedNodeId={0}/>}
+            <div className="prep-map-legend">{Object.entries(labels).map(([k,v])=><span key={k}><i style={{background:tones[k as Kind]}}/>{v}</span>)}</div>
+            <small>{houses.length} casas · Prévia do percurso dos guardiões.</small>
+          </div>
         </section>
-        <section className="prep-entry-card" data-form="join" hidden={compactEntry&&entry!=='join'}>
-          <span className="prep-kicker">Guardião · Entrar por convite</span>
-          <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Entrar na árvore</h2>
-          <p className="mb-4 text-sm text-[#c1cbbd]">Informe o código recebido do mestre e escolha seu guardião. Cada participante joga no próprio dispositivo.</p>
-          <label htmlFor="invite-code" className="mb-1 block text-sm">Código da sala</label>
-          <input id="invite-code" className={skin.field} value={code} maxLength={12}
-            autoCapitalize="characters" autoComplete="off" onChange={e=>setCode(e.target.value.toUpperCase())}/>
-          <label htmlFor="nickname" className="mb-1 mt-3 block text-sm">Apelido</label>
-          <input id="nickname" className={skin.field} value={name} maxLength={32}
-            onChange={e=>setName(e.target.value)}/>
-          <GuardianPicker label="Seu personagem" value={guardian} onChange={setGuardian}/>
-          <button type="button" className={skin.gold+' mt-3 w-full'}
-            disabled={!userId||busy||!roomCodeFrom(code)||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
+        <section className="prep-setup-panel prep-setup-config prep-entry" aria-label="Preparação da partida">
+          <span className="prep-kicker">Configuração</span><h2>Configurar partida</h2>
+          <div className="prep-entry-grid" data-entry={entry} data-entry-layout={compactEntry?'compact':'wide'}>
+            <nav className="entry-mode" aria-label="Acesso à sala"><button type="button" aria-pressed={entry==='create'} onClick={()=>setEntry('create')}>Criar sala</button><button type="button" aria-pressed={entry==='join'} onClick={()=>setEntry('join')}>Entrar por convite</button></nav>
+            <section className="prep-entry-card prep-seat" data-form="create" hidden={entry!=='create'}>
+              <span className="prep-kicker">Mestre · Criar sala</span><h3>Criar uma expedição</h3><p>Crie a sala e compartilhe o convite. Os guardiões escolhem seus personagens nos próprios dispositivos.</p>
+              <label className="prep-field" htmlFor="room-name">Nome da sala<input id="room-name" className={skin.field} value={title} maxLength={72} onChange={e=>setTitle(e.target.value)}/></label>
+              <button type="button" className={skin.gold+' w-full'} disabled={!userId||busy||title.trim().length<2} onClick={createRoom}>Criar sala multiplayer</button>
+            </section>
+            <section className="prep-entry-card prep-seat" data-form="join" hidden={entry!=='join'}>
+              <span className="prep-kicker">Guardião · Entrar por convite</span><h3>Entrar na árvore</h3><p>Informe o código recebido do mestre e escolha seu guardião.</p>
+              <label className="prep-field" htmlFor="invite-code">Código da sala<input id="invite-code" className={skin.field} value={code} maxLength={12} autoCapitalize="characters" autoComplete="off" onChange={e=>setCode(e.target.value.toUpperCase())}/></label>
+              <div className="prep-seat-heading"><Guardian seat={guardian||1} size={54}/><div><label className="prep-field" htmlFor="nickname">Apelido<input id="nickname" className={skin.field} value={name} maxLength={32} onChange={e=>setName(e.target.value)}/></label></div></div>
+              <GuardianPicker label="Seu personagem" value={guardian} onChange={setGuardian}/>
+              <button type="button" className={skin.gold+' w-full'} disabled={!userId||busy||!roomCodeFrom(code)||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
+            </section>
+          </div>
+          <p className="prep-setup-note">A partida é compartilhada em tempo real. O mestre conduz os encontros e valida as respostas.</p>
         </section>
-        <p className="text-center text-xs text-[#a9b6a2] col-span-full">A partida é compartilhada em tempo real. O mestre conduz os encontros, confere as respostas e registra os domínios conquistados no Atlas.</p>
-      </div>}</section>}
+      </div>}
+      </>}
       {configured&&room&&room.phase==='lobby'&&<section className="prep-waiting" aria-label="Sala de espera">
         <span className="prep-kicker">Preparação · Multiplayer</span><h2>Sala de espera</h2><p>{host?'Compartilhe o convite e inicie quando todos estiverem prontos.':'Você está conectado. Aguarde o mestre iniciar a expedição.'}</p>
         <ol className="prep-steps"><li>1. Criar ou entrar</li><li aria-current="step">2. Sala de espera</li><li>3. Exploração</li></ol>

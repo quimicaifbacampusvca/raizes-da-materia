@@ -146,3 +146,7 @@
  .online-match .online-board{border-radius:8px}
  .online-match .online-board .arena-heading{padding:3px 6px;margin:0}
 }
+
+/* A single active form at every width; the adjacent track is the shared preview. */
+.prep-theme .prep-setup-config.prep-entry .prep-entry-grid[data-entry-layout]{display:grid;grid-template-columns:minmax(0,1fr);margin:8px 0 0;gap:10px}
+.prep-theme .prep-setup-config.prep-entry .prep-entry-grid>.prep-entry-card[hidden]{display:none}

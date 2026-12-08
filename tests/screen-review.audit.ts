@@ -296,3 +296,37 @@ test('Fechamento 021–022: convite sem repetição e trilho desktop online',asy
  expect(decks!.x+decks!.width).toBeLessThanOrEqual(players!.x+1)
  await evidence(page,info,'P04-trilho-online-desktop')
 })
+
+for(const [width,height] of [[390,844],[667,375],[1440,900]]){
+ test('Preparação compartilhada local e online · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height})
+  await mockBackend(page,false)
+  await page.goto('./?modo=local')
+  const local=page.locator('.prep-setup-grid'),lp=local.locator('.prep-setup-preview'),lc=local.locator('.prep-setup-config')
+  await expect(lp).toBeVisible();await expect(lc).toBeVisible()
+  const a=(await lp.boundingBox())!,b=(await lc.boundingBox())!
+  await evidence(page,info,'P06-preparacao-local-unificada-'+width)
+  await page.goto('./#Online')
+  const online=page.locator('.prep-setup-grid'),op=online.locator('.prep-setup-preview'),oc=online.locator('.prep-setup-config')
+  await expect(op).toBeVisible();await expect(oc).toBeVisible()
+  const c=(await op.boundingBox())!,d=(await oc.boundingBox())!
+  if(width>=1100){
+   expect(a.x+a.width).toBeLessThanOrEqual(b.x+1);expect(c.x+c.width).toBeLessThanOrEqual(d.x+1)
+   expect(Math.abs(a.width/b.width-c.width/d.width)).toBeLessThan(.06)
+  }else{expect(a.y+a.height).toBeLessThanOrEqual(b.y+1);expect(c.y+c.height).toBeLessThanOrEqual(d.y+1)}
+  const modes=online.getByRole('navigation',{name:'Acesso à sala'})
+  await expect(modes).toBeVisible()
+  await expect(online.locator('[data-form=create]')).toBeVisible()
+  await expect(online.locator('[data-form=join]')).toBeHidden()
+  await evidence(page,info,'P06-preparacao-online-criar-'+width)
+  await modes.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+  await expect(online.locator('[data-form=create]')).toBeHidden()
+  await expect(online.locator('[data-form=join]')).toBeVisible()
+  await online.getByLabel('Código da sala').fill('A01234FC')
+  await evidence(page,info,'P06-preparacao-online-entrar-'+width)
+  await modes.getByRole('button',{name:'Criar sala',exact:true}).click()
+  await modes.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+  await expect(online.getByLabel('Código da sala')).toHaveValue('A01234FC')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+ })
+}
