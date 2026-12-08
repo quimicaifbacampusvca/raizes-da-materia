@@ -1,4 +1,5 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
+import {readyForCapture} from './visual-media'
 import AxeBuilder from '@axe-core/playwright'
 import {writeFile} from 'node:fs/promises'
 
@@ -155,7 +156,8 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
 
 const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História']
 async function capture(page:Page,info:TestInfo,state:string){
- await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
+ const media=await readyForCapture(page)
+ await writeFile(info.outputPath(state+'.media.json'),JSON.stringify(media))
  const libraryState=state==='rota-Baralhos'||state==='rota-Cartas'
  async function visibleArtReady(){if(!libraryState)return;await expect.poll(()=>page.locator('.library-grid .media-card-art').evaluateAll(nodes=>{const visible=nodes.filter(n=>{const r=n.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0});return visible.length>0&&visible.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)}),{timeout:20000}).toBeTruthy()}
  await visibleArtReady()
@@ -174,6 +176,15 @@ async function capture(page:Page,info:TestInfo,state:string){
    console.log('CAPTURA PARCIAL '+state+' — início, meio e fim; contraste auditado no documento inteiro')
   }finally{await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)}
  }else{
+  if(libraryState){
+   const tiles=page.locator('.library-grid .media-card-art')
+   for(let i=0;i<await tiles.count();i+=6){
+    await tiles.nth(i).scrollIntoViewIfNeeded()
+    await visibleArtReady()
+   }
+   await tiles.last().scrollIntoViewIfNeeded();await visibleArtReady()
+   await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)
+  }
   await page.screenshot({path:info.outputPath(state+'.png'),fullPage:true,animations:'disabled'})
  }
  const report=await new AxeBuilder({page}).withRules(['color-contrast']).analyze()
@@ -207,7 +218,7 @@ for(const screen of screens){
    await page.goto('./#'+encodeURIComponent(route))
    await expect(page.locator('main')).toBeVisible()
    if(route==='Início')await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
-   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
+   else await expect(page.getByRole('heading',{name:route==='Casual'?'Jogar':route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
    await capture(page,info,'rota-'+route)
   })
  }

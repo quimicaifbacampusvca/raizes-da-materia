@@ -98,7 +98,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]]){
   await page.setViewportSize({width,height});await page.goto('./')
   await expect(page.locator('.game-header-unified')).toHaveCount(0)
   for(const route of routes){
-   await page.goto('./#'+encodeURIComponent(route));await expect(page.locator('main')).toHaveAttribute('data-page',route);await checkHeader(page,width)
+   await page.goto('./#'+encodeURIComponent(route));await expect(page.locator('main')).toHaveAttribute('data-page',route==='Casual'?'Jogar':route);await checkHeader(page,width)
    if(route==='Libras')await page.screenshot({path:info.outputPath('header-libras-'+width+'.png'),animations:'disabled'})
   }
   await page.goto('./#Hist%C3%B3ria')

@@ -95,6 +95,11 @@ for(const viewport of screens){
     await page.goto('./#Online')
     await expect(page.getByRole('heading',{name:'Mesa online',exact:true})).toBeVisible()
     await expect(page.getByRole('button',{name:'Criar sala multiplayer'})).toBeVisible()
+    const entry=page.getByRole('navigation',{name:'Acesso à sala'})
+    if(await entry.isVisible()){
+      await entry.getByRole('button',{name:'Entrar por convite'}).click()
+      await expect(page.getByRole('button',{name:'Criar sala multiplayer'})).toBeHidden()
+    }
     await expect(page.getByRole('button',{name:'Entrar na sala'})).toBeVisible()
     await expect(page.getByText('Demonstração local',{exact:true})).toHaveCount(0)
     await assertNoOverflow(page,viewport.width)

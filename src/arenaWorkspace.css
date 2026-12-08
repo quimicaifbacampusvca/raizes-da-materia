@@ -140,3 +140,30 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
 
 /* Prevent mobile double-tap zoom on dock controls, including after viewport rotation. */
 .arena-mobile-dock button,.arena-mobile-navigation button{touch-action:manipulation}
+
+/* Give the active sheet its own track; the map receives the remaining space. */
+.local-game.arena-workspace-mobile .arena-workspace-grid[data-mobile-panel]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:3px}
+.local-game.arena-workspace-mobile .arena-workspace-grid:is([data-mobile-panel=actions],[data-mobile-panel=players],[data-mobile-panel=decks]){grid-template-rows:minmax(0,1fr) minmax(0,40%)}
+.local-game.arena-workspace-mobile .arena-deck-rail,.local-game.arena-workspace-mobile .lg-turn-sidebar{position:static;inset:auto;grid-column:1;grid-row:2;width:100%;height:100%;max-height:100%;box-shadow:none}
+.local-game.arena-workspace-mobile .arena-deck-rail .shared-decks{flex:1;min-height:0;overflow:auto}
+.arena-workspace-mobile .arena-workspace-grid .lg-main-board{grid-column:1;grid-row:1}
+.prep-local .prep-preview-toggle{display:none}
+.master-restart{margin-top:1rem;border-color:#bb866e}
+@media(max-width:899px),(max-height:500px){
+ .prep-local .prep-preview-toggle{display:inline-flex;min-height:44px;align-items:center}
+ .prep-local .lg-main-board[data-preview-open=false] .lg-board-content{display:none}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .local-game.arena-workspace-mobile .arena-workspace-grid:is([data-mobile-panel=actions],[data-mobile-panel=players],[data-mobile-panel=decks]){grid-template-columns:minmax(0,1fr) minmax(185px,35%);grid-template-rows:minmax(0,1fr)}
+ .local-game.arena-workspace-mobile .arena-deck-rail,.local-game.arena-workspace-mobile .lg-turn-sidebar{grid-column:2;grid-row:1}
+ .local-game.arena-workspace-mobile .lg-atlas-view:not([hidden]){display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px}
+ .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick{flex-direction:column;align-items:stretch;overflow:auto;min-width:0}
+ .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick label,.local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick select{width:100%;min-width:0}
+}
+@media(min-width:1100px) and (min-height:600px){
+ .arena-workspace-local:has(.arena-match-drawer.left) .arena-workspace-grid{padding-left:clamp(280px,25vw,460px)}
+}
+
+@media(max-width:899px),(max-height:500px){
+ .prep-local .lg-main-board .board-window:not(.expanded) .board-paper>svg{height:clamp(110px,23dvh,220px);width:100%;object-fit:contain}
+}

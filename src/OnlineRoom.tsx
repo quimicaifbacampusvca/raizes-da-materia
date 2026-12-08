@@ -3,6 +3,9 @@ import {MatchHeader} from './components/GameHeader'
 import Arena from './components/Arena'
 import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
+import './onlineWorkspace.css'
+import SharedDecks from './components/SharedDecks'
+import {roomCodeFrom} from './game/roomInvite'
 import {cardArt} from './game/effectCards'
 import {PhysicalTree,PhysicalAtlas,Guardian,GuardianPicker} from './components/PhysicalBoards'
 import {adjacent} from './game/yggdrasilV2'
@@ -25,7 +28,7 @@ type Room={
 type Player={user_id:string;seat:number;guardian?:number;nickname:string;node_id:number;active:boolean}
 type Claim={symbol:string;owner_id:string}
 type RpcResult={id:string;code:string;seat?:number;kind?:'host'}
-type Panel='pessoas'|'acoes'|null
+type Panel='pessoas'|'acoes'|'baralhos'|null
 type Board='arvore'|'tabela'
 
 const skin={
@@ -35,7 +38,7 @@ const skin={
   secondary:'min-h-11 rounded-xl border border-[#a78b5c]/45 bg-[#2a3026]/90 px-3 font-semibold text-[#e6d3ad] hover:bg-[#354536] disabled:cursor-not-allowed disabled:opacity-40',
 }
 function inviteCode():string{
-  return location.hash.match(/(?:^#|[&?])sala=([0-9a-f]{8,12})/i)?.[1]?.toUpperCase()??''
+  return roomCodeFrom(location.hash)
 }
 function phaseLabel(p:Phase):string{
   return {lobby:'Aguardando participantes',ready:'Lançamento do dado',moving:'Percorrendo a árvore',challenge:'Desafio do mestre',finished:'Sala encerrada'}[p]
@@ -80,7 +83,9 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [panel,setPanel]=useState<Panel>(null)
   const [exitConfirm,setExitConfirm]=useState(false)
   const headerRef=useRef<HTMLElement>(null)
-  const [headerHeight,setHeaderHeight]=useState(128)
+  const [entry,setEntry]=useState<'create'|'join'>(()=>inviteCode()||location.hash==='#Online?entrar'?'join':'create')
+  const exitDialog=useRef<HTMLDialogElement>(null)
+  const executing=useRef(false)
   const [busy,setBusy]=useState(false)
   const [pendingRoll,setPendingRoll]=useState(false)
   const [diceEvent,setDiceEvent]=useState<{result:DiceResult|null;player:string;showDirection:boolean}|null>(null)
@@ -154,15 +159,12 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   },[])
 
   useEffect(()=>{
-    const header=headerRef.current
-    if(!header)return
-    const update=()=>setHeaderHeight(Math.ceil(header.getBoundingClientRect().height))
-    update()
-    const observer=new ResizeObserver(update)
-    observer.observe(header)
-    window.addEventListener('resize',update)
-    return()=>{observer.disconnect();window.removeEventListener('resize',update)}
-  },[])
+    const dialog=exitDialog.current
+    if(!exitConfirm||!dialog)return
+    const trigger=document.activeElement as HTMLElement|null
+    dialog.showModal()
+    return ()=>{dialog.close();trigger?.focus({preventScroll:true})}
+  },[exitConfirm])
 
   const host=!!room&&room.host_id===userId
   const activePlayers=players.filter(p=>p.active)
@@ -206,8 +208,8 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   },[room?.phase,pendingRoll,diceEvent])
 
   async function execute(action:()=>PromiseLike<{data:unknown;error:{message:string}|null}>,message:string|((data:unknown)=>string)){
-    if(!supabase||busy)return
-    setBusy(true)
+    if(!supabase||busy||executing.current)return
+    executing.current=true;setBusy(true)
     try{
       const {data,error}=await action()
       if(error)throw new Error(error.message)
@@ -223,7 +225,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       setNotice(msg.includes('Mestre não entra como jogador')
         ? 'Essa é sua sala de mestre. Para testar um jogador, utilize outro navegador ou janela privada.'
         : 'Não foi possível concluir: '+msg)
-    }finally{setBusy(false)}
+    }finally{executing.current=false;setBusy(false)}
   }
   function createRoom(){
     if(!supabase)return
@@ -273,8 +275,8 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     void execute(()=>supabase.rpc('game_move_pawn',{p_room:roomId,p_node:nodeId}),'Movimento registrado na árvore.')
   }
   async function exitRoom(){
-    if(!supabase||!roomId||busy)return
-    setBusy(true)
+    if(!supabase||!roomId||busy||executing.current)return
+    executing.current=true;setBusy(true)
     try{
       if(room?.phase!=='finished'){
         const fn=host?'game_close_room':'game_leave_room'
@@ -286,7 +288,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       setPanel(null);setExitConfirm(false);setBoard('arvore')
       setNotice(host?'A sala foi encerrada para todos.':'Você saiu da sala. É possível entrar em outra partida.')
     }catch(e){setNotice('Não foi possível sair: '+errorText(e));setExitConfirm(false)}
-    finally{setBusy(false)}
+    finally{executing.current=false;setBusy(false)}
   }
   function copyInvite(){
     if(!room)return
@@ -295,15 +297,15 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       void navigator.clipboard.writeText(url).then(()=>setNotice('Convite copiado.')).catch(()=>setNotice('Copie: '+url))
     }else setNotice('Copie: '+url)
   }
-  function clickDock(target:'arvore'|'tabela'|'pessoas'|'acoes'){
+  function clickDock(target:Board|Exclude<Panel,null>){
     if(target==='acoes'&&room?.phase==='challenge'){setCardHidden(false);setPanel(null);return}
     if(target==='arvore'||target==='tabela'){setBoard(target);setPanel(null)}
     else setPanel(p=>p===target?null:target)
   }
   useEffect(()=>{setCardHidden(false)},[room?.phase,room?.turn_index])
-  const panelTitle=panel==='pessoas'?'Participantes e conquistas':'Ações da partida'
+  const panelTitle=panel==='pessoas'?'Participantes e conquistas':panel==='baralhos'?'Baralhos da mesa':'Ações da partida'
 
-  return <main className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"bg-[#0b1712] pb-[calc(6.6rem+env(safe-area-inset-bottom))]")}>
+  return <main className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"online-match bg-[#0b1712]")}>
     {diceEvent&&<DiceRollOverlay result={diceEvent.result} pending={!diceEvent.result} player={diceEvent.player} showDirection={diceEvent.showDirection}/>}
     {room&&receipt&&<div key={receipt.text} className="holding-receipt" role="status">
       {receipt.reserve?<img src={cardArt('A04')} alt=""/>:<b>{receipt.symbol}</b>}
@@ -311,7 +313,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     </div>}
     <MatchHeader headerRef={headerRef} className="game-header-match game-header-online sticky top-0 z-[60]" title="Mesa online" guardian={self?.guardian||guardian||1} profileName={self?.nickname||localStorage.getItem('raizes-profile-name')||'Explorador'} status={room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')} roomCode={room?.code} onCopyRoom={copyInvite} onBack={room?()=>setExitConfirm(true):onHome} onExit={room?()=>setExitConfirm(true):undefined} settings={<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir árvore em perspectiva</label>}/>
 
-    <div className="mx-auto w-full max-w-[1680px] px-2 py-3 sm:px-4">
+    <div className="online-content mx-auto w-full max-w-[1680px] px-2 py-3 sm:px-4">
       <p role="status" aria-live="polite" title={notice}
         className={notice
           ?'mb-2 rounded-xl border border-[#b19565]/30 bg-[#24362a] px-3 py-2 text-sm leading-relaxed text-[#e4d5b5] '+(room?'max-h-12 overflow-hidden [@media(max-height:500px)]:max-h-8 [@media(max-height:500px)]:truncate':'')
@@ -326,10 +328,11 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <p className="text-sm">Esta publicação precisa da URL pública e da chave publishable do projeto Supabase. Você pode iniciar uma partida local sem conexão.</p>
       </div>}
 
-      {room&&room.phase!=='lobby'&&<EffectDecks/>}
+
       {!room&&<section className="prep-entry"><span className="prep-kicker">Preparação · Sala online</span><h2>Reúna sua expedição</h2><p>O mestre organiza a partida e compartilha o convite. Até quatro guardiões exploram Yggdrasil em seus próprios dispositivos.</p><ol className="prep-steps"><li aria-current="step">1. Criar ou entrar</li><li>2. Sala de espera</li><li>3. Exploração</li></ol><div className="prep-entry-actions">{onLocal&&<button className={skin.secondary} onClick={onLocal}>Partida local</button>}</div>
-      {configured&&<div className="prep-entry-grid">
-        <section className="prep-entry-card">
+      {configured&&<div className="prep-entry-grid" data-entry={entry}>
+        <nav className="entry-mode" aria-label="Acesso à sala"><button type="button" aria-pressed={entry==='create'} onClick={()=>setEntry('create')}>Criar sala</button><button type="button" aria-pressed={entry==='join'} onClick={()=>setEntry('join')}>Entrar por convite</button></nav>
+        <section className="prep-entry-card" data-form="create">
           <span className="prep-kicker">Mestre · Criar sala</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Criar uma expedição</h2>
           <p className="mb-4 text-sm text-[#c1cbbd]">Organize a expedição como mestre. Compartilhe o código de convite com até quatro participantes.</p>
@@ -340,7 +343,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             Criar sala multiplayer
           </button>
         </section>
-        <section className="prep-entry-card">
+        <section className="prep-entry-card" data-form="join">
           <span className="prep-kicker">Guardião · Entrar por convite</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Entrar na árvore</h2>
           <p className="mb-4 text-sm text-[#c1cbbd]">Informe o código recebido do mestre e escolha seu guardião. Cada participante joga no próprio dispositivo.</p>
@@ -352,7 +355,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             onChange={e=>setName(e.target.value)}/>
           <GuardianPicker label="Seu personagem" value={guardian} onChange={setGuardian}/>
           <button type="button" className={skin.gold+' mt-3 w-full'}
-            disabled={!userId||busy||code.length<8||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
+            disabled={!userId||busy||!roomCodeFrom(code)||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
         </section>
         <p className="text-center text-xs text-[#a9b6a2] sm:col-span-2">A partida é compartilhada em tempo real. O mestre conduz os encontros, confere as respostas e registra os domínios conquistados no Atlas.</p>
       </div>}</section>}
@@ -364,7 +367,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <div className="prep-wait-note">Objetivo da expedição: identificar elementos disponíveis e completar uma família química. O mestre conduz os encontros e valida as respostas.</div>
       </section>}
 
-      {configured&&room&&room.phase!=='lobby'&&<div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_17rem]"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
+      {configured&&room&&room.phase!=='lobby'&&<div className="online-table"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
         <section aria-label="Jogadores na mesa" className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
           {activePlayers.map(player=>{
             const playing=room.phase!=='finished' && player.user_id===current?.user_id
@@ -402,9 +405,9 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           const allowed=room.shrine_stage==='defense'?host||userId===room.duel_defender:myTurn
           return <button key={value} className={skin.secondary} disabled={!allowed||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Jogada registrada.')}>{label}</button>
         })}</section>}
-        </aside><div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
+        </aside><div className="online-board relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
           {board==='arvore'&&room.board_version===2&&<button className={skin.secondary} onClick={()=>{localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}>{arena?'Ver mapa plano':'Ver mesa 3D'}</button>}
-          {board==='arvore'&&room.board_version===2&&arena?<Arena pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id,nickname:p.nickname}))} targets={targets} onMove={move} busy={busy}/>:board==='arvore'
+          {board==='arvore'&&room.board_version===2&&arena?<Arena pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id,nickname:p.nickname}))} targets={targets} onMove={move} busy={busy} gestureOnly hideDecks/>:board==='arvore'
             ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))}
               focusedNodeId={current?.node_id??0} reachableIds={targets} onMove={move} busy={busy}/>
             :<PhysicalAtlas marks={claims.map(c=>({symbol:c.symbol,seat:players.find(p=>p.user_id===c.owner_id)?.guardian??players.find(p=>p.user_id===c.owner_id)?.seat??0}))}/>}
@@ -418,10 +421,11 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     {room&&room.phase!=='lobby'&&<nav aria-label="Doca de navegação" className="online-dock fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009]">
       <div className="mx-auto grid max-w-[720px] grid-cols-4 gap-1 sm:gap-3">
         {([
-          {key:'arvore',name:'Árvore',symbol:'♣'},
-          {key:'tabela',name:'Tabela',symbol:'▦'},
-          {key:'pessoas',name:'Jogadores',symbol:'◉'},
-          {key:'acoes',name:room.phase==='challenge'?'Carta':'Ações',symbol:room.phase==='challenge'?'▤':'⚄'},
+          {key:'arvore',name:'Árvore',symbol:'map'},
+          {key:'tabela',name:'Tabela',symbol:'chart'},
+          {key:'baralhos',name:'Baralhos',symbol:'layers'},
+          {key:'pessoas',name:'Jogadores',symbol:'users'},
+          {key:'acoes',name:room.phase==='challenge'?'Carta':'Ações',symbol:room.phase==='challenge'?'layers':'dice'},
         ] as const).map(tab=>{
           const selected=tab.key==='arvore'||tab.key==='tabela'?board===tab.key&&panel===null:panel===tab.key
           return <button key={tab.key} type="button" onClick={()=>clickDock(tab.key)}
@@ -429,19 +433,19 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             data-dock-active={selected?'true':'false'}
             className={'flex min-h-[62px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold sm:text-sm '+
               (selected?'bg-[#a8844b] text-[#14170f]':'border border-[#7b6440]/25 bg-[#1e2a20] text-[#e5d8b6]')}>
-            <span aria-hidden="true" className="text-xl leading-5">{tab.symbol}</span><span>{tab.name}</span>
+            <span aria-hidden="true" className="text-xl leading-5"><UiIcon name={tab.symbol}/></span><span>{tab.name}</span>
           </button>
         })}
       </div>
     </nav>}
 
     {room&&room.phase!=='lobby'&&panel&&<div data-online-panel={panel} className="online-turn-panel fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 overflow-y-auto overscroll-contain rounded-2xl border border-[#c19a61]/65 bg-[#17241c] text-[#f5e8cd] p-3 shadow-[0_15px_75px_#000b] sm:inset-x-auto sm:right-5 sm:w-[min(420px,calc(100vw-32px))] sm:p-4"
-      style={{top:headerHeight+8}}
       role="region" aria-label={'Painel flutuante: '+panelTitle}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-serif text-xl text-[#f4dba8]">{panelTitle}</h2>
         <button className={skin.secondary+' shrink-0 inline-flex items-center justify-center min-w-11'} type="button" onClick={()=>setPanel(null)} aria-label="Fechar painel" title="Fechar painel"><UiIcon name="x"/></button>
       </div>
+      {panel==='baralhos'&&<><SharedDecks/><EffectDecks/></>}
       {panel==='pessoas'&&<>
         <p className="mb-3 text-sm text-[#bcc9b8]">Mestre: {host?'você':'conectado'} · {activePlayers.length}/4 participantes ativos</p>
         {activePlayers.length===0?<p className="text-sm">Aguardando jogadores.</p>:
@@ -497,10 +501,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       onEndTurn={()=>act('game_end_turn')}/>
     }
 
-    {exitConfirm&&room&&<div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm"
-      role="presentation" onClick={e=>{if(e.target===e.currentTarget)setExitConfirm(false)}}>
-      <section role="dialog" aria-modal="true" aria-labelledby="exit-title"
-        className="w-full max-w-[430px] rounded-2xl border border-[#c49b63] bg-[#202b21] p-5 shadow-2xl">
+    {exitConfirm&&room&&<dialog ref={exitDialog} aria-labelledby="exit-title" className="online-exit-dialog" onCancel={e=>{e.preventDefault();setExitConfirm(false)}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)setExitConfirm(false)}}}>
         <h2 id="exit-title" className="mb-2 font-serif text-2xl text-[#f5dbad]">
           {host?'Encerrar sala?':'Sair da sala?'}
         </h2>
@@ -509,11 +510,10 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           'Você sairá desta partida. Suas conquistas já registradas permanecerão no histórico e sua vaga ficará disponível.'}
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
-          <button type="button" className={skin.secondary} onClick={()=>setExitConfirm(false)}>Cancelar</button>
+          <button type="button" autoFocus className={skin.secondary} onClick={()=>setExitConfirm(false)}>Cancelar</button>
           <button type="button" className="min-h-12 rounded-xl bg-[#9c4d39] px-4 font-semibold text-white disabled:opacity-50"
             disabled={busy} onClick={()=>void exitRoom()}>{host?'Encerrar para todos':'Confirmar saída'}</button>
         </div>
-      </section>
-    </div>}
+    </dialog>}
   </main>
 }

@@ -129,3 +129,6 @@
 @media(max-height:500px) and (orientation:landscape){
  .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy{display:block}
 }
+
+.chamber-layout:not(:has(.libras-video-panel)){grid-template-columns:minmax(0,1fr);justify-items:center}
+.chamber-layout:not(:has(.libras-video-panel)) .chamber-copy{width:100%;max-width:54ch}

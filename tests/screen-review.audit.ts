@@ -1,0 +1,90 @@
+import {test,expect,type Page,type TestInfo} from '@playwright/test'
+import {writeFile} from 'node:fs/promises'
+import {readyForCapture,visualMedia} from './visual-media'
+
+const sizes=[[320,568],[320,640],[360,800],[390,844],[428,926],[768,1024],[667,375],[844,390],[1366,768],[1440,900]]
+async function evidence(page:Page,info:TestInfo,name:string){
+  const result=await readyForCapture(page)
+  await writeFile(info.outputPath(name+'.json'),JSON.stringify(result))
+  await page.screenshot({path:info.outputPath(name+'.png'),animations:'disabled'})
+}
+for(const [width,height] of sizes){
+  test('Mapa e painel ocupam regiões independentes · '+width+'x'+height,async({page},info)=>{
+    await page.setViewportSize({width,height})
+    await page.goto('./?modo=local')
+    await page.getByRole('button',{name:'Iniciar partida'}).click()
+    const board=page.locator('.lg-main-board'),panel=page.locator('.lg-turn-sidebar')
+    for(const [label,button] of [['árvore','Yggdrasil'],['Atlas','Atlas periódico']]){
+      await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:button,exact:true}).click()
+      const dock=page.getByRole('navigation',{name:'Doca da arena'})
+      if(await dock.isVisible())await dock.getByRole('button',{name:'Ações',exact:true}).click()
+      await expect(panel).toBeVisible()
+      const a=(await board.boundingBox())!,b=(await panel.boundingBox())!
+      expect(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1).toBeTruthy()
+      const map=page.getByRole('region',{name:label,exact:true})
+      await expect(map).toBeInViewport()
+      await expect.poll(()=>map.evaluate(el=>{
+        const svg=el.querySelector('svg')!,matrix=svg.getScreenCTM()
+        if(!matrix)return 0
+        const {width:w,height:h}=svg.viewBox.baseVal
+        return Math.min(w*matrix.a,h*matrix.d)
+      })).toBeGreaterThan(50)
+      if(label==='Atlas')await expect(map.locator('[data-element]')).toHaveCount(118)
+      await evidence(page,info,'P'+(label==='Atlas'?'03-atlas':'02-arvore')+'-'+width+'x'+height)
+    }
+  })
+}
+for(const [width,height] of [[390,844],[667,375],[1440,900]]){
+  test('Mídia antes e depois da decodificação · '+width+'x'+height,async({page},info)=>{
+    const errors:string[]=[],network:string[]=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('requestfailed',r=>{if(r.resourceType()==='image')network.push(r.url()+' '+r.failure()?.errorText)})
+    await page.setViewportSize({width,height})
+    for(const [route,art] of [['Jogar','.play-local-scene img'],['História','.history-page img, .history-cover img, .history-collection img'],['Materiais','.exp-materials img']]){
+      await page.goto('./#'+encodeURIComponent(route),{waitUntil:'domcontentloaded'})
+      const target=route==='História'?page.locator('.exp-content img').first():page.locator(art).first()
+      await expect(target).toBeVisible()
+      const name='P01-'+route+'-'+width+'x'+height
+      const before=await visualMedia(page,false)
+      await page.screenshot({path:info.outputPath(name+'-entrada.png'),animations:'disabled'})
+      const after=await readyForCapture(page)
+      await expect.poll(()=>target.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>35)).toBeTruthy()
+      await page.screenshot({path:info.outputPath(name+'-pronta.png'),animations:'disabled'})
+      await writeFile(info.outputPath(name+'.json'),JSON.stringify({before,after,errors,network}))
+    }
+    expect(errors).toEqual([]);expect(network).toEqual([])
+  })
+}
+test('Preferências, convite e tutorial têm retorno e contexto',async({page},info)=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('./#Perfil')
+  await page.getByLabel('Nome de exibição neste aparelho').fill('Aruã')
+  await page.getByRole('button',{name:/Ratatoskr/}).click()
+  await page.reload()
+  await expect(page.getByLabel('Nome de exibição neste aparelho')).toHaveValue('Aruã')
+  await expect(page.locator('.gh-profile')).toHaveAttribute('title','Aruã')
+  await expect(page.locator('.gh-profile svg')).toHaveAttribute('aria-label',/Ratatoskr/)
+  await evidence(page,info,'P12-perfil-390x844')
+  await page.goto('./#Configurações')
+  const preferences=page.getByRole('button',{name:'Ajustar acessibilidade'})
+  await preferences.click();await expect(page.getByRole('dialog',{name:'Acessibilidade'})).toBeVisible()
+  await page.keyboard.press('Escape');await expect(preferences).toBeFocused()
+  await page.goto('./#Amigos')
+  await page.getByLabel('Código da sala de um amigo').fill('codigo-invalido')
+  await page.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+  await expect(page.getByRole('alert')).toBeVisible();await evidence(page,info,'P06-convite-invalido-390x844')
+  await page.getByLabel('Código da sala de um amigo').fill('https://exemplo.org/jogo/#sala=A01234FC')
+  await page.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+  await expect(page.locator('#invite-code')).toBeVisible()
+  await expect(page.locator('#invite-code')).toHaveValue('A01234FC')
+  await page.goto('./#Treino')
+  for(let step=1;step<=4;step++){
+    await expect(page.locator('.guide-steps [aria-current=step]')).toHaveText(String(step))
+    await evidence(page,info,'P11-tutorial-'+step+'-390x844')
+    if(step<4)await page.getByRole('button',{name:'Continuar',exact:true}).click()
+  }
+  await page.getByRole('button',{name:'Anterior',exact:true}).click()
+  await expect(page.getByRole('heading',{name:'Identificar o elemento'})).toBeFocused()
+  await page.goto('./#Casual');await expect(page).toHaveURL(/#Jogar$/)
+  await page.reload();await expect(page.getByRole('region',{name:'Escolher modalidade'})).toBeVisible()
+})

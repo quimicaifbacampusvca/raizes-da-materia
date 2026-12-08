@@ -17,6 +17,10 @@ import MediaCardArt from './components/MediaCardArt'
 import LibrasManual from './components/LibrasManual'
 import ExpeditionPicker from './components/ExpeditionPicker'
 import History from './pages/History'
+import {Rules,Tutorial} from './pages/FieldGuide'
+import {atoms} from './game/localAtoms'
+import {domainFamilies} from './game/sanctuaryRules'
+import {roomCodeFrom} from './game/roomInvite'
 import LibrasVideo from './components/LibrasVideo'
 import {atomicNumberForCard} from './game/librasClips'
 import './components/livingCards.css'
@@ -52,12 +56,12 @@ const previewCards=['elementosA','elementosB','C','D','A'].map((id,index)=>{
  return {id,name:catalogDecks[id],src:sample.art,example:sample.elementName||sample.name,description:deckDescriptions[id],sampleId:sample.id}
 })
 const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
-const groups=[1,2,13,14,15,16,17,18]
-const legacy:Record<string,string>={'Treino':'Tutorial','Meus baralhos':'Baralhos','Editar baralho':'Baralhos','Coleção':'Baralhos','Inventário':'Materiais','Descobertas':'Atlas','Loja':'Materiais','Missões':'Regras','Classificação':'Regras'}
+const groups=domainFamilies
+const legacy:Record<string,string>={'Casual':'Jogar','Treino':'Tutorial','Meus baralhos':'Baralhos','Editar baralho':'Baralhos','Coleção':'Baralhos','Inventário':'Materiais','Descobertas':'Atlas','Loja':'Materiais','Missões':'Regras','Classificação':'Regras'}
 function route(){
- if(/(?:^#|[&?])sala=/i.test(location.hash))return 'Online'
+ if(location.hash==='#Online?entrar'||/(?:^#|[&?])sala=/i.test(location.hash))return 'Online'
  const name=Object.keys(legacy).find(p=>location.hash==='#'+encodeURIComponent(p))
- if(name){if(name==='Treino')history.replaceState(history.state,'','#Tutorial');return legacy[name]}
+ if(name){if(name==='Treino'||name==='Casual')history.replaceState(history.state,'','#'+legacy[name]);return legacy[name]}
  const page=pages.find(p=>location.hash==='#'+encodeURIComponent(p))
  return page??(new URLSearchParams(location.search).get('modo')==='local'?'Local':sessionStorage.getItem('raizes-room-id')?'Online':'Início')
 }
@@ -80,7 +84,7 @@ export default function App(){
   if(!menuOpen&&dialog.open){dialog.close();menuTrigger.current?.focus({preventScroll:true})}
   if(menuOpen){const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old}}
  },[menuOpen,page])
- const [invite,setInvite]=useState(''),[step,setStep]=useState(0)
+ const [invite,setInvite]=useState(''),[inviteError,setInviteError]=useState(''),[step,setStep]=useState(0)
  useEffect(()=>{const change=()=>{setPage(route());inspect('');filter('');setStep(0);setMenuOpen(false)};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[])
  function open(id:string){inspect(id)}
  if(page==='Local')return <LocalGame onExit={()=>go('Jogar')}/>
@@ -110,13 +114,12 @@ export default function App(){
  <DeckShowcase cards={previewCards} total={catalog.length} onOpen={()=>chooseDeck('todos')} onInspect={id=>{setDeck('todos');filter('');inspect(id)}}/>
  <nav className="home-quick-v3 home-shortcuts-v4" aria-label="Acessos rápidos">{[['Atlas','periodic','118 elementos'],['Libras','hand','Datilologia e identificação'],['Materiais','boardkit','Componentes do jogo'],['Regras','rulebook','Aprenda a jogar']].map(([name,icon,detail])=><LivingCard key={name} className={'living-quick home-shortcut-'+icon} onClick={()=>go(name)}><span className="home-shortcut-art" aria-hidden="true">{name==='Atlas'?<img src={import.meta.env.BASE_URL+'atlas-conquistas.webp'} alt=""/>:name==='Libras'?<img className="home-shortcut-libras" src={import.meta.env.BASE_URL+elements.find(e=>e.deck==='elementosB')!.art} alt=""/>:name==='Materiais'?<><img src={tree} alt=""/><span className="home-material-guardians"><Guardian seat={1} size={35}/><Guardian seat={2} size={35}/></span></>:<span className="home-rule-art"><NavIcon name="rulebook"/></span>}<span className="home-quick-icon"><NavIcon name={icon}/></span></span><span className="home-quick-copy"><strong>{name}</strong><small>{detail}</small></span><span className="home-shortcut-arrow"><NavIcon name="arrow"/></span></LivingCard>)}</nav>
  </section>}
- {isExpeditionPicker&&<ExpeditionPicker mode={page==='Expedição local'?'local':'online'} onContinue={()=>go(page==='Expedição local'?'Local':'Online')} onJoin={()=>go('Online')}/>}
+ {isExpeditionPicker&&<ExpeditionPicker mode={page==='Expedição local'?'local':'online'} onContinue={()=>go(page==='Expedição local'?'Local':'Online')} onJoin={()=>{location.hash='Online?entrar'}}/>}
  {page==='Jogar'&&<section className="journey-mode-section play-modes-v2" aria-label="Escolher modalidade"><div className="play-mode-head"><p>Escolha como deseja participar da expedição.</p></div><div className="journey-mode-grid">{[
  {id:'Local',icon:'table',name:'Mesa local',label:'Partida · mesmo aparelho',detail:'2 a 4 jogadores e um mestre no mesmo dispositivo.',action:'Preparar mesa',tone:'forest',tag:'2–4 jogadores'},
  {id:'Online',icon:'network',name:'Mesa online',label:'Partida · por convite',detail:'Crie uma sala ou entre por convite, em dispositivos separados.',action:'Abrir sala',tone:'water',tag:'Multiplayer'},
  {id:'Tutorial',icon:'book',name:'Tutorial',label:'Aprenda as regras',detail:'Aprenda os dados, encontros, conquistas e condições de vitória.',action:'Aprender a jogar',tone:'plum',tag:'Primeiros passos'}
  ].map(mode=><LivingCard key={mode.id} className={'journey-mode-card play-portal journey-'+mode.tone} data-mode={mode.id} onClick={()=>go(mode.id==='Local'?'Expedição local':mode.id==='Online'?'Expedição online':mode.id)} aria-label={mode.name+' — '+mode.detail}><div className="journey-art play-portal-art" aria-hidden="true"><div className="journey-art-inner"><span className="journey-art-seal"><NavIcon name={mode.icon}/></span><span className="play-art-emblem"><img src={import.meta.env.BASE_URL+'logo-raizes.png'} alt=""/></span>{mode.id==='Local'?<div className="play-local-scene"><img className="journey-map-art" src={tree} alt=""/><div className="journey-guardians">{[1,2,3,4].map(seat=><Guardian key={seat} seat={seat} size={74}/>)}</div></div>:mode.id==='Online'?<><svg className="journey-network-lines" viewBox="0 0 240 160" fill="none"><path d="M120 80 42 35M120 80 198 35M120 80 42 125M120 80 198 125" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5"/><circle cx="120" cy="80" r="50" stroke="currentColor" strokeWidth="1" opacity=".45"/></svg><div className="journey-network-guardians">{[1,2,3,4].map(seat=><Guardian key={seat} seat={seat} size={74}/>)}</div><span className="journey-network-center"><NavIcon name="network"/></span></>:<div className="journey-tutorial-art"><img src={tree} alt=""/><span className="journey-guide-book"><NavIcon name="rulebook"/></span></div>}<span className="play-art-tag">{mode.tag}</span></div></div><div className="journey-mode-copy"><span className="journey-mode-label">{mode.label}</span><strong>{mode.name}</strong><p>{mode.detail}</p><span className="journey-mode-cta">{mode.action}<NavIcon name="arrow"/></span></div></LivingCard>)}</div></section>}
- {page==='Casual'&&<section className="exp-objective-panel"><h2>Escolha sua modalidade em Jogar</h2><p>As mesas local e online agora estão reunidas na seleção de partidas.</p><button onClick={()=>go('Jogar')}>Ir para Jogar <NavIcon name="arrow"/></button></section>}
  {isLibrary&&<section className="card-library library-v2" aria-label="Biblioteca de cartas">
   <h1 className="library-semantic-title">Biblioteca de cartas</h1>
   <div className="library-toolbar"><label className="library-search"><span className="library-semantic-title">Buscar carta</span><input type="search" placeholder="Buscar carta" value={search} onChange={e=>filter(e.target.value)}/></label>{search&&<button className="library-clear" onClick={()=>filter('')} aria-label="Limpar busca" title="Limpar busca"><UiIcon name="x"/></button>}</div>
@@ -125,14 +128,32 @@ export default function App(){
    {visibleCards.length?<div className="exp-cards library-grid" data-layout={libraryLayout}>{visibleCards.map((c,i)=><button key={c.id} aria-label={c.name} onClick={()=>open(c.id)}><MediaCardArt key={c.art} src={c.art} eager={i<12}/><span className="library-card-name">{c.name}</span></button>)}</div>:<div className="library-empty"><p>Nenhuma carta encontrada.</p><button onClick={()=>filter('')}>Limpar busca</button></div>}</div>
   </div></section>}
  {card&&<CardDetail card={card} deckName={catalogDecks[card.deck]} purpose={deckDescriptions[card.deck]} index={cardIndex} total={visibleCards.length} onClose={()=>inspect('')} onPrevious={()=>{if(cardIndex>0)inspect(visibleCards[cardIndex-1].id)}} onNext={()=>{if(cardIndex>=0&&cardIndex<visibleCards.length-1)inspect(visibleCards[cardIndex+1].id)}}/>}
- {page==='Atlas'&&<><p className="exp-rule-note">O Atlas reúne os 118 elementos. Os 50 elementos destacados podem ser conquistados durante a partida. Complete uma família elegível para vencer. Nesta tela, a tabela serve apenas para consulta.</p><PhysicalAtlas marks={[]}/><div className="exp-family-grid">{groups.map(g=><section key={g}><h2>Grupo {g}</h2><div>{playableElements.filter(e=>e.group===g).map(e=><span key={e.symbol} title={e.name}>{e.symbol}</span>)}</div></section>)}</div></>}
- {page==='Materiais'&&<><div className="exp-materials"><figure><img src={tree} alt="Mapa oficial de Yggdrasil"/><figcaption>Yggdrasil · Percurso dos guardiões</figcaption></figure><figure><img src={import.meta.env.BASE_URL+'atlas-conquistas.webp'} alt="Atlas de domínios"/><figcaption>Atlas · Conquistas da partida</figcaption></figure></div><h2>Guardiões</h2><div className="exp-family-grid">{guardians.map((name,i)=><section key={name}><Guardian seat={i+1} size={72}/><h2>{name}</h2></section>)}</div><button onClick={()=>go('Baralhos')}>Consultar baralhos oficiais</button></>}
- {page==='Regras'&&<><section className="exp-objective-panel"><span>Condição de vitória</span><h2>Conquiste uma família completa</h2><p>Identifique elementos livres, conquiste seus domínios e complete um dos oito grupos em disputa. A vitória é verificada ao encerrar o turno.</p><button onClick={()=>go('Atlas')}>Consultar famílias no Atlas</button></section><div className="exp-rule-grid">{[['1 · Preparar','Escolha os guardiões, reúna de 2 a 4 participantes na mesa local ou entre na sala criada pelo mestre.'],['2 · Percorrer','Lance os dados e escolha os caminhos conectados de Yggdrasil.'],['3 · Identificar','Responda às pistas e à datilologia. O mestre valida a resposta e registra o domínio de um elemento livre.'],['4 · Resolver encontros','Cotidiano, Desafio e Acontecimento alteram o turno segundo as regras de cada carta.'],['5 · Santuários','Origem: duas identificações por família. Transformação: um duelo de domínio adversário, empate favorece o defensor. Conhecimento: uma identificação escolhida entre até três cartas ocultas da família iniciada (ou escolha inicial de família). Todos retornam à raiz.'],['6 · Encerrar o turno','Confira as famílias no Atlas; se nenhuma estiver completa, passe a vez.']].map(([title,detail])=><section key={title} className="exp-panel"><h2>{title}</h2><p>{detail}</p></section>)}</div><button onClick={()=>go('Tutorial')}>Abrir tutorial</button></>}
+ {page==='Atlas'&&<section className="reference-page" aria-label="Consulta do Atlas">
+   <p>{atoms.length} elementos · {playableElements.length} jogáveis · {groups.length} famílias em disputa</p>
+   <PhysicalAtlas marks={[]} consultation/>
+   <details className="reference-note"><summary>Como consultar o Atlas</summary><p>Amplie o mapa para ler as células. Durante a partida, os guardiões marcam os domínios conquistados.</p></details>
+   <div className="exp-family-grid">{groups.map(g=><section key={g}><h2>Grupo {g}</h2><div>{playableElements.filter(e=>e.group===g).map(e=><span key={e.symbol} title={e.name}>{e.symbol}</span>)}</div></section>)}</div>
+ </section>}
+ {page==='Materiais'&&<section className="reference-page">
+   <div className="exp-materials"><figure><img src={tree} alt="Mapa oficial de Yggdrasil"/><figcaption>Yggdrasil · Percurso dos guardiões</figcaption></figure><figure><img src={import.meta.env.BASE_URL+'atlas-conquistas.webp'} alt="Atlas de domínios"/><figcaption>Atlas · Conquistas da partida</figcaption></figure></div>
+   <h2>Guardiões</h2><div className="exp-family-grid">{guardians.map((name,i)=><section key={name}><Guardian seat={i+1} size={72}/><h3>{name}</h3></section>)}</div><button onClick={()=>go('Baralhos')}>Consultar baralhos oficiais</button>
+ </section>}
+ {page==='Regras'&&<Rules onAtlas={()=>go('Atlas')} onTutorial={()=>go('Tutorial')}/>}
  {page==='Libras'&&<LibrasManual/>}
- {page==='Perfil'&&<section className="exp-panel"><label>Nome de exibição neste aparelho <input maxLength={32} value={nickname} onChange={e=>{setNickname(e.target.value);localStorage.setItem('raizes-profile-name',e.target.value)}}/></label><GuardianPicker value={guardian} label="Guardião preferido" onChange={chooseGuardian}/><p>Seu nome e guardião preferido ficam salvos neste dispositivo. O perfil não cria uma conta online.</p></section>}
- {page==='Configurações'&&<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir a árvore online em perspectiva</label>}
- {page==='Amigos'&&<form onSubmit={e=>{e.preventDefault();location.hash='sala='+invite.trim()}}><label>Código da sala de um amigo <input required pattern="[a-fA-F0-9]{8,12}" value={invite} onChange={e=>setInvite(e.target.value)}/></label><button>Entrar por convite</button></form>}
- {page==='Tutorial'&&<><p>{['Escolha seu guardião e entre na sala com o código do mestre.','Lance o dado numérico para saber quantas casas percorrer. O dado de sentido indica avanço, retorno ou livre escolha, quando aplicável.','Ao chegar a uma casa de encontro, resolva a carta correspondente. Nas identificações, o mestre confere a resposta antes de registrar a conquista.','Conquiste os elementos de uma família inteira para vencer.'][step]}</p><button onClick={()=>step===3?go('Jogar'):setStep(step+1)}>{step===3?'Escolher partida':'Continuar'}</button></>}
+ {page==='Perfil'&&<section className="reference-page profile-workspace">
+   <figure className="profile-portrait"><Guardian seat={guardian} size={144}/><figcaption><strong>{nickname||'Explorador'}</strong><span>{guardians[guardian-1]}</span></figcaption></figure>
+   <div className="pref-section"><label htmlFor="profile-name">Nome de exibição neste aparelho</label><input id="profile-name" maxLength={32} value={nickname} onChange={e=>{setNickname(e.target.value);localStorage.setItem('raizes-profile-name',e.target.value)}}/><GuardianPicker value={guardian} label="Guardião preferido" onChange={chooseGuardian}/><p>O nome e o guardião ficam salvos neste aparelho.</p></div>
+ </section>}
+ {page==='Configurações'&&<section className="reference-page">
+   <section className="pref-section"><h2>Mesa online</h2><label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir a árvore online em perspectiva</label></section>
+   <section className="pref-section"><h2>Leitura e acessibilidade</h2><AccessibilityButton label="Ajustar acessibilidade"/></section>
+ </section>}
+ {page==='Amigos'&&<form className="reference-page pref-section" onSubmit={e=>{
+   e.preventDefault();const code=roomCodeFrom(invite)
+   if(!code){setInviteError('Informe o código de 8 a 12 caracteres do convite ou cole o link recebido.');return}
+   setInviteError('');location.hash='sala='+code
+ }}><h2>Entrar por convite</h2><label htmlFor="friend-code">Código da sala de um amigo</label><input id="friend-code" placeholder="Código ou link do convite" required value={invite} aria-invalid={!!inviteError} aria-describedby={inviteError?'invite-error':undefined} onChange={e=>{setInvite(e.target.value);setInviteError('')}}/>{inviteError&&<p id="invite-error" role="alert">{inviteError}</p>}<button>Entrar por convite</button></form>}
+ {page==='Tutorial'&&<Tutorial step={step} onStep={setStep} onPlay={()=>go('Jogar')}/>}
  {page==='História'&&<History ref={historyBack} onBack={()=>go('Início')} onPlay={()=>go('Jogar')}/>}
  </article></div></main>
 }

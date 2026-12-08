@@ -1,6 +1,6 @@
 import './cardMotion.css'
 import {byId,cardArt} from '../game/effectCards'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 type Card = {
@@ -47,6 +47,16 @@ export default function ChallengeCard({
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState<string|null>(null)
   const [loaded,setLoaded]=useState(false)
+
+  const dialogRef=useRef<HTMLDialogElement>(null)
+  const submitting=useRef(false)
+  useEffect(()=>{
+    const dialog=dialogRef.current
+    if(!dialog)return
+    const previous=document.activeElement as HTMLElement|null
+    dialog.showModal()
+    return ()=>{dialog.close();previous?.focus({preventScroll:true})}
+  },[])
 
   const load=useCallback(async()=>{
     try{
@@ -110,15 +120,15 @@ export default function ChallengeCard({
   },[client,load,roomId,turnIndex])
 
   async function perform(work:()=>PromiseLike<{error:{message:string}|null}>,message:string){
-    if(busy)return
-    setBusy(true);setError(null)
+    if(busy||submitting.current)return
+    submitting.current=true;setBusy(true);setError(null)
     try{
       const result=await work()
       if(result.error)throw new Error(result.error.message)
       await load()
       if(message==='validated')onValidated()
     }catch(e){setError(e instanceof Error?e.message:'Não foi possível concluir a ação.')}
-    finally{setBusy(false)}
+    finally{submitting.current=false;setBusy(false)}
   }
   function sendAnswer(){
     if(!challenge||!card||!isCurrentPlayer||challenge.verdict||submission)return
@@ -156,13 +166,10 @@ export default function ChallengeCard({
   const chosenText=submission?.mode==='choice'&&submission.option_index!==null
     ?card?.options[submission.option_index]:submission?.answer_text
 
-  return <div className="fixed inset-0 z-[65] flex items-center justify-center bg-[#030704]/85 px-2 py-2 backdrop-blur-sm sm:px-5 sm:py-4"
-    role="presentation">
-    <section role="dialog" aria-modal="true" aria-label="Carta de investigação compartilhada"
-      className="flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border-2 border-[#af8850] bg-[#1b2117] shadow-[0_15px_80px_#000] sm:max-h-[calc(100dvh-2rem)]">
+  return <dialog ref={dialogRef} className="online-chamber" aria-label="Carta de investigação compartilhada" onCancel={e=>{e.preventDefault();onClose()}}>
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#927447]/50 bg-[#29281d] px-3 py-2 sm:px-5">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[.13em] text-[#c8af7e]">Raízes da Matéria · Carta compartilhada</p>
+          <p className="text-[11px] uppercase tracking-[.13em] text-[#c8af7e]">Câmara de Revelação</p>
           <h2 className="truncate font-serif text-lg font-semibold text-[#f4d9a9] sm:text-2xl">
             {card?.title||'Preparando carta…'}
           </h2>
@@ -263,7 +270,7 @@ export default function ChallengeCard({
           <section className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-[#9a7a4d]/45 bg-[#17251c] text-[#f0e0bb]">
             <div className="border-b border-[#9a7a4d]/40 px-3 py-3">
               <h3 className="font-serif text-lg font-semibold">Diálogo da expedição</h3>
-              <p className="text-xs text-[#b8c8b2]">Chat compartilhado entre mestre e jogadores. Não há transmissão de vídeo nesta edição.</p>
+              <p className="text-xs text-[#b8c8b2]">Converse com o mestre e os guardiões.</p>
             </div>
             <div className="max-h-[220px] min-h-[100px] flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-3"
               role="log" aria-label="Mensagens da carta" aria-live="polite">
@@ -291,6 +298,5 @@ export default function ChallengeCard({
           </section>
         </aside>
       </div>
-    </section>
-  </div>
+  </dialog>
 }
