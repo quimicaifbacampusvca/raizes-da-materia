@@ -49,9 +49,9 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
    <div className="chamber-layout" data-enlarged={zoom} data-closed-card={faceDown}>
     <div className="chamber-art-panel">
      {restricted?<p className="chamber-art-note">Somente datilologia. O mestre apresenta a carta física.</p>:artError||!faceDown&&!front?<p role="status" className="chamber-art-note">Arte indisponível. Consulte a carta física correspondente; a tentativa continua disponível.</p>:<figure className="chamber-figure">
-      {faceDown?<img key={artworkKey} className="chamber-back-card" src={backArt(deck)} alt={'Verso de '+names[deck]} onError={()=>setArtError(true)}/>:<div key={artworkKey} className="chamber-flip">
+      {faceDown?<img key={artworkKey} className="chamber-back-card" width={827} height={1417} src={backArt(deck)} alt={'Verso de '+names[deck]} onError={()=>setArtError(true)}/>:<div key={artworkKey} className="chamber-flip">
        <img className="chamber-flip-back" src={backArt(deck)} alt="" aria-hidden="true"/>
-       <img className="chamber-flip-front" src={front} alt={artworkAlt} aria-describedby={investigationText?'chamber-card-transcript':undefined} onError={()=>setArtError(true)}/>
+       <img className="chamber-flip-front" width={827} height={1417} src={front} alt={artworkAlt} aria-describedby={investigationText?'chamber-card-transcript':undefined} onError={()=>setArtError(true)}/>
       </div>}
      </figure>}
      {!restricted&&!artError&&(faceDown||front)&&<button type="button" className="chamber-zoom chamber-icon-button" aria-label={zoom?'Reduzir carta':'Ampliar carta'} title={zoom?'Reduzir carta':'Ampliar carta'} aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><UiIcon name={zoom?'minimize':'maximize'}/></button>}

@@ -129,3 +129,41 @@
 @media(max-height:500px) and (orientation:landscape){
  .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy{display:block}
 }
+
+
+/* Captura 004 — the original card is the primary content.
+   Do not reserve a second column for collapsed media/details. */
+.chamber-layout{align-content:start}
+.chamber-layout:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)){
+ grid-template-columns:minmax(0,1fr);gap:6px;justify-items:center
+}
+.chamber-layout:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback))>.chamber-art-panel{
+ width:min(100%,560px);justify-self:center
+}
+.chamber-layout:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback))>.chamber-copy{
+ width:min(100%,560px);justify-self:center;box-sizing:border-box;padding:0 5px
+}
+.chamber-layout:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .libras-video-panel.is-compact{margin:0}
+.chamber-layout[data-enlarged=true]{grid-template-columns:minmax(0,1fr);justify-items:center}
+.chamber-layout[data-enlarged=true]>.chamber-art-panel,.chamber-layout[data-enlarged=true]>.chamber-copy{width:100%;max-width:680px}
+.chamber-layout .chamber-art-panel .chamber-zoom{right:5px;top:5px}
+.chamber-layout .chamber-art-panel .chamber-zoom:focus-visible{outline:2px solid #ffe3a6;outline-offset:2px}
+.chamber-layout .chamber-answer summary,.chamber-layout .chamber-effect-copy summary{touch-action:manipulation}
+.chamber-layout .chamber-answer summary .ui-icon,.chamber-layout .chamber-effect-copy summary .ui-icon{pointer-events:none}
+.chamber-layout .chamber-copy [role=status]{font-size:12px;line-height:1.4;color:#e0e6d8}
+.chamber-layout .libras-video-panel[data-media=loading] video{background:#101b15}
+@media(min-width:601px){
+ .chamber-layout[data-enlarged=false][data-closed-card=false]:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;justify-items:stretch}
+}
+@media(max-width:600px){
+ .chamber-layout{grid-template-columns:minmax(0,1fr);align-items:start}
+ .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-art-panel{display:grid}
+ .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-copy{display:block}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:601px){
+ .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-art-panel{display:grid}
+ .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-copy{display:block}
+ .chamber-layout[data-enlarged=false][data-closed-card=false]:has(.libras-video-panel[data-open=true]){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+ .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .chamber-flip,
+ .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .chamber-back-card{width:min(100%,180px,calc(55dvh * .584))}
+}
