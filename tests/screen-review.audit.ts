@@ -120,3 +120,65 @@ test('Preferências, convite e tutorial têm retorno e contexto',async({page},in
   await page.goto('./#Casual');await expect(page).toHaveURL(/#Jogar$/)
   await page.reload();await expect(page.getByRole('region',{name:'Escolher modalidade'})).toBeVisible()
 })
+
+
+// P02/P03/P04: measure the rendered artwork, not only its container.
+for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[768,1024],[1440,900]]){
+  test('Arte online e Atlas com painel aberto · '+width+'x'+height,async({page},info)=>{
+    await page.setViewportSize({width,height})
+    await mockBackend(page,true,'ready',2)
+    await page.goto('./')
+    const dock=page.getByRole('navigation',{name:'Doca de navegação'})
+    await expect(dock).toBeVisible()
+    const art=page.locator('.online-board .arena-map img')
+    await expect.poll(()=>art.evaluate((img:HTMLImageElement)=>{
+      const b=img.getBoundingClientRect(),stage=img.closest('.arena-stage')!.getBoundingClientRect()
+      return img.complete&&img.naturalWidth>0&&Math.min(b.width,b.height)>Math.max(55,Math.min(stage.width,stage.height)*.30)
+    })).toBeTruthy()
+    await evidence(page,info,'P04-arena-online-'+width+'x'+height)
+    await dock.getByRole('button',{name:'Tabela',exact:true}).click()
+    for(const label of ['Jogadores','Ações','Baralhos']){
+      await dock.getByRole('button',{name:label,exact:true}).click()
+      const panel=page.locator('.online-turn-panel'),map=page.getByRole('region',{name:'Atlas',exact:true})
+      await expect(panel).toBeVisible();await expect(map).toBeInViewport()
+      await expect.poll(()=>map.evaluate(el=>{
+        const svg=el.querySelector('svg')!,m=svg.getScreenCTM()
+        return m?Math.min(svg.viewBox.baseVal.width*m.a,svg.viewBox.baseVal.height*m.d):0
+      })).toBeGreaterThan(55)
+      const a=(await map.boundingBox())!,b=(await panel.boundingBox())!
+      expect(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1).toBeTruthy()
+      await evidence(page,info,'P04-atlas-'+label+'-'+width+'x'+height)
+      await panel.getByRole('button',{name:'Fechar painel',exact:true}).click()
+    }
+  })
+}
+for(const [width,height] of [[667,375],[844,390]]){
+  test('Filtros Atlas independentes em paisagem · '+width+'x'+height,async({page},info)=>{
+    await page.setViewportSize({width,height})
+    await page.goto('./?modo=local')
+    await page.getByRole('button',{name:'Iniciar partida'}).click()
+    await page.getByRole('button',{name:'Atlas periódico',exact:true}).click()
+    const domains=page.getByRole('combobox',{name:'Filtrar domínios'}),family=page.getByRole('combobox',{name:'Filtrar família'})
+    await expect(domains).toBeVisible();await expect(family).toBeVisible()
+    const a=(await domains.boundingBox())!,b=(await family.boundingBox())!
+    expect(a.width).toBeGreaterThanOrEqual(80);expect(b.width).toBeGreaterThanOrEqual(80)
+    expect(a.height).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44)
+    expect(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1).toBeTruthy()
+    await domains.selectOption('free');await family.selectOption('1')
+    await evidence(page,info,'P03-filtros-paisagem-'+width+'x'+height)
+  })
+}
+for(const [width,height] of [[320,568],[390,844],[1440,900]]){
+  test('Prévia local expandida e recolhida · '+width+'x'+height,async({page},info)=>{
+    await page.setViewportSize({width,height});await page.goto('./?modo=local')
+    const toggle=page.locator('.prep-preview-toggle'),map=page.getByRole('region',{name:'árvore',exact:true})
+    await expect(toggle).toBeVisible()
+    if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click()
+    await expect(map).toBeVisible()
+    await expect.poll(()=>map.locator('svg').evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThan(100)
+    await evidence(page,info,'P06-previa-aberta-'+width+'x'+height)
+    await toggle.click();await expect(map).toBeHidden()
+    await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
+    await evidence(page,info,'P06-previa-recolhida-'+width+'x'+height)
+  })
+}

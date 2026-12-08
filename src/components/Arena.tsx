@@ -74,7 +74,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  }} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
  <div className="arena-world" style={{width:fitted?fitted+'px':undefined,transform:'translate(-50%,-50%) translate3d('+camera.x+'px,'+camera.y+'px,0) scale('+camera.zoom+') rotateX('+camera.pitch+'deg) rotateZ('+camera.yaw+'deg)'}}>
  <div ref={tableRef} className="arena-table">
- <div className="arena-map" ref={mapRef}><img src={art} alt="Mapa de navegação de Yggdrasil" draggable={false}/></div>
+ <div className="arena-map" ref={mapRef}><img src={art} width={600} height={637} loading="eager" alt="Mapa de navegação de Yggdrasil" draggable={false}/></div>
  {!hideDecks&&<SharedDecks spatial counts={counts}/>}
  </div></div>
  <div className="arena-projected-pawns" aria-label="Guardiões no mapa">{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const delta=guardianOffset(p,pawns),pos=project(h.x+delta.x,h.y+delta.y),size=clamp(mapBox.w*camera.zoom*.115,30,92)

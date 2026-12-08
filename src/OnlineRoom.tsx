@@ -374,7 +374,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <div className="prep-wait-note">Objetivo da expedição: identificar elementos disponíveis e completar uma família química. O mestre conduz os encontros e valida as respostas.</div>
       </section>}
 
-      {configured&&room&&room.phase!=='lobby'&&<div className="online-table"><aside className="min-w-0 lg:col-start-2 lg:row-start-1">
+      {configured&&room&&room.phase!=='lobby'&&<div className="online-table" data-shrine={room.shrine_choosing?'true':'false'}><aside className="online-state min-w-0 lg:col-start-2 lg:row-start-1">
         <section aria-label="Jogadores na mesa" className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
           {activePlayers.map(player=>{
             const playing=room.phase!=='finished' && player.user_id===current?.user_id
@@ -385,10 +385,10 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             </div>
           })}
         </section>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#846b47]/40 bg-[#1b2b20] px-3 py-2">
+        <div className="online-summary mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#846b47]/40 bg-[#1b2b20] px-3 py-2">
           <div><p className="text-sm font-semibold text-[#f0daad]">{room.name}</p>{winningFamily&&<p role="status">Vitória de {current?.nickname} · família {winningFamily} completa</p>}
             <p className="text-xs text-[#b6c0ac]">{phaseLabel(room.phase)} · {activePlayers.length}/4 jogadores</p></div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="online-summary-actions flex flex-wrap items-center gap-2">
             {current&&<span className="text-xs">Vez: <strong className="text-[#f8dda5]">{current.nickname}</strong></span>}
             {!room.shrine_choosing&&<button className={skin.secondary+' text-xs'} onClick={()=>{
               if(room.phase==='challenge'){setPanel(null);setCardHidden(false)}

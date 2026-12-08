@@ -42,3 +42,8 @@
 
 .arena-destination-list{flex:none;max-height:40%;overflow:auto}
 .arena-destination-list summary{cursor:pointer;min-height:44px;display:list-item;align-content:center;padding:4px 10px}
+
+/* Reserve the map plane before decoding; projected coordinates use this same geometry. */
+.arena-camera-v3 .arena-table{align-items:center}
+.arena-camera-v3 .arena-map{position:relative;aspect-ratio:600/637;min-height:0;align-self:center;overflow:hidden}
+.arena-camera-v3 .arena-map>img:first-child{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;display:block}

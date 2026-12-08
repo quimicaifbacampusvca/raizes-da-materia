@@ -12,7 +12,7 @@ export const user = {
   created_at:'2026-01-01T00:00:00.000Z',
 }
 
-export async function mockBackend(page:Page, loadRoom:boolean, initialPhase:'ready'|'lobby'='ready'){
+export async function mockBackend(page:Page, loadRoom:boolean, initialPhase:'ready'|'lobby'='ready',version?:number){
   let phase=initialPhase
   if(loadRoom){
     await page.addInitScript((id:string)=>{
@@ -37,7 +37,7 @@ export async function mockBackend(page:Page, loadRoom:boolean, initialPhase:'rea
       response={
         id:roomId,code:'1A2B3C4D5E',name:'Expedição dos Metais',host_id:masterId,
         phase,current_seat:phase==='lobby'?null:1,die_roll:null,remaining_steps:0,
-        award_used:false,revision:3,
+        award_used:false,revision:3,...(version===undefined?{}:{board_version:version}),
       }
     }else if(path.includes('/rest/v1/game_players')){
       response=[

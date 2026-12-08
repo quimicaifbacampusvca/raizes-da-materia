@@ -1,10 +1,14 @@
 import {test,expect} from '@playwright/test'
+import {readyForCapture} from './visual-media'
 for(const [width,height] of [[390,844],[1440,900]]) {
  test('Inventário: quatro etapas do tutorial · '+width+'x'+height,async({page},info)=>{
   await page.setViewportSize({width,height});await page.goto('./#Tutorial')
   await expect(page.getByRole('heading',{name:'Tutorial',exact:true})).toBeVisible()
   for(let n=1;n<=4;n++){
-   await page.screenshot({path:info.outputPath('tutorial-etapa-'+n+'-'+width+'.png'),fullPage:true,animations:'disabled'})
+   await expect(page.locator('.guide-steps [aria-current=step]')).toHaveText(String(n))
+    for(const img of await page.locator('.guide-plate img').all())await expect.poll(()=>img.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0&&e.getBoundingClientRect().height>30)).toBeTruthy()
+    await readyForCapture(page)
+    await page.screenshot({path:info.outputPath('tutorial-etapa-'+n+'-'+width+'.png'),fullPage:true,animations:'disabled'})
    if(n<4)await page.getByRole('button',{name:'Continuar',exact:true}).click()
   }
   await page.getByRole('button',{name:'Escolher partida',exact:true}).click()

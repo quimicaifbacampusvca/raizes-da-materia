@@ -265,7 +265,7 @@ export default function LocalGame({onExit}:{onExit:()=>void}){
  useEffect(()=>{if(started&&mobile)window.scrollTo(0,0)},[started,mobile])
  useEffect(()=>{if(!started||!mobile||!s||s.roll||s.card||s.back||s.atom||s.sanctuary)return;if(!s.choices.some(o=>o.node!==undefined)){setMobilePanel('actions');setDrawer(null)}},[s,started,mobile])
  const targets=new Map<number,()=>void>(s?.choices.filter(o=>o.node!==undefined).map(o=>[o.node!,o.run] as [number,()=>void])||[])
- const [previewOpen,setPreviewOpen]=useState(true)
+ const [previewOpen,setPreviewOpen]=useState(()=>!mobile)
  const currentNode=players[g?.current??0]?.pos??start
  const movementActive=targets.size>0
  const chosenScreen=useRef<Screen|null>(null)

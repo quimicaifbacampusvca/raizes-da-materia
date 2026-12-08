@@ -306,6 +306,8 @@ for(const screen of screens){
   await capture(page,info,'online-espera')
   await page.getByRole('button',{name:'Iniciar partida'}).click()
   await expect(page.getByRole('navigation',{name:'Doca de navegação'})).toBeVisible()
+  const mapImage=page.locator('.online-board .arena-map img')
+  await expect.poll(()=>mapImage.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().height>55)).toBeTruthy()
   await capture(page,info,'online-arena')
   await page.getByRole('button',{name:'Ver mapa plano'}).click()
   await capture(page,info,'online-arvore')
@@ -325,7 +327,14 @@ for(const screen of screens){
    await mockVirtualCard(page,role,mockCardState())
    await page.goto('./')
    await expect(page.getByRole('dialog',{name:'Carta de investigação compartilhada'})).toBeVisible()
+   const footer=page.locator('.online-chamber-actions')
+   await expect(footer).toBeVisible()
+   if(role==='master')await expect(footer.getByRole('button',{name:'✓ Correto'})).toBeInViewport()
+   else await expect(footer.getByRole('button',{name:'Enviar resposta ao mestre'})).toBeInViewport()
    await capture(page,info,'online-carta-'+role)
+   await footer.getByRole('button',{name:'Diálogo',exact:true}).click()
+   await expect(page.getByRole('heading',{name:'Diálogo da expedição'})).toBeInViewport()
+   await page.screenshot({path:info.outputPath('online-carta-'+role+'-dialogo.png'),animations:'disabled'})
   })
  }
 }

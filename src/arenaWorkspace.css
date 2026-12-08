@@ -176,3 +176,43 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
  .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick label{display:flex;flex-direction:column;gap:2px;min-width:0;margin:0;font-size:11px}
  .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick select{width:100%;min-width:0;min-height:44px;padding:3px 5px;font-size:12px;margin:0}
 }
+
+/* P02/P03: explicit filter tracks instead of inherited inline label layout. */
+.local-game .lg-atlas-view .atlas-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:none;min-width:0;margin:0;padding:3px}
+.local-game .lg-atlas-view .atlas-quick label{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;margin:0;line-height:1.2;font-size:11px}
+.local-game .lg-atlas-view .atlas-quick select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;padding:3px 5px;font-size:12px;box-sizing:border-box}
+@media(orientation:landscape) and (max-height:550px){
+ .local-game.arena-workspace-mobile .lg-atlas-view:not([hidden]){grid-template-columns:minmax(112px,22%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4px}
+ .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,max-content);align-content:start;gap:4px;overflow:auto;padding:1px}
+ .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick label{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:1px}
+ .local-game.arena-workspace-mobile .lg-atlas-view>.board-view{min-width:0;min-height:0;overflow:hidden}
+ .local-game.arena-workspace-mobile .arena-mobile-navigation{padding:2px 4px;gap:2px}
+ .local-game.arena-workspace-mobile .arena-mobile-dock{padding:2px 4px;gap:3px}
+ .local-game.arena-workspace-mobile .lg-main-board{padding:2px}
+ .local-game.arena-workspace-mobile .arena-stage{height:0;flex:1 1 0}
+ .local-game.arena-workspace-mobile .lg-tree-view>.arena-room{overflow:hidden}
+ .local-game.arena-workspace-mobile .lg-turn-sidebar{padding:4px!important}
+}
+/* P06: preparation preview is independent of match-only height rules. */
+.local-game.prep-local .lg-main-board{align-self:start;min-height:0;overflow:hidden}
+.local-game.prep-local .prep-preview-toggle{display:inline-flex;align-items:center;min-height:44px;margin-bottom:5px}
+.local-game.prep-local .lg-main-board[data-preview-open=false] .lg-board-content{display:none}
+.local-game.prep-local .lg-main-board[data-preview-open=true] .lg-board-content{display:block;min-height:0}
+.local-game.prep-local .lg-main-board .board-window:not(.expanded){height:auto;min-height:0;overflow:hidden}
+.local-game.prep-local .lg-main-board .board-window:not(.expanded) .board-paper{position:relative;display:block;width:100%;height:auto;min-height:0}
+.local-game.prep-local .lg-main-board .board-window:not(.expanded) .board-paper>svg{display:block;position:static;width:100%;height:clamp(180px,48dvh,560px);max-height:none;aspect-ratio:600/637}
+@media(max-width:899px),(max-height:500px){
+ .local-game.prep-local .lg-main-board .board-window:not(.expanded) .board-paper>svg{height:clamp(150px,32dvh,320px)}
+ .local-game.prep-local .lg-panel{padding:8px;margin-bottom:5px}
+ .local-game.prep-local .prep-intro{margin:6px auto;padding:10px}
+ .local-game.prep-local .prep-intro h2{font-size:22px}
+ .local-game.prep-local .prep-intro p{font-size:12px;line-height:1.4;margin:4px 0}
+ .local-game.prep-local .prep-steps{margin-top:6px;gap:4px}
+ .local-game.prep-local .lg-layout{gap:5px}
+ .local-game.prep-local .prep-local-seats{gap:6px;margin:6px 0}
+ .local-game.prep-local .prep-seat{padding:6px}
+ .local-game.prep-local .prep-seat fieldset{margin:5px 0}
+ .local-game.prep-local .prep-seat fieldset>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .local-game.prep-local .prep-seat fieldset button{padding:4px;gap:4px;font-size:11px;line-height:1.2;min-height:44px;overflow-wrap:normal}
+ .local-game.prep-local .prep-seat fieldset button svg{width:30px;height:30px}
+}
