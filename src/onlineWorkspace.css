@@ -1,11 +1,10 @@
-.prep-entry .entry-mode{display:none}
-@media(max-width:800px),(max-height:500px){
- .prep-entry .entry-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;grid-column:1/-1}
- .entry-mode button{min-height:44px;border:1px solid #96825a;border-radius:8px;color:#f0e6ce;background:#233a2a}
- .entry-mode [aria-pressed=true]{background:#e2c592;color:#172a1e}
- .prep-entry-grid[data-entry=create] [data-form=join],.prep-entry-grid[data-entry=join] [data-form=create]{display:none}
- .prep-entry .prep-entry-grid{grid-template-columns:minmax(0,1fr)}
-}
+/* A single entry layout state controls both the mode switch and its forms. */
+.prep-entry .prep-entry-grid[data-entry-layout=compact]{grid-template-columns:minmax(0,1fr)}
+.prep-entry .prep-entry-grid[data-entry-layout=wide]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prep-entry .prep-entry-grid>.entry-mode:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;grid-column:1/-1}
+.prep-entry .prep-entry-grid>.entry-mode[hidden],.prep-entry .prep-entry-grid>.prep-entry-card[hidden]{display:none}
+.prep-entry .entry-mode button{min-height:44px;border:1px solid #96825a;border-radius:8px;color:#f0e6ce;background:#233a2a}
+.prep-entry .entry-mode [aria-pressed=true]{background:#e2c592;color:#172a1e}
 .online-match{height:100dvh;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:#132319}
 .online-match>.game-header{grid-row:1;grid-column:1/-1}
 .online-match .online-content{grid-row:2;grid-column:1;min-height:0;min-width:0;display:flex;flex-direction:column;padding:6px}

@@ -84,6 +84,13 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [exitConfirm,setExitConfirm]=useState(false)
   const headerRef=useRef<HTMLElement>(null)
   const [entry,setEntry]=useState<'create'|'join'>(()=>inviteCode()||location.hash==='#Online?entrar'?'join':'create')
+  const [compactEntry,setCompactEntry]=useState(()=>window.innerWidth<=800||window.innerHeight<=500)
+  useEffect(()=>{
+    const syncEntryLayout=()=>setCompactEntry(window.innerWidth<=800||window.innerHeight<=500)
+    window.addEventListener('resize',syncEntryLayout)
+    syncEntryLayout()
+    return()=>window.removeEventListener('resize',syncEntryLayout)
+  },[])
   const exitDialog=useRef<HTMLDialogElement>(null)
   const executing=useRef(false)
   const [busy,setBusy]=useState(false)
@@ -330,9 +337,9 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
 
 
       {!room&&<section className="prep-entry"><span className="prep-kicker">Preparação · Sala online</span><h2>Reúna sua expedição</h2><p>O mestre organiza a partida e compartilha o convite. Até quatro guardiões exploram Yggdrasil em seus próprios dispositivos.</p><ol className="prep-steps"><li aria-current="step">1. Criar ou entrar</li><li>2. Sala de espera</li><li>3. Exploração</li></ol><div className="prep-entry-actions">{onLocal&&<button className={skin.secondary} onClick={onLocal}>Partida local</button>}</div>
-      {configured&&<div className="prep-entry-grid" data-entry={entry}>
-        <nav className="entry-mode" aria-label="Acesso à sala"><button type="button" aria-pressed={entry==='create'} onClick={()=>setEntry('create')}>Criar sala</button><button type="button" aria-pressed={entry==='join'} onClick={()=>setEntry('join')}>Entrar por convite</button></nav>
-        <section className="prep-entry-card" data-form="create">
+      {configured&&<div className="prep-entry-grid" data-entry={entry} data-entry-layout={compactEntry?'compact':'wide'}>
+        <nav className="entry-mode" aria-label="Acesso à sala" hidden={!compactEntry}><button type="button" aria-pressed={entry==='create'} onClick={()=>setEntry('create')}>Criar sala</button><button type="button" aria-pressed={entry==='join'} onClick={()=>setEntry('join')}>Entrar por convite</button></nav>
+        <section className="prep-entry-card" data-form="create" hidden={compactEntry&&entry!=='create'}>
           <span className="prep-kicker">Mestre · Criar sala</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Criar uma expedição</h2>
           <p className="mb-4 text-sm text-[#c1cbbd]">Organize a expedição como mestre. Compartilhe o código de convite com até quatro participantes.</p>
@@ -343,7 +350,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             Criar sala multiplayer
           </button>
         </section>
-        <section className="prep-entry-card" data-form="join">
+        <section className="prep-entry-card" data-form="join" hidden={compactEntry&&entry!=='join'}>
           <span className="prep-kicker">Guardião · Entrar por convite</span>
           <h2 className="mb-3 font-serif text-2xl text-[#eedaad]">Entrar na árvore</h2>
           <p className="mb-4 text-sm text-[#c1cbbd]">Informe o código recebido do mestre e escolha seu guardião. Cada participante joga no próprio dispositivo.</p>

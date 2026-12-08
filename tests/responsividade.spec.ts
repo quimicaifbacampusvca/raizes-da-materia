@@ -97,12 +97,17 @@ for(const viewport of screens){
     await expect(page.getByRole('button',{name:'Criar sala multiplayer'})).toBeVisible()
     const entry=page.getByRole('navigation',{name:'Acesso à sala'})
     if(viewport.width<=800||viewport.height<=500){
+      await expect(page.locator('.prep-entry-grid')).toHaveAttribute('data-entry-layout','compact')
       await expect(entry).toBeVisible()
+      await expect(page.getByRole('button',{name:'Entrar na sala',exact:true})).toBeHidden()
       const join=entry.getByRole('button',{name:'Entrar por convite',exact:true})
       await join.click()
       await expect(join).toHaveAttribute('aria-pressed','true')
       await expect(page.getByRole('button',{name:'Criar sala multiplayer'})).toBeHidden()
-    }else await expect(entry).toBeHidden()
+    }else{
+      await expect(page.locator('.prep-entry-grid')).toHaveAttribute('data-entry-layout','wide')
+      await expect(entry).toBeHidden()
+    }
     await expect(page.getByLabel('Código da sala')).toBeVisible()
     await expect(page.getByRole('button',{name:'Entrar na sala',exact:true})).toBeVisible()
     await expect(page.getByText('Demonstração local',{exact:true})).toHaveCount(0)
@@ -488,3 +493,33 @@ for(const width of [320,390,1440]){
   await assertNoOverflow(page,width)
  })
 }
+
+
+test('entrada online preserva convite ao redimensionar e alternar modalidade',async({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await mockBackend(page,false)
+  await page.goto('./#Online')
+  const grid=page.locator('.prep-entry-grid')
+  const nav=page.getByRole('navigation',{name:'Acesso à sala'})
+  const create=page.getByRole('button',{name:'Criar sala multiplayer'})
+  const join=page.getByRole('button',{name:'Entrar na sala',exact:true})
+  const code=page.getByLabel('Código da sala')
+  await expect(grid).toHaveAttribute('data-entry-layout','wide')
+  await expect(create).toBeVisible();await expect(join).toBeVisible()
+  await code.fill('A01234FC')
+  for(const [width,height] of [[667,375],[768,1024],[801,500],[800,900]]){
+    await page.setViewportSize({width,height})
+    await expect(grid).toHaveAttribute('data-entry-layout','compact')
+    await expect(nav).toBeVisible()
+    await nav.getByRole('button',{name:'Criar sala',exact:true}).click()
+    await expect(create).toBeVisible();await expect(join).toBeHidden()
+    await nav.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+    await expect(create).toBeHidden();await expect(join).toBeVisible()
+    await expect(code).toHaveValue('A01234FC')
+    await assertNoOverflow(page,width)
+  }
+  await page.setViewportSize({width:801,height:501})
+  await expect(grid).toHaveAttribute('data-entry-layout','wide')
+  await expect(nav).toBeHidden();await expect(create).toBeVisible();await expect(join).toBeVisible()
+  await expect(code).toHaveValue('A01234FC')
+})
