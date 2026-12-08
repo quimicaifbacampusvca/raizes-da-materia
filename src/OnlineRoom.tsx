@@ -1,7 +1,7 @@
 import UiIcon from './components/UiIcon'
 import {MatchHeader} from './components/GameHeader'
 import Arena from './components/Arena'
-import {PreparationIntro,PreparationPreviewHeader} from './components/PreparationLayout'
+import {PreparationIntro,PreparationPreviewHeader,CompactGuardianPicker} from './components/PreparationLayout'
 import {labels,tones,houses,type Kind} from './game/yggdrasilV2'
 import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
@@ -9,7 +9,7 @@ import './onlineWorkspace.css'
 import SharedDecks from './components/SharedDecks'
 import {roomCodeFrom} from './game/roomInvite'
 import {cardArt} from './game/effectCards'
-import {PhysicalTree,PhysicalAtlas,Guardian,GuardianPicker} from './components/PhysicalBoards'
+import {PhysicalTree,PhysicalAtlas,Guardian} from './components/PhysicalBoards'
 import {adjacent} from './game/yggdrasilV2'
 import EffectDecks from "./components/EffectDecks"
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -345,7 +345,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       {onLocal&&<div className="prep-entry-actions"><button className={skin.secondary} onClick={onLocal}>Partida local</button></div>}
       {configured&&<div className="prep-setup-grid prep-online-setup">
         <section className="prep-setup-panel prep-setup-preview" data-preview-open={entryPreviewOpen}>
-          <PreparationPreviewHeader open={entryPreviewOpen} controls="online-preview-content" onToggle={()=>setEntryPreviewOpen(v=>!v)}/>
+          <PreparationPreviewHeader open={entryPreviewOpen} controls="online-preview-content" locked={entry==='join'} onToggle={()=>setEntryPreviewOpen(v=>!v)}/>
           <div id="online-preview-content" className="prep-preview-content" hidden={!entryPreviewOpen}>
             <nav className="prep-view-controls" aria-label="Visualização da mesa"><button type="button" aria-pressed={!entryPreview3D} onClick={()=>setEntryPreview3D(false)}>Mapa plano</button><button type="button" aria-pressed={entryPreview3D} onClick={()=>setEntryPreview3D(true)}>Mesa 3D</button></nav>
             {entryPreview3D?<Arena pawns={[]} targets={[]} onMove={()=>{}} busy={false} gestureOnly hideDecks/>:<PhysicalTree pawns={[]} targets={[]} onMove={()=>{}} busy={false} focusedNodeId={0}/>}
@@ -365,8 +365,8 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             <section className="prep-entry-card prep-seat" data-form="join" hidden={entry!=='join'}>
               <span className="prep-kicker">Guardião · Entrar por convite</span><h3>Entrar na árvore</h3><p>Informe o código recebido do mestre e escolha seu guardião.</p>
               <label className="prep-field" htmlFor="invite-code">Código da sala<input id="invite-code" className={skin.field} value={code} maxLength={12} autoCapitalize="characters" autoComplete="off" onChange={e=>setCode(e.target.value.toUpperCase())}/></label>
-              <div className="prep-seat-heading"><Guardian seat={guardian||1} size={54}/><div><label className="prep-field" htmlFor="nickname">Apelido<input id="nickname" className={skin.field} value={name} maxLength={32} onChange={e=>setName(e.target.value)}/></label></div></div>
-              <GuardianPicker label="Seu personagem" value={guardian} onChange={setGuardian}/>
+              <div className="prep-seat-heading">{guardian>0?<Guardian seat={guardian} size={54}/>:<span className="prep-unselected-guardian" aria-hidden="true"><UiIcon name="users"/></span>}<div><label className="prep-field" htmlFor="nickname">Apelido<input id="nickname" className={skin.field} value={name} maxLength={32} onChange={e=>setName(e.target.value)}/></label></div></div>
+              <CompactGuardianPicker label="Seu personagem" value={guardian} onChange={setGuardian}/>
               <button type="button" className={skin.gold+' w-full'} disabled={!userId||busy||!roomCodeFrom(code)||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
             </section>
           </div>
