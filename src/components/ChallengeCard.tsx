@@ -1,6 +1,6 @@
 import './cardMotion.css'
 import {byId,cardArt} from '../game/effectCards'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 type Card = {
@@ -47,6 +47,16 @@ export default function ChallengeCard({
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState<string|null>(null)
   const [loaded,setLoaded]=useState(false)
+
+  const dialogRef=useRef<HTMLDialogElement>(null)
+  const submitting=useRef(false)
+  useEffect(()=>{
+    const dialog=dialogRef.current
+    if(!dialog)return
+    const previous=document.activeElement as HTMLElement|null
+    dialog.showModal()
+    return ()=>{dialog.close();previous?.focus({preventScroll:true})}
+  },[])
 
   const load=useCallback(async()=>{
     try{
@@ -110,15 +120,15 @@ export default function ChallengeCard({
   },[client,load,roomId,turnIndex])
 
   async function perform(work:()=>PromiseLike<{error:{message:string}|null}>,message:string){
-    if(busy)return
-    setBusy(true);setError(null)
+    if(busy||submitting.current)return
+    submitting.current=true;setBusy(true);setError(null)
     try{
       const result=await work()
       if(result.error)throw new Error(result.error.message)
       await load()
       if(message==='validated')onValidated()
     }catch(e){setError(e instanceof Error?e.message:'Não foi possível concluir a ação.')}
-    finally{setBusy(false)}
+    finally{submitting.current=false;setBusy(false)}
   }
   function sendAnswer(){
     if(!challenge||!card||!isCurrentPlayer||challenge.verdict||submission)return
@@ -156,13 +166,10 @@ export default function ChallengeCard({
   const chosenText=submission?.mode==='choice'&&submission.option_index!==null
     ?card?.options[submission.option_index]:submission?.answer_text
 
-  return <div className="fixed inset-0 z-[65] flex items-center justify-center bg-[#030704]/85 px-2 py-2 backdrop-blur-sm sm:px-5 sm:py-4"
-    role="presentation">
-    <section role="dialog" aria-modal="true" aria-label="Carta de investigação compartilhada"
-      className="flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border-2 border-[#af8850] bg-[#1b2117] shadow-[0_15px_80px_#000] sm:max-h-[calc(100dvh-2rem)]">
+  return <dialog ref={dialogRef} className="online-chamber" aria-label="Carta de investigação compartilhada" onCancel={e=>{e.preventDefault();onClose()}}>
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#927447]/50 bg-[#29281d] px-3 py-2 sm:px-5">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[.13em] text-[#c8af7e]">Raízes da Matéria · Carta compartilhada</p>
+          <p className="text-[11px] uppercase tracking-[.13em] text-[#c8af7e]">Câmara de Revelação</p>
           <h2 className="truncate font-serif text-lg font-semibold text-[#f4d9a9] sm:text-2xl">
             {card?.title||'Preparando carta…'}
           </h2>
@@ -170,8 +177,8 @@ export default function ChallengeCard({
         <button type="button" onClick={onClose} className={button+' shrink-0 bg-[#342d21] text-xs text-[#f1ddbc]'}>Ver tabuleiro</button>
       </header>
 
-      <div className="grid auto-rows-max min-h-0 flex-1 gap-3 overflow-y-auto overscroll-contain p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] lg:gap-4 lg:p-5">
-        <article className="min-w-0 overflow-hidden rounded-2xl border-[3px] border-[#b7915b] bg-[#cfb487] p-3 text-[#211810] shadow-[inset_0_0_35px_#6d482a55] sm:p-5">
+      <div className="online-chamber-body grid auto-rows-max min-h-0 flex-1 gap-3 overflow-y-auto overscroll-contain p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] lg:gap-4 lg:p-5">
+        <article id="online-card-content" className="min-w-0 overflow-hidden rounded-2xl border-[3px] border-[#b7915b] bg-[#cfb487] p-3 text-[#211810] shadow-[inset_0_0_35px_#6d482a55] sm:p-5">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#e6d19f] text-2xl text-[#fff2ca]"
@@ -213,8 +220,6 @@ export default function ChallengeCard({
                 onChange={e=>setAnswer(e.target.value)} maxLength={600}
                 placeholder="Explique sua resposta ao mestre…" disabled={!canRespond}/>
             </div>)}
-            {canRespond&&<button className="mt-4 min-h-12 w-full rounded-xl bg-[#513a23] px-4 font-semibold text-[#f9e5bf] disabled:opacity-40"
-              disabled={busy||!submitReady} onClick={sendAnswer}>Enviar resposta ao mestre</button>}
             {pending&&<section aria-live="polite"><strong>{challenge.effect_result==='Reserva disponível'?'Reserva de sementes':status?'Aplicar movimento':'Resolver acontecimento'}</strong>{isCurrentPlayer?challenge.effect_choices.map((option,index)=><button key={index} className={button+' block my-2'} disabled={busy} onClick={()=>perform(()=>client.rpc('game_choose_effect',{p_room:roomId,p_challenge:challenge.id,p_choice:index}),'validated')}>{option.label}</button>):<p>Aguardando a escolha de {respondent}.</p>}</section>}
             {status&&!pending&&challenge.effect_result&&<p role="status">{challenge.effect_result}</p>}
             {submission&&<div className="mt-4 rounded-xl border border-[#6f6e45] bg-[#e6d4a9] p-3 text-sm">
@@ -231,7 +236,7 @@ export default function ChallengeCard({
         </article>
 
         <aside className="flex min-w-0 flex-col gap-3">
-          {host&&challenge&&!pending&&<section className="rounded-xl border border-[#a68655] bg-[#2b2e21] p-3 text-[#efdfbc]">
+          {host&&challenge&&!pending&&<section id="online-card-validator" className="rounded-xl border border-[#a68655] bg-[#2b2e21] p-3 text-[#efdfbc]">
             <h3 className="font-serif text-lg font-semibold">Validador do mestre</h3>
             <p className="my-2 text-xs text-[#b9c2aa]">O gabarito permanece reservado. O mestre decide após avaliar a resposta e o diálogo.</p>
             {key&&<div className="rounded-lg border border-[#b59a6d]/40 bg-[#101a13] p-3 text-sm">
@@ -245,25 +250,13 @@ export default function ChallengeCard({
               <p className="font-semibold">Resposta recebida de {respondent}:</p>
               <p className="mt-1 whitespace-pre-wrap break-words">{chosenText}</p>
             </div>:<p className="mt-3 text-sm text-[#cfbda0]">Nenhuma resposta formal enviada. Você pode avaliar o diálogo em Libras ou por chat.</p>}
-            {!status&&<div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={()=>validate(true)} disabled={busy}
-                className="min-h-12 rounded-xl border border-[#b6e5a5]/40 bg-[#276b46] px-2 font-bold text-white disabled:opacity-50">
-                ✓ Correto
-              </button>
-              <button type="button" onClick={()=>validate(false)} disabled={busy}
-                className="min-h-12 rounded-xl border border-[#e1b7a7]/50 bg-[#914e36] px-2 font-bold text-white disabled:opacity-50">
-                × Incorreto
-              </button>
-            </div>}
             {status&&<p className="mt-3 text-sm font-semibold">Veredito registrado. Agora o turno pode ser encerrado.</p>}
           </section>}
-          {status&&!pending&&(host||isCurrentPlayer)&&<button type="button" onClick={onEndTurn}
-            className={button+' min-h-12 bg-[#d2ad70] text-[#261c11]'}>Encerrar turno e continuar</button>}
 
-          <section className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-[#9a7a4d]/45 bg-[#17251c] text-[#f0e0bb]">
+          <section id="online-card-dialogue" className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-[#9a7a4d]/45 bg-[#17251c] text-[#f0e0bb]">
             <div className="border-b border-[#9a7a4d]/40 px-3 py-3">
               <h3 className="font-serif text-lg font-semibold">Diálogo da expedição</h3>
-              <p className="text-xs text-[#b8c8b2]">Chat compartilhado entre mestre e jogadores. Não há transmissão de vídeo nesta edição.</p>
+              <p className="text-xs text-[#b8c8b2]">Converse com o mestre e os guardiões.</p>
             </div>
             <div className="max-h-[220px] min-h-[100px] flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-3"
               role="log" aria-label="Mensagens da carta" aria-live="polite">
@@ -291,6 +284,13 @@ export default function ChallengeCard({
           </section>
         </aside>
       </div>
-    </section>
-  </div>
+      <footer className="online-chamber-actions" aria-label="Ações da carta compartilhada">
+        <button type="button" className={button+' online-chamber-jump'} onClick={()=>dialogRef.current?.querySelector('#online-card-content')?.scrollIntoView({block:'start'})}>Carta</button>
+        {host&&challenge&&!pending&&<button type="button" className={button+' online-chamber-jump'} onClick={()=>dialogRef.current?.querySelector('#online-card-validator')?.scrollIntoView({block:'start'})}>Gabarito</button>}
+        <button type="button" className={button+' online-chamber-jump'} onClick={()=>dialogRef.current?.querySelector('#online-card-dialogue')?.scrollIntoView({block:'start'})}>Diálogo</button>
+        {canRespond&&<button type="button" className="rounded-xl bg-[#513a23] font-semibold text-[#f9e5bf] disabled:opacity-40" disabled={busy||!submitReady} onClick={sendAnswer}>Enviar resposta ao mestre</button>}
+        {host&&challenge&&!pending&&!status&&<><button type="button" onClick={()=>validate(true)} disabled={busy} className="rounded-xl border border-[#b6e5a5]/40 bg-[#276b46] font-bold text-white disabled:opacity-50">✓ Correto</button><button type="button" onClick={()=>validate(false)} disabled={busy} className="rounded-xl border border-[#e1b7a7]/50 bg-[#914e36] font-bold text-white disabled:opacity-50">× Incorreto</button></>}
+        {status&&!pending&&(host||isCurrentPlayer)&&<button type="button" onClick={onEndTurn} className={button+' bg-[#d2ad70] text-[#261c11]'}>Encerrar turno e continuar</button>}
+      </footer>
+  </dialog>
 }

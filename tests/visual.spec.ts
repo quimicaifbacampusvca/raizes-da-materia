@@ -1,4 +1,5 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
+import {readyForCapture} from './visual-media'
 import AxeBuilder from '@axe-core/playwright'
 import {writeFile} from 'node:fs/promises'
 
@@ -157,12 +158,10 @@ const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','M
 async function capture(page:Page,info:TestInfo,state:string){
  if(state==='rota-Início'){
   const home=page.getByRole('region',{name:'Expedição de Yggdrasil'})
-  await home.locator('img:visible').evaluateAll(async nodes=>{
-   await Promise.all((nodes as HTMLImageElement[]).map(img=>img.decode()))
-  })
-  await expect.poll(()=>home.locator('img:visible').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>(n as HTMLImageElement).naturalWidth>0))).toBeTruthy()
+  await home.locator('img:visible').evaluateAll(async nodes=>{await Promise.all((nodes as HTMLImageElement[]).map(img=>img.decode()))})
  }
- await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
+ const media=await readyForCapture(page)
+ await writeFile(info.outputPath(state+'.media.json'),JSON.stringify(media))
  const libraryState=state==='rota-Baralhos'||state==='rota-Cartas'
  async function visibleArtReady(){if(!libraryState)return;await expect.poll(()=>page.locator('.library-grid .media-card-art').evaluateAll(nodes=>{const visible=nodes.filter(n=>{const r=n.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0});return visible.length>0&&visible.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)}),{timeout:20000}).toBeTruthy()}
  await visibleArtReady()
@@ -181,6 +180,19 @@ async function capture(page:Page,info:TestInfo,state:string){
    console.log('CAPTURA PARCIAL '+state+' — início, meio e fim; contraste auditado no documento inteiro')
   }finally{await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)}
  }else{
+  if(libraryState){
+   // A full-page capture must not silently skip lazy images between scroll stops.
+   // The application remains lazy; only the complete evidence loads every tile.
+   const images=page.locator('.library-grid .media-card-art img')
+   await images.evaluateAll(async nodes=>{
+    const imgs=nodes as HTMLImageElement[]
+    for(const img of imgs)img.loading='eager'
+    for(let i=0;i<imgs.length;i+=12)await Promise.all(imgs.slice(i,i+12).map(img=>img.decode()))
+   })
+   await expect.poll(()=>page.locator('.library-grid .media-card-art').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)),{timeout:30000}).toBeTruthy()
+   await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)
+   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  }
   await page.screenshot({path:info.outputPath(state+'.png'),fullPage:true,animations:'disabled'})
  }
  const report=await new AxeBuilder({page}).withRules(['color-contrast']).analyze()
@@ -214,7 +226,8 @@ for(const screen of screens){
    await page.goto('./#'+encodeURIComponent(route))
    await expect(page.locator('main')).toBeVisible()
    if(route==='Início')await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
-   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
+   else await expect(page.getByRole('heading',{name:route==='Casual'?'Jogar':route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
+   if(route==='Libras')await expect.poll(()=>page.locator('.manual-video video').evaluate((v:HTMLVideoElement)=>v.readyState>=2&&v.videoWidth>0),{timeout:20000}).toBeTruthy()
    await capture(page,info,'rota-'+route)
   })
  }
@@ -302,6 +315,8 @@ for(const screen of screens){
   await capture(page,info,'online-espera')
   await page.getByRole('button',{name:'Iniciar partida'}).click()
   await expect(page.getByRole('navigation',{name:'Doca de navegação'})).toBeVisible()
+  const mapImage=page.locator('.online-board .arena-map img')
+  await expect.poll(()=>mapImage.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().height>55)).toBeTruthy()
   await capture(page,info,'online-arena')
   await page.getByRole('button',{name:'Ver mapa plano'}).click()
   await capture(page,info,'online-arvore')
@@ -311,7 +326,7 @@ for(const screen of screens){
   await capture(page,info,'online-jogadores')
   await page.getByRole('button',{name:'Ações',exact:true}).click()
   await capture(page,info,'online-acoes')
-  await page.getByRole('button',{name:/Sair da sala/}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await expect(page.getByRole('dialog',{name:'Encerrar sala?'})).toBeVisible()
   await capture(page,info,'online-confirmar-saida')
  })
@@ -321,7 +336,14 @@ for(const screen of screens){
    await mockVirtualCard(page,role,mockCardState())
    await page.goto('./')
    await expect(page.getByRole('dialog',{name:'Carta de investigação compartilhada'})).toBeVisible()
+   const footer=page.locator('.online-chamber-actions')
+   await expect(footer).toBeVisible()
+   if(role==='master')await expect(footer.getByRole('button',{name:'✓ Correto'})).toBeInViewport()
+   else await expect(footer.getByRole('button',{name:'Enviar resposta ao mestre'})).toBeInViewport()
    await capture(page,info,'online-carta-'+role)
+   await footer.getByRole('button',{name:'Diálogo',exact:true}).click()
+   await expect(page.getByRole('heading',{name:'Diálogo da expedição'})).toBeInViewport()
+   await page.screenshot({path:info.outputPath('online-carta-'+role+'-dialogo.png'),animations:'disabled'})
   })
  }
 }

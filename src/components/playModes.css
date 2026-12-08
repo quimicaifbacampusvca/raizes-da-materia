@@ -80,7 +80,7 @@
  .play-modes-v2 .play-mode-head{flex:0 0 auto}
  .play-modes-v2 .journey-mode-grid{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);padding-bottom:7px}
  .exp-game-menu .play-modes-v2 .play-portal{grid-template-rows:minmax(145px,1fr) auto;min-height:min-content;align-content:stretch}
- .play-modes-v2 .play-portal-art{height:100%;min-height:145px;max-height:none;box-sizing:border-box}
+ .play-modes-v2 .play-portal-art{height:100%;min-height:0;max-height:none;box-sizing:border-box}
  .play-modes-v2 .journey-mode-copy{min-height:0}
 }
 
@@ -145,8 +145,8 @@
 .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-cta{margin-top:auto}
 @media(min-width:801px) and (min-height:551px){
  .exp-game-menu[data-page="Jogar"] .exp-content{width:100%;padding-bottom:18px}
- .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(min-content,1fr);align-items:stretch}
- .exp-game-menu[data-page="Jogar"] .play-modes-v2 .play-portal{grid-template-rows:minmax(145px,1fr) auto;min-height:0}
+ .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .exp-game-menu[data-page="Jogar"] .play-modes-v2 .play-portal{grid-template-rows:minmax(0,1fr) auto;min-height:0}
  .exp-game-menu[data-page="Jogar"] .play-modes-v2 .play-portal-art{height:100%;min-height:145px;max-height:none}
  .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-copy{gap:6px}
 }

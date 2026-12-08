@@ -118,9 +118,19 @@ test.describe('Arena Mobile V2',()=>{
   await expect(encounter.locator('.encounter-chamber')).toHaveAttribute('data-stage','validacao')
   const answer=encounter.getByRole('region',{name:'Resposta da carta A'})
   await expect(answer).toBeVisible()
-  await answer.locator('summary').tap()
+  const disclosure=answer.locator('details.chamber-answer')
+  const summary=disclosure.locator('summary')
+  await expect(summary).toBeVisible()
+  // The fallback opens automatically when the card art is absent; test both states.
+  if(await disclosure.evaluate(el=>(el as HTMLDetailsElement).open)){
+   await summary.tap()
+   await expect(disclosure).not.toHaveAttribute('open','')
+  }
+  await summary.tap()
+  await expect(disclosure).toHaveAttribute('open','')
   await expect(answer.getByRole('heading',{level:3})).toBeVisible()
-  await answer.locator('summary').tap()
+  await summary.tap()
+  await expect(disclosure).not.toHaveAttribute('open','')
   await page.screenshot({path:info.outputPath('mobile-v2-carta-resolucao.png'),animations:'disabled'})
   await encounter.getByRole('button',{name:'Acertou',exact:true}).tap()
   await expect(encounter).toHaveCount(0)

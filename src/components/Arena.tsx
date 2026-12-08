@@ -74,7 +74,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  }} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
  <div className="arena-world" style={{width:fitted?fitted+'px':undefined,transform:'translate(-50%,-50%) translate3d('+camera.x+'px,'+camera.y+'px,0) scale('+camera.zoom+') rotateX('+camera.pitch+'deg) rotateZ('+camera.yaw+'deg)'}}>
  <div ref={tableRef} className="arena-table">
- <div className="arena-map" ref={mapRef}><img src={art} alt="Mapa de navegação de Yggdrasil" draggable={false}/></div>
+ <div className="arena-map" ref={mapRef}><img src={art} width={600} height={637} loading="eager" alt="Mapa de navegação de Yggdrasil" draggable={false}/></div>
  {!hideDecks&&<SharedDecks spatial counts={counts}/>}
  </div></div>
  <div className="arena-projected-pawns" aria-label="Guardiões no mapa">{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const delta=guardianOffset(p,pawns),pos=project(h.x+delta.x,h.y+delta.y),size=clamp(mapBox.w*camera.zoom*.115,30,92)
@@ -82,6 +82,6 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  <div className="arena-projected-targets" aria-label="Destinos no mapa">{validTargets.map(id=>{const h=houses[id],pos=project(h.x,h.y),inside=dimensions.w>0&&Math.abs(pos.x)<=dimensions.w/2-22&&Math.abs(pos.y)<=dimensions.h/2-22;return <button key={id} className="arena-target" disabled={busy} hidden={!inside} style={{left:'calc(50% + '+pos.x+'px)',top:'calc(50% + '+pos.y+'px)'}} aria-label={'Mover para casa '+(id+1)} title={h.name||labels[h.kind]} onClick={()=>onMove(id)}><span aria-hidden="true"/></button>})}</div>
  </div>
  <p className="arena-hint">Arraste para deslocar; pinça para zoom; torça dois dedos para girar ou deslize-os juntos na vertical para inclinar. Toque duplo restaura a vista. Os destinos iluminados indicam os movimentos permitidos.</p>
- {validTargets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{validTargets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}
+ {validTargets.length>0&&<details className="arena-destination-list"><summary>Destinos disponíveis ({validTargets.length})</summary><div className="board-destinations" role="group" aria-label="Destinos disponíveis">{validTargets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div></details>}
  </section>
 }

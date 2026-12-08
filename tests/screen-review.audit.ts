@@ -1,0 +1,227 @@
+import {test,expect,type Page,type TestInfo} from '@playwright/test'
+import {writeFile} from 'node:fs/promises'
+import {readyForCapture,visualMedia} from './visual-media'
+import {mockBackend} from './fixtures/online-room'
+
+const sizes=[[320,568],[320,640],[360,800],[390,844],[428,926],[768,1024],[667,375],[844,390],[1366,768],[1440,900]]
+async function evidence(page:Page,info:TestInfo,name:string){
+  const result=await readyForCapture(page)
+  await writeFile(info.outputPath(name+'.json'),JSON.stringify(result))
+  await page.screenshot({path:info.outputPath(name+'.png'),animations:'disabled'})
+}
+for (const [width,height] of [[667,375],[768,1024],[801,500]]) {
+  test('Entrada online mantém os dois controles com largura útil · '+width+'x'+height, async ({page}, info) => {
+    await page.setViewportSize({width,height})
+    await mockBackend(page,false)
+    await page.goto('./#Online')
+    const grid=page.locator('.prep-entry-grid')
+    const modes=grid.getByRole('navigation',{name:'Acesso à sala'})
+    await expect(grid.getByRole('button',{name:'Criar sala multiplayer'})).toBeEnabled()
+    const gridBox=(await grid.boundingBox())!
+    for (const [form,label] of [['create','Criar sala'],['join','Entrar por convite']]) {
+      const choice=modes.getByRole('button',{name:label,exact:true})
+      await expect(choice).toBeVisible()
+      const buttonBox=(await choice.boundingBox())!
+      expect(buttonBox.width).toBeGreaterThanOrEqual(44)
+      expect(buttonBox.height).toBeGreaterThanOrEqual(44)
+      await choice.focus()
+      await page.keyboard.press('Enter')
+      await expect(choice).toHaveAttribute('aria-pressed','true')
+      const card=grid.locator('[data-form="'+form+'"]')
+      await expect(card).toBeVisible()
+      for (const element of [modes,card]) {
+        const box=(await element.boundingBox())!
+        expect(Math.abs(box.x-gridBox.x)).toBeLessThanOrEqual(1)
+        expect(Math.abs(box.width-gridBox.width)).toBeLessThanOrEqual(1)
+      }
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+      await readyForCapture(page)
+      await page.screenshot({path:info.outputPath('P06-entrada-'+form+'-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
+    }
+  })
+}
+for(const [width,height] of sizes){
+  test('Mapa e painel ocupam regiões independentes · '+width+'x'+height,async({page},info)=>{
+    await page.setViewportSize({width,height})
+    await page.goto('./?modo=local')
+    await page.getByRole('button',{name:'Iniciar partida'}).click()
+    const board=page.locator('.lg-main-board'),panel=page.locator('.lg-turn-sidebar')
+    for(const [label,button] of [['árvore','Yggdrasil'],['Atlas','Atlas periódico']]){
+      await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:button,exact:true}).click()
+      const dock=page.getByRole('navigation',{name:'Doca da arena'})
+      if(await dock.isVisible())await dock.getByRole('button',{name:'Ações',exact:true}).click()
+      await expect(panel).toBeVisible()
+      const a=(await board.boundingBox())!,b=(await panel.boundingBox())!
+      expect(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1).toBeTruthy()
+      const map=page.getByRole('region',{name:label,exact:true})
+      await expect(map).toBeInViewport()
+      await expect.poll(()=>map.evaluate(el=>{
+        const svg=el.querySelector('svg')!,matrix=svg.getScreenCTM()
+        if(!matrix)return 0
+        const {width:w,height:h}=svg.viewBox.baseVal
+        return Math.min(w*matrix.a,h*matrix.d)
+      })).toBeGreaterThan(50)
+      if(label==='Atlas')await expect(map.locator('[data-element]')).toHaveCount(118)
+      await evidence(page,info,'P'+(label==='Atlas'?'03-atlas':'02-arvore')+'-'+width+'x'+height)
+    }
+  })
+}
+for(const [width,height] of [[390,844],[667,375],[1440,900]]){
+  test('Mídia antes e depois da decodificação · '+width+'x'+height,async({page},info)=>{
+    const errors:string[]=[],network:string[]=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('requestfailed',r=>{if(r.resourceType()==='image')network.push(r.url()+' '+r.failure()?.errorText)})
+    await page.setViewportSize({width,height})
+    for(const [route,art] of [['Jogar','.play-local-scene img'],['História','.history-page img, .history-cover img, .history-collection img'],['Materiais','.exp-materials img']]){
+      await page.goto('./#'+encodeURIComponent(route),{waitUntil:'domcontentloaded'})
+      const target=route==='História'?page.locator('.exp-content img').first():page.locator(art).first()
+      await expect(target).toBeVisible()
+      const name='P01-'+route+'-'+width+'x'+height
+      const before=await visualMedia(page,false)
+      await page.screenshot({path:info.outputPath(name+'-entrada.png'),animations:'disabled'})
+      const after=await readyForCapture(page)
+      await expect.poll(()=>target.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>35)).toBeTruthy()
+      await page.screenshot({path:info.outputPath(name+'-pronta.png'),animations:'disabled'})
+      await writeFile(info.outputPath(name+'.json'),JSON.stringify({before,after,errors,network}))
+    }
+    expect(errors).toEqual([]);expect(network).toEqual([])
+  })
+}
+test('Preferências, convite e tutorial têm retorno e contexto',async({page},info)=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('./#Perfil')
+  await page.getByLabel('Nome de exibição neste aparelho').fill('Aruã')
+  await page.getByRole('button',{name:/Ratatoskr/}).click()
+  await page.reload()
+  await expect(page.getByLabel('Nome de exibição neste aparelho')).toHaveValue('Aruã')
+  await expect(page.locator('.gh-profile')).toHaveAttribute('title','Aruã')
+  await expect(page.locator('.gh-profile svg')).toHaveAttribute('aria-label',/Ratatoskr/)
+  await evidence(page,info,'P12-perfil-390x844')
+  await page.goto('./#Configurações')
+  const preferences=page.getByRole('button',{name:'Ajustar acessibilidade'})
+  await preferences.click();await expect(page.getByRole('dialog',{name:'Acessibilidade'})).toBeVisible()
+  await page.keyboard.press('Escape');await expect(preferences).toBeFocused()
+  await page.goto('./#Amigos')
+  await page.getByLabel('Código da sala de um amigo').fill('codigo-invalido')
+  await page.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+  await expect(page.getByRole('alert')).toBeVisible();await evidence(page,info,'P06-convite-invalido-390x844')
+  await page.getByLabel('Código da sala de um amigo').fill('https://exemplo.org/jogo/#sala=A01234FC')
+  await page.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+  await expect(page.locator('#invite-code')).toBeVisible()
+  await expect(page.locator('#invite-code')).toHaveValue('A01234FC')
+  await page.goto('./#Treino')
+  for(let step=1;step<=4;step++){
+    await expect(page.locator('.guide-steps [aria-current=step]')).toHaveText(String(step))
+    await evidence(page,info,'P11-tutorial-'+step+'-390x844')
+    if(step<4)await page.getByRole('button',{name:'Continuar',exact:true}).click()
+  }
+  await page.getByRole('button',{name:'Anterior',exact:true}).click()
+  await expect(page.getByRole('heading',{name:'Identificar o elemento'})).toBeFocused()
+  await page.goto('./#Casual');await expect(page).toHaveURL(/#Jogar$/)
+  await page.reload();await expect(page.getByRole('region',{name:'Escolher modalidade'})).toBeVisible()
+})
+
+
+// P02/P03/P04: measure the rendered artwork, not only its container.
+for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[768,1024],[1440,900]]){
+  test('Arte online e Atlas com painel aberto · '+width+'x'+height,async({page},info)=>{
+    await page.setViewportSize({width,height})
+    await mockBackend(page,true,'ready',2)
+    await page.goto('./')
+    const dock=page.getByRole('navigation',{name:'Doca de navegação'})
+    await expect(dock).toBeVisible()
+    const art=page.locator('.online-board .arena-map img')
+    await expect.poll(()=>art.evaluate((img:HTMLImageElement)=>{
+      const b=img.getBoundingClientRect(),stage=img.closest('.arena-stage')!.getBoundingClientRect()
+      return img.complete&&img.naturalWidth>0&&Math.min(b.width,b.height)>Math.max(55,Math.min(stage.width,stage.height)*.30)
+    })).toBeTruthy()
+    await evidence(page,info,'P04-arena-online-'+width+'x'+height)
+    await dock.getByRole('button',{name:'Tabela',exact:true}).click()
+    for(const label of ['Jogadores','Ações','Baralhos']){
+      await dock.getByRole('button',{name:label,exact:true}).click()
+      const panel=page.locator('.online-turn-panel'),map=page.getByRole('region',{name:'Atlas',exact:true})
+      await expect(panel).toBeVisible();await expect(map).toBeInViewport()
+      await expect.poll(()=>map.evaluate(el=>{
+        const svg=el.querySelector('svg')!,m=svg.getScreenCTM()
+        return m?Math.min(svg.viewBox.baseVal.width*m.a,svg.viewBox.baseVal.height*m.d):0
+      })).toBeGreaterThan(55)
+      const a=(await map.boundingBox())!,b=(await panel.boundingBox())!
+      expect(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1).toBeTruthy()
+      await evidence(page,info,'P04-atlas-'+label+'-'+width+'x'+height)
+      await panel.getByRole('button',{name:'Fechar painel',exact:true}).click()
+    }
+  })
+}
+for(const [width,height] of [[667,375],[844,390]]){
+  test('Filtros Atlas independentes em paisagem · '+width+'x'+height,async({page},info)=>{
+    await page.setViewportSize({width,height})
+    await page.goto('./?modo=local')
+    await page.getByRole('button',{name:'Iniciar partida'}).click()
+    await page.getByRole('button',{name:'Atlas periódico',exact:true}).click()
+    const domains=page.getByRole('combobox',{name:'Filtrar domínios'}),family=page.getByRole('combobox',{name:'Filtrar família'})
+    await expect(domains).toBeVisible();await expect(family).toBeVisible()
+    const a=(await domains.boundingBox())!,b=(await family.boundingBox())!
+    expect(a.width).toBeGreaterThanOrEqual(80);expect(b.width).toBeGreaterThanOrEqual(80)
+    expect(a.height).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44)
+    expect(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1).toBeTruthy()
+    await domains.selectOption('free');await family.selectOption('1')
+    await evidence(page,info,'P03-filtros-paisagem-'+width+'x'+height)
+  })
+}
+for(const [width,height] of [[320,568],[390,844],[1440,900]]){
+  test('Prévia local expandida e recolhida · '+width+'x'+height,async({page},info)=>{
+    await page.setViewportSize({width,height});await page.goto('./?modo=local')
+    const toggle=page.locator('.prep-preview-toggle'),map=page.getByRole('region',{name:'árvore',exact:true})
+    await expect(toggle).toBeVisible()
+    if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click()
+    await expect(map).toBeVisible()
+    await expect.poll(()=>map.locator('svg').evaluate(el=>{const r=el.getBoundingClientRect();return Math.min(r.width,r.height)})).toBeGreaterThan(100)
+    await evidence(page,info,'P06-previa-aberta-'+width+'x'+height)
+    await toggle.click();await expect(map).toBeHidden()
+    await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
+    await evidence(page,info,'P06-previa-recolhida-'+width+'x'+height)
+    await toggle.click();await expect(map).toBeVisible()
+    await expect.poll(()=>map.locator('svg').evaluate(el=>{const r=el.getBoundingClientRect();return Math.min(r.width,r.height)})).toBeGreaterThan(100)
+  })
+}
+
+
+// P09: exercise ordinary lazy loading at the start, middle and end of the long catalogue.
+for(const [width,height] of [[320,640],[390,844],[667,375],[1440,900]]){
+ test('Biblioteca: artes prontas no início, meio e fim · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height});await page.goto('./#Cartas')
+  const tiles=page.locator('.library-grid .media-card-art')
+  await expect(tiles).toHaveCount(136)
+  for(const [name,index] of [['inicio',0],['meio',67],['fim',135]] as const){
+   const tile=tiles.nth(index)
+   await tile.scrollIntoViewIfNeeded()
+   await expect(tile).toBeInViewport()
+   await expect.poll(()=>tiles.evaluateAll(nodes=>{
+    const visible=nodes.filter(n=>{const r=n.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0})
+    return visible.length>0&&visible.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)
+   }),{timeout:30000}).toBeTruthy()
+   await evidence(page,info,'P09-catalogo-'+name+'-'+width+'x'+height)
+  }
+ })
+}
+for(const [width,height] of [[667,375],[844,390]]){
+ test('Início: perfil e controles dentro do cabeçalho · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height});await page.goto('./#In%C3%ADcio')
+  const header=page.locator('.exp-topbar.game-header-lobby'),profile=header.getByRole('button',{name:'Abrir perfil'})
+  await expect(profile).toBeVisible()
+  const h=(await header.boundingBox())!,p=(await profile.boundingBox())!,icon=(await profile.locator('svg').boundingBox())!
+  expect(p.width).toBeGreaterThanOrEqual(44);expect(p.height).toBeGreaterThanOrEqual(44)
+  expect(p.x+p.width).toBeLessThanOrEqual(h.x+h.width+1)
+  expect(icon.x+icon.width).toBeLessThanOrEqual(p.x+p.width+1)
+  await expect(profile.locator('span')).toBeHidden()
+  await evidence(page,info,'P08-cabecalho-inicio-'+width+'x'+height)
+ })
+}
+test('Manuário 320: título inteiro e vídeo pronto',async({page},info)=>{
+ await page.setViewportSize({width:320,height:640});await page.goto('./#Libras')
+ const heading=page.locator('.manual-current h2')
+ await expect(heading).toHaveText('Hidrogênio')
+ await expect.poll(()=>heading.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getClientRects().length})).toBe(1)
+ await expect.poll(()=>page.locator('.manual-video video').evaluate((v:HTMLVideoElement)=>v.readyState>=2&&v.videoWidth>0),{timeout:20000}).toBeTruthy()
+ await evidence(page,info,'P10-manual-320x640-pronto')
+})
