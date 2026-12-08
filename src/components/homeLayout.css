@@ -81,3 +81,13 @@
  .home-lobby-v4{grid-template-rows:minmax(112px,.56fr) minmax(24px,.44fr) minmax(180px,1fr);gap:10px}
  .exp-game-menu .deck-wide.deck-showcase .deck-fixed-fan{--deck-height:clamp(132px,min(30dvh,45cqw),270px);padding-block:12px}
 }
+
+/* Captura 001: preserve the approved home; prevent the profile text from clipping the compact header. */
+@media (max-width:800px) {
+ .exp-game-menu[data-page="Início"] .exp-topbar.game-header-lobby{grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding-inline:8px}
+ .exp-game-menu[data-page="Início"] .game-header-lobby .game-header-profile{flex:none;width:44px;min-width:44px;height:44px;box-sizing:border-box;padding:3px;justify-content:center}
+ .exp-game-menu[data-page="Início"] .game-header-lobby .game-header-profile>span{display:none}
+ .exp-game-menu[data-page="Início"] .game-header-lobby .game-header-actions{gap:4px}
+ .exp-game-menu[data-page="Início"] .game-header-lobby .game-header-settings{padding:3px}
+ .exp-game-menu[data-page="Início"] .game-header-lobby .game-header-context{min-width:0}
+}

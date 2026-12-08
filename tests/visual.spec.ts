@@ -155,6 +155,13 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
 
 const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História']
 async function capture(page:Page,info:TestInfo,state:string){
+ if(state==='rota-Início'){
+  const home=page.getByRole('region',{name:'Expedição de Yggdrasil'})
+  await home.locator('img:visible').evaluateAll(async nodes=>{
+   await Promise.all((nodes as HTMLImageElement[]).map(img=>img.decode()))
+  })
+  await expect.poll(()=>home.locator('img:visible').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>(n as HTMLImageElement).naturalWidth>0))).toBeTruthy()
+ }
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
  const libraryState=state==='rota-Baralhos'||state==='rota-Cartas'
  async function visibleArtReady(){if(!libraryState)return;await expect.poll(()=>page.locator('.library-grid .media-card-art').evaluateAll(nodes=>{const visible=nodes.filter(n=>{const r=n.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0});return visible.length>0&&visible.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)}),{timeout:20000}).toBeTruthy()}
