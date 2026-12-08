@@ -111,3 +111,26 @@
  .online-chamber>.online-chamber-body article>p{font-size:15px;line-height:1.35;margin-bottom:8px}
  .online-chamber .online-chamber-body .encounter-stage{margin-bottom:6px}
 }
+
+
+/* Shared online B investigation: reuse the physical deck and the local video player. */
+.online-chamber .online-identification{display:grid;gap:6px;margin:0 0 12px;min-width:0}
+.online-chamber .online-identification-media{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px;min-width:0}
+.online-chamber .online-identification-art{display:grid;position:relative;justify-items:center;gap:6px;min-width:0}
+.online-chamber .online-identification-card{display:block;width:min(100%,255px,calc(43dvh * 827 / 1417));height:auto;aspect-ratio:827/1417;object-fit:contain;border-radius:8px;box-shadow:0 4px 14px #27170966}
+.online-chamber .online-identification-zoom{position:absolute;right:0;top:0;display:grid;place-items:center;min-height:44px;min-width:44px;border:1px solid #80613d;border-radius:8px;background:#293e30;color:#f5dfb0}
+.online-chamber .online-identification-clues{width:100%;min-width:0;color:#211810;background:#f3dfb9;border:1px solid #997a55;border-radius:7px;padding:0 9px;box-sizing:border-box}
+.online-chamber .online-identification-clues summary{display:list-item;cursor:pointer;min-height:44px;padding:11px 0;font-weight:600;font-size:14px}
+.online-chamber .online-identification-clues p{margin:0 0 10px;line-height:1.45;font-size:14px;overflow-wrap:anywhere}
+.online-chamber .online-identification .libras-video-panel{margin:0;min-width:0}
+.online-chamber .online-identification-unavailable{color:#392b1c;font-size:13px}
+.online-chamber .online-identification[data-enlarged=true] .online-identification-media{grid-template-columns:minmax(0,1fr)}
+.online-chamber .online-identification[data-enlarged=true] .online-identification-card{width:min(100%,420px)}
+@media(min-width:1000px) and (min-height:551px){
+ .online-chamber .online-identification-media{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+ .online-chamber .online-identification-card{width:min(100%,250px,calc(48dvh * 827 / 1417))}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .online-chamber .online-identification-media{grid-template-columns:minmax(0,1fr);gap:4px}
+ .online-chamber .online-identification-card{width:min(100%,180px,calc(65dvh * 827 / 1417))}
+}

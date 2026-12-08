@@ -109,15 +109,15 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
     else if(path.includes('/rest/v1/game_claims'))data=[]
     else if(path.includes('/rest/v1/game_room_challenges'))data={
       id:'44444444-4444-4444-8444-444444444444',room_id:roomId,
-      turn_index:0,card_id:mode==='choice'?'el_Cu':'des_ligacao',
+      turn_index:0,card_id:mode==='choice'?'el_H':'des_ligacao',
       player_id:playerId,node_id:3,verdict:state.verdict,
     }
     else if(path.includes('/rest/v1/game_cards'))data={
-      id:mode==='choice'?'el_Cu':'des_ligacao',category:'identificacao',
-      title:mode==='choice'?'Símbolo Cu':'Ligação metálica',
-      prompt:mode==='choice'?'Qual elemento químico corresponde ao símbolo Cu?':'Explique como os centros metálicos se unem.',
-      mode,options:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
-      symbol:mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
+      id:mode==='choice'?'el_H':'des_ligacao',category:'identificacao',
+      title:mode==='choice'?'Símbolo H':'Ligação metálica',
+      prompt:mode==='choice'?'Qual elemento químico corresponde ao símbolo H?':'Explique como os centros metálicos se unem.',
+      mode,options:mode==='choice'?['Hidrogênio','Oxigênio','Cálcio','Telúrio']:[],
+      symbol:mode==='choice'?'H':null,instructions:'Dialogue com os colegas.',
     }
     else if(path.includes('/rest/v1/game_challenge_submissions')){
       data=role==='master'||state.submission?.player_id===uid?state.submission:null
@@ -125,7 +125,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
     else if(path.includes('/rest/v1/game_challenge_messages'))data=state.messages
     else if(path.includes('/rest/v1/rpc/game_get_card_key')){
       if(role!=='master'){status=403;data={message:'Apenas mestre'} }
-      else data={correct_index:mode==='choice'?0:null,reference:'O cobre é representado pelo símbolo Cu.'}
+      else data={correct_index:mode==='choice'?0:null,reference:'O hidrogênio é representado pelo símbolo H.'}
     }
     else if(path.includes('/rest/v1/rpc/game_submit_answer')){
       const b=route.request().postDataJSON()
@@ -336,6 +336,20 @@ for(const screen of screens){
    await mockVirtualCard(page,role,mockCardState())
    await page.goto('./')
    await expect(page.getByRole('dialog',{name:'Carta de investigação compartilhada'})).toBeVisible()
+   const investigation=page.getByRole('region',{name:'Investigação em Libras',exact:true})
+   await expect(investigation).toBeVisible()
+   const art=investigation.getByRole('img',{name:'Carta B de investigação em Libras'})
+   await expect(art).toHaveAttribute('src',/cartas\/elementos\/B08\.webp$/)
+   await expect.poll(()=>art.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBeTruthy()
+   const media=investigation.locator('video')
+   await expect(media).toHaveAttribute('src',/libras\/videos\/S108\.mp4$/)
+   if(info.project.name==='chromium')await expect.poll(()=>media.evaluate((v:HTMLVideoElement)=>v.readyState>=1&&v.videoWidth>0),{timeout:15000}).toBeTruthy()
+   await investigation.getByText('Três pistas',{exact:true}).click()
+   await expect(investigation.getByText(/É o elemento mais leve da tabela/)).toBeVisible()
+   await expect(page.getByRole('heading',{name:'Símbolo H',exact:true})).toHaveCount(0)
+   if(role==='student')await expect(page.getByText('Referência reservada',{exact:true})).toHaveCount(0)
+   else await expect(page.getByText('Referência reservada',{exact:true})).toBeVisible()
+   await investigation.getByText('Três pistas',{exact:true}).click()
    const footer=page.locator('.online-chamber-actions')
    await expect(footer).toBeVisible()
    if(role==='master')await expect(footer.getByRole('button',{name:'✓ Correto'})).toBeInViewport()

@@ -1,5 +1,7 @@
 import './cardMotion.css'
 import {byId,cardArt} from '../game/effectCards'
+import {onlineIdentification} from '../game/onlineIdentification'
+import OnlineIdentification from './OnlineIdentification'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
@@ -157,6 +159,7 @@ export default function ChallengeCard({
 
   useEffect(()=>{setChoice(null);setAnswer('')},[challenge?.id])
 
+  const identification=card?onlineIdentification(card):undefined
   const theme=card?themes[card.category]:null
   const status=challenge?.verdict
   const pending=!!challenge?.effect_choices?.length
@@ -171,7 +174,7 @@ export default function ChallengeCard({
         <div className="min-w-0">
           <p className="text-[11px] uppercase tracking-[.13em] text-[#c8af7e]">Câmara de Revelação</p>
           <h2 className="truncate font-serif text-lg font-semibold text-[#f4d9a9] sm:text-2xl">
-            {card?.title||'Preparando carta…'}
+            {identification?'Investigação em Libras':card?.title||'Preparando carta…'}
           </h2>
         </div>
         <button type="button" onClick={onClose} className={button+' shrink-0 bg-[#342d21] text-xs text-[#f1ddbc]'}>Ver tabuleiro</button>
@@ -186,7 +189,7 @@ export default function ChallengeCard({
               <div><p className="text-xs font-bold uppercase tracking-wide">{theme?.label||'Carta digital'}</p>
                 <p className="text-xs">Casa {challenge?challenge.node_id+1:'—'} · Vez de {respondent}</p></div>
             </div>
-            {card?.symbol&&<span className="rounded-lg border-2 border-[#78542c] bg-[#f0d6a7] px-3 py-1 font-serif text-2xl font-bold">{card.symbol}</span>}
+            {card?.symbol&&!identification&&<span className="rounded-lg border-2 border-[#78542c] bg-[#f0d6a7] px-3 py-1 font-serif text-2xl font-bold">{card.symbol}</span>}
           </div>
 
           {!loaded&&<p className="p-4">Carregando carta para todos os participantes…</p>}
@@ -196,14 +199,16 @@ export default function ChallengeCard({
           {error&&<p role="alert" className="mb-3 rounded-lg border border-[#a04f3b] bg-[#f1c7b5] p-2 text-sm">{error}</p>}
 
           {card&&challenge&&<>
-            {byId[card.id] && <figure className="encounter-stage" key={challenge.id}>
+            {identification&&<OnlineIdentification key={challenge.id+':'+card.id} investigation={identification}/>}
+            {card.category==='identificacao'&&!identification&&<p role="status" className="mb-2 text-sm">Carta de investigação oficial não associada a este registro. Consulte a identificação disponível e informe o mestre.</p>}
+            {!identification&&byId[card.id] && <figure className="encounter-stage" key={challenge.id}>
               <div className={status&&!pending?'encounter-card settled':'encounter-card'}>
                 <img className="encounter-back" src={cardArt(card.id[0]+'-back')} alt="" />
                 <img className="encounter-front" src={cardArt(card.id)} alt={card.title} width={827} height={1417}/>
               </div>
               {status&&!pending&&<figcaption role="status">{card.id==='A04'&&challenge.effect_result==='Guardar para outro turno'?'Na reserva de '+respondent:'Carta resolvida'}</figcaption>}
             </figure>}
-            <p className="mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{card.prompt}</p>
+            <p className="mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{identification?"Qual é o elemento químico? Observe a sinalização e as três pistas.":card.prompt}</p>
             {!pending&&(card.mode==='choice'?<div className="space-y-2" role="radiogroup" aria-label="Alternativas da carta">
               {card.options.map((option,i)=><label key={i}
                 className={'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold sm:text-base '+
@@ -227,7 +232,7 @@ export default function ChallengeCard({
               <p className="mt-1 whitespace-pre-wrap break-words">{chosenText}</p>
             </div>}
             {!isCurrentPlayer&&!host&&<p className="mt-3 text-sm">A carta está visível para você. O jogador da vez responde; todos podem participar do diálogo.</p>}
-            {card.instructions&&<p className="mt-4 border-t border-[#8b714e] pt-3 text-sm italic">{card.instructions}</p>}
+            {card.instructions&&!identification&&<p className="mt-4 border-t border-[#8b714e] pt-3 text-sm italic">{card.instructions}</p>}
             {status&&<p role="status" className={'mt-4 rounded-lg border-2 p-3 font-bold '+
               (status==='correct'?'border-[#426e48] bg-[#b6d5a9]':'border-[#924f3a] bg-[#e6ad9b]')}>
               {card.category==='acontecimento'?'Acontecimento resolvido.':status==='correct'?'✓ Resposta validada como correta pelo mestre.':'× Resposta marcada como incorreta pelo mestre.'}

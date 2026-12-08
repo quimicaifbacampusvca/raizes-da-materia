@@ -4,6 +4,23 @@ async function mobileClose(page:Page){const dock=page.getByRole('navigation',{na
 import {houses,routes,adjacent,nearest,start} from '../src/game/yggdrasilV2'
 import {cards} from '../src/game/effectCards'
 import {atoms} from '../src/game/localAtoms'
+import {playableElements} from '../src/game/board'
+import {onlineIdentification} from '../src/game/onlineIdentification'
+test('50 identificações online resolvem cartas B e clipes pelo catálogo oficial',()=>{
+ const ids=new Set<string>()
+ for(const element of playableElements){
+  const result=onlineIdentification({id:'el_'+element.symbol,category:'identificacao',symbol:element.symbol})
+  expect(result?.z).toBe(element.atomic)
+  expect(result?.card.art).toMatch(/^cartas\/elementos\/B\d{2}\.webp$/)
+  expect(result?.card.description.length).toBeGreaterThan(10)
+  expect(result?.clip?.z).toBe(element.atomic)
+  ids.add(result!.card.id)
+ }
+ expect(ids.size).toBe(50)
+ expect(onlineIdentification({id:'el_H',category:'identificacao',symbol:'H'})?.card.id).toBe('elemento-B08')
+ expect(onlineIdentification({id:'el_H',category:'identificacao',symbol:'He'})).toBeUndefined()
+ expect(onlineIdentification({id:'el_Cu',category:'identificacao',symbol:'Cu'})).toBeUndefined()
+})
 test('grafo v2, baralhos e atlas',()=>{
  expect(houses.filter(h=>h.kind==='T')).toHaveLength(3)
  expect(cards).toHaveLength(36)
