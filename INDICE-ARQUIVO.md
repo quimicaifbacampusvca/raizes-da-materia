@@ -79,3 +79,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 23 — interfaces 265 a 276, regressões, movimentação e estados complementares](documentation/inventario-visual-grupo-23.md) · 07/12/2026 · PR #42.
 
 - [Grupo 24 — interfaces 277 a 288, Arena desktop e História](documentation/inventario-visual-grupo-24.md) · 07/12/2026 · PR #42.
+
+- [Grupo 25 — registros 289 a 295, encerramento da numeração e duplicidades SHA-256](documentation/inventario-visual-grupo-25.md) · 07/12/2026 · PR #42.
