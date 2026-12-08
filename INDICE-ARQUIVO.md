@@ -51,3 +51,5 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Grupo 09 — interfaces 97 a 108, navegação e áreas auxiliares responsivas](documentation/inventario-visual-grupo-09.md) · 07/12/2026 · PR #42.
 
 - [Grupo 10 — interfaces 109 a 120, Início, modalidades e preparação responsiva](documentation/inventario-visual-grupo-10.md) · 07/12/2026 · PR #42.
+
+- [Grupo 11 — interfaces 121 a 132, Arena online responsiva e cartas em paisagem](documentation/inventario-visual-grupo-11.md) · 07/12/2026 · PR #42.
