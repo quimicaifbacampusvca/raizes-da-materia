@@ -167,3 +167,12 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
 @media(max-width:899px),(max-height:500px){
  .prep-local .lg-main-board .board-window:not(.expanded) .board-paper>svg{height:clamp(110px,23dvh,220px);width:100%;object-fit:contain}
 }
+
+
+/* Short portrait: keep an independent, scrollable action track and preserve map space. */
+@media(max-width:360px) and (max-height:640px) and (orientation:portrait){
+ .local-game.arena-workspace-mobile .arena-workspace-grid:is([data-mobile-panel=actions],[data-mobile-panel=players],[data-mobile-panel=decks]){grid-template-rows:minmax(0,1fr) minmax(0,30%)}
+ .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:none;margin:0 0 2px;padding:0}
+ .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick label{display:flex;flex-direction:column;gap:2px;min-width:0;margin:0;font-size:11px}
+ .local-game.arena-workspace-mobile .lg-atlas-view .atlas-quick select{width:100%;min-width:0;min-height:44px;padding:3px 5px;font-size:12px;margin:0}
+}

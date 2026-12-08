@@ -134,3 +134,11 @@
  .play-modes-v2 .journey-mode-copy{gap:3px}
  .play-modes-v2 .journey-mode-copy p{min-height:0}
 }
+
+
+/* Desktop portals may shrink their artwork, not their labels or navigation. */
+@media(min-width:801px) and (min-height:551px){
+ .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-grid{box-sizing:border-box;padding-bottom:18px}
+ .exp-game-menu[data-page="Jogar"] .play-modes-v2 .play-portal{min-height:0;grid-template-rows:minmax(0,1fr) auto}
+ .exp-game-menu[data-page="Jogar"] .play-modes-v2 .play-portal-art{min-height:0}
+}
