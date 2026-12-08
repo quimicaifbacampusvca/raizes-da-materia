@@ -382,8 +382,10 @@ for(const width of [320,390,768,1440,1649]){
   for(const route of ['Início','Jogar','Baralhos','Cartas','Atlas','Libras','Perfil','Configurações']){
    await page.goto('./#'+encodeURIComponent(route));const header=page.locator('.game-header-lobby')
    await expect(header).toBeVisible()
-   if(route==='Início')await expect(header.locator('.game-header-context')).toHaveAttribute('aria-label','Área atual: Início')
-   else await expect(header.locator('.gh-title')).toHaveText(route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route)
+   await expect(header).toHaveClass(/game-header-unified/)
+   await expect(header.locator('.gh-title')).toHaveText(route==='Início'?'Raízes da Matéria':route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route)
+   await expect(header.getByRole('button',{name:'Acessibilidade',exact:true})).toHaveCount(0)
+   await expect(header.getByRole('button',{name:'Configurações',exact:true})).toHaveCount(0)
    await expect(header.getByRole('button',{name:'Menu',exact:true})).toBeVisible();await expect(header.getByRole('button',{name:'Abrir perfil'})).toBeVisible()
    if(route==='Início')await expect(header.getByRole('button',{name:'Voltar',exact:true})).toHaveCount(0)
    else await expect(header.getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
