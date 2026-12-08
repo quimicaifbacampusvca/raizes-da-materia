@@ -1,8 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
-const masterId = '11111111-1111-4111-8111-111111111111'
-const playerId = '22222222-2222-4222-8222-222222222222'
-const roomId = '33333333-3333-4333-8333-333333333333'
+import {masterId, playerId, roomId, user, mockBackend} from './fixtures/online-room'
+
 const screens = [
   { name:'celular-320', width:320, height:640 },
   { name:'celular-360', width:360, height:740 },
@@ -14,65 +13,6 @@ const screens = [
   { name:'desktop-1440', width:1440, height:900 },
   { name:'desktop-wide-1920', width:1920, height:1080 },
 ] as const
-
-const user = {
-  id:masterId, aud:'authenticated', role:'authenticated',
-  email:'', is_anonymous:true,
-  app_metadata:{provider:'anonymous',providers:['anonymous']},
-  user_metadata:{}, identities:[],
-  created_at:'2026-01-01T00:00:00.000Z',
-}
-
-async function mockBackend(page:Page, loadRoom:boolean, initialPhase:'ready'|'lobby'='ready'){
-  let phase=initialPhase
-  if(loadRoom){
-    await page.addInitScript((id:string)=>{
-      sessionStorage.setItem('raizes-room-id',id)
-    }, roomId)
-  }
-  const header=Buffer.from(JSON.stringify({alg:'none',typ:'JWT'})).toString('base64url')
-  const payload=Buffer.from(JSON.stringify({sub:masterId,role:'authenticated',aud:'authenticated',exp:4070908800})).toString('base64url')
-  const token=header+'.'+payload+'.mock'
-
-  await page.route('https://mock.supabase.co/**', async route => {
-    const url=new URL(route.request().url())
-    const path=url.pathname
-    let response:unknown={}
-    let status=200
-
-    if(path.includes('/auth/v1/signup')||path.includes('/auth/v1/token')){
-      response={access_token:token,refresh_token:'mock-refresh',token_type:'bearer',expires_in:3600,user}
-    }else if(path.includes('/auth/v1/user')){
-      response=user
-    }else if(path.includes('/rest/v1/game_rooms')){
-      response={
-        id:roomId,code:'1A2B3C4D5E',name:'Expedição dos Metais',host_id:masterId,
-        phase,current_seat:phase==='lobby'?null:1,die_roll:null,remaining_steps:0,
-        award_used:false,revision:3,
-      }
-    }else if(path.includes('/rest/v1/game_players')){
-      response=[
-        {user_id:playerId,seat:1,nickname:'Jogador A',node_id:0,active:true},
-      ]
-    }else if(path.includes('/rest/v1/game_claims')){
-      response=[]
-    }else if(path.includes('/rest/v1/rpc/game_start_room')){
-      phase='ready';response=true
-    }else if(path.includes('/rest/v1/rpc/game_close_room')){
-      response=true
-    }else if(path.includes('/rest/v1/')){
-      response=null
-    }else{
-      status=404
-      response={message:'API não mockada: '+path}
-    }
-    await route.fulfill({
-      status,contentType:'application/json',
-      headers:{'access-control-allow-origin':'*','content-range':'0-0/1'},
-      body:JSON.stringify(response),
-    })
-  })
-}
 
 async function assertNoOverflow(page:Page, width:number){
   const metrics=await page.evaluate(()=>{

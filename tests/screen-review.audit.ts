@@ -1,12 +1,43 @@
 import {test,expect,type Page,type TestInfo} from '@playwright/test'
 import {writeFile} from 'node:fs/promises'
 import {readyForCapture,visualMedia} from './visual-media'
+import {mockBackend} from './fixtures/online-room'
 
 const sizes=[[320,568],[320,640],[360,800],[390,844],[428,926],[768,1024],[667,375],[844,390],[1366,768],[1440,900]]
 async function evidence(page:Page,info:TestInfo,name:string){
   const result=await readyForCapture(page)
   await writeFile(info.outputPath(name+'.json'),JSON.stringify(result))
   await page.screenshot({path:info.outputPath(name+'.png'),animations:'disabled'})
+}
+for (const [width,height] of [[667,375],[768,1024],[801,500]]) {
+  test('Entrada online mantém os dois controles com largura útil · '+width+'x'+height, async ({page}, info) => {
+    await page.setViewportSize({width,height})
+    await mockBackend(page,false)
+    await page.goto('./#Online')
+    const grid=page.locator('.prep-entry-grid')
+    const modes=grid.getByRole('navigation',{name:'Acesso à sala'})
+    await expect(grid.getByRole('button',{name:'Criar sala multiplayer'})).toBeEnabled()
+    const gridBox=(await grid.boundingBox())!
+    for (const [form,label] of [['create','Criar sala'],['join','Entrar por convite']]) {
+      const choice=modes.getByRole('button',{name:label,exact:true})
+      await expect(choice).toBeVisible()
+      const buttonBox=(await choice.boundingBox())!
+      expect(buttonBox.width).toBeGreaterThanOrEqual(44)
+      expect(buttonBox.height).toBeGreaterThanOrEqual(44)
+      await choice.focus()
+      await page.keyboard.press('Enter')
+      await expect(choice).toHaveAttribute('aria-pressed','true')
+      const card=grid.locator('[data-form="'+form+'"]')
+      await expect(card).toBeVisible()
+      for (const element of [modes,card]) {
+        const box=(await element.boundingBox())!
+        expect(Math.abs(box.x-gridBox.x)).toBeLessThanOrEqual(1)
+        expect(Math.abs(box.width-gridBox.width)).toBeLessThanOrEqual(1)
+      }
+      await readyForCapture(page)
+      await grid.screenshot({path:info.outputPath('P06-entrada-'+form+'-'+width+'x'+height+'.png'),animations:'disabled'})
+    }
+  })
 }
 for(const [width,height] of sizes){
   test('Mapa e painel ocupam regiões independentes · '+width+'x'+height,async({page},info)=>{

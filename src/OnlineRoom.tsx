@@ -364,7 +364,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           <button type="button" className={skin.gold+' mt-3 w-full'}
             disabled={!userId||busy||!roomCodeFrom(code)||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
         </section>
-        <p className="text-center text-xs text-[#a9b6a2] sm:col-span-2">A partida é compartilhada em tempo real. O mestre conduz os encontros, confere as respostas e registra os domínios conquistados no Atlas.</p>
+        <p className="text-center text-xs text-[#a9b6a2] col-span-full">A partida é compartilhada em tempo real. O mestre conduz os encontros, confere as respostas e registra os domínios conquistados no Atlas.</p>
       </div>}</section>}
       {configured&&room&&room.phase==='lobby'&&<section className="prep-waiting" aria-label="Sala de espera">
         <span className="prep-kicker">Preparação · Multiplayer</span><h2>Sala de espera</h2><p>{host?'Compartilhe o convite e inicie quando todos estiverem prontos.':'Você está conectado. Aguarde o mestre iniciar a expedição.'}</p>
