@@ -9,6 +9,7 @@ import './onlineWorkspace.css'
 import SharedDecks from './components/SharedDecks'
 import AtlasFilters from './components/AtlasFilters'
 import {roomCodeFrom} from './game/roomInvite'
+import {createRoomSnapshotGate} from './game/roomSnapshotGate'
 import {cardArt} from './game/effectCards'
 import {onlineConquestCard} from './game/onlineIdentification'
 import {PhysicalTree,PhysicalAtlas,Guardian} from './components/PhysicalBoards'
@@ -58,6 +59,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [name,setName]=useState(()=>localStorage.getItem('raizes-profile-name')||'Pesquisador')
   const [title,setTitle]=useState('Expedição da Matéria')
   const [roomId,setRoomId]=useState<string|null>(()=>inviteCode()?null:sessionStorage.getItem('raizes-room-id'))
+  const snapshotGate=useRef(createRoomSnapshotGate<Room,Player,Claim>(roomId))
   const [room,setRoom]=useState<Room|null>(null)
   const [players,setPlayers]=useState<Player[]>([])
   const [claims,setClaims]=useState<Claim[]>([])
@@ -136,6 +138,8 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
 
   const refresh=useCallback(async(id:string)=>{
     if(!supabase)return
+    const ticket=snapshotGate.current.begin(id)
+    if(!ticket)return
     const [r,p,c]=await Promise.all([
       supabase.from('game_rooms').select('id,code,name,host_id,phase,current_seat,die_roll,remaining_steps,travel_dir,shrine_stage,duel_symbol,duel_defender,duel_attack,duel_defense,sanctuary,shrine_choosing,shrine_options,shrine_attempts,board_version,reserve_owner,award_used,revision,turn_index').eq('id',id).single(),
       supabase.from('game_players').select('user_id,seat,guardian,nickname,node_id,active').eq('room_id',id).order('seat'),
@@ -144,10 +148,12 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     if(r.error)throw r.error
     if(p.error)throw p.error
     if(c.error)throw c.error
-    setRoom(r.data as Room)
-    setPlayers(p.data as Player[])
-    setClaims(c.data as Claim[])
-    return r.data as Room
+    const next={room:r.data as Room,players:p.data as Player[],claims:c.data as Claim[]}
+    if(!snapshotGate.current.accept(ticket,next))return snapshotGate.current.current(id)?.room
+    setRoom(next.room)
+    setPlayers(next.players)
+    setClaims(next.claims)
+    return next.room
   },[supabase])
 
   useEffect(()=>{
@@ -235,6 +241,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       const result=data as RpcResult|boolean|number|null
       if(typeof result==='object'&&result!==null&&'id' in result){
         sessionStorage.setItem('raizes-room-id',result.id)
+        snapshotGate.current.reset(result.id)
         setRoomId(result.id)
         await refresh(result.id)
       }else if(roomId){await refresh(roomId)}
@@ -303,6 +310,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         if(result.error)throw result.error
       }
       sessionStorage.removeItem('raizes-room-id')
+      snapshotGate.current.reset(null)
       setRoomId(null);setRoom(null);setPlayers([]);setClaims([])
       setPanel(null);setExitConfirm(false);setBoard('arvore')
       setNotice(host?'A sala foi encerrada para todos.':'Você saiu da sala. É possível entrar em outra partida.')
