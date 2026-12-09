@@ -1,5 +1,6 @@
 import UiIcon from './components/UiIcon'
 import {MatchHeader} from './components/GameHeader'
+import OnlineEntryDesktop from './components/OnlineEntryDesktop'
 import Arena from './components/Arena'
 import {PreparationIntro,PreparationPreviewHeader,CompactGuardianPicker} from './components/PreparationLayout'
 import {labels,tones,houses,type Kind} from './game/yggdrasilV2'
@@ -51,7 +52,7 @@ function errorText(e:unknown):string{
   return e instanceof Error?e.message:'Erro de comunicação. Verifique a conexão.'
 }
 
-export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:()=>void}){
+export default function OnlineRoom({onLocal,onHome,onChooseExpedition}:{onLocal?:()=>void;onHome?:()=>void;onChooseExpedition?:()=>void}){
   const [guardian,setGuardian]=useState(Number(localStorage.getItem("raizes-guardian"))||0)
   const [userId,setUserId]=useState<string|null>(null)
   const [code,setCode]=useState(inviteCode)
@@ -97,6 +98,19 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [entryPreviewOpen,setEntryPreviewOpen]=useState(()=>!window.matchMedia('(max-width: 899px), (max-width: 1050px) and (max-height: 500px) and (orientation: landscape)').matches)
   const [entryPreview3D,setEntryPreview3D]=useState(false)
   const [compactEntry,setCompactEntry]=useState(()=>window.innerWidth<=800||window.innerHeight<=500)
+  const desktopEntryQuery='(min-width: 1100px) and (min-height: 601px)'
+  const [desktopEntry,setDesktopEntry]=useState(()=>window.matchMedia(desktopEntryQuery).matches)
+  useEffect(()=>{const mq=window.matchMedia(desktopEntryQuery);const sync=()=>setDesktopEntry(mq.matches);sync();mq.addEventListener('change',sync);return()=>mq.removeEventListener('change',sync)},[])
+  function switchEntry(next:'create'|'join'){
+    setEntry(next)
+    const hash=next==='join'?'#Online?entrar':'#Online'
+    if(location.hash!==hash)location.hash=hash
+  }
+  useEffect(()=>{
+    if(room)return
+    const sync=()=>{const invite=inviteCode();if(invite){setCode(invite);setEntry('join')}else if(location.hash==='#Online?entrar')setEntry('join');else if(location.hash==='#Online')setEntry('create')}
+    window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)
+  },[room])
   useEffect(()=>{
     const syncEntryLayout=()=>setCompactEntry(window.innerWidth<=800||window.innerHeight<=500)
     window.addEventListener('resize',syncEntryLayout)
@@ -351,9 +365,10 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
 
 
       {!room&&<>
-      <PreparationIntro mode="online"/>
+      {!desktopEntry&&<PreparationIntro mode="online"/>}
       {onLocal&&<div className="prep-entry-actions"><button className={skin.secondary} onClick={onLocal}>Partida local</button></div>}
-      {configured&&<div className="prep-setup-grid prep-online-setup">
+      {configured&&desktopEntry&&<OnlineEntryDesktop entry={entry} onEntry={switchEntry} title={title} onTitle={setTitle} code={code} onCode={setCode} name={name} onName={setName} guardian={guardian} onGuardian={setGuardian} preview3D={entryPreview3D} onPreview3D={setEntryPreview3D} onChooseExpedition={onChooseExpedition??(()=>{location.hash=encodeURIComponent('Expedição online')})} onCreate={createRoom} onJoin={joinRoom} busy={busy} createDisabled={!userId||busy||title.trim().length<2} joinDisabled={!userId||busy||!roomCodeFrom(code)||name.trim().length<2}/>}
+      {configured&&!desktopEntry&&<div className="prep-setup-grid prep-online-setup">
         <section className="prep-setup-panel prep-setup-preview" data-preview-open={entryPreviewOpen}>
           <PreparationPreviewHeader open={entryPreviewOpen} controls="online-preview-content" locked={entry==='join'} onToggle={()=>setEntryPreviewOpen(v=>!v)}/>
           <div id="online-preview-content" className="prep-preview-content" hidden={!entryPreviewOpen}>
@@ -366,7 +381,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <section className="prep-setup-panel prep-setup-config prep-entry" aria-label="Preparação da partida">
           <span className="prep-kicker">Configuração</span><h2>Configurar partida</h2>
           <div className="prep-entry-grid" data-entry={entry} data-entry-layout={compactEntry?'compact':'wide'}>
-            <nav className="entry-mode" aria-label="Acesso à sala"><button type="button" aria-pressed={entry==='create'} onClick={()=>setEntry('create')}>Criar sala</button><button type="button" aria-pressed={entry==='join'} onClick={()=>setEntry('join')}>Entrar por convite</button></nav>
+            <nav className="entry-mode" aria-label="Acesso à sala"><button type="button" aria-pressed={entry==='create'} onClick={()=>switchEntry('create')}>Criar sala</button><button type="button" aria-pressed={entry==='join'} onClick={()=>switchEntry('join')}>Entrar por convite</button></nav>
             <section className="prep-entry-card prep-seat" data-form="create" hidden={entry!=='create'}>
               <span className="prep-kicker">Mestre · Criar sala</span><h3>Criar uma expedição</h3><p>Crie a sala e compartilhe o convite. Os guardiões escolhem seus personagens nos próprios dispositivos.</p>
               <label className="prep-field" htmlFor="room-name">Nome da sala<input id="room-name" className={skin.field} value={title} maxLength={72} onChange={e=>setTitle(e.target.value)}/></label>

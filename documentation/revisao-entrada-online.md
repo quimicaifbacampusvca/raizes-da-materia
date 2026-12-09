@@ -17,3 +17,7 @@ Base: main após PR 50 e publicação c14073a9. Escopo exclusivo: criar sala e e
 5. Testar mobile retrato, paisagem, tablet, desktop, teclado, voltar/avançar, links e ausência de overflow. Não alterar o motor, o banco nem a sala de espera.
 
 Este registro é diagnóstico inicial, não aprovação de uma remodelação. Confirmar qual redundância visual/navegacional o responsável identificou antes de retirar controles existentes. PR em rascunho até a conferência visual. O PR 51 de regras permanece independente; OnlineRoom é arquivo compartilhado e requer conciliação quando ambos avançarem.
+
+
+## Implementação aprovada — desktop
+Composição exclusiva a partir de 1100×601 px, preservando a estrutura visual abaixo desse breakpoint. Uma única navegação de acesso, com hash sincronizado entre os modos; mesma instância de OnlineRoom e dados digitados mantidos ao alternar ou redimensionar. Criar: mapa oficial plano/3D com ampliação, nome da sala, quatro vagas informativas e atalho Alterar expedição para o catálogo. Entrar: código/apelido à esquerda e quatro retratos oficiais selecionáveis à direita, sem mapa nem seletor bloqueado. Sem alteração nas RPCs, validações de entrada, autenticação, sala de espera ou motor. Testes anteriores ajustados apenas onde a composição desktop mudou; novas capturas e verificações 1280×720, 1366×768, 1440×900, 1920×1080, convite direto, retorno ao catálogo, alternância, histórico e redimensionamento. O PR 53 permanece separado do PR 51; conciliar as mudanças de OnlineRoom antes de integrar ambos.

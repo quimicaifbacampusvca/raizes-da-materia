@@ -548,3 +548,42 @@ for(const [width,height] of [[360,640],[1280,720]]){
   await page.screenshot({path:info.outputPath('online-carta-B-contingencia-'+width+'x'+height+'.png'),animations:'disabled'})
  })
 }
+
+
+// Desktop entry: one mode switch, two role-specific compositions, no repeated map selection.
+for(const [width,height] of [[1280,720],[1366,768],[1440,900],[1920,1080]]){
+ test('entrada desktop funcional por papel · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height});await mockBackend(page,false);await page.goto('./#Online')
+  const desktop=page.locator('.online-entry-desktop'),nav=desktop.getByRole('navigation',{name:'Acesso à sala'})
+  await expect(desktop).toBeVisible();await expect(page.locator('.prep-intro')).toHaveCount(0)
+  await expect(nav.getByRole('button')).toHaveCount(2);await expect(desktop.locator('select')).toHaveCount(0)
+  const create=desktop.getByRole('region',{name:'Criar partida',exact:true}),preview=desktop.getByRole('region',{name:'Expedição selecionada'})
+  await expect(preview.getByRole('group',{name:'Tabuleiro de exploração Yggdrasil',exact:true})).toBeVisible()
+  await expect(create.getByRole('button',{name:'Criar sala multiplayer'})).toBeEnabled()
+  await expect(create.getByRole('button',{name:'Criar sala multiplayer'})).toBeInViewport()
+  const [m,c]=await Promise.all([preview.boundingBox(),create.boundingBox()]);expect(m!.x+m!.width).toBeLessThanOrEqual(c!.x+1)
+  const name=desktop.getByLabel('Nome da sala');await name.fill('Minha expedição')
+  await page.screenshot({path:info.outputPath('desktop-criar-'+width+'x'+height+'.png'),animations:'disabled'})
+  await nav.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+  await expect(page).toHaveURL(/#Online[?]entrar$/);await expect(preview).toHaveCount(0);await expect(create).toHaveCount(0)
+  const code=desktop.getByLabel('Código da sala'),nickname=desktop.getByLabel('Apelido'),pick=desktop.getByRole('group',{name:'Seu personagem'})
+  await expect(pick.getByRole('button')).toHaveCount(4);await expect(desktop.getByRole('button',{name:'Entrar na sala',exact:true})).toBeDisabled()
+  await code.fill('A01234FC');await nickname.fill('Guardião Teste')
+  const guardian=pick.getByRole('button',{name:/Ratatoskr/});await guardian.click();await expect(guardian).toHaveAttribute('aria-pressed','true')
+  await expect(desktop.getByRole('button',{name:'Entrar na sala',exact:true})).toBeEnabled();await expect(desktop.getByRole('button',{name:'Entrar na sala',exact:true})).toBeInViewport()
+  for(const button of await pick.getByRole('button').all())await expect(button).toBeInViewport()
+  await assertNoOverflow(page,width);await page.screenshot({path:info.outputPath('desktop-entrar-'+width+'x'+height+'.png'),animations:'disabled'})
+  await nav.getByRole('button',{name:'Criar sala',exact:true}).click();await expect(name).toHaveValue('Minha expedição')
+  await page.goBack();await expect(code).toHaveValue('A01234FC');await expect(nickname).toHaveValue('Guardião Teste');await expect(guardian).toHaveAttribute('aria-pressed','true')
+  await page.setViewportSize({width:390,height:844});await expect(desktop).toHaveCount(0);await expect(page.getByLabel('Código da sala')).toHaveValue('A01234FC');await expect(page.locator('.prep-guardian-choice summary')).toContainText('Ratatoskr')
+  await page.setViewportSize({width,height});await expect(desktop).toBeVisible();await expect(code).toHaveValue('A01234FC');await expect(guardian).toHaveAttribute('aria-pressed','true')
+ })
+}
+test('convite direto no desktop e alteração explícita da expedição',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await mockBackend(page,false);await page.goto('./#sala=ABCDEF12')
+ const desktop=page.locator('.online-entry-desktop');await expect(desktop.getByLabel('Código da sala')).toHaveValue('ABCDEF12')
+ await expect(desktop.getByRole('region',{name:'Expedição selecionada'})).toHaveCount(0)
+ await desktop.getByRole('navigation',{name:'Acesso à sala'}).getByRole('button',{name:'Criar sala',exact:true}).click()
+ await desktop.getByRole('button',{name:'Alterar expedição'}).click()
+ await expect(page.getByRole('region',{name:'Escolha a expedição'})).toBeVisible()
+})

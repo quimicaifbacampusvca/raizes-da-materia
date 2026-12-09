@@ -90,7 +90,7 @@ export default function App(){
  useEffect(()=>{const change=()=>{setPage(route());inspect('');filter('');setStep(0);setMenuOpen(false)};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[])
  function open(id:string){inspect(id)}
  if(page==='Local')return <LocalGame onExit={()=>go('Jogar')}/>
- if(page==='Online')return <OnlineRoom onHome={()=>go('Jogar')}/>
+ if(page==='Online')return <OnlineRoom onHome={()=>go('Jogar')} onChooseExpedition={()=>go('Expedição online')}/>
  const card=catalog.find(c=>c.id===selected)
  function chooseGuardian(id:number){pick(id);localStorage.setItem('raizes-guardian',String(id))}
  function chooseDeck(id:string){setDeck(id);filter('');inspect('');if(!isLibrary){setLibraryOrigin(page);go('Cartas')}}
