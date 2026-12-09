@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test'
+import {createRoomSnapshotGate} from '../src/game/roomSnapshotGate'
 import {expectLocalMovement,localDestination,selectLocalActions} from './fixtures/workspace-navigation'
 async function mobilePanel(page:Page,name:string){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const button=dock.getByRole('button',{name,exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click()}}
 async function mobileClose(page:Page){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const selected=dock.locator('.arena-dock-primary button[aria-pressed="true"]');if(await selected.count()&&await selected.first().getAttribute('aria-label')!=='Dados')await selected.first().click()}}
@@ -676,4 +677,28 @@ test('Tela 7 · fallback visual de arte com falha',async({page})=>{
  await page.reload()
  await expect(tile.locator('.media-card-art')).toHaveAttribute('data-media-state','error')
  await expect(tile.getByText('Arte indisponível',{exact:true})).toBeVisible()
+})
+
+// Rule contract: deterministic cases, not a substitute for real RPC validation.
+test('revisões multiplayer nunca retrocedem nem reabrem sala anterior',()=>{
+ const gate=createRoomSnapshotGate<{id:string;revision:number},string,string>('A')
+ const old=gate.begin('A')!,fresh=gate.begin('A')!
+ const snap=(revision:number,owner:string)=>({room:{id:'A',revision},players:['P'],claims:[owner]})
+ expect(gate.accept(fresh,snap(4,'novo'))).toBe(true)
+ expect(gate.accept(old,snap(3,'antigo'))).toBe(false)
+ expect(gate.accept(old,snap(4,'antigo'))).toBe(false)
+ expect(gate.current('A')?.claims).toEqual(['novo'])
+ const pending=gate.begin('A')!
+ gate.reset(null)
+ expect(gate.accept(pending,snap(5,'antigo'))).toBe(false)
+ gate.reset('A')
+ expect(gate.accept(pending,snap(5,'antigo'))).toBe(false)
+ expect(gate.current('A')).toBeNull()
+})
+test('contrato de regras: 50 domínios, três santuários e 36 efeitos oficiais',()=>{
+ const eligible=atoms.filter(a=>a.group!==null&&[1,2,13,14,15,16,17,18].includes(a.group))
+ expect(eligible.map(a=>a.z)).toEqual(playableElements.map(e=>e.atomic))
+ for(const k of ['C','D','A'])expect(cards.filter(c=>c.id.startsWith(k))).toHaveLength(12)
+ expect(cards.filter(c=>c.keep).map(c=>c.id)).toEqual(['A04'])
+ expect(houses.filter(h=>h.kind==='T').map(h=>[h.id,h.name])).toEqual([[13,'Conhecimento'],[22,'Origem'],[30,'Transformação']])
 })
