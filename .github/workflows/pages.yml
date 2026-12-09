@@ -1,6 +1,18 @@
 name: Publicar Raízes da Matéria
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'scripts/validate_libras.py'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - 'vite.config.ts'
+      - 'documentation/libras-video-blobs.json'
   push:
     branches: [main]
     paths:
@@ -16,27 +28,19 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
+  contents: read
 
 concurrency:
-  group: github-pages-main-docs
+  group: pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    if: github.ref == 'refs/heads/main'
+  build:
+    name: Compilar e validar artefato Pages
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-      - name: Conferir que a revisão ainda é a main atual
-        run: |
-          set -euo pipefail
-          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -57,29 +61,99 @@ jobs:
           python3 scripts/validate_libras.py --dist
           printf '{"commit":"%s"}\n' "$GITHUB_SHA" > dist/version.json
           touch dist/.nojekyll
-      - name: Atualizar somente a distribuição em main:/docs
+      - name: Conferir que somente arquivos públicos serão empacotados
+        run: |
+          set -euo pipefail
+          test -z "$(find dist -type l -o -type f -links +1)"
+          test -z "$(find dist -type f \( -name '.env*' -o -name '*.ts' -o -name '*.tsx' -o -name '*.sql' \))"
+          du -sh dist
+      - name: Iniciar prévia da distribuição compilada
+        run: |
+          npm run preview -- --port 4173 --strictPort > /tmp/raizes-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/raizes-da-materia/version.json; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/raizes-preview.log
+          exit 1
+      - name: Instalar Chromium para validar o site publicado
+        run: npx playwright install --with-deps chromium
+      - name: Validar abertura da distribuição local e Manuário
+        env:
+          SITE_URL: http://127.0.0.1:4173/raizes-da-materia/
+        run: |
+          mkdir -p deployment-smoke
+          node --input-type=module <<'JS'
+          import { chromium } from '@playwright/test'
+          const browser=await chromium.launch({headless:true})
+          const page=await browser.newPage({viewport:{width:1440,height:900}})
+          const errors=[]
+          page.on('pageerror',e=>{errors.push(e.message);console.error('PAGEERROR',e.message)})
+          try{
+            const url=new URL(process.env.SITE_URL)
+            url.searchParams.set('v',process.env.GITHUB_SHA)
+            await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:30000})
+            await page.getByRole('region',{name:'Expedição de Yggdrasil'}).waitFor({state:'visible',timeout:30000})
+            await page.screenshot({path:'deployment-smoke/inicio.png'})
+            url.hash='Libras'
+            await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:30000})
+            const manual=page.getByRole('region',{name:'Manuário audiovisual de Libras'})
+            await manual.getByRole('button',{name:'Consultar',exact:true}).waitFor({state:'visible',timeout:30000})
+            await manual.getByRole('button',{name:'Praticar',exact:true}).waitFor({state:'visible'})
+            await page.screenshot({path:'deployment-smoke/tela8.png'})
+            if(errors.length)throw new Error(errors.join('; '))
+            console.log('PREVIA_COMPILADA_OK',process.env.GITHUB_SHA,url.href)
+          }catch(error){
+            await page.screenshot({path:'deployment-smoke/falha.png'}).catch(()=>{})
+            throw error
+          }finally{await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: deployment-smoke/
+          if-no-files-found: ignore
+      - name: Empacotar exclusivamente dist para Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - name: Guardar HTML para conferência após publicação
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-verification
+          path: dist/index.html
+          if-no-files-found: error
+
+  deploy:
+    name: Publicar e verificar site
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir revisão atual da main
         run: |
           set -euo pipefail
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
-          mkdir -p docs
-          rsync -a --delete dist/ docs/
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- docs/
-          if ! git diff --cached --quiet; then
-            git commit -m "build: publicar jogo compilado de $GITHUB_SHA"
-            git push origin HEAD:refs/heads/main
-          fi
-          echo "DISTRIBUICAO_MAIN_DOCS $(git rev-parse HEAD) fonte=$GITHUB_SHA"
-      - name: Solicitar build do GitHub Pages da branch
-        env:
-          GH_TOKEN: ${{ secrets.PAGES_BUILD_TOKEN || github.token }}
-        run: |
-          set -euo pipefail
-          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
-            echo "::error::A distribuição está compilada na main:/docs, mas o Pages não aceitou a solicitação de build. Confira Source=Deploy from a branch, main, /docs. Se necessário, configure o secret PAGES_BUILD_TOKEN com permissão Pages: write ou solicite a publicação por um push autenticado."
-            exit 1
-          fi
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Publicar artefato
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages-verification
+          path: dist
       - name: Confirmar versão e bundles no endereço público
         shell: bash
         env:
@@ -114,6 +188,10 @@ jobs:
             curl --fail --silent --show-error --location --max-time 30 -o /tmp/raizes-public-asset "${site%/raizes-da-materia}$asset"
             test -s /tmp/raizes-public-asset
           done < /tmp/raizes-public-assets.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
       - name: Instalar Chromium para validar o site publicado
         run: npx playwright install --with-deps chromium
       - name: Validar abertura real do jogo e Manuário

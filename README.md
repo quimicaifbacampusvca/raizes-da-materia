@@ -44,7 +44,7 @@ As imagens e a programação do tabuleiro são autorais. A técnica de dado CSS 
 A branch `main` mantém o código do jogo, mídias ativas, migrações, testes e documentação necessária. Os arquivos históricos de Libras e prévias estão preservados na [branch de pesquisa](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/pesquisa-libras-118). A publicação deve usar apenas o resultado de `npm run build` (`dist/`), não a raiz do código-fonte. Retirar arquivos da branch principal não remove o histórico Git.
 
 ## Publicação automática
-`main:/docs` contém exclusivamente o jogo compilado. `documentation/` contém os documentos técnicos ativos; os registros históricos ficam nos arquivos temáticos abaixo. O workflow Pages compila o Vite, valida os 50 clipes, grava a distribuição em `/docs`, solicita o build do Pages e verifica a abertura pública. Não editar os arquivos gerados manualmente.
+Em Settings → Pages, use **Source: GitHub Actions**. O workflow Pages compila o Vite em `dist/`, valida os 50 clipes, testa a prévia local com Chromium e empacota exclusivamente `dist/` como artefato Pages. PRs validam o artefato sem publicar; apenas a main publica por `deploy-pages`, com ambiente `github-pages`, e verifica a versão, bundles e abertura pública. Não há commits automáticos de distribuição. A antiga pasta `docs/` é mantida temporariamente até a primeira publicação por artefato confirmada; sua remoção será uma etapa separada. `documentation/` mantém a documentação técnica ativa.
 
 ## Arquivos temáticos de desenvolvimento
 Os documentos históricos foram preservados em três branches de consulta, cada uma com `INDICE-ARQUIVO.md` e um snapshot íntegro da revisão `8be38a7e82714b3f174a30d462b64f21e84172ff`:
