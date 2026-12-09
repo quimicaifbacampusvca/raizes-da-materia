@@ -123,7 +123,7 @@ test('Preferências, convite e tutorial têm retorno e contexto',async({page},in
 
 
 // P02/P03/P04: measure the rendered artwork, not only its container.
-for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[768,1024],[1440,900]]){
+for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[768,1024],[800,600],[1024,768],[1280,720],[1440,900],[1920,1080]]){
   test('Arte online e Atlas com painel aberto · '+width+'x'+height,async({page},info)=>{
     await page.setViewportSize({width,height})
     await mockBackend(page,true,'ready',2)
@@ -137,6 +137,13 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[768,1024],
     })).toBeTruthy()
     await evidence(page,info,'P04-arena-online-'+width+'x'+height)
     await dock.getByRole('button',{name:'Tabela',exact:true}).click()
+    const domains=page.getByRole('combobox',{name:'Filtrar domínios'}),family=page.getByRole('combobox',{name:'Filtrar família'})
+    await expect(domains).toBeVisible();await expect(family).toBeVisible()
+    await domains.selectOption('free');await family.selectOption('1')
+    await expect(page.locator('g[data-element="H"]')).toHaveAttribute('data-match','true')
+    await expect(page.locator('g[data-element="He"]')).toHaveAttribute('data-match','false')
+    await domains.selectOption('all');await family.selectOption('all')
+    await evidence(page,info,'P04-atlas-filtros-'+width+'x'+height)
     for(const label of ['Jogadores','Ações','Baralhos']){
       await dock.getByRole('button',{name:label,exact:true}).click()
       const panel=page.locator('.online-turn-panel'),map=page.getByRole('region',{name:'Atlas',exact:true})

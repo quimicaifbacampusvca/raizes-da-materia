@@ -7,6 +7,7 @@ import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
 import './onlineWorkspace.css'
 import SharedDecks from './components/SharedDecks'
+import AtlasFilters from './components/AtlasFilters'
 import {roomCodeFrom} from './game/roomInvite'
 import {cardArt} from './game/effectCards'
 import {onlineConquestCard} from './game/onlineIdentification'
@@ -83,6 +84,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [cardHidden,setCardHidden]=useState(false)
   const [arena,setArena]=useState(()=>localStorage.getItem('raizes-arena')!=='flat')
   const [board,setBoard]=useState<Board>('arvore')
+  const [atlasFilter,setAtlasFilter]=useState('all'),[atlasFamily,setAtlasFamily]=useState('all')
   const [panel,setPanel]=useState<Panel>(null)
   const [exitConfirm,setExitConfirm]=useState(false)
   const headerRef=useRef<HTMLElement>(null)
@@ -426,7 +428,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           {board==='arvore'&&room.board_version===2&&arena?<Arena pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id,nickname:p.nickname}))} targets={targets} onMove={move} busy={busy} gestureOnly hideDecks/>:board==='arvore'
             ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))}
               focusedNodeId={current?.node_id??0} reachableIds={targets} onMove={move} busy={busy}/>
-            :<PhysicalAtlas marks={claims.map(c=>({symbol:c.symbol,seat:players.find(p=>p.user_id===c.owner_id)?.guardian??players.find(p=>p.user_id===c.owner_id)?.seat??0}))}/>}
+            :<PhysicalAtlas marks={claims.map(c=>({symbol:c.symbol,seat:players.find(p=>p.user_id===c.owner_id)?.guardian??players.find(p=>p.user_id===c.owner_id)?.seat??0}))} filter={atlasFilter} family={atlasFamily} activeSeat={self?.guardian??self?.seat??current?.guardian??current?.seat} controls={<AtlasFilters filter={atlasFilter} family={atlasFamily} onFilter={setAtlasFilter} onFamily={setAtlasFamily} mineLabel={host?'Da vez':'Meus'}/>}/>}
           {room.phase==='finished'&&<div className="mt-3 rounded-xl border border-[#bb9263]/55 bg-[#352b20] p-3 text-sm text-[#f5d9a6]">
             A sala foi encerrada. Seus dados permanecem no histórico até a futura implementação de arquivamento. Utilize “Sair da sala” para voltar à entrada.
           </div>}

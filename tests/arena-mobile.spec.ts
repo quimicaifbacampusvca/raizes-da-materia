@@ -99,6 +99,12 @@ test.describe('Arena Mobile V2',()=>{
    await panel(page,'Ações')
    await expect(actions(page)).toBeVisible()
    await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
+   if(width===800&&height===600){
+    const cta=actions(page).getByRole('button',{name:'Lançar dado numérico'})
+    await expect(cta).toBeInViewport({ratio:1})
+    const panelBox=(await page.locator('#lg-turn-sidebar').boundingBox())!,mapBox=(await page.locator('.lg-main-board').boundingBox())!
+    expect(panelBox.x).toBeGreaterThanOrEqual(mapBox.x+mapBox.width-1)
+   }
    await fit(page)
    await page.screenshot({path:info.outputPath('mobile-v2-'+width+'x'+height+'-acoes.png'),animations:'disabled'})
    await closeSheet(page)

@@ -176,3 +176,24 @@
  .prep-theme .prep-setup-config.prep-entry .prep-entry-card:not([hidden]){min-height:300px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
  .prep-theme .prep-setup-config.prep-entry .prep-entry-card:not([hidden])>button:last-child{margin-top:auto}
 }
+
+/* Medium landscape follows the same independent map / action tracks as local. */
+@media(orientation:landscape) and (min-width:600px) and (max-width:1099px) and (min-height:551px){
+ .online-match:has(>.online-turn-panel){grid-template-columns:minmax(0,1fr) minmax(210px,34%)}
+ .online-match:has(>.online-turn-panel) .online-table>.online-state{max-height:20dvh;overflow:auto}
+ .online-match .online-turn-panel{padding:8px}
+ .online-match .online-turn-panel>div:first-child{margin-bottom:6px}
+}
+@media(min-width:900px) and (max-width:1099px) and (min-height:601px){
+ .online-match:not(:has(>.online-turn-panel)) .online-content>.online-table{grid-template-columns:minmax(0,1fr) 76px clamp(200px,24%,265px);gap:5px}
+ .online-match:not(:has(>.online-turn-panel)) .online-table>.online-state{grid-column:3;grid-row:1}
+ .online-match:not(:has(>.online-turn-panel)) .online-deck-rail{display:flex;grid-column:2;grid-row:1;min-height:0;overflow:auto;border:1px solid #88764e;border-radius:8px;background:#182b20;padding:4px}
+}
+/* Use the approved local chamber palette without altering server roles. */
+.online-chamber[open]{background:#1a3024;border-color:#af9765}
+.online-chamber>header{background:#20372a}
+.online-chamber #online-card-content{background:#20372a;color:#f1e5cf;border:1px solid #86734e;box-shadow:none}
+.online-chamber #online-card-content>p{color:#f1e5cf}
+.online-chamber .online-chamber-actions{background:#1a3024}
+.online-chamber .online-chamber-actions .online-chamber-jump{background:#263e2d;border:1px solid #96825a}
+.online-chamber .online-identification-card{box-shadow:0 5px 16px #0008}

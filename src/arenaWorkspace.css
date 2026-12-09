@@ -316,3 +316,12 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
 .local-game.arena-workspace-mobile .arena-mobile-navigation button.match-icon-control{
  width:44px;min-width:44px;height:44px;min-height:44px;flex:0 0 44px;box-sizing:border-box
 }
+
+/* P0 4:3 landscape: reserve a side track instead of taking map height. */
+@media(orientation:landscape) and (min-width:600px) and (max-width:899px) and (min-height:551px){
+ .local-game.arena-workspace-mobile .arena-workspace-grid:is([data-mobile-panel=actions],[data-mobile-panel=players],[data-mobile-panel=decks]){grid-template-columns:minmax(0,1fr) minmax(210px,34%);grid-template-rows:minmax(0,1fr)}
+ .local-game.arena-workspace-mobile .arena-deck-rail,.local-game.arena-workspace-mobile .lg-turn-sidebar{grid-column:2;grid-row:1;min-width:0;padding:6px!important}
+ .local-game.arena-workspace-mobile .arena-deck-rail .arena-vertical-decks{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+ .local-game.arena-workspace-mobile .arena-deck-rail .arena-stack-body{width:42px}
+ .local-game.arena-workspace-mobile .arena-action-zone .lg-actions{grid-template-columns:minmax(0,1fr)}
+}

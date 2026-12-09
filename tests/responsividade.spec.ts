@@ -476,7 +476,7 @@ test('entrada online preserva convite ao redimensionar e alternar modalidade',as
 })
 
 // Five independent browser contexts; shared simulated server state, not a live Supabase test.
-test('paridade online: mestre e quatro guardiões recebem carta B oficial e o mesmo veredito',async({browser})=>{
+test('paridade online: mestre e quatro guardiões recebem carta B oficial e o mesmo veredito',async({browser},info)=>{
   test.setTimeout(90000)
   const state=mockCardState()
   const sizes=[{width:1920,height:1080},{width:800,height:600},{width:1024,height:768},{width:1280,height:720},{width:390,height:844}]
@@ -496,6 +496,7 @@ test('paridade online: mestre e quatro guardiões recebem carta B oficial e o me
       if(i!==1)await expect(chamber.getByRole('button',{name:'Enviar resposta ao mestre'})).toHaveCount(0)
       if(i!==0)await expect(chamber.getByRole('button',{name:'✓ Correto'})).toHaveCount(0)
       await assertNoOverflow(page,sizes[i].width)
+      await page.screenshot({path:info.outputPath('paridade-online-B-'+i+'-'+sizes[i].width+'x'+sizes[i].height+'.png'),animations:'disabled'})
     }))
     await pages[1].getByRole('radio',{name:/A. Hidrogênio/}).check()
     await pages[1].getByRole('button',{name:'Enviar resposta ao mestre'}).click()
@@ -506,5 +507,6 @@ test('paridade online: mestre e quatro guardiões recebem carta B oficial e o me
     await pages[0].getByRole('button',{name:'✓ Correto'}).click()
     await Promise.all(pages.map(page=>expect(page.getByText('Resposta validada como correta pelo mestre.')).toBeVisible({timeout:15000})))
     await expect(pages[0].getByRole('img',{name:'Carta A de conquista · H',includeHidden:true})).toHaveAttribute('src',/A001_H[.]webp$/,{timeout:15000})
+    await Promise.all(pages.map((page,i)=>page.screenshot({path:info.outputPath('paridade-online-veredito-'+i+'-'+sizes[i].width+'x'+sizes[i].height+'.png'),animations:'disabled'})))
   }finally{await Promise.all(contexts.map(c=>c.close()))}
 })
