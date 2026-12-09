@@ -1,78 +1,21 @@
 import { test, expect, type Page } from '@playwright/test'
 
-const masterId = '11111111-1111-4111-8111-111111111111'
-const playerId = '22222222-2222-4222-8222-222222222222'
-const roomId = '33333333-3333-4333-8333-333333333333'
+import {masterId, playerId, roomId, user, mockBackend} from './fixtures/online-room'
+
 const screens = [
   { name:'celular-320', width:320, height:640 },
   { name:'celular-360', width:360, height:740 },
+  { name:'mobile-9x16', width:360, height:640 },
   { name:'celular-390', width:390, height:844 },
   { name:'celular-428', width:428, height:926 },
   { name:'paisagem-667', width:667, height:375 },
   { name:'tablet-768', width:768, height:1024 },
+  { name:'mobile-4x3-800', width:800, height:600 },
   { name:'tablet-horizontal-1024', width:1024, height:768 },
+  { name:'desktop-16x9-1280', width:1280, height:720 },
   { name:'desktop-1440', width:1440, height:900 },
   { name:'desktop-wide-1920', width:1920, height:1080 },
 ] as const
-
-const user = {
-  id:masterId, aud:'authenticated', role:'authenticated',
-  email:'', is_anonymous:true,
-  app_metadata:{provider:'anonymous',providers:['anonymous']},
-  user_metadata:{}, identities:[],
-  created_at:'2026-01-01T00:00:00.000Z',
-}
-
-async function mockBackend(page:Page, loadRoom:boolean, initialPhase:'ready'|'lobby'='ready'){
-  let phase=initialPhase
-  if(loadRoom){
-    await page.addInitScript((id:string)=>{
-      sessionStorage.setItem('raizes-room-id',id)
-    }, roomId)
-  }
-  const header=Buffer.from(JSON.stringify({alg:'none',typ:'JWT'})).toString('base64url')
-  const payload=Buffer.from(JSON.stringify({sub:masterId,role:'authenticated',aud:'authenticated',exp:4070908800})).toString('base64url')
-  const token=header+'.'+payload+'.mock'
-
-  await page.route('https://mock.supabase.co/**', async route => {
-    const url=new URL(route.request().url())
-    const path=url.pathname
-    let response:unknown={}
-    let status=200
-
-    if(path.includes('/auth/v1/signup')||path.includes('/auth/v1/token')){
-      response={access_token:token,refresh_token:'mock-refresh',token_type:'bearer',expires_in:3600,user}
-    }else if(path.includes('/auth/v1/user')){
-      response=user
-    }else if(path.includes('/rest/v1/game_rooms')){
-      response={
-        id:roomId,code:'1A2B3C4D5E',name:'Expedição dos Metais',host_id:masterId,
-        phase,current_seat:phase==='lobby'?null:1,die_roll:null,remaining_steps:0,
-        award_used:false,revision:3,
-      }
-    }else if(path.includes('/rest/v1/game_players')){
-      response=[
-        {user_id:playerId,seat:1,nickname:'Jogador A',node_id:0,active:true},
-      ]
-    }else if(path.includes('/rest/v1/game_claims')){
-      response=[]
-    }else if(path.includes('/rest/v1/rpc/game_start_room')){
-      phase='ready';response=true
-    }else if(path.includes('/rest/v1/rpc/game_close_room')){
-      response=true
-    }else if(path.includes('/rest/v1/')){
-      response=null
-    }else{
-      status=404
-      response={message:'API não mockada: '+path}
-    }
-    await route.fulfill({
-      status,contentType:'application/json',
-      headers:{'access-control-allow-origin':'*','content-range':'0-0/1'},
-      body:JSON.stringify(response),
-    })
-  })
-}
 
 async function assertNoOverflow(page:Page, width:number){
   const metrics=await page.evaluate(()=>{
@@ -93,9 +36,18 @@ for(const viewport of screens){
     await page.setViewportSize({width:viewport.width,height:viewport.height})
     await mockBackend(page,false)
     await page.goto('./#Online')
-    await expect(page.getByRole('heading',{name:'Raízes da Matéria'})).toBeVisible()
+    await expect(page.getByRole('heading',{name:'Mesa online',exact:true})).toBeVisible()
     await expect(page.getByRole('button',{name:'Criar sala multiplayer'})).toBeVisible()
-    await expect(page.getByRole('button',{name:'Entrar na sala'})).toBeVisible()
+    const entry=page.getByRole('navigation',{name:'Acesso à sala'})
+    await expect(page.locator('.prep-entry-grid')).toHaveAttribute('data-entry-layout',viewport.width<=800||viewport.height<=500?'compact':'wide')
+    await expect(entry).toBeVisible()
+    await expect(page.getByRole('button',{name:'Entrar na sala',exact:true})).toBeHidden()
+    const join=entry.getByRole('button',{name:'Entrar por convite',exact:true})
+    await join.click()
+    await expect(join).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByRole('button',{name:'Criar sala multiplayer'})).toBeHidden()
+    await expect(page.getByLabel('Código da sala')).toBeVisible()
+    await expect(page.getByRole('button',{name:'Entrar na sala',exact:true})).toBeVisible()
     await expect(page.getByText('Demonstração local',{exact:true})).toHaveCount(0)
     await assertNoOverflow(page,viewport.width)
   })
@@ -104,8 +56,18 @@ for(const viewport of screens){
     await page.setViewportSize({width:viewport.width,height:viewport.height})
     await mockBackend(page,true)
     await page.goto('./')
-    await expect(page.getByRole('button',{name:/Sair da sala/})).toBeVisible()
-    await expect(page.getByRole('navigation',{name:'Doca de navegação'})).toBeVisible()
+    await expect(page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
+    const dock=page.getByRole('navigation',{name:'Doca de navegação'})
+    await expect(dock).toBeVisible()
+    for(const b of await dock.getByRole('button').all()){
+      await expect(b).toHaveAttribute('aria-label',/\S/)
+      await expect(b.locator('svg.ui-icon')).toHaveCount(1)
+      expect((await b.textContent())?.trim()).toBe('')
+      const r=(await b.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44)
+    }
+    const map=page.locator('.online-board');const rect=(await map.boundingBox())!,db=(await dock.boundingBox())!
+    expect(db.x>=rect.x+rect.width-1||db.y>=rect.y+rect.height-1).toBeTruthy()
+    await expect(map.locator('.board-paper button.match-icon-control,.arena-stage button.match-icon-control,.board-window .board-zoom')).toHaveCount(0)
     await expect(page.getByRole('group',{name:/Yggdrasil/})).toBeVisible()
     await assertNoOverflow(page,viewport.width)
 
@@ -115,16 +77,17 @@ for(const viewport of screens){
 
     await page.getByRole('button',{name:/Ações/}).click()
     await expect(page.getByText('Dado da Árvore')).toBeVisible()
+    if(viewport.width<900&&viewport.height>viewport.width)await expect(map).toBeHidden()
     await assertNoOverflow(page,viewport.width)
 
-    await page.getByRole('button',{name:/Sair da sala/}).click()
+    await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
     await expect(page.getByRole('dialog',{name:'Encerrar sala?'})).toBeVisible()
     await page.getByRole('button',{name:'Cancelar'}).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await assertNoOverflow(page,viewport.width)
 
     // Sair deve executar a RPC de encerramento e voltar à tela de ingresso.
-    await page.getByRole('button',{name:/Sair da sala/}).click()
+    await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
     await page.getByRole('button',{name:'Encerrar para todos'}).click()
     await expect(page.getByRole('button',{name:'Criar sala multiplayer'})).toBeVisible()
     await assertNoOverflow(page,viewport.width)
@@ -348,9 +311,10 @@ type MockDigitalState={
   messages:Array<{id:number;sender_id:string;body:string;created_at:string}>
 }
 function mockCardState():MockDigitalState{return {verdict:null,submission:null,messages:[]}}
-async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigitalState,mode:'choice'|'text'='choice'){
+async function mockVirtualCard(page:Page,role:'master'|'student'|'spectator',state:MockDigitalState,mode:'choice'|'text'='choice',official=false,spectatorSeat=2){
   await page.addInitScript((id:string)=>sessionStorage.setItem('raizes-room-id',id),roomId)
-  const uid=role==='master'?masterId:playerId
+  const spectatorId=(seat:number)=>'55555555-5555-4555-8555-'+String(seat).padStart(12,'0')
+  const uid=role==='master'?masterId:role==='student'?playerId:spectatorId(spectatorSeat)
   const currentUser={...user,id:uid}
   const header=Buffer.from(JSON.stringify({alg:'none',typ:'JWT'})).toString('base64url')
   const payload=Buffer.from(JSON.stringify({sub:uid,role:'authenticated',aud:'authenticated',exp:4070908800})).toString('base64url')
@@ -369,19 +333,20 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
     }
     else if(path.includes('/rest/v1/game_players'))data=[
       {user_id:playerId,seat:1,nickname:'Estudante',node_id:3,active:true},
+      ...(official?[2,3,4].map(seat=>({user_id:spectatorId(seat),seat,nickname:'Guardião '+seat,node_id:0,active:true})):[]),
     ]
-    else if(path.includes('/rest/v1/game_claims'))data=[]
+    else if(path.includes('/rest/v1/game_claims'))data=official&&state.verdict==='correct'?[{symbol:'H',owner_id:playerId}]:[]
     else if(path.includes('/rest/v1/game_room_challenges'))data={
       id:'44444444-4444-4444-8444-444444444444',room_id:roomId,
-      turn_index:0,card_id:mode==='choice'?'el_Cu':'des_ligacao',
+      turn_index:0,card_id:official?'el_H':mode==='choice'?'el_Cu':'des_ligacao',
       player_id:playerId,node_id:3,verdict:state.verdict,
     }
     else if(path.includes('/rest/v1/game_cards'))data={
-      id:mode==='choice'?'el_Cu':'des_ligacao',category:'identificacao',
-      title:mode==='choice'?'Símbolo Cu':'Ligação metálica',
+      id:official?'el_H':mode==='choice'?'el_Cu':'des_ligacao',category:'identificacao',
+      title:official?'Investigação em Libras':mode==='choice'?'Símbolo Cu':'Ligação metálica',
       prompt:mode==='choice'?'Qual elemento químico corresponde ao símbolo Cu?':'Explique como os centros metálicos se unem.',
-      mode,options:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
-      symbol:mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
+      mode,options:official?['Hidrogênio','Sódio','Hélio','Ferro']:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
+      symbol:official?'H':mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
     }
     else if(path.includes('/rest/v1/game_challenge_submissions')){
       data=role==='master'||state.submission?.player_id===uid?state.submission:null
@@ -389,7 +354,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
     else if(path.includes('/rest/v1/game_challenge_messages'))data=state.messages
     else if(path.includes('/rest/v1/rpc/game_get_card_key')){
       if(role!=='master'){status=403;data={message:'Apenas mestre'} }
-      else data={correct_index:mode==='choice'?0:null,reference:'O cobre é representado pelo símbolo Cu.'}
+      else data={correct_index:mode==='choice'?0:null,reference:official?'Hidrogênio · H':'O cobre é representado pelo símbolo Cu.'}
     }
     else if(path.includes('/rest/v1/rpc/game_submit_answer')){
       const b=route.request().postDataJSON()
@@ -436,6 +401,8 @@ test('carta de alternativas é pública e gabarito é restrito ao mestre',async(
     await studentPage.getByRole('button',{name:'Enviar resposta ao mestre'}).click()
     await expect(studentPage.getByText('Resposta enviada ao mestre')).toBeVisible()
     await expect(masterPage.getByText('Resposta recebida de Estudante:')).toBeVisible({timeout:10000})
+    await studentPage.getByRole('button',{name:'Diálogo',exact:true}).click()
+    await masterPage.getByRole('button',{name:'Diálogo',exact:true}).click()
     await studentPage.getByLabel('Mensagem para todos').fill('Eu associei Cu ao cobre.')
     await studentPage.getByRole('button',{name:'Enviar ao chat'}).click()
     await expect(masterPage.getByText('Eu associei Cu ao cobre.')).toBeVisible({timeout:10000})
@@ -477,5 +444,107 @@ for(const width of [320,390,1440]){
   await expect(lobby).toHaveCount(0)
   await expect(page.getByRole('navigation',{name:'Doca de navegação'})).toBeVisible()
   await assertNoOverflow(page,width)
+ })
+}
+
+
+test('entrada online preserva convite ao redimensionar e alternar modalidade',async({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await mockBackend(page,false)
+  await page.goto('./#Online')
+  const grid=page.locator('.prep-entry-grid')
+  const nav=page.getByRole('navigation',{name:'Acesso à sala'})
+  const create=page.getByRole('button',{name:'Criar sala multiplayer'})
+  const join=page.getByRole('button',{name:'Entrar na sala',exact:true})
+  const code=page.getByLabel('Código da sala')
+  await expect(grid).toHaveAttribute('data-entry-layout','wide')
+  await expect(create).toBeVisible();await expect(join).toBeHidden()
+  await nav.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+  await expect(create).toBeHidden();await expect(join).toBeVisible()
+  await code.fill('A01234FC')
+  for(const [width,height] of [[667,375],[768,1024],[801,500],[800,900]]){
+    await page.setViewportSize({width,height})
+    await expect(grid).toHaveAttribute('data-entry-layout','compact')
+    await expect(nav).toBeVisible()
+    await nav.getByRole('button',{name:'Criar sala',exact:true}).click()
+    await expect(create).toBeVisible();await expect(join).toBeHidden()
+    await nav.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+    await expect(create).toBeHidden();await expect(join).toBeVisible()
+    await expect(code).toHaveValue('A01234FC')
+    await assertNoOverflow(page,width)
+  }
+  await page.setViewportSize({width:801,height:501})
+  await expect(grid).toHaveAttribute('data-entry-layout','wide')
+  await expect(nav).toBeVisible();await expect(create).toBeHidden();await expect(join).toBeVisible()
+  await expect(code).toHaveValue('A01234FC')
+})
+
+// Five independent browser contexts; shared simulated server state, not a live Supabase test.
+test('paridade online: mestre e quatro guardiões recebem carta B oficial e o mesmo veredito',async({browser},info)=>{
+  test.setTimeout(90000)
+  const state=mockCardState()
+  const sizes=[{width:1920,height:1080},{width:800,height:600},{width:1024,height:768},{width:1280,height:720},{width:390,height:844}]
+  const contexts=await Promise.all(sizes.map(viewport=>browser.newContext({viewport})))
+  try{
+    const pages=await Promise.all(contexts.map(c=>c.newPage()))
+    await Promise.all(pages.map((page,i)=>mockVirtualCard(page,i===0?'master':i===1?'student':'spectator',state,'choice',true,i)))
+    await Promise.all(pages.map(page=>page.goto('http://127.0.0.1:4173/raizes-da-materia/')))
+    await Promise.all(pages.map(async(page,i)=>{
+      const chamber=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+      await expect(chamber).toBeVisible()
+      await expect(chamber.getByRole('img',{name:'Carta B de investigação em Libras'})).toHaveAttribute('src',/B08[.]webp$/)
+      const videoToggle=chamber.getByRole('button',{name:'Exibir vídeo',exact:true})
+      await expect(videoToggle).toHaveAttribute('aria-expanded','false')
+      await videoToggle.click()
+      await expect(chamber.locator('video')).toHaveAttribute('src',/S108[.]mp4$/)
+      await chamber.getByRole('button',{name:'Recolher vídeo',exact:true}).click()
+      await expect(chamber.locator('video')).toHaveCount(0)
+      await expect(chamber.getByText('Três pistas',{exact:true})).toHaveCount(0)
+      await expect(chamber.getByRole('img',{name:'Carta B de investigação em Libras'})).toHaveAccessibleDescription(/É o elemento mais leve da tabela/)
+      await expect(chamber.locator('.online-identification-transcript')).toHaveAttribute('data-fallback','false')
+      if(i===0)await expect(chamber.getByText('Referência reservada')).toBeVisible()
+      else await expect(chamber.getByText('Referência reservada')).toHaveCount(0)
+      if(i!==1)await expect(chamber.getByRole('button',{name:'Enviar resposta ao mestre'})).toHaveCount(0)
+      if(i!==0)await expect(chamber.getByRole('button',{name:'✓ Correto'})).toHaveCount(0)
+      await assertNoOverflow(page,sizes[i].width)
+      await page.screenshot({path:info.outputPath('paridade-online-B-'+i+'-'+sizes[i].width+'x'+sizes[i].height+'.png'),animations:'disabled'})
+    }))
+    await pages[1].getByRole('radio',{name:/A. Hidrogênio/}).check()
+    await pages[1].getByRole('button',{name:'Enviar resposta ao mestre'}).click()
+    await expect(pages[0].getByText('Resposta recebida de Estudante:')).toBeVisible({timeout:15000})
+    await Promise.all(pages.map(page=>page.getByRole('button',{name:'Diálogo',exact:true}).click()))
+    await pages[2].getByLabel('Mensagem para todos').fill('Investigação compartilhada.')
+    await pages[2].getByRole('button',{name:'Enviar ao chat'}).click()
+    await Promise.all(pages.map(page=>expect(page.getByText('Investigação compartilhada.',{exact:true})).toBeVisible({timeout:15000})))
+    await pages[0].getByRole('button',{name:'✓ Correto'}).click()
+    await Promise.all(pages.map(page=>expect(page.getByText('Resposta validada como correta pelo mestre.')).toBeVisible({timeout:15000})))
+    await expect(pages[0].getByRole('img',{name:'Carta A de conquista · H',includeHidden:true})).toHaveAttribute('src',/A001_H[.]webp$/,{timeout:15000})
+    await Promise.all(pages.map((page,i)=>page.screenshot({path:info.outputPath('paridade-online-veredito-'+i+'-'+sizes[i].width+'x'+sizes[i].height+'.png'),animations:'disabled'})))
+  }finally{await Promise.all(contexts.map(c=>c.close()))}
+})
+
+
+for(const [width,height] of [[360,640],[1280,720]]){
+ test('Carta B online indisponível: pistas de contingência sem gabarito · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height})
+  await mockVirtualCard(page,'student',mockCardState(),'choice',true)
+  let intercepted=0
+  await page.route('**/cartas/elementos/B08.webp',route=>{intercepted++;return route.fulfill({status:404,body:''})})
+  await page.goto('./')
+  const modal=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+  const investigation=modal.getByRole('region',{name:'Investigação em Libras',exact:true})
+  await expect(investigation.getByText('Arte da carta indisponível. Consulte as pistas abaixo.')).toBeVisible()
+  expect(intercepted).toBeGreaterThan(0)
+  const transcript=investigation.locator('.online-identification-transcript')
+  await expect(transcript).toHaveAttribute('data-fallback','true')
+  await expect(transcript).toBeVisible()
+  await expect(transcript).toContainText(/É o elemento mais leve da tabela/)
+  await expect(investigation.getByRole('img',{name:'Carta B de investigação em Libras'})).toHaveCount(0)
+  await expect(investigation.getByText('Três pistas',{exact:true})).toHaveCount(0)
+  await expect(modal.getByText('Referência reservada')).toHaveCount(0)
+  await expect(modal.getByRole('button',{name:'✓ Correto'})).toHaveCount(0)
+  await expect(modal.getByRole('button',{name:'Enviar resposta ao mestre'})).toBeInViewport()
+  await assertNoOverflow(page,width)
+  await page.screenshot({path:info.outputPath('online-carta-B-contingencia-'+width+'x'+height+'.png'),animations:'disabled'})
  })
 }

@@ -81,10 +81,10 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('Sel
  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online —/}).click()
  await expect(picker.getByText('Mesa online · Mestre',{exact:true})).toBeVisible()
  await ygg.click();await continueButton.click()
- await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Reúna os guardiões'})).toBeVisible()
  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online —/}).click()
  await picker.getByRole('button',{name:'Entrar por convite',exact:true}).click()
- await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Reúna os guardiões'})).toBeVisible()
  await page.goto('./#sala=ABCDEF12');await expect(picker).toHaveCount(0)
 })
 

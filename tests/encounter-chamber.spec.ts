@@ -3,6 +3,7 @@ import {atoms} from '../src/game/localAtoms'
 import {librasClips,clipForAtomicNumber,atomicNumberForCard} from '../src/game/librasClips'
 import {encounterPair,investigationByAtomicNumber} from '../src/game/encounterCatalog'
 import {houses,labels} from '../src/game/yggdrasilV2'
+import {expectLocalMovement,localDestination} from './fixtures/workspace-navigation'
 
 test('50 pares A/B oficiais, sem duplicidade de carta B',()=>{
  const eligible=atoms.filter(a=>a.group!==null&&(a.group<=2||a.group>=13))
@@ -27,8 +28,8 @@ async function launch(page:Page,path:number[],shuffleValue=0){
  await page.evaluate(v=>{Math.random=()=> (v-.5)/6},path.length)
  await openActions(page)
  await action(page).getByRole('button',{name:'Lançar dado numérico'}).click()
- await expect(action(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
- for(const id of path){await action(page).getByRole('button',{name:'Casa '+(id+1)+' · '+(houses[id].name??labels[houses[id].kind]),exact:true}).click()}
+ await expectLocalMovement(page)
+ for(const id of path){const target=localDestination(page,'Casa '+(id+1)+' · '+(houses[id].name??labels[houses[id].kind]));await expect(target).toBeVisible();await target.click()}
  await expect(chamber(page)).toBeVisible()
 }
 async function expectCentered(modal:import('@playwright/test').Locator,page:Page){
@@ -37,7 +38,7 @@ async function expectCentered(modal:import('@playwright/test').Locator,page:Page
 async function artLoaded(page:Page){
  await expect.poll(()=>chamber(page).locator('.chamber-figure img:not([aria-hidden=true])').evaluateAll(imgs=>imgs.length>0&&imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
 }
-for(const [width,height] of [[1440,900],[390,844],[667,375]]){
+for(const [width,height] of [[1440,900],[1280,720],[1920,1080],[800,600],[390,844],[667,375]]){
  test('B → A: revelar, ampliar, retomar e conquistar · '+width+'x'+height,async({page},info)=>{
   test.setTimeout(60000)
   await page.setViewportSize({width,height})
@@ -59,11 +60,16 @@ for(const [width,height] of [[1440,900],[390,844],[667,375]]){
   await expect(modal.getByRole('region',{name:'Resposta da carta A'})).toHaveCount(0)
   await expect(modal.getByRole('button',{name:'Acertou',exact:true})).toHaveCount(0)
   await artLoaded(page)
+  if(width>=900&&height>=601)await expect.poll(async()=> (await modal.boundingBox())!.width).toBeLessThanOrEqual(660)
   await modal.getByRole('button',{name:'Ampliar carta'}).click()
   await expect(modal.locator('.chamber-layout')).toHaveAttribute('data-enlarged','true')
+  if(width>=900&&height>=601)await expect.poll(async()=> (await modal.boundingBox())!.width).toBeGreaterThan(660)
   await modal.getByRole('button',{name:'Reduzir carta'}).click()
+  if(width>=900&&height>=601)await expect.poll(async()=> (await modal.boundingBox())!.width).toBeLessThanOrEqual(660)
   const transcript=modal.locator('#chamber-card-transcript')
   const clue=await transcript.textContent()
+  expect(clue?.trim().length).toBeGreaterThan(0)
+  await expect(modal.locator('.chamber-flip-front')).toHaveAccessibleDescription(clue!.trim().replace(/\s+/g,' '))
   await modal.getByRole('button',{name:'Fechar modal'}).click()
   await expect(modal).toHaveCount(0)
   await openActions(page)

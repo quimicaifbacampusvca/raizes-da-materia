@@ -1,9 +1,27 @@
 import {test,expect,type Page} from '@playwright/test'
+import {expectLocalMovement,localDestination,selectLocalActions} from './fixtures/workspace-navigation'
 async function mobilePanel(page:Page,name:string){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const button=dock.getByRole('button',{name,exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click()}}
 async function mobileClose(page:Page){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const selected=dock.locator('.arena-dock-primary button[aria-pressed="true"]');if(await selected.count()&&await selected.first().getAttribute('aria-label')!=='Dados')await selected.first().click()}}
 import {houses,routes,adjacent,nearest,start} from '../src/game/yggdrasilV2'
 import {cards} from '../src/game/effectCards'
 import {atoms} from '../src/game/localAtoms'
+import {playableElements} from '../src/game/board'
+import {onlineIdentification} from '../src/game/onlineIdentification'
+test('50 identificações online resolvem cartas B e clipes pelo catálogo oficial',()=>{
+ const ids=new Set<string>()
+ for(const element of playableElements){
+  const result=onlineIdentification({id:'el_'+element.symbol,category:'identificacao',symbol:element.symbol})
+  expect(result?.z).toBe(element.atomic)
+  expect(result?.card.art).toMatch(/^cartas\/elementos\/B\d{2}\.webp$/)
+  expect(result?.card.description.length).toBeGreaterThan(10)
+  expect(result?.clip?.z).toBe(element.atomic)
+  ids.add(result!.card.id)
+ }
+ expect(ids.size).toBe(50)
+ expect(onlineIdentification({id:'el_H',category:'identificacao',symbol:'H'})?.card.id).toBe('elemento-B08')
+ expect(onlineIdentification({id:'el_H',category:'identificacao',symbol:'He'})).toBeUndefined()
+ expect(onlineIdentification({id:'el_Cu',category:'identificacao',symbol:'Cu'})).toBeUndefined()
+})
 test('grafo v2, baralhos e atlas',()=>{
  expect(houses.filter(h=>h.kind==='T')).toHaveLength(3)
  expect(cards).toHaveLength(36)
@@ -15,12 +33,16 @@ test('grafo v2, baralhos e atlas',()=>{
 test('partida local sem Supabase',async({page})=>{
  await page.setViewportSize({width:390,height:844})
  await page.goto('./?modo=local')
+ const preview=page.locator('.prep-preview-toggle')
+ await expect(preview).toHaveAttribute('aria-expanded','false')
+ await preview.click()
+ await expect(preview).toHaveAttribute('aria-expanded','true')
  await expect(page.getByRole('group',{name:/Yggdrasil v2/})).toBeVisible()
  await page.getByRole('button',{name:'Iniciar partida'}).click()
  await page.getByRole('button',{name:'Lançar dado numérico'}).click()
- await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
- await expect(page.getByRole('button',{name:/Casa/}).first()).toBeVisible()
- await page.getByRole('region',{name:'Ações do turno'}).getByRole('button',{name:/Casa/}).first().click()
+ await expectLocalMovement(page)
+ const target=localDestination(page,/^Casa /).first()
+ await expect(target).toBeVisible();await target.click()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(392)
 })
 
@@ -29,7 +51,7 @@ test('alternar para arena local sem reiniciar turno',async({page})=>{
  await page.goto('./?modo=local')
  await page.getByRole('button',{name:'Iniciar partida'}).click()
  await page.getByRole('button',{name:'Lançar dado numérico'}).click()
- await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ await expectLocalMovement(page)
  await page.getByRole('button',{name:'Mesa 3D',exact:true}).click()
  const arena=page.getByRole('region',{name:'Arena de Yggdrasil'})
  await expect(arena).toBeVisible()
@@ -38,6 +60,8 @@ test('alternar para arena local sem reiniciar turno',async({page})=>{
  await page.getByRole('button',{name:'Mapa plano',exact:true}).click()
  await mobilePanel(page,'Ações')
  await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ await expect(page.getByRole('group',{name:/Yggdrasil v2/})).toBeHidden()
+ await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Yggdrasil',exact:true}).click()
  await expect(page.getByRole('group',{name:/Yggdrasil v2/})).toBeVisible()
 })
 test('consultar baralhos oficiais sem propriedade individual',async({page})=>{
@@ -116,7 +140,7 @@ for(const width of [320,390,768,1440]){
   await noOverflow()
   await page.reload()
   await expect(page.getByLabel('Nome de exibição neste aparelho')).toHaveValue('Explorador de teste')
-  await page.getByRole('button',{name:'Raízes da Matéria — início'}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await page.getByRole('region',{name:'Expedição de Yggdrasil'}).getByRole('button',{name:/Jogar/}).click()
   await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
   await noOverflow()
@@ -131,11 +155,18 @@ for(const width of [320,390,1440]){
   await page.getByLabel('Nome do jogador 1').fill('Marie')
   await page.getByLabel('Nome do jogador 2').fill('Dmitri')
   await page.getByLabel('Nome do jogador 3').fill('Lavoisier')
-  const pickers=page.locator('.prep-seat fieldset')
+  const pickers=page.locator('.prep-seat .prep-guardian-choice')
   await expect(pickers).toHaveCount(3)
+  await expect(page.locator('.prep-seat fieldset:visible')).toHaveCount(0)
+  await pickers.nth(0).locator('summary').click()
   await pickers.nth(0).getByRole('button',{name:/Ratatoskr/}).click()
-  await expect(pickers.nth(0).getByRole('button',{name:/Ratatoskr/})).toHaveAttribute('aria-pressed','true')
-  await expect(pickers.nth(2).getByRole('button',{name:/Dáinn/})).toHaveAttribute('aria-pressed','true')
+  await expect(pickers.nth(0).locator('summary')).toContainText('Ratatoskr')
+  await expect(pickers.nth(2).locator('summary')).toContainText('Dáinn')
+  await expect(page.locator('.prep-seat fieldset:visible')).toHaveCount(0)
+  await expect(pickers.nth(0).locator('summary')).toBeFocused()
+  const expedition=page.getByLabel('Expedição',{exact:true})
+  await expect(expedition).toHaveValue('yggdrasil')
+  await expect(expedition.locator('option[value="samauma"]')).toBeDisabled()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   await page.screenshot({path:testInfo.outputPath('preparacao-local-'+width+'.png'),fullPage:true,animations:'disabled'})
   await page.getByRole('button',{name:'Iniciar partida'}).click()
@@ -177,6 +208,10 @@ for(const width of [320,390,1440]){
   const before=await pawn.getAttribute('data-node-id')
   const destinations=arena.getByRole('group',{name:'Destinos disponíveis'})
   await mobileClose(page)
+  const destinationList=arena.locator('details.arena-destination-list')
+  await expect(destinationList.locator('summary')).toBeVisible()
+  if(!await destinationList.evaluate(el=>(el as HTMLDetailsElement).open))await destinationList.locator('summary').click()
+  await expect(destinationList).toHaveAttribute('open','')
   await expect(destinations).toBeVisible()
   await destinations.getByRole('button').first().click()
   await expect(pawn).not.toHaveAttribute('data-node-id',before!)
@@ -201,6 +236,13 @@ for(const width of [320,390,1440]){
    await mobilePanel(page,'Ações')
    await page.getByRole('button',{name:'Abrir carta',exact:true}).click()
    await expect(encounter).toBeVisible()
+   // The dialog makes the background inert, and portrait actions replace the map.
+   // Inspect the actual pawn after pausing and returning to its visible board.
+   await encounter.getByRole('button',{name:'Fechar modal'}).click()
+   await expect(encounter).toHaveCount(0)
+   if(width<900)await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Yggdrasil',exact:true}).click()
+   await expect(arena).toBeVisible()
+   await expect(pawn).toBeVisible()
    await expect(pawn).not.toHaveAttribute('data-node-id',before!)
   }
  })
@@ -262,7 +304,8 @@ test('dados locais: seis faces, raiz, resultado e bloqueio durante a animação'
  await expect(modal.getByRole('status')).toContainText(raw+' '+(raw===1?'casa':'casas'))
  await page.screenshot({path:testInfo.outputPath('dados-raiz.png')})
  await expect(modal).toHaveCount(0)
- await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ await expectLocalMovement(page)
+ await selectLocalActions(page)
  await expect(page.getByRole('region',{name:'Ações do turno'})).toContainText(raw+' movimento(s)')
 })
 
@@ -298,7 +341,7 @@ for(const width of [390,1440]){
   await next.getByRole('button',{name:'Fechar',exact:true}).click()
   await expect(library.getByRole('status')).toHaveText('12 cartas')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  await page.getByRole('button',{name:'← Voltar',exact:true}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
  })
 }
@@ -315,14 +358,21 @@ for(const width of [320,390,1440]){
   await expect(nav.getByRole('button',{name:'Início',exact:true})).toHaveAttribute('aria-current','page')
   await expect(nav.getByRole('button',{name:/Mesa local|Mesa online/})).toHaveCount(0)
   await expect(nav.getByRole('button',{name:'Perfil',exact:true})).toBeVisible()
-  await expect.poll(async()=>Math.abs((await dialog.boundingBox())!.x)).toBeLessThan(2)
+  await expect.poll(async()=>{const box=(await dialog.boundingBox())!;return Math.abs(box.x+box.width-width)}).toBeLessThan(2)
   const r=(await dialog.boundingBox())!
+  expect(r.x).toBeGreaterThanOrEqual(20)
+  const preferences=nav.getByRole('region',{name:'Preferências'})
+  await expect(preferences.getByRole('button',{name:'Configurações',exact:true})).toBeVisible()
+  const access=preferences.getByRole('button',{name:'Acessibilidade',exact:true})
+  await access.scrollIntoViewIfNeeded();await expect(access).toBeInViewport()
+  await nav.getByRole('button',{name:'Início',exact:true}).scrollIntoViewIfNeeded()
   expect(r.y).toBeCloseTo(0,0);expect(r.height).toBeCloseTo(page.viewportSize()!.height,0)
   expect(await nav.evaluate(el=>el.scrollHeight>=el.clientHeight)).toBeTruthy()
   await page.screenshot({path:info.outputPath('menu-lateral-'+width+'.png'),animations:'disabled'})
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden();await expect(trigger).toBeFocused()
-  await trigger.click();await page.mouse.click(width-8,50);await expect(dialog).toBeHidden()
+  await trigger.click();await expect.poll(async()=>{const box=(await dialog.boundingBox())!;return Math.abs(box.x+box.width-width)}).toBeLessThan(2)
+  await page.mouse.click(8,50);await expect(dialog).toBeHidden();await expect(trigger).toBeFocused()
   await trigger.click();await nav.getByRole('button',{name:'Jogar',exact:true}).click()
   await expect(dialog).toBeHidden();await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
  })
@@ -347,26 +397,31 @@ for(const [width,height] of [[320,640],[390,844],[442,916],[768,900],[1280,720],
   await expect(modes.getByRole('button',{name:/Treino —/})).toHaveCount(0)
   await page.goto('./#Jogar');await modes.getByRole('button',{name:/Tutorial —/}).click();await expect(page.getByRole('heading',{name:'Tutorial',exact:true})).toBeVisible()
   await page.goto('./#Jogar');await modes.getByRole('button',{name:/Mesa local/}).click();await page.getByRole('button',{name:'Yggdrasil',exact:true}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.getByRole('button',{name:'Iniciar partida'})).toBeVisible()
-  await page.goto('./#Jogar');await modes.getByRole('button',{name:/Mesa online/}).click();await page.getByRole('button',{name:'Yggdrasil',exact:true}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
+  await page.goto('./#Jogar');await modes.getByRole('button',{name:/Mesa online/}).click();await page.getByRole('button',{name:'Yggdrasil',exact:true}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.getByRole('region',{name:'Preparação da partida'}).getByRole('heading',{name:'Configurar partida',exact:true})).toBeVisible()
  })
 }
 
 for(const width of [320,390,768,1440,1649]){
- test('Cabeçalho Yggdrasil · '+width,async({page},info)=>{
+ test('Cabeçalho global V2 · '+width,async({page},info)=>{
   await page.setViewportSize({width,height:width===320?640:width===390?844:900})
   for(const route of ['Início','Jogar','Baralhos','Cartas','Atlas','Libras','Perfil','Configurações']){
    await page.goto('./#'+encodeURIComponent(route));const header=page.locator('.game-header-lobby')
-   await expect(header).toBeVisible();await expect(header.locator('.game-header-context')).toHaveAttribute('aria-label','Área atual: '+route)
+   await expect(header).toBeVisible()
+   await expect(header).toHaveClass(/game-header-unified/)
+   await expect(header.locator('.gh-title')).toHaveText(route==='Início'?'Raízes da Matéria':route==='Amigos'?'Convites':route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route)
+   await expect(header.getByRole('button',{name:'Acessibilidade',exact:true})).toHaveCount(0)
+   await expect(header.getByRole('button',{name:'Configurações',exact:true})).toHaveCount(0)
    await expect(header.getByRole('button',{name:'Menu',exact:true})).toBeVisible();await expect(header.getByRole('button',{name:'Abrir perfil'})).toBeVisible()
-   if(route==='Início')await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toHaveCount(0)
-   else await expect(header.getByRole('button',{name:'Raízes da Matéria — início'})).toBeVisible()
+   if(route==='Início')await expect(header.getByRole('button',{name:'Voltar',exact:true})).toHaveCount(0)
+   else await expect(header.getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
+   await expect(header.locator('.gh-room')).toHaveCount(0)
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
    const box=(await header.boundingBox())!;expect(box.height).toBeLessThanOrEqual(76)
    if(route==='Início'||route==='Jogar')await page.screenshot({path:info.outputPath('cabecalho-'+route+'-'+width+'.png'),animations:'disabled'})
   }
   await page.goto('./#Jogar');await page.getByRole('button',{name:'Menu',exact:true}).click();await expect(page.getByRole('dialog',{name:'Menu',exact:true})).toBeVisible();await page.keyboard.press('Escape')
   await page.getByRole('button',{name:/Mesa local/}).click();await page.getByRole('button',{name:'Yggdrasil',exact:true}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.locator('.game-header-match')).toBeVisible();await expect(page.locator('.game-header-match').getByRole('button',{name:'Voltar',exact:true})).toBeVisible()
-  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online/}).click();await page.getByRole('button',{name:'Yggdrasil',exact:true}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.locator('.game-header-online')).toBeVisible();await expect(page.getByRole('heading',{name:'Reúna sua expedição'})).toBeVisible()
+  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online/}).click();await page.getByRole('button',{name:'Yggdrasil',exact:true}).click();await page.getByRole('button',{name:'Continuar com Yggdrasil',exact:true}).click();await expect(page.locator('.game-header-online')).toBeVisible();await expect(page.getByRole('region',{name:'Preparação da partida'}).getByRole('heading',{name:'Configurar partida',exact:true})).toBeVisible()
  })
 }
 
@@ -442,8 +497,8 @@ for(const face of [1,2,3,4,5,6]){
   // turn is genuinely eligible for the second die. The root uses one draw.
   for(let player=1;player<=2;player++){
    await rig(1);await side.getByRole('button',{name:'Lançar dado numérico'}).click()
-   await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
-   await side.getByRole('button',{name:title(neutral)+'Circulação',exact:true}).click()
+   await expectLocalMovement(page)
+   await localDestination(page,title(neutral)+'Circulação').click()
    await side.getByRole('button',{name:'Próximo jogador',exact:true}).click()
   }
   await page.emulateMedia({reducedMotion:'no-preference'})
@@ -473,6 +528,7 @@ for(const face of [1,2,3,4,5,6]){
   await mobilePanel(page,'Ações')
   if(direction===0){await expect(side.getByRole('heading',{name:'Escolha o sentido'})).toBeVisible();await expect(side.getByRole('button',{name:'↑ Avançar'})).toBeVisible();await side.getByRole('button',{name:'↓ Retroceder'}).click()}
   const effective=direction===1?1:-1
+  await selectLocalActions(page)
   await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
   const expected=adjacent(neutral,effective).map(id=>id+1).sort((a,b)=>a-b)
   const available=await side.getByRole('button',{name:/^Casa /}).allTextContents()

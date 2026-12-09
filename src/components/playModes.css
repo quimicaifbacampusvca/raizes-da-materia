@@ -80,7 +80,7 @@
  .play-modes-v2 .play-mode-head{flex:0 0 auto}
  .play-modes-v2 .journey-mode-grid{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);padding-bottom:7px}
  .exp-game-menu .play-modes-v2 .play-portal{grid-template-rows:minmax(145px,1fr) auto;min-height:min-content;align-content:stretch}
- .play-modes-v2 .play-portal-art{height:100%;min-height:145px;max-height:none;box-sizing:border-box}
+ .play-modes-v2 .play-portal-art{height:100%;min-height:0;max-height:none;box-sizing:border-box}
  .play-modes-v2 .journey-mode-copy{min-height:0}
 }
 
@@ -145,8 +145,8 @@
 .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-cta{margin-top:auto}
 @media(min-width:801px) and (min-height:551px){
  .exp-game-menu[data-page="Jogar"] .exp-content{width:100%;padding-bottom:18px}
- .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(min-content,1fr);align-items:stretch}
- .exp-game-menu[data-page="Jogar"] .play-modes-v2 .play-portal{grid-template-rows:minmax(145px,1fr) auto;min-height:0}
+ .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .exp-game-menu[data-page="Jogar"] .play-modes-v2 .play-portal{grid-template-rows:minmax(0,1fr) auto;min-height:0}
  .exp-game-menu[data-page="Jogar"] .play-modes-v2 .play-portal-art{height:100%;min-height:145px;max-height:none}
  .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-copy{gap:6px}
 }
@@ -154,7 +154,7 @@
    Let the page grow vertically at large text scales instead of clipping. */
 @media(orientation:landscape) and (min-width:600px) and (max-width:1100px) and (max-height:550px){
  .exp-game-menu[data-page="Jogar"]{height:auto;min-height:100dvh}
- .exp-game-menu[data-page="Jogar"] .exp-topbar.game-header-lobby{box-sizing:border-box;min-height:50px;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding:3px 8px}
+ .exp-game-menu[data-page="Jogar"] .exp-topbar.game-header-lobby:not(.game-header-unified){box-sizing:border-box;min-height:50px;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding:3px 8px}
  .exp-game-menu[data-page="Jogar"] .game-header-lobby .game-header-actions{gap:4px}
  .exp-game-menu[data-page="Jogar"] .game-header-lobby .game-header-profile{flex:none;width:44px;height:44px;min-width:44px;box-sizing:border-box;padding:3px;justify-content:center}
  .exp-game-menu[data-page="Jogar"] .game-header-lobby .game-header-profile>span{display:none}

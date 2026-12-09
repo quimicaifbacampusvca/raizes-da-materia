@@ -1,5 +1,5 @@
 import BoardViewport from './BoardViewport'
-import {useEffect,useState} from 'react'
+import {useEffect,useState,type ReactNode} from 'react'
 import {renderGuardianToken} from './GuardianModel'
 import GuardianBoardTokens from './GuardianBoardTokens'
 import {houses,labels} from '../game/yggdrasilV2'
@@ -41,15 +41,15 @@ export function atlasCell(a:(typeof atoms)[number]){
  const f=a.row>=8
  return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-8)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
 }
-export function PhysicalAtlas({marks,filter='all',family='all',activeSeat,protectedSymbols=[],onSelect}:{marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}){
+export function PhysicalAtlas({marks,filter='all',family='all',activeSeat,protectedSymbols=[],onSelect,consultation=false,controls}:{controls?:ReactNode;consultation?:boolean;marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}){
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
  const playable=new Set(playableElements.map(e=>e.symbol))
- return <BoardViewport label="Atlas" width={1600}><svg viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
+ return <BoardViewport label="Atlas" width={1600} controls={controls}><svg viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={consultation?'Atlas periódico de consulta': 'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
    <image className="atlas-original-art" data-art-source="original" href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} x="0" y="0" width="1888" height="1335" preserveAspectRatio="xMidYMid meet"/>
    {/* The physical artwork is kept intact as a source. Overlay only obsolete rules and the former multi-owner token wells. */}
    <rect x="1200" y="45" width="640" height="66" fill="#0c1727"/>
    <text x="1830" y="70" textAnchor="end" fill="#e8cc90" fontSize="16" fontWeight="bold">118 ELEMENTOS · 50 JOGÁVEIS</text>
-   <text x="1830" y="98" textAnchor="end" fill="#fffaf0" fontSize="17">{owners.size} / 50 conquistados · complete uma família</text>
+   <text x="1830" y="98" textAnchor="end" fill="#fffaf0" fontSize="17">{consultation?'Famílias jogáveis · grupos 1, 2 e 13 a 18':owners.size+' / 50 conquistados · complete uma família'}</text>
    <rect x="269" y="198" width="550" height="191" fill="#f9f6e9"/>
    <text x="277" y="231" fill="#0c1727" fontSize="23" fontFamily="Georgia,serif">Como registrar uma conquista</text>
    <line x1="277" x2="776" y1="245" y2="245" stroke="#bcae8d"/>

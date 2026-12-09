@@ -1,6 +1,8 @@
 import type {ReactNode} from 'react'
-type Name='x'|'chevron-down'|'chevron-up'|'chevron-left'|'chevron-right'|'panel-close'|'panel-open'|'panel-left'|'reset'|'actions'|'layers'|'dice'|'users'|'chart'|'book'|'maximize'|'minimize'|'route'|'map'|'hand'|'orbit'|'minus'|'plus'|'focus'|'eye'|'check'|'play'|'pause'|'info'|'lightbulb'|'flip'|'archive'
+type Name='tree'|'atlas'|'x'|'chevron-down'|'chevron-up'|'chevron-left'|'chevron-right'|'panel-close'|'panel-open'|'panel-left'|'reset'|'actions'|'layers'|'dice'|'users'|'chart'|'book'|'maximize'|'minimize'|'route'|'map'|'hand'|'orbit'|'minus'|'plus'|'focus'|'eye'|'check'|'play'|'pause'|'info'|'lightbulb'|'flip'|'archive'
 const paths:Record<Name,ReactNode>={
+ tree:<path d="m12 2 7 9h-4l6 7H3l6-7H5l7-9ZM12 18v4"/>,
+ atlas:<path d="M3 4h5v5H3zM10 4h5v5h-5zM17 4h4v5h-4zM3 11h5v5H3zM10 11h5v5h-5zM17 11h4v5h-4zM6 18h12v2H6z"/>,
  eye:<><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
  check:<path d="m5 12 4 4L19 6"/>,
  play:<path d="m8 5 12 7-12 7Z"/>,

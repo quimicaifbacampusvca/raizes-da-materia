@@ -17,7 +17,7 @@ function ExpeditionDetails({selected,onContinue,modal,onClose}:{selected:Expedit
  </>
 }
 
-export default function ExpeditionPicker({mode,onBack,onContinue,onJoin}:{mode:'local'|'online';onBack:()=>void;onContinue:()=>void;onJoin:()=>void}){
+export default function ExpeditionPicker({mode,onContinue,onJoin}:{mode:'local'|'online';onContinue:()=>void;onJoin:()=>void}){
  const [id,setId]=useState('yggdrasil')
  const [compact,setCompact]=useState(()=>window.matchMedia(compactQuery).matches)
  const [open,setOpen]=useState(false)
@@ -27,7 +27,7 @@ export default function ExpeditionPicker({mode,onBack,onContinue,onJoin}:{mode:'
  useEffect(()=>{const d=dialog.current;if(!compact||!open||!d)return;if(!d.open)d.showModal();const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old;if(d.open)d.close()}},[compact,open])
  function close(){setOpen(false);trigger.current?.focus({preventScroll:true})}
  return <section className="expedition-picker" aria-label="Escolha a expedição" data-compact={compact}>
-  <header className="ep-heading"><button type="button" className="ep-back" onClick={onBack}>← Voltar</button><div><span className="ep-kicker">{mode==='local'?'Mesa local':'Mesa online · Mestre'}</span><h1>Escolha a expedição</h1></div>{mode==='online'&&<button type="button" className="ep-join" onClick={onJoin}>Entrar por convite</button>}</header>
+  <header className="ep-heading"><div><span className="ep-kicker">{mode==='local'?'Mesa local':'Mesa online · Mestre'}</span><h1>Escolha a expedição</h1></div>{mode==='online'&&<button type="button" className="ep-join" onClick={onJoin}>Entrar por convite</button>}</header>
   <div className="ep-layout">
    <nav className="ep-catalog" aria-label="Coleções de expedições">
     {(['Mitológica','Raízes do Brasil'] as const).map(collection=><section key={collection}><h2>{collection}</h2><div className="ep-options">{expeditions.filter(e=>e.collection===collection).map(e=><button type="button" key={e.id} aria-label={e.name+(e.region?' — '+e.region:'')} aria-pressed={compact?undefined:selected.id===e.id} aria-haspopup={compact?'dialog':undefined} onClick={event=>{setId(e.id);if(compact){trigger.current=event.currentTarget;setOpen(true)}}}><span className="ep-option-icon">{e.id==='yggdrasil'?<img src={tree} alt=""/>:<UiIcon name="map"/>}</span><span className="ep-option-copy"><strong>{e.name}</strong>{e.region&&<small>{e.region}</small>}</span><small className="ep-status" data-available={e.available} title={e.available?'Disponível para jogar':'Em desenvolvimento'}>{e.available?'Disponível':'Em preparo'}</small>{compact&&<span className="ep-chevron" aria-hidden="true"><UiIcon name="chevron-right"/></span>}</button>)}</div></section>)}
