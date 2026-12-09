@@ -1,3 +1,4 @@
+import {expectLocalMovement,portraitWorkspace} from './fixtures/workspace-navigation'
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
 import {readyForCapture} from './visual-media'
 import AxeBuilder from '@axe-core/playwright'
@@ -280,9 +281,11 @@ for(const screen of screens){
   await capture(page,info,'local-arena')
   await openActions()
   await page.getByRole('button',{name:'Lançar dado numérico'}).click()
-  await openActions()
-  await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+  // The result must settle before opening another workspace. Portrait
+  // returns to the spatial map, while landscape/desktop retain actions.
+  await expectLocalMovement(page,'spatial')
   await capture(page,info,'local-dados-resultado')
+  if(portraitWorkspace(page)){await openActions();await expect(page.getByRole('region',{name:'Ações do turno'}).getByRole('heading',{name:/Movimentação/})).toBeVisible()}
   // Do not dismiss the actions sheet: the view controls must remain reachable.
   const flatControl=page.getByRole('button',{name:'Mapa plano',exact:true})
   if(isMobile)await expect.poll(()=>flatControl.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBeTruthy()

@@ -63,3 +63,7 @@ Chromium da conferência 48343381883: 53 aprovados, 7 falhas na seleção Tabela
 
 ### Auditoria de seletores e fluxo — f3977b1
 Logs Firefox: 14 falhas na Câmara e 14 na validação integrada (13 casos da Câmara repetidos e um percurso por toque). A maioria interrompia o percurso antes de abrir a carta porque o teste esperava Movimentação na aba Ações quando a interface já havia retornado ao mapa central. Criado helper de navegação que exige o mapa visível e Ações oculto no retrato, com clique nos destinos reais; paisagem/desktop mantêm verificação das ações. Atualizadas referências de diálogo no cabeçalho e progresso online em aba própria, com testes de expansão e alcance. Não mascarar falhas de geometria, mídias, permissões ou efeitos; validar novamente todos os navegadores.
+
+
+### Rodada 566953d — sincronização da captura visual
+Câmara e Telas 3/4/5 aprovadas. Auditoria visual: WebKit 187/190 e Firefox 185/190, inventário depois/rotas Chromium 83/85. Todos os dez erros registrados nesses três jobs ocorreram na expectativa de Movimentação após lançamento, quando o teste reabria Ações antes de a transição automática finalizar. Usar helper compartilhado que aguarda o fim do modal e confirma o workspace correto, inclusive mesa 3D com destino acessível. Capturar o mapa após resultado e só então consultar Ações; preservar checagem de alcance e geometria. Jogar — três modalidades cancelado no WebKit, não classificar como falha funcional. Sem modificação no jogo.
