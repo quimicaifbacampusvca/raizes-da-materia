@@ -336,7 +336,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student'|'spectator',sta
       {user_id:playerId,seat:1,nickname:'Estudante',node_id:state.effect?.node??3,active:true},
       ...(official?[2,3,4].map(seat=>({user_id:spectatorId(seat),seat,nickname:'Guardião '+seat,node_id:0,active:true})):[]),
     ]
-    else if(path.includes('/rest/v1/game_claims'))data=official&&state.verdict==='correct'?[{symbol:'H',owner_id:playerId}]:[]
+    else if(path.includes('/rest/v1/game_claims'))data=official&&!state.effect&&state.verdict==='correct'?[{symbol:'H',owner_id:playerId}]:[]
     else if(path.includes('/rest/v1/game_room_challenges'))data={
       id:'44444444-4444-4444-8444-444444444444',room_id:roomId,
       turn_index:0,card_id:state.effect?.id??(official?'el_H':mode==='choice'?'el_Cu':'des_ligacao'),
@@ -573,7 +573,7 @@ for(const [width,height] of [[390,844],[1280,720]]){
    await Promise.all(pages.map(p=>expect(dialog(p)).toBeVisible()))
    await master.getByRole('button',{name:'✓ Correto'}).click()
    await Promise.all(pages.map(p=>expect(dialog(p)).toHaveCount(0,{timeout:15000})))
-   const map=(p:Page)=>p.getByRole('group',{name:/Yggdrasil v2/})
+   const map=(p:Page)=>p.getByRole('group',{name:'Tabuleiro de exploração Yggdrasil',exact:true})
    await expect(map(student)).toBeVisible()
    await expect(map(student).getByRole('button',{name:/^Casa 15 ·/})).toBeVisible()
    const dest=map(student).getByRole('button',{name:/^Casa 9 ·/})
@@ -585,6 +585,8 @@ for(const [width,height] of [[390,844],[1280,720]]){
    await expect.poll(()=>state.effect!.calls).toEqual([1])
    await expect(map(student).getByRole('button',{name:/^Casa /})).toHaveCount(0)
    expect(state.effect.node).toBe(8)
+   // The other clients must receive the actual server position, not just a hidden modal.
+   for(const p of pages)await expect(map(p).locator('[data-guardian="1"]')).toHaveAttribute('data-node-id','8',{timeout:15000})
    await assertNoOverflow(student,width)
    await student.screenshot({path:info.outputPath('efeito-movimento-resolvido-'+width+'x'+height+'.png'),animations:'disabled'})
   }finally{await Promise.all(contexts.map(c=>c.close()))}
