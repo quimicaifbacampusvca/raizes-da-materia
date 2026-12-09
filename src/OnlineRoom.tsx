@@ -32,7 +32,7 @@ type Room={
 type Player={user_id:string;seat:number;guardian?:number;nickname:string;node_id:number;active:boolean}
 type Claim={symbol:string;owner_id:string}
 type RpcResult={id:string;code:string;seat?:number;kind?:'host'}
-type Panel='pessoas'|'acoes'|'baralhos'|null
+type Panel='pessoas'|'acoes'|'baralhos'|'progresso'|'mestre'|null
 type Board='arvore'|'tabela'
 
 const skin={
@@ -86,6 +86,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [board,setBoard]=useState<Board>('arvore')
   const [atlasFilter,setAtlasFilter]=useState('all'),[atlasFamily,setAtlasFamily]=useState('all')
   const [panel,setPanel]=useState<Panel>(null)
+  const [desktopExpanded,setDesktopExpanded]=useState(true)
   const [exitConfirm,setExitConfirm]=useState(false)
   const headerRef=useRef<HTMLElement>(null)
   const [entry,setEntry]=useState<'create'|'join'>(()=>inviteCode()||location.hash==='#Online?entrar'?'join':'create')
@@ -312,14 +313,15 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     }else setNotice('Copie: '+url)
   }
   function clickDock(target:Board|Exclude<Panel,null>){
+    if(target==='acoes'&&room?.shrine_choosing){setBoard('arvore');setPanel(null);return}
     if(target==='acoes'&&room?.phase==='challenge'){setCardHidden(false);setPanel(null);return}
     if(target==='arvore'||target==='tabela'){setBoard(target);setPanel(null)}
-    else setPanel(p=>p===target?null:target)
+    else {setDesktopExpanded(true);setPanel(p=>p===target?null:target)}
   }
   useEffect(()=>{setCardHidden(false)},[room?.phase,room?.turn_index])
-  const panelTitle=panel==='pessoas'?'Participantes e conquistas':panel==='baralhos'?'Baralhos da mesa':'Ações da partida'
+  const panelTitle=panel==='pessoas'?'Participantes e conquistas':panel==='baralhos'?'Baralhos da mesa':panel==='progresso'?'Progresso da expedição':panel==='mestre'?'Mestre e diálogo':'Ações da partida'
 
-  return <main className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"online-match bg-[#0b1712]")}>
+  return <main data-desktop-expanded={desktopExpanded} data-central-panel={panel??"none"} className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"online-match bg-[#0b1712]")}>
     {diceEvent&&<DiceRollOverlay result={diceEvent.result} pending={!diceEvent.result} player={diceEvent.player} showDirection={diceEvent.showDirection}/>}
     {room&&receipt&&<div key={receipt.text} className="holding-receipt" role="status">
       {receipt.reserve?<img src={cardArt('A04')} alt="Carta de Acontecimento"/>:<ConquestReceiptArt symbol={receipt.symbol}/>}
@@ -327,6 +329,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     </div>}
     <MatchHeader headerRef={headerRef} className="game-header-match game-header-online sticky top-0 z-[60]" title="Mesa online" guardian={self?.guardian||guardian||1} profileName={self?.nickname||localStorage.getItem('raizes-profile-name')||'Explorador'} status={room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')} roomCode={room?.code} roomCodeCompact={room?.phase==='lobby'} onCopyRoom={copyInvite} onBack={room?()=>setExitConfirm(true):onHome} onExit={room?()=>setExitConfirm(true):undefined} settings={<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir árvore em perspectiva</label>}/>
 
+    {room&&room.phase!=='lobby'&&<nav className="online-map-navigation" aria-label="Tabuleiros"><button type="button" className="match-icon-control" aria-label="Árvore" title="Árvore" aria-pressed={board==='arvore'&&panel===null} onClick={()=>clickDock('arvore')}><UiIcon name="tree"/></button><button type="button" className="match-icon-control" aria-label="Tabela" title="Tabela" aria-pressed={board==='tabela'&&panel===null} onClick={()=>clickDock('tabela')}><UiIcon name="atlas"/></button>{board==='arvore'&&room.board_version===2&&<button type="button" className="match-icon-control" aria-label={arena?'Ver mapa plano':'Ver mesa 3D'} title={arena?'Ver mapa plano':'Ver mesa 3D'} aria-pressed={arena} onClick={()=>{setPanel(null);localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}><UiIcon name={arena?'map':'orbit'}/></button>}</nav>}
     <div className={"online-content mx-auto w-full max-w-[1680px] px-2 py-3 sm:px-4"+(!room?" prep-online-content":"")}>
       <p role="status" aria-live="polite" title={notice}
         className={notice
@@ -424,7 +427,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           return <button key={value} className={skin.secondary} disabled={!allowed||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Jogada registrada.')}>{label}</button>
         })}</section>}
         </aside><div className="online-deck-rail"><SharedDecks rail/></div><div className="online-board relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
-          {board==='arvore'&&room.board_version===2&&<div className="match-map-tools" role="group" aria-label="Visualização da mesa"><button className={skin.secondary+" match-icon-control"} aria-label={arena?'Ver mapa plano':'Ver mesa 3D'} title={arena?'Ver mapa plano':'Ver mesa 3D'} aria-pressed={arena} onClick={()=>{localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}><UiIcon name={arena?"map":"orbit"}/></button></div>}
+          {board==='arvore'&&room.board_version===2&&<div className="match-map-tools online-legacy-map-tools" role="group" aria-label="Visualização da mesa"><button className={skin.secondary+" match-icon-control"} aria-label={arena?'Ver mapa plano':'Ver mesa 3D'} title={arena?'Ver mapa plano':'Ver mesa 3D'} aria-pressed={arena} onClick={()=>{localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}><UiIcon name={arena?"map":"orbit"}/></button></div>}
           {board==='arvore'&&room.board_version===2&&arena?<Arena pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id,nickname:p.nickname}))} targets={targets} onMove={move} busy={busy} gestureOnly hideDecks/>:board==='arvore'
             ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))}
               focusedNodeId={current?.node_id??0} reachableIds={targets} onMove={move} busy={busy}/>
@@ -437,19 +440,21 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     </div>
 
     {room&&room.phase!=='lobby'&&<nav aria-label="Doca de navegação" className="online-dock fixed inset-x-0 bottom-0 z-50 border-t border-[#bc975b]/45 bg-[#101c15] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_36px_#0009]">
-      <div className="mx-auto grid max-w-[720px] grid-cols-4 gap-1 sm:gap-3">
+      <div className="mx-auto grid max-w-[720px] grid-cols-4 gap-1 sm:gap-3"><button type="button" className="match-icon-control online-desktop-collapse" aria-label={desktopExpanded?"Recolher painel":"Abrir painel"} title={desktopExpanded?"Recolher painel":"Abrir painel"} aria-expanded={desktopExpanded} onClick={()=>{setDesktopExpanded(v=>!v);setPanel(null)}}><UiIcon name={desktopExpanded?"chevron-right":"chevron-left"}/></button>
         {([
           {key:'arvore',name:'Árvore',symbol:'tree'},
           {key:'tabela',name:'Tabela',symbol:'atlas'},
           {key:'baralhos',name:'Baralhos',symbol:'layers'},
           {key:'pessoas',name:'Jogadores',symbol:'users'},
+          {key:'progresso',name:'Progresso',symbol:'chart'},
+          {key:'mestre',name:'Mestre',symbol:'book'},
           {key:'acoes',name:room.phase==='challenge'?'Carta':'Ações',symbol:room.phase==='challenge'?'layers':'dice'},
         ] as const).map(tab=>{
           const selected=tab.key==='arvore'||tab.key==='tabela'?board===tab.key&&panel===null:panel===tab.key
           return <button key={tab.key} type="button" aria-label={tab.name} title={tab.name} onClick={()=>clickDock(tab.key)}
             aria-current={selected?'page':undefined}
             data-dock-active={selected?'true':'false'}
-            className={'match-icon-control flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 '+
+            className={(tab.key==='arvore'||tab.key==='tabela'?'online-legacy-map-control ':'')+'match-icon-control flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 '+
               (selected?'bg-[#a8844b] text-[#14170f]':'border border-[#7b6440]/25 bg-[#1e2a20] text-[#e5d8b6]')}>
             <UiIcon name={tab.symbol}/>
           </button>
@@ -476,7 +481,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             {room.reserve_owner===p.user_id&&<img src={cardArt('A04')} className="w-9 rounded" alt="Carta de Acontecimento em reserva" title="Reserva de sementes"/>}
             <span className="online-player-position text-xs text-[#f6e2b7]">{p.seat===activeSeat?'Vez':'Casa '+(p.node_id+1)}</span>
           </div>)}
-        <FamilyProgress players={activePlayers.map(p=>({seat:p.guardian??p.seat,name:p.nickname,symbols:claims.filter(c=>c.owner_id===p.user_id).map(c=>c.symbol)}))} activeSeat={self?(self.guardian??self.seat):current?(current.guardian??current.seat):null}/><div className="mt-4 rounded-xl bg-[#0e1913] p-3">
+        <div className="mt-4 rounded-xl bg-[#0e1913] p-3">
           <h3 className="font-semibold text-[#f0d6a8]">Domínios ({new Set(claims.map(c=>c.symbol)).size}/50)</h3>
           <div className="mt-2 flex flex-wrap gap-2">
             {claims.map(c=>{
@@ -488,6 +493,8 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           </div>
         </div>
       </>}
+      {panel==='progresso'&&<FamilyProgress players={activePlayers.map(p=>({seat:p.guardian??p.seat,name:p.nickname,symbols:claims.filter(c=>c.owner_id===p.user_id).map(c=>c.symbol)}))} activeSeat={self?(self.guardian??self.seat):current?(current.guardian??current.seat):null}/>}
+      {panel==='mestre'&&<section className={skin.card}><h3>{host?'Painel do mestre':'Mestre remoto'}</h3><p>{host?'Conduza os encontros e valide as respostas na Câmara.':'O mestre remoto valida as respostas. O gabarito é reservado ao mestre.'}</p>{room.phase==='challenge'&&!room.shrine_choosing&&<button className={skin.gold+' mt-3 w-full'} onClick={()=>{setPanel(null);setCardHidden(false)}}>Abrir carta e diálogo</button>}</section>}
       {panel==='acoes'&&<>
 
           <RuneDie value={room.die_roll} result={lastDice} showDirection={room.board_version===2&&current?.node_id!==0} pending={pendingRoll} canRoll={myTurn&&room.phase==='ready'}

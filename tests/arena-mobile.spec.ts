@@ -47,7 +47,7 @@ async function startGame(page:Page,width:number,height:number){
 }
 test.describe('Arena Mobile V2',()=>{
  test.use({hasTouch:true})
- for(const [width,height] of [[320,640],[360,800],[390,844],[428,926],[667,375],[768,1024],[800,600],[844,390]]){
+ for(const [width,height] of [[320,640],[360,640],[360,800],[390,844],[428,926],[667,375],[768,1024],[800,600],[844,390]]){
   test('doca, painéis exclusivos e mapas · '+width+'x'+height,async({page},info)=>{
    await startGame(page,width,height)
    await closeSheet(page)
@@ -76,6 +76,7 @@ test.describe('Arena Mobile V2',()=>{
    const decks=page.getByRole('complementary',{name:'Baralhos compartilhados'})
    await expect(decks.locator('figure')).toHaveCount(5)
    await expect(decks).toBeVisible()
+   if(height>width)await expect(tree).toBeHidden()
    await panel(page,'Jogadores')
    await expect(decks).toBeHidden()
    await expect(page.getByRole('region',{name:'Guardiões'})).toBeVisible()

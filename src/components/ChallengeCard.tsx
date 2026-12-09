@@ -2,6 +2,10 @@ import './cardMotion.css'
 import {byId,cardArt} from '../game/effectCards'
 import {onlineIdentification} from '../game/onlineIdentification'
 import OnlineIdentification from './OnlineIdentification'
+import ChamberSteps from './ChamberSteps'
+import UiIcon from './UiIcon'
+import {onlineConquestCard} from '../game/onlineIdentification'
+import './encounterChamber.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
@@ -46,6 +50,7 @@ export default function ChallengeCard({
   const [choice,setChoice]=useState<number|null>(null)
   const [answer,setAnswer]=useState('')
   const [chatText,setChatText]=useState('')
+  const [chatOpen,setChatOpen]=useState(false)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState<string|null>(null)
   const [loaded,setLoaded]=useState(false)
@@ -164,6 +169,7 @@ export default function ChallengeCard({
   const status=challenge?.verdict
   const pending=!!challenge?.effect_choices?.length
   const canRespond=isCurrentPlayer&&!status&&!submission&&!pending
+  const conquest=status==='correct'&&identification&&card?.symbol?onlineConquestCard(card.symbol):undefined
   const submitReady=card?.mode==='choice'?choice!==null:answer.trim().length>=2
   const respondent=participants.find(p=>p.user_id===challenge?.player_id)?.nickname||playerName
   const chosenText=submission?.mode==='choice'&&submission.option_index!==null
@@ -177,10 +183,11 @@ export default function ChallengeCard({
             {identification?'Investigação em Libras':card?.title||'Preparando carta…'}
           </h2>
         </div>
-        <button type="button" onClick={onClose} className={button+' shrink-0 bg-[#342d21] text-xs text-[#f1ddbc]'}>Ver tabuleiro</button>
+        <div className="online-chamber-tools"><button type="button" className="match-icon-control" aria-label="Diálogo" title="Diálogo" aria-expanded={chatOpen} aria-controls="online-card-dialogue" onClick={()=>setChatOpen(v=>!v)}><UiIcon name="users"/>{messages.length>0&&<small className="online-chat-count">{messages.length}</small>}</button><button type="button" onClick={onClose} className="match-icon-control" aria-label="Ver tabuleiro" title="Ver tabuleiro"><UiIcon name="x"/></button></div>
       </header>
+      <ChamberSteps step={!card||!challenge?0:status&&!pending?2:1}/>
 
-      <div className="online-chamber-body grid auto-rows-max min-h-0 flex-1 gap-3 overflow-y-auto overscroll-contain p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] lg:gap-4 lg:p-5">
+      <div data-chat-open={chatOpen} data-host={host} className="online-chamber-body grid auto-rows-max min-h-0 flex-1 gap-3 overflow-y-auto overscroll-contain p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] lg:gap-4 lg:p-5">
         <article id="online-card-content" className="min-w-0 overflow-hidden rounded-2xl border-[3px] border-[#b7915b] bg-[#cfb487] p-3 text-[#211810] shadow-[inset_0_0_35px_#6d482a55] sm:p-5">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -199,7 +206,7 @@ export default function ChallengeCard({
           {error&&<p role="alert" className="mb-3 rounded-lg border border-[#a04f3b] bg-[#f1c7b5] p-2 text-sm">{error}</p>}
 
           {card&&challenge&&<>
-            {identification&&<OnlineIdentification key={challenge.id+':'+card.id} investigation={identification}/>}
+            {conquest?<figure className="online-conquest-result"><img src={import.meta.env.BASE_URL+conquest.art} alt="Carta A · resultado da investigação" width={827} height={1417}/><figcaption>{conquest.name}</figcaption></figure>:identification&&<OnlineIdentification key={challenge.id+':'+card.id} investigation={identification}/>}
             {card.category==='identificacao'&&!identification&&<p role="status" className="mb-2 text-sm">Carta de investigação oficial não associada a este registro. Consulte a identificação disponível e informe o mestre.</p>}
             {!identification&&byId[card.id] && <figure className="encounter-stage" key={challenge.id}>
               <div className={status&&!pending?'encounter-card settled':'encounter-card'}>
@@ -208,7 +215,7 @@ export default function ChallengeCard({
               </div>
               {status&&!pending&&<figcaption role="status">{card.id==='A04'&&challenge.effect_result==='Guardar para outro turno'?'Na reserva de '+respondent:'Carta resolvida'}</figcaption>}
             </figure>}
-            <p className="mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{identification?"Qual é o elemento químico? Observe a sinalização e as três pistas.":card.prompt}</p>
+            <p className="online-card-prompt mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{identification?"Qual é o elemento químico? Observe a sinalização e as três pistas.":card.prompt}</p>
             {!pending&&(card.mode==='choice'?<div className="space-y-2" role="radiogroup" aria-label="Alternativas da carta">
               {card.options.map((option,i)=><label key={i}
                 className={'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold sm:text-base '+
@@ -258,7 +265,7 @@ export default function ChallengeCard({
             {status&&<p className="mt-3 text-sm font-semibold">Veredito registrado. Agora o turno pode ser encerrado.</p>}
           </section>}
 
-          <section id="online-card-dialogue" className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-[#9a7a4d]/45 bg-[#17251c] text-[#f0e0bb]">
+          <section id="online-card-dialogue" hidden={!chatOpen} className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-[#9a7a4d]/45 bg-[#17251c] text-[#f0e0bb]">
             <div className="border-b border-[#9a7a4d]/40 px-3 py-3">
               <h3 className="font-serif text-lg font-semibold">Diálogo da expedição</h3>
               <p className="text-xs text-[#b8c8b2]">Converse com o mestre e os guardiões.</p>
@@ -292,7 +299,6 @@ export default function ChallengeCard({
       <footer className="online-chamber-actions" aria-label="Ações da carta compartilhada">
         <button type="button" className={button+' online-chamber-jump'} onClick={()=>dialogRef.current?.querySelector('#online-card-content')?.scrollIntoView({block:'start'})}>Carta</button>
         {host&&challenge&&!pending&&<button type="button" className={button+' online-chamber-jump'} onClick={()=>dialogRef.current?.querySelector('#online-card-validator')?.scrollIntoView({block:'start'})}>Gabarito</button>}
-        <button type="button" className={button+' online-chamber-jump'} onClick={()=>dialogRef.current?.querySelector('#online-card-dialogue')?.scrollIntoView({block:'start'})}>Diálogo</button>
         {canRespond&&<button type="button" className="rounded-xl bg-[#513a23] font-semibold text-[#f9e5bf] disabled:opacity-40" disabled={busy||!submitReady} onClick={sendAnswer}>Enviar resposta ao mestre</button>}
         {host&&challenge&&!pending&&!status&&<><button type="button" onClick={()=>validate(true)} disabled={busy} className="rounded-xl border border-[#b6e5a5]/40 bg-[#276b46] font-bold text-white disabled:opacity-50">✓ Correto</button><button type="button" onClick={()=>validate(false)} disabled={busy} className="rounded-xl border border-[#e1b7a7]/50 bg-[#914e36] font-bold text-white disabled:opacity-50">× Incorreto</button></>}
         {status&&!pending&&(host||isCurrentPlayer)&&<button type="button" onClick={onEndTurn} className={button+' bg-[#d2ad70] text-[#261c11]'}>Encerrar turno e continuar</button>}

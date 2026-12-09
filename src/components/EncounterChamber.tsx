@@ -7,6 +7,7 @@ import type {Atom} from '../game/localAtoms'
 import type {Kind} from '../game/yggdrasilV2'
 import './encounterChamber.css'
 import LibrasVideo from './LibrasVideo'
+import ChamberSteps from './ChamberSteps'
 
 type Screen={title:string;detail:string;choices:{label:string;run:()=>void}[];back?:Kind;card?:Card;atom?:Atom;investigating?:boolean;silent?:boolean;revealed?:boolean}
 type Deck='elementosA'|'elementosB'|'C'|'D'|'A'
@@ -45,7 +46,7 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
  return <MatchModal title={displayTitle} className="chamber-modal" onClose={onClose}>
   <div ref={contentRef} className="encounter-chamber" data-deck={deck} data-stage={stage}>
    <div className="chamber-context"><span>{player}</span><span title={'Rodada '+round} aria-label={'Rodada '+round}><UiIcon name="dice"/> {round}</span></div>
-   <ol ref={stageRef} tabIndex={-1} className="chamber-steps" aria-label="Etapas do encontro">{['Sorteio','Revelação','Resolução'].map((name,i)=><li key={name} data-complete={i<step} aria-current={i===step?'step':undefined}><UiIcon name={i===0?'layers':i===1?'eye':'check'}/><span>{name}</span></li>)}</ol>
+   <ChamberSteps step={step} stageRef={stageRef}/>
    <div className="chamber-layout" data-enlarged={zoom} data-closed-card={faceDown}>
     <div className="chamber-art-panel">
      {restricted?<p className="chamber-art-note">Somente datilologia. O mestre apresenta a carta física.</p>:artError||!faceDown&&!front?<p role="status" className="chamber-art-note">Arte indisponível. Consulte a carta física correspondente; a tentativa continua disponível.</p>:<figure className="chamber-figure">

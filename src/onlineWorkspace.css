@@ -197,3 +197,38 @@
 .online-chamber .online-chamber-actions{background:#1a3024}
 .online-chamber .online-chamber-actions .online-chamber-jump{background:#263e2d;border:1px solid #96825a}
 .online-chamber .online-identification-card{box-shadow:0 5px 16px #0008}
+
+/* New responsive navigation: top/bottom docks in portrait, side rails on desktop. */
+.online-map-navigation,.online-desktop-collapse{display:none!important}
+@media(orientation:portrait) and (max-width:899px){
+ .online-match,.online-match:has(>.online-turn-panel){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+ .online-match>.online-map-navigation{display:flex!important;grid-column:1;grid-row:2;justify-content:center;gap:5px;padding:4px;background:#20392b;border-bottom:1px solid #897953}
+ .online-match>.online-content{grid-column:1;grid-row:3;min-height:0}
+ .online-match>.online-dock{grid-column:1;grid-row:4}
+ .online-match .online-legacy-map-control,.online-match .online-legacy-map-tools{display:none!important}
+ .online-match:has(>.online-turn-panel)>.online-content{display:none}
+ .online-match:has(>.online-turn-panel)>.online-turn-panel{grid-column:1;grid-row:3;margin:4px;max-height:100%;min-height:0;overflow:auto}
+ .online-match .online-turn-panel .shared-decks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start}
+ .online-match .online-turn-panel .arena-stack-body{width:min(80px,85%)}
+ .online-match .online-dock>div{flex-wrap:wrap}
+}
+@media(min-width:900px) and (min-height:551px){
+ .online-match,.online-match:has(>.online-turn-panel){grid-template-columns:52px minmax(0,1fr) 52px;grid-template-rows:auto minmax(0,1fr);gap:4px}
+ .online-match:has(>.online-turn-panel){grid-template-columns:52px minmax(0,1fr) 52px minmax(250px,30%)}
+ .online-match>.online-map-navigation{display:flex!important;grid-column:1;grid-row:2;flex-direction:column;align-items:center;gap:5px;padding:4px 2px;overflow:auto;background:#20392b;border:1px solid #897953;border-radius:8px}
+ .online-match>.online-content{grid-column:2;grid-row:2;padding:0;max-width:none}
+ .online-match>.online-dock{grid-column:3;grid-row:2;align-self:stretch;padding:4px 2px;border:1px solid #897953;border-radius:8px;overflow:auto}
+ .online-match>.online-dock>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
+ .online-match .online-desktop-collapse{display:inline-grid!important;flex:none}
+ .online-match .online-legacy-map-control,.online-match .online-legacy-map-tools{display:none!important}
+ .online-match:has(>.online-turn-panel)>.online-turn-panel{grid-column:4;grid-row:2;margin:0;max-height:100%;min-height:0}
+ .online-match:has(>.online-turn-panel) .online-content>.online-table,.online-match[data-desktop-expanded=false] .online-content>.online-table{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .online-match:has(>.online-turn-panel) .online-table:not([data-shrine=true])>.online-state,.online-match[data-desktop-expanded=false] .online-table:not([data-shrine=true])>.online-state,.online-match[data-desktop-expanded=false] .online-table>.online-deck-rail{display:none!important}
+ .online-match:has(>.online-turn-panel) .online-table:not([data-shrine=true])>.online-board,.online-match[data-desktop-expanded=false] .online-table:not([data-shrine=true])>.online-board{grid-column:1;grid-row:1}
+ .online-match .online-board>.board-view,.online-match .online-board>section>.board-view{min-height:0}
+ .online-match .online-board .board-view:has(>.board-zoom){display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:3px}
+ .online-match .online-board .board-view>.board-zoom{grid-column:1;grid-row:1;align-self:start}
+ .online-match .online-board .board-view:has(>.board-zoom)>.board-window{grid-column:2;grid-row:1;height:100%}
+ .online-match[data-desktop-expanded=false] .online-table[data-shrine=true]{grid-template-columns:minmax(0,1fr) minmax(230px,30%)}
+ .online-match[data-desktop-expanded=false] .online-table[data-shrine=true]>.online-state{grid-column:2;grid-row:1}
+}

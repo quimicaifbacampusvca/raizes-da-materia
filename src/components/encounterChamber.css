@@ -191,3 +191,19 @@
  .chamber-modal .chamber-layout{gap:4px}
 }
 .chamber-modal .chamber-art-panel .chamber-zoom{right:max(5px,calc((100% - min(100%,300px))/2 - 46px));top:5px}
+
+/* Same minimal phase strip for local and shared chambers. */
+.chamber-progress{margin:0;gap:5px;padding:0;flex:none}
+.chamber-progress li{display:flex;align-items:center;justify-content:center;border:0;border-top:3px solid #52694e;background:transparent;border-radius:2px;padding:3px 0;font-size:11px;font-weight:400;color:#bac7b3;min-width:0}
+.chamber-progress li[aria-current=step],.chamber-progress li[data-complete=true]{border-color:#d6bd85;color:#ead5aa}
+.chamber-progress li[aria-current=step]{font-weight:700}
+.online-chamber>.chamber-progress{margin:5px 10px 0}
+.online-chamber .online-chamber-tools{display:flex;gap:4px;align-items:center;flex:none}
+.online-chamber .online-chamber-tools button{position:relative;width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid #96825a;border-radius:7px;background:#263e2d;color:#f1e6cf}
+.online-chamber .online-chat-count{position:absolute;right:1px;top:0;color:#1a3024;background:#d6bd85;border-radius:6px;padding:0 3px;font-size:9px}
+.online-chamber #online-card-dialogue[hidden]{display:none!important}
+.online-chamber .online-chamber-body[data-host=false][data-chat-open=false]{grid-template-columns:minmax(0,1fr)}
+.online-chamber .online-chamber-body[data-host=false][data-chat-open=false]>aside{display:none}
+.online-chamber .online-conquest-result{margin:0 auto 8px;display:grid;justify-items:center;gap:4px}
+.online-chamber .online-conquest-result img{width:min(100%,250px,calc(48dvh * 827 / 1417));height:auto;aspect-ratio:827/1417;object-fit:contain;border-radius:7px}
+.online-chamber .online-card-prompt{font-size:16px;line-height:1.25;margin:5px 0 8px}

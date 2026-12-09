@@ -3,7 +3,7 @@ import {writeFile} from 'node:fs/promises'
 import {readyForCapture,visualMedia} from './visual-media'
 import {mockBackend} from './fixtures/online-room'
 
-const sizes=[[320,568],[320,640],[360,800],[390,844],[428,926],[768,1024],[667,375],[844,390],[800,600],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080]]
+const sizes=[[320,568],[320,640],[360,640],[360,800],[720,1280],[390,844],[428,926],[768,1024],[667,375],[844,390],[800,600],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080]]
 async function evidence(page:Page,info:TestInfo,name:string){
   const result=await readyForCapture(page)
   await writeFile(info.outputPath(name+'.json'),JSON.stringify(result))
@@ -51,8 +51,14 @@ for(const [width,height] of sizes){
       const dock=page.getByRole('navigation',{name:'Doca da arena'})
       if(await dock.isVisible())await dock.getByRole('button',{name:'Ações',exact:true}).click()
       await expect(panel).toBeVisible()
-      const a=(await board.boundingBox())!,b=(await panel.boundingBox())!
-      expect(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1).toBeTruthy()
+      if(width<900&&height>width){
+        await expect(board).toBeHidden();await evidence(page,info,'P02-acoes-centrais-'+width+'x'+height)
+        await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:button,exact:true}).click()
+        await expect(panel).toBeHidden()
+      }else{
+        const a=(await board.boundingBox())!,b=(await panel.boundingBox())!
+        expect(Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1).toBeTruthy()
+      }
       const map=page.getByRole('region',{name:label,exact:true})
       await expect(map).toBeInViewport()
       await expect.poll(()=>map.evaluate(el=>{
@@ -136,7 +142,7 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[768,1024],
       return img.complete&&img.naturalWidth>0&&Math.min(b.width,b.height)>Math.max(55,Math.min(stage.width,stage.height)*.30)
     })).toBeTruthy()
     await evidence(page,info,'P04-arena-online-'+width+'x'+height)
-    await dock.getByRole('button',{name:'Tabela',exact:true}).click()
+    await page.getByRole('button',{name:'Tabela',exact:true}).click()
     const domains=page.getByRole('combobox',{name:'Filtrar domínios'}),family=page.getByRole('combobox',{name:'Filtrar família'})
     await expect(domains).toBeVisible();await expect(family).toBeVisible()
     await domains.selectOption('free');await family.selectOption('1')
@@ -147,7 +153,13 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[768,1024],
     for(const label of ['Jogadores','Ações','Baralhos']){
       await dock.getByRole('button',{name:label,exact:true}).click()
       const panel=page.locator('.online-turn-panel'),map=page.getByRole('region',{name:'Atlas',exact:true})
-      await expect(panel).toBeVisible();await expect(map).toBeInViewport()
+      await expect(panel).toBeVisible();
+      if(width<900&&height>width){
+        await expect(map).toBeHidden();await evidence(page,info,'P04-central-'+label+'-'+width+'x'+height)
+        await panel.getByRole('button',{name:'Fechar painel',exact:true}).click()
+        await expect(map).toBeInViewport();continue
+      }
+      await expect(map).toBeInViewport()
       await expect.poll(()=>map.evaluate(el=>{
         const svg=el.querySelector('svg')!,m=svg.getScreenCTM()
         return m?Math.min(svg.viewBox.baseVal.width*m.a,svg.viewBox.baseVal.height*m.d):0
@@ -325,6 +337,9 @@ for(const [width,height] of [[390,844],[667,375],[1440,900]]){
   const c=(await op.boundingBox())!,d=(await oc.boundingBox())!
   if(width>=1100){
    expect(a.x+a.width).toBeLessThanOrEqual(b.x+1);expect(c.x+c.width).toBeLessThanOrEqual(d.x+1)
+   expect(Math.abs(a.width/b.width-c.width/d.width)).toBeLessThan(.06)
+  }else if(width>=600&&height<=550&&width>height){
+   expect(b.x+b.width).toBeLessThanOrEqual(a.x+1);expect(d.x+d.width).toBeLessThanOrEqual(c.x+1)
    expect(Math.abs(a.width/b.width-c.width/d.width)).toBeLessThan(.06)
   }else{expect(a.y+a.height).toBeLessThanOrEqual(b.y+1);expect(c.y+c.height).toBeLessThanOrEqual(d.y+1)}
   const modes=online.getByRole('navigation',{name:'Acesso à sala'})

@@ -5,6 +5,7 @@ import {masterId, playerId, roomId, user, mockBackend} from './fixtures/online-r
 const screens = [
   { name:'celular-320', width:320, height:640 },
   { name:'celular-360', width:360, height:740 },
+  { name:'mobile-9x16', width:360, height:640 },
   { name:'celular-390', width:390, height:844 },
   { name:'celular-428', width:428, height:926 },
   { name:'paisagem-667', width:667, height:375 },
@@ -76,6 +77,7 @@ for(const viewport of screens){
 
     await page.getByRole('button',{name:/Ações/}).click()
     await expect(page.getByText('Dado da Árvore')).toBeVisible()
+    if(viewport.width<900&&viewport.height>viewport.width)await expect(map).toBeHidden()
     await assertNoOverflow(page,viewport.width)
 
     await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
@@ -399,6 +401,8 @@ test('carta de alternativas é pública e gabarito é restrito ao mestre',async(
     await studentPage.getByRole('button',{name:'Enviar resposta ao mestre'}).click()
     await expect(studentPage.getByText('Resposta enviada ao mestre')).toBeVisible()
     await expect(masterPage.getByText('Resposta recebida de Estudante:')).toBeVisible({timeout:10000})
+    await studentPage.getByRole('button',{name:'Diálogo',exact:true}).click()
+    await masterPage.getByRole('button',{name:'Diálogo',exact:true}).click()
     await studentPage.getByLabel('Mensagem para todos').fill('Eu associei Cu ao cobre.')
     await studentPage.getByRole('button',{name:'Enviar ao chat'}).click()
     await expect(masterPage.getByText('Eu associei Cu ao cobre.')).toBeVisible({timeout:10000})
@@ -501,6 +505,7 @@ test('paridade online: mestre e quatro guardiões recebem carta B oficial e o me
     await pages[1].getByRole('radio',{name:/A. Hidrogênio/}).check()
     await pages[1].getByRole('button',{name:'Enviar resposta ao mestre'}).click()
     await expect(pages[0].getByText('Resposta recebida de Estudante:')).toBeVisible({timeout:15000})
+    await Promise.all(pages.map(page=>page.getByRole('button',{name:'Diálogo',exact:true}).click()))
     await pages[2].getByLabel('Mensagem para todos').fill('Investigação compartilhada.')
     await pages[2].getByRole('button',{name:'Enviar ao chat'}).click()
     await Promise.all(pages.map(page=>expect(page.getByText('Investigação compartilhada.',{exact:true})).toBeVisible({timeout:15000})))
