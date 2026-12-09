@@ -488,8 +488,8 @@ test('paridade online: mestre e quatro guardiões recebem carta B oficial e o me
     await Promise.all(pages.map(async(page,i)=>{
       const chamber=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
       await expect(chamber).toBeVisible()
-      await expect(chamber.getByRole('img',{name:'Carta B de investigação em Libras'})).toHaveAttribute('src',/B08\\.webp$/)
-      await expect(chamber.locator('video')).toHaveAttribute('src',/S108\\.mp4$/)
+      await expect(chamber.getByRole('img',{name:'Carta B de investigação em Libras'})).toHaveAttribute('src',/B08[.]webp$/)
+      await expect(chamber.locator('video')).toHaveAttribute('src',/S108[.]mp4$/)
       await expect(chamber.getByText('Três pistas',{exact:true})).toBeVisible()
       if(i===0)await expect(chamber.getByText('Referência reservada')).toBeVisible()
       else await expect(chamber.getByText('Referência reservada')).toHaveCount(0)
@@ -505,6 +505,6 @@ test('paridade online: mestre e quatro guardiões recebem carta B oficial e o me
     await Promise.all(pages.map(page=>expect(page.getByText('Investigação compartilhada.',{exact:true})).toBeVisible({timeout:15000})))
     await pages[0].getByRole('button',{name:'✓ Correto'}).click()
     await Promise.all(pages.map(page=>expect(page.getByText('Resposta validada como correta pelo mestre.')).toBeVisible({timeout:15000})))
-    await expect(pages[0].getByRole('img',{name:'Carta A de conquista · H',includeHidden:true})).toHaveAttribute('src',/A001_H\\.webp$/,{timeout:15000})
+    await expect(pages[0].getByRole('img',{name:'Carta A de conquista · H',includeHidden:true})).toHaveAttribute('src',/A001_H[.]webp$/,{timeout:15000})
   }finally{await Promise.all(contexts.map(c=>c.close()))}
 })
