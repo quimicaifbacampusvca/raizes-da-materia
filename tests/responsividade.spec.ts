@@ -309,6 +309,7 @@ type MockDigitalState={
   verdict:'correct'|'incorrect'|null
   submission:{player_id:string;mode:'choice'|'text';option_index:number|null;answer_text:string|null}|null
   messages:Array<{id:number;sender_id:string;body:string;created_at:string}>
+  effect?:{id:string;category:'cotidiano'|'desafio'|'acontecimento';node:number;choices:Array<{label:string;node?:number;deck?:string}>;selected:number|null;revision:number;calls:number[]}
 }
 function mockCardState():MockDigitalState{return {verdict:null,submission:null,messages:[]}}
 async function mockVirtualCard(page:Page,role:'master'|'student'|'spectator',state:MockDigitalState,mode:'choice'|'text'='choice',official=false,spectatorSeat=2){
@@ -329,24 +330,25 @@ async function mockVirtualCard(page:Page,role:'master'|'student'|'spectator',sta
     else if(path.includes('/rest/v1/game_rooms'))data={
       id:roomId,code:'1A2B3C4D5E',name:'Expedição digital',host_id:masterId,
       phase:'challenge',current_seat:1,die_roll:3,remaining_steps:0,
-      award_used:state.verdict==='correct',revision:4,turn_index:0,
+      award_used:state.verdict==='correct',revision:state.effect?.revision??4,turn_index:0,...(state.effect?{board_version:2,shrine_choosing:false,travel_dir:1}:{}),
     }
     else if(path.includes('/rest/v1/game_players'))data=[
-      {user_id:playerId,seat:1,nickname:'Estudante',node_id:3,active:true},
+      {user_id:playerId,seat:1,nickname:'Estudante',node_id:state.effect?.node??3,active:true},
       ...(official?[2,3,4].map(seat=>({user_id:spectatorId(seat),seat,nickname:'Guardião '+seat,node_id:0,active:true})):[]),
     ]
-    else if(path.includes('/rest/v1/game_claims'))data=official&&state.verdict==='correct'?[{symbol:'H',owner_id:playerId}]:[]
+    else if(path.includes('/rest/v1/game_claims'))data=official&&!state.effect&&state.verdict==='correct'?[{symbol:'H',owner_id:playerId}]:[]
     else if(path.includes('/rest/v1/game_room_challenges'))data={
       id:'44444444-4444-4444-8444-444444444444',room_id:roomId,
-      turn_index:0,card_id:official?'el_H':mode==='choice'?'el_Cu':'des_ligacao',
-      player_id:playerId,node_id:3,verdict:state.verdict,
+      turn_index:0,card_id:state.effect?.id??(official?'el_H':mode==='choice'?'el_Cu':'des_ligacao'),
+      player_id:playerId,node_id:state.effect?.node??3,verdict:state.verdict,
+      ...(state.effect?{effect_choices:state.verdict==='correct'&&state.effect.selected===null?state.effect.choices:[],effect_result:state.effect.selected===null?null:'Movimento concluído'}:{}),
     }
     else if(path.includes('/rest/v1/game_cards'))data={
-      id:official?'el_H':mode==='choice'?'el_Cu':'des_ligacao',category:'identificacao',
-      title:official?'Investigação em Libras':mode==='choice'?'Símbolo Cu':'Ligação metálica',
+      id:state.effect?.id??(official?'el_H':mode==='choice'?'el_Cu':'des_ligacao'),category:state.effect?.category??'identificacao',
+      title:state.effect?'Carta de efeito':official?'Investigação em Libras':mode==='choice'?'Símbolo Cu':'Ligação metálica',
       prompt:mode==='choice'?'Qual elemento químico corresponde ao símbolo Cu?':'Explique como os centros metálicos se unem.',
       mode,options:official?['Hidrogênio','Sódio','Hélio','Ferro']:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
-      symbol:official?'H':mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
+      symbol:state.effect?null:official?'H':mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
     }
     else if(path.includes('/rest/v1/game_challenge_submissions')){
       data=role==='master'||state.submission?.player_id===uid?state.submission:null
@@ -372,8 +374,13 @@ async function mockVirtualCard(page:Page,role:'master'|'student'|'spectator',sta
       else{
         const b=route.request().postDataJSON()
         state.verdict=b.p_correct?'correct':'incorrect'
+        if(state.effect)state.effect.revision++
         data=true
       }
+    }else if(path.includes('/rest/v1/rpc/game_choose_effect')&&state.effect){
+      const b=route.request().postDataJSON(),option=state.effect.choices[b.p_choice]
+      if(role!=='student'||state.verdict!=='correct'||state.effect.selected!==null||!option||b.p_challenge!=='44444444-4444-4444-8444-444444444444'){status=403;data={message:'Escolha indisponível'}}
+      else {state.effect.calls.push(b.p_choice);state.effect.selected=b.p_choice;if(option.node!==undefined)state.effect.node=option.node;state.effect.revision++;data=true}
     }else if(path.includes('/rest/v1/'))data=null
     else {status=404;data={message:'Rota não mockada: '+path}}
     await route.fulfill({status,contentType:'application/json',
@@ -548,6 +555,78 @@ for(const [width,height] of [[360,640],[1280,720]]){
   await page.screenshot({path:info.outputPath('online-carta-B-contingencia-'+width+'x'+height+'.png'),animations:'disabled'})
  })
 }
+
+
+for(const [width,height] of [[390,844],[1280,720]]){
+ test('efeito confirmado: escolha diretamente no mapa e demais papéis observam · '+width+'x'+height,async({browser},info)=>{
+  test.setTimeout(60000)
+  const state=mockCardState()
+  state.effect={id:'C01',category:'cotidiano',node:7,choices:[{label:'Casa 15 · Circulação',node:14},{label:'Casa 9 · Circulação',node:8}],selected:null,revision:4,calls:[]}
+  const contexts=await Promise.all([browser.newContext({viewport:{width:1280,height:720}}),browser.newContext({viewport:{width,height}}),browser.newContext({viewport:{width:390,height:844}})])
+  try{
+   const pages=await Promise.all(contexts.map(c=>c.newPage()))
+   await Promise.all(pages.map((p,i)=>mockVirtualCard(p,i===0?'master':i===1?'student':'spectator',state,'choice',true,i===2?2:1)))
+   await Promise.all(pages.map(p=>p.addInitScript(()=>localStorage.setItem('raizes-arena','flat'))))
+   await Promise.all(pages.map(p=>p.goto('./')))
+   const [master,student,observer]=pages
+   const dialog=(p:Page)=>p.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+   await Promise.all(pages.map(p=>expect(dialog(p)).toBeVisible()))
+   await master.getByRole('button',{name:'✓ Correto'}).click()
+   await Promise.all(pages.map(p=>expect(dialog(p)).toHaveCount(0,{timeout:15000})))
+   for(const p of pages){await expect(p.getByTestId('online-phase-label')).toContainText('Movimentação por efeito');await expect(p.getByTestId('online-phase-label')).not.toContainText('Desafio do mestre')}
+   const map=(p:Page)=>p.getByRole('group',{name:'Tabuleiro de exploração Yggdrasil',exact:true})
+   await expect(map(student)).toBeVisible()
+   await expect(map(student).getByRole('button',{name:/^Casa 15 ·/})).toBeVisible()
+   const dest=map(student).getByRole('button',{name:/^Casa 9 ·/})
+   await expect(dest).toBeVisible()
+   for(const p of [master,observer]){await expect(map(p)).toBeVisible();await expect(map(p).getByRole('button',{name:/^Casa /})).toHaveCount(0)}
+   await expect(student.getByRole('button',{name:'Encerrar turno e continuar'})).toHaveCount(0)
+   await student.screenshot({path:info.outputPath('efeito-no-mapa-'+width+'x'+height+'.png'),animations:'disabled'})
+   await dest.click()
+   await expect.poll(()=>state.effect!.calls).toEqual([1])
+   await expect(map(student).getByRole('button',{name:/^Casa /})).toHaveCount(0)
+   expect(state.effect.node).toBe(8)
+   // The other clients must receive the actual server position, not just a hidden modal.
+   for(const p of pages){await expect(map(p).locator('[data-guardian="1"]')).toHaveAttribute('data-node-id','8',{timeout:15000});await expect(p.getByTestId('online-phase-label')).toContainText('Efeito concluído')}
+   await assertNoOverflow(student,width)
+   await student.screenshot({path:info.outputPath('efeito-movimento-resolvido-'+width+'x'+height+'.png'),animations:'disabled'})
+  }finally{await Promise.all(contexts.map(c=>c.close()))}
+ })
+}
+
+// Mixed options use the same original server indexes on the map and in the chamber.
+for(const [width,height] of [[390,844],[1280,720]]){
+ test('efeito misto: retornar à Câmara sem consumir a escolha · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height})
+  const state=mockCardState();state.verdict='correct'
+  state.effect={id:'A08',category:'acontecimento',node:7,choices:[{label:'Comprar Cotidiano',deck:'cotidiano'},{label:'Casa 9 · Circulação',node:8}],selected:null,revision:5,calls:[]}
+  await mockVirtualCard(page,'student',state,'choice',true)
+  await page.addInitScript(()=>localStorage.setItem('raizes-arena','flat'))
+  await page.goto('./')
+  const modal=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+  await expect(modal.getByRole('button',{name:'Selecionar no mapa',exact:true})).toBeVisible()
+  await expect(modal.getByRole('button',{name:'Comprar Cotidiano',exact:true})).toBeVisible()
+  await expect(modal.getByRole('button',{name:/^Casa 9/})).toHaveCount(0)
+  await expect(modal.getByRole('button',{name:'Encerrar turno e continuar'})).toHaveCount(0)
+  await modal.getByRole('button',{name:'Selecionar no mapa',exact:true}).click()
+  await expect(modal).toHaveCount(0)
+  await expect(page.getByTestId('online-phase-label')).toContainText('Movimentação por efeito')
+  const board=page.getByRole('group',{name:'Tabuleiro de exploração Yggdrasil',exact:true})
+  await expect(board.getByRole('button',{name:/^Casa 9 ·/})).toBeVisible()
+  expect(state.effect.calls).toEqual([])
+  await page.screenshot({path:info.outputPath('efeito-misto-mapa-'+width+'x'+height+'.png'),animations:'disabled'})
+  await page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Carta',exact:true}).click()
+  await expect(modal.getByRole('button',{name:'Comprar Cotidiano',exact:true})).toBeVisible()
+  await expect(modal.getByRole('button',{name:'Encerrar turno e continuar'})).toHaveCount(0)
+  expect(state.effect.calls).toEqual([])
+  await modal.getByRole('button',{name:'Comprar Cotidiano',exact:true}).click()
+  await expect.poll(()=>state.effect!.calls).toEqual([0])
+  expect(state.effect.node).toBe(7)
+  await expect(modal.getByRole('button',{name:'Encerrar turno e continuar'})).toBeVisible()
+  await assertNoOverflow(page,width)
+ })
+}
+
 
 
 // Desktop entry: one mode switch, two role-specific compositions, no repeated map selection.

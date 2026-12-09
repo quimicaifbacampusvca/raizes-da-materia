@@ -1,6 +1,7 @@
 import './cardMotion.css'
 import {byId,cardArt} from '../game/effectCards'
 import {onlineIdentification} from '../game/onlineIdentification'
+import {effectDestinations,type EffectChoice} from '../game/effectMovement'
 import OnlineIdentification from './OnlineIdentification'
 import ChamberSteps from './ChamberSteps'
 import UiIcon from './UiIcon'
@@ -16,7 +17,7 @@ type Card = {
 }
 type Challenge={
   id:string;room_id:string;turn_index:number;card_id:string
-  effect_choices:{label:string}[];effect_result:string|null;player_id:string;node_id:number;verdict:'correct'|'incorrect'|null
+  effect_choices:EffectChoice[];effect_result:string|null;player_id:string;node_id:number;verdict:'correct'|'incorrect'|null
 }
 type Submission={player_id:string;mode:'choice'|'text';option_index:number|null;answer_text:string|null}
 type Message={id:number;sender_id:string;body:string;created_at:string}
@@ -27,7 +28,7 @@ type Props={
   client:SupabaseClient;roomId:string;turnIndex:number
   userId:string|null;host:boolean;isCurrentPlayer:boolean
   participants:CardParticipant[];playerName:string
-  onClose:()=>void;onValidated:()=>void;onEndTurn:()=>void
+  onClose:()=>void;onValidated:()=>void;onEndTurn:()=>void;onMap?:()=>void
 }
 const themes={
   identificacao:{label:'Identificação do elemento',color:'#7651a2',mark:'◈'},
@@ -40,7 +41,7 @@ const textField='w-full rounded-xl border border-[#9b7b50]/50 bg-[#18160f] px-3 
 
 export default function ChallengeCard({
   client,roomId,turnIndex,userId,host,isCurrentPlayer,participants,playerName,
-  onClose,onValidated,onEndTurn,
+  onClose,onValidated,onEndTurn,onMap,
 }:Props){
   const [challenge,setChallenge]=useState<Challenge|null>(null)
   const [card,setCard]=useState<Card|null>(null)
@@ -168,6 +169,7 @@ export default function ChallengeCard({
   const theme=card?themes[card.category]:null
   const status=challenge?.verdict
   const pending=!!challenge?.effect_choices?.length
+  const mapChoices=onMap?effectDestinations(challenge):[]
   const canRespond=isCurrentPlayer&&!status&&!submission&&!pending
   const conquest=status==='correct'&&identification&&card?.symbol?onlineConquestCard(card.symbol):undefined
   const submitReady=card?.mode==='choice'?choice!==null:answer.trim().length>=2
@@ -232,7 +234,7 @@ export default function ChallengeCard({
                 onChange={e=>setAnswer(e.target.value)} maxLength={600}
                 placeholder="Explique sua resposta ao mestre…" disabled={!canRespond}/>
             </div>)}
-            {pending&&<section aria-live="polite"><strong>{challenge.effect_result==='Reserva disponível'?'Reserva de sementes':status?'Aplicar movimento':'Resolver acontecimento'}</strong>{isCurrentPlayer?challenge.effect_choices.map((option,index)=><button key={index} className={button+' block my-2'} disabled={busy} onClick={()=>perform(()=>client.rpc('game_choose_effect',{p_room:roomId,p_challenge:challenge.id,p_choice:index}),'validated')}>{option.label}</button>):<p>Aguardando a escolha de {respondent}.</p>}</section>}
+            {pending&&<section aria-live="polite"><strong>{challenge.effect_result==='Reserva disponível'?'Reserva de sementes':status?'Aplicar movimento':'Resolver acontecimento'}</strong>{isCurrentPlayer?<>{mapChoices.length>0&&<button type="button" className={button+' block my-2'} disabled={busy} onClick={onMap}>Selecionar no mapa</button>}{challenge.effect_choices.map((option,index)=>mapChoices.some(t=>t.index===index)?null:<button key={index} className={button+' block my-2'} disabled={busy} onClick={()=>perform(()=>client.rpc('game_choose_effect',{p_room:roomId,p_challenge:challenge.id,p_choice:index}),'validated')}>{option.label}</button>)}</>:<p>Aguardando a escolha de {respondent}.</p>}</section>}
             {status&&!pending&&challenge.effect_result&&<p role="status">{challenge.effect_result}</p>}
             {submission&&<div className="online-answer-submission mt-4 rounded-xl border border-[#6f6e45] bg-[#e6d4a9] p-3 text-sm">
               <p className="font-semibold">Resposta enviada ao mestre</p>
