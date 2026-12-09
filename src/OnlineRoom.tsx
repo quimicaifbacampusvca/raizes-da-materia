@@ -10,7 +10,7 @@ import SharedDecks from './components/SharedDecks'
 import AtlasFilters from './components/AtlasFilters'
 import {roomCodeFrom} from './game/roomInvite'
 import {createRoomSnapshotGate} from './game/roomSnapshotGate'
-import {effectDestinations,effectMapOnly,type PendingEffect} from './game/effectMovement'
+import {effectDestinations,effectMapOnly,effectPhaseLabel,type PendingEffect} from './game/effectMovement'
 import {cardArt} from './game/effectCards'
 import {onlineConquestCard} from './game/onlineIdentification'
 import {PhysicalTree,PhysicalAtlas,Guardian} from './components/PhysicalBoards'
@@ -152,7 +152,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     if(c.error)throw c.error
     const next={room:r.data as Room,players:p.data as Player[],claims:c.data as Claim[]}
     // Fetch only the public choice metadata; never the master's answer key.
-    const effect=next.room.phase==='challenge'&&next.room.board_version===2&&!next.room.shrine_choosing?await supabase.from('game_room_challenges').select('id,room_id,turn_index,player_id,node_id,effect_choices,verdict').eq('room_id',id).eq('turn_index',next.room.turn_index).maybeSingle():null
+    const effect=next.room.phase==='challenge'&&next.room.board_version===2&&!next.room.shrine_choosing?await supabase.from('game_room_challenges').select('id,room_id,turn_index,player_id,node_id,card_id,effect_choices,verdict').eq('room_id',id).eq('turn_index',next.room.turn_index).maybeSingle():null
     if(effect?.error)throw effect.error
     if(!snapshotGate.current.accept(ticket,next))return snapshotGate.current.current(id)?.room
     setRoom(next.room)
@@ -208,6 +208,9 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const effect=room?.phase==='challenge'&&room.board_version===2&&!room.shrine_choosing&&pendingEffect?.room_id===room.id&&pendingEffect.turn_index===room.turn_index&&pendingEffect.player_id===current?.user_id?pendingEffect:null
   const effectTargets=effectDestinations(effect)
   const mapOnly=effectMapOnly(effect)
+  const effectPending=!!effect?.effect_choices?.length
+  const effectOnMap=effectTargets.length>0&&(mapOnly||cardHidden)
+  const displayPhase=room?(room.shrine_choosing?'Santuário':effectPhaseLabel(effect,effectOnMap)??phaseLabel(room.phase)):''
   const effectSignature=effectTargets.length?effect!.id+':'+effectTargets.map(t=>t.index+'='+t.node).join(','):''
   const targets=!diceEvent&&myTurn&&self?(effectTargets.length?effectTargets.map(t=>t.node):room?.phase==='moving'?(room.board_version===2?(room.travel_dir?adjacent(self.node_id,room.travel_dir):[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]):neighbors(self.node_id)):[]):[]
   const activeSeat=room?.current_seat??null
@@ -303,7 +306,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   }
   function act(fn:'game_start_room'|'game_roll_die'|'game_end_turn'){
     if(!supabase||!roomId)return
-    if(fn==='game_end_turn'&&effectTargets.length)return
+    if(fn==='game_end_turn'&&(effectPending||room?.phase!=='challenge'||room.shrine_choosing))return
     if(fn==='game_roll_die'){void rollDie();return}
     const message=fn==='game_start_room'?'Partida iniciada. Boa exploração!':'Turno concluído.'
     void execute(()=>supabase.rpc(fn,{p_room:roomId}),message)
@@ -435,7 +438,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         </section>
         <div className="online-summary mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#846b47]/40 bg-[#1b2b20] px-3 py-2">
           <div><p className="text-sm font-semibold text-[#f0daad]">{room.name}</p>{winningFamily&&<p role="status">Vitória de {current?.nickname} · família {winningFamily} completa</p>}
-            <p className="text-xs text-[#b6c0ac]">{phaseLabel(room.phase)} · {activePlayers.length}/4 jogadores</p></div>
+            <p data-testid="online-phase-label" className="text-xs text-[#b6c0ac]">{displayPhase} · {activePlayers.length}/4 jogadores</p></div>
           <div className="online-summary-actions flex flex-wrap items-center gap-2">
             {current&&<span className="text-xs">Vez: <strong className="text-[#f8dda5]">{current.nickname}</strong></span>}
             {!room.shrine_choosing&&<button className={skin.secondary+' text-xs'} onClick={()=>{
@@ -445,7 +448,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             }}>{mapOnly?'Selecionar no mapa':room.phase==='challenge'?'Abrir carta':'Abrir ações'}</button>}
           </div>
         </div>
-        {effectTargets.length>0&&<p role="status" className="mb-2">{myTurn?'Efeito pendente · selecione um destino destacado no mapa.':'Efeito pendente · aguarde a escolha de '+(current?.nickname??'jogador da vez')+'.'}</p>}
+        {effectOnMap&&<p role="status" className="mb-2">{myTurn?'Efeito pendente · selecione um destino destacado no mapa.':'Efeito pendente · aguarde a escolha de '+(current?.nickname??'jogador da vez')+'.'}</p>}
         {room.phase==='moving'&&room.travel_dir!=null&&<p role="status" className="mb-2">Dado: {room.die_roll} · {room.travel_dir===1?'Avanço':room.travel_dir===-1?'Retorno':'Escolha o sentido no primeiro passo'} · {room.remaining_steps} passo(s) restante(s)</p>}
         {room.shrine_choosing&&<section className={skin.card}><h2>Santuário · {room.sanctuary===13?'Conhecimento':room.sanctuary===22?'Origem':'Transformação'}</h2>
         <p>{room.shrine_stage==='target'?'Escolha o domínio adversário que deseja disputar.':room.shrine_stage==='result'?
@@ -546,7 +549,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             </p>
             <button type="button" onClick={()=>{setPanel(null);setCardHidden(false)}}
               className={skin.gold+' mt-3 w-full'}>Abrir carta e chat</button>
-            {(host||myTurn)&&!effectTargets.length&&<button type="button" onClick={()=>act('game_end_turn')}
+            {(host||myTurn)&&!effectPending&&!room.shrine_choosing&&<button type="button" onClick={()=>act('game_end_turn')}
               disabled={busy} className={skin.secondary+' mt-3 w-full'}>
               Encerrar turno após validação
             </button>}
@@ -558,8 +561,8 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       client={supabase} roomId={room.id} turnIndex={room.turn_index}
       userId={userId} host={host} isCurrentPlayer={myTurn}
       participants={activePlayers} playerName={current?.nickname||'Jogador'}
-      onClose={()=>{if(effectTargets.length)showEffectMap();else setCardHidden(true)}} onValidated={()=>void refresh(room.id)}
-      onMap={room.board_version===2?showEffectMap:undefined}
+      onClose={()=>{if(effectTargets.length)showEffectMap();else setCardHidden(true)}} onValidated={()=>void refresh(room.id).catch(e=>setNotice(errorText(e)))}
+      onMap={room.board_version===2?()=>{showEffectMap();void refresh(room.id).catch(e=>setNotice(errorText(e)))}:undefined}
       onEndTurn={()=>act('game_end_turn')}/>
     }
 

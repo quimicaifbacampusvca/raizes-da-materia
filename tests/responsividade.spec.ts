@@ -573,6 +573,7 @@ for(const [width,height] of [[390,844],[1280,720]]){
    await Promise.all(pages.map(p=>expect(dialog(p)).toBeVisible()))
    await master.getByRole('button',{name:'✓ Correto'}).click()
    await Promise.all(pages.map(p=>expect(dialog(p)).toHaveCount(0,{timeout:15000})))
+   for(const p of pages){await expect(p.getByTestId('online-phase-label')).toContainText('Movimentação por efeito');await expect(p.getByTestId('online-phase-label')).not.toContainText('Desafio do mestre')}
    const map=(p:Page)=>p.getByRole('group',{name:'Tabuleiro de exploração Yggdrasil',exact:true})
    await expect(map(student)).toBeVisible()
    await expect(map(student).getByRole('button',{name:/^Casa 15 ·/})).toBeVisible()
@@ -586,9 +587,42 @@ for(const [width,height] of [[390,844],[1280,720]]){
    await expect(map(student).getByRole('button',{name:/^Casa /})).toHaveCount(0)
    expect(state.effect.node).toBe(8)
    // The other clients must receive the actual server position, not just a hidden modal.
-   for(const p of pages)await expect(map(p).locator('[data-guardian="1"]')).toHaveAttribute('data-node-id','8',{timeout:15000})
+   for(const p of pages){await expect(map(p).locator('[data-guardian="1"]')).toHaveAttribute('data-node-id','8',{timeout:15000});await expect(p.getByTestId('online-phase-label')).toContainText('Efeito concluído')}
    await assertNoOverflow(student,width)
    await student.screenshot({path:info.outputPath('efeito-movimento-resolvido-'+width+'x'+height+'.png'),animations:'disabled'})
   }finally{await Promise.all(contexts.map(c=>c.close()))}
+ })
+}
+
+// Mixed options use the same original server indexes on the map and in the chamber.
+for(const [width,height] of [[390,844],[1280,720]]){
+ test('efeito misto: retornar à Câmara sem consumir a escolha · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height})
+  const state=mockCardState();state.verdict='correct'
+  state.effect={id:'A08',category:'acontecimento',node:7,choices:[{label:'Comprar Cotidiano',deck:'cotidiano'},{label:'Casa 9 · Circulação',node:8}],selected:null,revision:5,calls:[]}
+  await mockVirtualCard(page,'student',state,'choice',true)
+  await page.addInitScript(()=>localStorage.setItem('raizes-arena','flat'))
+  await page.goto('./')
+  const modal=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+  await expect(modal.getByRole('button',{name:'Selecionar no mapa',exact:true})).toBeVisible()
+  await expect(modal.getByRole('button',{name:'Comprar Cotidiano',exact:true})).toBeVisible()
+  await expect(modal.getByRole('button',{name:/^Casa 9/})).toHaveCount(0)
+  await expect(modal.getByRole('button',{name:'Encerrar turno e continuar'})).toHaveCount(0)
+  await modal.getByRole('button',{name:'Selecionar no mapa',exact:true}).click()
+  await expect(modal).toHaveCount(0)
+  await expect(page.getByTestId('online-phase-label')).toContainText('Movimentação por efeito')
+  const board=page.getByRole('group',{name:'Tabuleiro de exploração Yggdrasil',exact:true})
+  await expect(board.getByRole('button',{name:/^Casa 9 ·/})).toBeVisible()
+  expect(state.effect.calls).toEqual([])
+  await page.screenshot({path:info.outputPath('efeito-misto-mapa-'+width+'x'+height+'.png'),animations:'disabled'})
+  await page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Carta',exact:true}).click()
+  await expect(modal.getByRole('button',{name:'Comprar Cotidiano',exact:true})).toBeVisible()
+  await expect(modal.getByRole('button',{name:'Encerrar turno e continuar'})).toHaveCount(0)
+  expect(state.effect.calls).toEqual([])
+  await modal.getByRole('button',{name:'Comprar Cotidiano',exact:true}).click()
+  await expect.poll(()=>state.effect!.calls).toEqual([0])
+  expect(state.effect.node).toBe(7)
+  await expect(modal.getByRole('button',{name:'Encerrar turno e continuar'})).toBeVisible()
+  await assertNoOverflow(page,width)
  })
 }
