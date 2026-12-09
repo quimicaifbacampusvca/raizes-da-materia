@@ -10,6 +10,7 @@ import SharedDecks from './components/SharedDecks'
 import AtlasFilters from './components/AtlasFilters'
 import {roomCodeFrom} from './game/roomInvite'
 import {createRoomSnapshotGate} from './game/roomSnapshotGate'
+import {effectDestinations,effectMapOnly,type PendingEffect} from './game/effectMovement'
 import {cardArt} from './game/effectCards'
 import {onlineConquestCard} from './game/onlineIdentification'
 import {PhysicalTree,PhysicalAtlas,Guardian} from './components/PhysicalBoards'
@@ -84,6 +85,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     return ()=>window.clearTimeout(timer)
   },[receipt])
   const [cardHidden,setCardHidden]=useState(false)
+  const [pendingEffect,setPendingEffect]=useState<PendingEffect|null>(null)
   const [arena,setArena]=useState(()=>localStorage.getItem('raizes-arena')!=='flat')
   const [board,setBoard]=useState<Board>('arvore')
   const [atlasFilter,setAtlasFilter]=useState('all'),[atlasFamily,setAtlasFamily]=useState('all')
@@ -149,10 +151,14 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     if(p.error)throw p.error
     if(c.error)throw c.error
     const next={room:r.data as Room,players:p.data as Player[],claims:c.data as Claim[]}
+    // Fetch only the public choice metadata; never the master's answer key.
+    const effect=next.room.phase==='challenge'&&next.room.board_version===2&&!next.room.shrine_choosing?await supabase.from('game_room_challenges').select('id,room_id,turn_index,player_id,node_id,effect_choices,verdict').eq('room_id',id).eq('turn_index',next.room.turn_index).maybeSingle():null
+    if(effect?.error)throw effect.error
     if(!snapshotGate.current.accept(ticket,next))return snapshotGate.current.current(id)?.room
     setRoom(next.room)
     setPlayers(next.players)
     setClaims(next.claims)
+    setPendingEffect((effect?.data as PendingEffect|null|undefined)??null)
     return next.room
   },[supabase])
 
@@ -165,6 +171,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       .on('postgres_changes',{event:'*',schema:'public',table:'game_rooms',filter:'id=eq.'+roomId},sync)
       .on('postgres_changes',{event:'*',schema:'public',table:'game_players',filter:'room_id=eq.'+roomId},sync)
       .on('postgres_changes',{event:'*',schema:'public',table:'game_claims',filter:'room_id=eq.'+roomId},sync)
+      .on('postgres_changes',{event:'*',schema:'public',table:'game_room_challenges',filter:'room_id=eq.'+roomId},sync)
       .subscribe()
     const poll=window.setInterval(sync,7000)
     const visible=()=>{if(document.visibilityState==='visible')sync()}
@@ -198,7 +205,11 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const myTurn=!!room&&room.current_seat===self?.seat
   const winningFamily=room?.phase==='finished'&&current&&[1,2,13,14,15,16,17,18].find(group=>
     playableElements.filter(e=>e.group===group).every(e=>claims.some(c=>c.symbol===e.symbol&&c.owner_id===current.user_id)))
-  const targets=!diceEvent&&myTurn&&room?.phase==='moving'&&self?(room.board_version===2?(room.travel_dir?adjacent(self.node_id,room.travel_dir):[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]):neighbors(self.node_id)):[]
+  const effect=room?.phase==='challenge'&&room.board_version===2&&!room.shrine_choosing&&pendingEffect?.room_id===room.id&&pendingEffect.turn_index===room.turn_index&&pendingEffect.player_id===current?.user_id?pendingEffect:null
+  const effectTargets=effectDestinations(effect)
+  const mapOnly=effectMapOnly(effect)
+  const effectSignature=effectTargets.length?effect!.id+':'+effectTargets.map(t=>t.index+'='+t.node).join(','):''
+  const targets=!diceEvent&&myTurn&&self?(effectTargets.length?effectTargets.map(t=>t.node):room?.phase==='moving'?(room.board_version===2?(room.travel_dir?adjacent(self.node_id,room.travel_dir):[...adjacent(self.node_id,1),...adjacent(self.node_id,-1)]):neighbors(self.node_id)):[]):[]
   const activeSeat=room?.current_seat??null
 
   // A direção recebida do servidor é efetiva; não inventamos uma face física que ele não informou.
@@ -292,13 +303,19 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   }
   function act(fn:'game_start_room'|'game_roll_die'|'game_end_turn'){
     if(!supabase||!roomId)return
+    if(fn==='game_end_turn'&&effectTargets.length)return
     if(fn==='game_roll_die'){void rollDie();return}
     const message=fn==='game_start_room'?'Partida iniciada. Boa exploração!':'Turno concluído.'
     void execute(()=>supabase.rpc(fn,{p_room:roomId}),message)
   }
   function move(nodeId:number){
-    if(!supabase||!roomId||!targets.includes(nodeId)||busy)return
-    void execute(()=>supabase.rpc('game_move_pawn',{p_room:roomId,p_node:nodeId}),'Movimento registrado na árvore.')
+    if(!supabase||!roomId||!targets.includes(nodeId)||busy||!myTurn)return
+    const option=effectTargets.find(t=>t.node===nodeId)
+    if(effect&&option){
+      void execute(()=>supabase.rpc('game_choose_effect',{p_room:roomId,p_challenge:effect.id,p_choice:option.index}),'Movimento do efeito registrado na árvore.')
+      return
+    }
+    if(room?.phase==='moving')void execute(()=>supabase.rpc('game_move_pawn',{p_room:roomId,p_node:nodeId}),'Movimento registrado na árvore.')
   }
   async function exitRoom(){
     if(!supabase||!roomId||busy||executing.current)return
@@ -311,7 +328,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       }
       sessionStorage.removeItem('raizes-room-id')
       snapshotGate.current.reset(null)
-      setRoomId(null);setRoom(null);setPlayers([]);setClaims([])
+      setRoomId(null);setRoom(null);setPlayers([]);setClaims([]);setPendingEffect(null)
       setPanel(null);setExitConfirm(false);setBoard('arvore')
       setNotice(host?'A sala foi encerrada para todos.':'Você saiu da sala. É possível entrar em outra partida.')
     }catch(e){setNotice('Não foi possível sair: '+errorText(e));setExitConfirm(false)}
@@ -325,12 +342,17 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     }else setNotice('Copie: '+url)
   }
   function clickDock(target:Board|Exclude<Panel,null>){
+    if(target==='acoes'&&mapOnly){setBoard('arvore');setPanel(null);return}
     if(target==='acoes'&&room?.shrine_choosing){setBoard('arvore');setPanel(null);return}
     if(target==='acoes'&&room?.phase==='challenge'){setCardHidden(false);setPanel(null);return}
     if(target==='arvore'||target==='tabela'){setBoard(target);setPanel(null)}
     else {setDesktopExpanded(true);setPanel(p=>p===target?null:target)}
   }
   useEffect(()=>{setCardHidden(false)},[room?.phase,room?.turn_index])
+  function showEffectMap(){setCardHidden(true);setBoard('arvore');setPanel(null)}
+  // All participants return to the board for movement-only choices. A mixed
+  // choice keeps the card available for the non-movement alternatives.
+  useEffect(()=>{if(mapOnly&&effectSignature){setCardHidden(true);setBoard('arvore');setPanel(null)}},[mapOnly,effectSignature])
   const panelTitle=panel==='pessoas'?'Participantes e conquistas':panel==='baralhos'?'Baralhos da mesa':panel==='progresso'?'Progresso da expedição':panel==='mestre'?'Mestre e diálogo':'Ações da partida'
 
   return <main data-desktop-expanded={desktopExpanded} data-central-panel={panel??"none"} className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"online-match bg-[#0b1712]")}>
@@ -417,11 +439,13 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           <div className="online-summary-actions flex flex-wrap items-center gap-2">
             {current&&<span className="text-xs">Vez: <strong className="text-[#f8dda5]">{current.nickname}</strong></span>}
             {!room.shrine_choosing&&<button className={skin.secondary+' text-xs'} onClick={()=>{
-              if(room.phase==='challenge'){setPanel(null);setCardHidden(false)}
+              if(mapOnly){showEffectMap()}
+              else if(room.phase==='challenge'){setPanel(null);setCardHidden(false)}
               else setPanel('acoes')
-            }}>{room.phase==='challenge'?'Abrir carta':'Abrir ações'}</button>}
+            }}>{mapOnly?'Selecionar no mapa':room.phase==='challenge'?'Abrir carta':'Abrir ações'}</button>}
           </div>
         </div>
+        {effectTargets.length>0&&<p role="status" className="mb-2">{myTurn?'Efeito pendente · selecione um destino destacado no mapa.':'Efeito pendente · aguarde a escolha de '+(current?.nickname??'jogador da vez')+'.'}</p>}
         {room.phase==='moving'&&room.travel_dir!=null&&<p role="status" className="mb-2">Dado: {room.die_roll} · {room.travel_dir===1?'Avanço':room.travel_dir===-1?'Retorno':'Escolha o sentido no primeiro passo'} · {room.remaining_steps} passo(s) restante(s)</p>}
         {room.shrine_choosing&&<section className={skin.card}><h2>Santuário · {room.sanctuary===13?'Conhecimento':room.sanctuary===22?'Origem':'Transformação'}</h2>
         <p>{room.shrine_stage==='target'?'Escolha o domínio adversário que deseja disputar.':room.shrine_stage==='result'?
@@ -456,7 +480,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         {([
           {key:'arvore',name:'Árvore',symbol:'tree'},
           {key:'tabela',name:'Tabela',symbol:'atlas'},
-          {key:'acoes',name:room.phase==='challenge'?'Carta':'Ações',symbol:room.phase==='challenge'?'layers':'actions'},
+          {key:'acoes',name:room.phase==='challenge'&&!mapOnly?'Carta':'Ações',symbol:room.phase==='challenge'&&!mapOnly?'layers':'actions'},
           {key:'baralhos',name:'Baralhos',symbol:'layers'},
           {key:'pessoas',name:'Jogadores',symbol:'users'},
           {key:'progresso',name:'Progresso',symbol:'chart'},
@@ -506,7 +530,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         </div>
       </>}
       {panel==='progresso'&&<FamilyProgress players={activePlayers.map(p=>({seat:p.guardian??p.seat,name:p.nickname,symbols:claims.filter(c=>c.owner_id===p.user_id).map(c=>c.symbol)}))} activeSeat={self?(self.guardian??self.seat):current?(current.guardian??current.seat):null}/>}
-      {panel==='mestre'&&<section className={skin.card}><h3>{host?'Painel do mestre':'Mestre remoto'}</h3><p>{host?'Conduza os encontros e valide as respostas na Câmara.':'O mestre remoto valida as respostas. O gabarito é reservado ao mestre.'}</p>{room.phase==='challenge'&&!room.shrine_choosing&&<button className={skin.gold+' mt-3 w-full'} onClick={()=>{setPanel(null);setCardHidden(false)}}>Abrir carta e diálogo</button>}</section>}
+      {panel==='mestre'&&<section className={skin.card}><h3>{host?'Painel do mestre':'Mestre remoto'}</h3><p>{host?'Conduza os encontros e valide as respostas na Câmara.':'O mestre remoto valida as respostas. O gabarito é reservado ao mestre.'}</p>{room.phase==='challenge'&&!room.shrine_choosing&&!mapOnly&&<button className={skin.gold+' mt-3 w-full'} onClick={()=>{setPanel(null);setCardHidden(false)}}>Abrir carta e diálogo</button>}</section>}
       {panel==='acoes'&&<>
 
           <RuneDie value={room.die_roll} result={lastDice} showDirection={room.board_version===2&&current?.node_id!==0} pending={pendingRoll} canRoll={myTurn&&room.phase==='ready'}
@@ -515,14 +539,14 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           {room.phase==='moving'&&<p className="mt-2 text-sm text-[#cad5c6]">
             {myTurn?'Toque em um galho destacado da árvore para avançar.':'Aguarde o participante percorrer o trajeto.'}
           </p>}
-          {room.phase==='challenge'&&<div className="mt-3 rounded-xl border border-[#93784c]/50 bg-[#263021] p-3">
+          {room.phase==='challenge'&&!mapOnly&&<div className="mt-3 rounded-xl border border-[#93784c]/50 bg-[#263021] p-3">
             <h3 className="font-semibold">Carta digital compartilhada</h3>
             <p className="mt-2 text-xs text-[#d2d8c6]">
               O jogador responde e todos dialogam. O mestre acompanha o gabarito reservado e valida a resposta.
             </p>
             <button type="button" onClick={()=>{setPanel(null);setCardHidden(false)}}
               className={skin.gold+' mt-3 w-full'}>Abrir carta e chat</button>
-            {(host||myTurn)&&<button type="button" onClick={()=>act('game_end_turn')}
+            {(host||myTurn)&&!effectTargets.length&&<button type="button" onClick={()=>act('game_end_turn')}
               disabled={busy} className={skin.secondary+' mt-3 w-full'}>
               Encerrar turno após validação
             </button>}
@@ -530,11 +554,12 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
       </>}
     </div>}
 
-    {room&&room.phase==='challenge'&&!room.shrine_choosing&&supabase&&!cardHidden&&<ChallengeCard key={room.id+':'+room.turn_index}
+    {room&&room.phase==='challenge'&&!room.shrine_choosing&&supabase&&!cardHidden&&!mapOnly&&<ChallengeCard key={room.id+':'+room.turn_index}
       client={supabase} roomId={room.id} turnIndex={room.turn_index}
       userId={userId} host={host} isCurrentPlayer={myTurn}
       participants={activePlayers} playerName={current?.nickname||'Jogador'}
-      onClose={()=>setCardHidden(true)} onValidated={()=>void refresh(room.id)}
+      onClose={()=>{if(effectTargets.length)showEffectMap();else setCardHidden(true)}} onValidated={()=>void refresh(room.id)}
+      onMap={room.board_version===2?showEffectMap:undefined}
       onEndTurn={()=>act('game_end_turn')}/>
     }
 
