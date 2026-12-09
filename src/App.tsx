@@ -6,8 +6,7 @@ import OnlineRoom from './OnlineRoom'
 import LocalGame from './LocalGame'
 import elements from './game/elementCatalog.json'
 import {cards,cardArt} from './game/effectCards'
-import {playableElements} from './game/board'
-import {Guardian,GuardianPicker,PhysicalAtlas,guardians} from './components/PhysicalBoards'
+import {Guardian,GuardianPicker,guardians} from './components/PhysicalBoards'
 import tree from './assets/yggdrasil-v2.png'
 import './expedition.css'
 import LivingCard from './components/LivingCard'
@@ -15,11 +14,10 @@ import DeckShowcase from './components/DeckCarousel'
 import CardDetail from './components/CardDetail'
 import MediaCardArt from './components/MediaCardArt'
 import LibrasManual from './components/LibrasManual'
+import PeriodicAtlas from './components/PeriodicAtlas'
 import ExpeditionPicker from './components/ExpeditionPicker'
 import History from './pages/History'
 import {Rules,Tutorial} from './pages/FieldGuide'
-import {atoms} from './game/localAtoms'
-import {domainFamilies} from './game/sanctuaryRules'
 import {roomCodeFrom} from './game/roomInvite'
 import LibrasVideo from './components/LibrasVideo'
 import {atomicNumberForCard} from './game/librasClips'
@@ -56,7 +54,6 @@ const previewCards=['elementosA','elementosB','C','D','A'].map((id,index)=>{
  return {id,name:catalogDecks[id],src:sample.art,example:sample.elementName||sample.name,description:deckDescriptions[id],sampleId:sample.id}
 })
 const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
-const groups=domainFamilies
 const legacy:Record<string,string>={'Casual':'Jogar','Treino':'Tutorial','Meus baralhos':'Baralhos','Editar baralho':'Baralhos','Coleção':'Baralhos','Inventário':'Materiais','Descobertas':'Atlas','Loja':'Materiais','Missões':'Regras','Classificação':'Regras'}
 function route(){
  if(location.hash==='#Online?entrar'||/(?:^#|[&?])sala=/i.test(location.hash))return 'Online'
@@ -106,7 +103,7 @@ export default function App(){
  <aside className="exp-sidebar is-open exp-drawer"><div className="exp-drawer-head game-menu-heading"><div className="exp-drawer-title"><img src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={44} height={44}/><div><h2 id="exp-menu-heading">Menu</h2><small>Raízes da Matéria</small></div></div><button type="button" className="exp-drawer-close" aria-label="Fechar menu" onClick={()=>setMenuOpen(false)}><UiIcon name="x"/></button></div>
  <nav aria-label="Navegação principal">{navigation.map(group=><section key={group.label}><p>{group.label}</p>{group.items.map(([name,icon])=>navButton(name,icon))}</section>)}<section aria-label="Preferências"><p>Preferências</p>{navButton('Configurações','settings')}<AccessibilityButton/></section></nav><div className="exp-sidebar-footer"><span>✦</span> Edição digital</div></aside></dialog>
  <div className="exp-workspace">
- <article className="exp-content" key={page}>{!isLibrary&&!isExpeditionPicker&&page!=='Libras'&&page!=='História'&&<>{!compactTitle&&<h1 className={page==='Início'?'exp-home-heading':''}>{page==='Início'?'Raízes da Matéria':page}</h1>}{page!=='Início'&&page!=='Libras'&&page!=='Jogar'&&<p className="exp-page-intro">{subtitles[page]}</p>}</>}
+ <article className="exp-content" key={page}>{!isLibrary&&!isExpeditionPicker&&page!=='Libras'&&page!=='História'&&<>{!compactTitle&&<h1 className={page==='Início'?'exp-home-heading':''}>{page==='Início'?'Raízes da Matéria':page}</h1>}{page!=='Início'&&page!=='Libras'&&page!=='Jogar'&&page!=='Atlas'&&<p className="exp-page-intro">{subtitles[page]}</p>}</>}
  {page==='Início'&&<section className="home-lobby-v4" aria-label="Expedição de Yggdrasil">
  <div className="home-identity-v4"><div className="home-identity-mark"><img className="raizes-brand-hero" src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={128} height={128}/></div><div className="home-identity-copy"><span>Uma jornada pelo universo dos elementos</span><h2>Raízes <em>da Matéria</em></h2><p>Explore diferentes expedições. Identifique elementos. Conquiste uma família.</p></div></div>
  <section className="home-play-panel home-play-exclusive home-play-v4" aria-label="Iniciar partida"><LivingCard className="home-play-button home-play-feature living-play" onClick={()=>go('Jogar')} aria-label="Jogar — escolher modalidade"><span className="home-play-feature-copy"><span className="home-play-kicker">Sua expedição começa aqui</span><strong>Jogar</strong><small>Escolha como iniciar sua expedição.</small><span className="home-play-link">Escolher modalidade <NavIcon name="arrow"/></span></span><span className="home-play-illustration" aria-hidden="true"><img src={tree} alt="" loading="eager"/><span className="home-play-emblem"><NavIcon name="play"/></span><span className="home-play-guardian-row">{[1,2,3,4].map(seat=><Guardian key={seat} seat={seat} size={40}/>)}</span></span></LivingCard></section>
@@ -127,12 +124,7 @@ export default function App(){
    {visibleCards.length?<div className="exp-cards library-grid" data-layout={libraryLayout}>{visibleCards.map((c,i)=><button key={c.id} aria-label={c.name} onClick={()=>open(c.id)}><MediaCardArt key={c.art} src={c.art} eager={i<12}/><span className="library-card-name">{c.name}</span></button>)}</div>:<div className="library-empty"><p>Nenhuma carta encontrada.</p><button onClick={()=>filter('')}>Limpar busca</button></div>}</div>
   </div></section>}
  {card&&<CardDetail card={card} deckName={catalogDecks[card.deck]} purpose={deckDescriptions[card.deck]} index={cardIndex} total={visibleCards.length} onClose={()=>inspect('')} onPrevious={()=>{if(cardIndex>0)inspect(visibleCards[cardIndex-1].id)}} onNext={()=>{if(cardIndex>=0&&cardIndex<visibleCards.length-1)inspect(visibleCards[cardIndex+1].id)}}/>}
- {page==='Atlas'&&<section className="reference-page" aria-label="Consulta do Atlas">
-   <p>{atoms.length} elementos · {playableElements.length} jogáveis · {groups.length} famílias em disputa</p>
-   <PhysicalAtlas marks={[]} consultation/>
-   <details className="reference-note"><summary>Como consultar o Atlas</summary><p>Amplie o mapa para ler as células. Durante a partida, os guardiões marcam os domínios conquistados.</p></details>
-   <div className="exp-family-grid">{groups.map(g=><section key={g}><h2>Grupo {g}</h2><div>{playableElements.filter(e=>e.group===g).map(e=><span key={e.symbol} title={e.name}>{e.symbol}</span>)}</div></section>)}</div>
- </section>}
+ {page==='Atlas'&&<PeriodicAtlas/>}
  {page==='Materiais'&&<section className="reference-page">
    <h2>Tabuleiros</h2><div className="exp-materials">{([{id:'tree',src:tree,alt:'Mapa oficial de Yggdrasil',caption:'Yggdrasil · Percurso dos guardiões'},{id:'atlas',src:import.meta.env.BASE_URL+'atlas-conquistas.webp',alt:'Atlas de domínios',caption:'Atlas · Conquistas da partida'}] as const).map(item=><figure key={item.id}><button className="material-art-button" aria-label={'Ampliar '+item.alt} onClick={e=>{materialTrigger.current=e.currentTarget;setMaterialPreview(item.id)}}><img src={item.src} alt={item.alt}/><span className="material-zoom-icon"><UiIcon name="maximize"/></span></button><figcaption>{item.caption}</figcaption></figure>)}</div><dialog className="material-preview-dialog" ref={materialDialog} aria-label="Visualizador de tabuleiro" onClose={()=>{setMaterialPreview(null);materialTrigger.current?.focus({preventScroll:true})}}><header><h2>{materialPreview==='atlas'?'Atlas de domínios':'Yggdrasil'}</h2><button aria-label="Fechar visualizador" onClick={()=>materialDialog.current?.close()}><UiIcon name="x"/></button></header>{materialPreview&&<div className="material-preview-scroll"><img src={materialPreview==='atlas'?import.meta.env.BASE_URL+'atlas-conquistas.webp':tree} alt={materialPreview==='atlas'?'Atlas de domínios':'Mapa oficial de Yggdrasil'}/></div>}</dialog>
    <h2>Guardiões</h2><div className="exp-family-grid">{guardians.map((name,i)=><section key={name}><Guardian seat={i+1} size={72}/><h3>{name}</h3></section>)}</div><button onClick={()=>go('Baralhos')}>Consultar baralhos oficiais</button>

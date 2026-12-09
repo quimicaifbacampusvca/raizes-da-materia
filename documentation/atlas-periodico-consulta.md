@@ -1,0 +1,9 @@
+# Atlas Periódico — consulta independente
+
+Primeira implementação da estrutura aprovada. Atlas da partida, artes e regras não alterados.
+
+Base textual: quimicaifbacampusvca/tabela-periodica, branch tabelaifbavca, assets/elementos-fichas.json, blob 32de9b1b6cc088d46001ce4d230394aa8c98ee8f. 118 registros, somente campos científicos selecionados. Sem versos, folhetos, ilustrações ou dependência de rede durante consulta. Valores nulos não são zero; estados indeterminados, configurações previstas e notas da fonte preservados. Revisão independente e extração de história, aplicações, ocorrência e referências específicas ainda pendentes; contexto provisório usa apenas descrições existentes das cartas jogáveis.
+
+Desktop: tabela e ficha lateral recolhível a partir de 1100px; lista alternativa. Compacto: lista/tabela navegável e ficha individual, retorno preserva filtros e foco. Tabela tem rolagem interna e ampliação, sem overflow global. 50 jogáveis, 68 de consulta. Cartas A/B oficiais e vídeo em revisão somente onde disponíveis. Atlas físico permanece em diálogo. Comparação textual conserva limites de raio/temperatura da fonte.
+
+Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno e recursos; inspecionar capturas antes de integrar. Completar contexto científico no mesmo PR antes da homologação final.
