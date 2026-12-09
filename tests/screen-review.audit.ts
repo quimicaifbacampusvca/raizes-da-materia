@@ -142,6 +142,8 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390],[768,1024],
       return img.complete&&img.naturalWidth>0&&Math.min(b.width,b.height)>Math.max(55,Math.min(stage.width,stage.height)*.30)
     })).toBeTruthy()
     await evidence(page,info,'P04-arena-online-'+width+'x'+height)
+    await expect(page.getByRole('button',{name:'Tabela',exact:true})).toHaveCount(1)
+    await expect(page.getByRole('button',{name:'Árvore',exact:true})).toHaveCount(1)
     await page.getByRole('button',{name:'Tabela',exact:true}).click()
     const domains=page.getByRole('combobox',{name:'Filtrar domínios'}),family=page.getByRole('combobox',{name:'Filtrar família'})
     await expect(domains).toBeVisible();await expect(family).toBeVisible()
@@ -364,3 +366,19 @@ for(const [width,height] of [[390,844],[667,375],[1440,900]]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
  })
 }
+
+
+test('Navegação online única ao girar ou redimensionar · 9:16 e 16:9',async({page},info)=>{
+  await page.setViewportSize({width:360,height:640});await mockBackend(page,true,'ready',2);await page.goto('./')
+  for(const [width,height] of [[360,640],[667,375],[1280,720],[360,640]]){
+    await page.setViewportSize({width,height})
+    const split=(width<900&&height>width)||(width>=900&&height>=551)
+    const nav=page.getByRole('navigation',{name:split?'Tabuleiros':'Doca de navegação',exact:true})
+    const atlas=page.getByRole('button',{name:'Tabela',exact:true}),tree=page.getByRole('button',{name:'Árvore',exact:true})
+    await expect(nav.getByRole('button',{name:'Tabela',exact:true})).toBeVisible()
+    await expect(atlas).toHaveCount(1);await expect(tree).toHaveCount(1)
+    await atlas.click();await expect(page.getByRole('region',{name:'Atlas',exact:true})).toBeVisible()
+    await tree.click();await expect(page.locator('.online-board')).toBeVisible()
+    await evidence(page,info,'P04-navegacao-unica-'+width+'x'+height)
+  }
+})

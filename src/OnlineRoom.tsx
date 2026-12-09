@@ -87,6 +87,10 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   const [atlasFilter,setAtlasFilter]=useState('all'),[atlasFamily,setAtlasFamily]=useState('all')
   const [panel,setPanel]=useState<Panel>(null)
   const [desktopExpanded,setDesktopExpanded]=useState(true)
+  // Mount only one set of board controls, including after rotation/resize.
+  const splitNavigationQuery='(orientation: portrait) and (max-width: 899px), (min-width: 900px) and (min-height: 551px)'
+  const [splitNavigation,setSplitNavigation]=useState(()=>window.matchMedia(splitNavigationQuery).matches)
+  useEffect(()=>{const mq=window.matchMedia(splitNavigationQuery);const sync=()=>setSplitNavigation(mq.matches);sync();mq.addEventListener('change',sync);return()=>mq.removeEventListener('change',sync)},[])
   const [exitConfirm,setExitConfirm]=useState(false)
   const headerRef=useRef<HTMLElement>(null)
   const [entry,setEntry]=useState<'create'|'join'>(()=>inviteCode()||location.hash==='#Online?entrar'?'join':'create')
@@ -329,7 +333,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
     </div>}
     <MatchHeader headerRef={headerRef} className="game-header-match game-header-online sticky top-0 z-[60]" title="Mesa online" guardian={self?.guardian||guardian||1} profileName={self?.nickname||localStorage.getItem('raizes-profile-name')||'Explorador'} status={room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')} roomCode={room?.code} roomCodeCompact={room?.phase==='lobby'} onCopyRoom={copyInvite} onBack={room?()=>setExitConfirm(true):onHome} onExit={room?()=>setExitConfirm(true):undefined} settings={<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir árvore em perspectiva</label>}/>
 
-    {room&&room.phase!=='lobby'&&<nav className="online-map-navigation" aria-label="Tabuleiros"><button type="button" className="match-icon-control" aria-label="Árvore" title="Árvore" aria-pressed={board==='arvore'&&panel===null} onClick={()=>clickDock('arvore')}><UiIcon name="tree"/></button><button type="button" className="match-icon-control" aria-label="Tabela" title="Tabela" aria-pressed={board==='tabela'&&panel===null} onClick={()=>clickDock('tabela')}><UiIcon name="atlas"/></button>{board==='arvore'&&room.board_version===2&&<button type="button" className="match-icon-control" aria-label={arena?'Ver mapa plano':'Ver mesa 3D'} title={arena?'Ver mapa plano':'Ver mesa 3D'} aria-pressed={arena} onClick={()=>{setPanel(null);localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}><UiIcon name={arena?'map':'orbit'}/></button>}</nav>}
+    {room&&room.phase!=='lobby'&&splitNavigation&&<nav className="online-map-navigation" aria-label="Tabuleiros"><button type="button" className="match-icon-control" aria-label="Árvore" title="Árvore" aria-pressed={board==='arvore'&&panel===null} onClick={()=>clickDock('arvore')}><UiIcon name="tree"/></button><button type="button" className="match-icon-control" aria-label="Tabela" title="Tabela" aria-pressed={board==='tabela'&&panel===null} onClick={()=>clickDock('tabela')}><UiIcon name="atlas"/></button>{board==='arvore'&&room.board_version===2&&<button type="button" className="match-icon-control" aria-label={arena?'Ver mapa plano':'Ver mesa 3D'} title={arena?'Ver mapa plano':'Ver mesa 3D'} aria-pressed={arena} onClick={()=>{setPanel(null);localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}><UiIcon name={arena?'map':'orbit'}/></button>}</nav>}
     <div className={"online-content mx-auto w-full max-w-[1680px] px-2 py-3 sm:px-4"+(!room?" prep-online-content":"")}>
       <p role="status" aria-live="polite" title={notice}
         className={notice
@@ -427,7 +431,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           return <button key={value} className={skin.secondary} disabled={!allowed||busy} onClick={()=>supabase&&execute(()=>supabase.rpc('game_shrine_choice',{p_room:room.id,p_turn:room.turn_index,p_option:value}),'Jogada registrada.')}>{label}</button>
         })}</section>}
         </aside><div className="online-deck-rail"><SharedDecks rail/></div><div className="online-board relative min-w-0 overflow-hidden rounded-2xl border border-[#98784e]/50 bg-[#14241b] p-1 lg:col-start-1 lg:row-start-1">
-          {board==='arvore'&&room.board_version===2&&<div className="match-map-tools online-legacy-map-tools" role="group" aria-label="Visualização da mesa"><button className={skin.secondary+" match-icon-control"} aria-label={arena?'Ver mapa plano':'Ver mesa 3D'} title={arena?'Ver mapa plano':'Ver mesa 3D'} aria-pressed={arena} onClick={()=>{localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}><UiIcon name={arena?"map":"orbit"}/></button></div>}
+          {!splitNavigation&&board==='arvore'&&room.board_version===2&&<div className="match-map-tools online-legacy-map-tools" role="group" aria-label="Visualização da mesa"><button className={skin.secondary+" match-icon-control"} aria-label={arena?'Ver mapa plano':'Ver mesa 3D'} title={arena?'Ver mapa plano':'Ver mesa 3D'} aria-pressed={arena} onClick={()=>{localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}><UiIcon name={arena?"map":"orbit"}/></button></div>}
           {board==='arvore'&&room.board_version===2&&arena?<Arena pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id,nickname:p.nickname}))} targets={targets} onMove={move} busy={busy} gestureOnly hideDecks/>:board==='arvore'
             ?room.board_version===2?<PhysicalTree focusedNodeId={current?.node_id??0} pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))} targets={targets} onMove={move} busy={busy}/>:<YggdrasilBoard pawns={activePlayers.map(p=>({seat:p.guardian??p.seat,nodeId:p.node_id}))}
               focusedNodeId={current?.node_id??0} reachableIds={targets} onMove={move} busy={busy}/>
@@ -449,7 +453,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
           {key:'progresso',name:'Progresso',symbol:'chart'},
           {key:'mestre',name:'Mestre',symbol:'book'},
           {key:'acoes',name:room.phase==='challenge'?'Carta':'Ações',symbol:room.phase==='challenge'?'layers':'dice'},
-        ] as const).map(tab=>{
+        ] as const).filter(tab=>!splitNavigation||(tab.key!=='arvore'&&tab.key!=='tabela')).map(tab=>{
           const selected=tab.key==='arvore'||tab.key==='tabela'?board===tab.key&&panel===null:panel===tab.key
           return <button key={tab.key} type="button" aria-label={tab.name} title={tab.name} onClick={()=>clickDock(tab.key)}
             aria-current={selected?'page':undefined}

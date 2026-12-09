@@ -55,3 +55,7 @@ Implementação nesta rodada: painel lateral local em paisagem 4:3 600–899px; 
 - Desktop 16:9: barra esquerda fixa de mapa, barra direita de ícones e alça incorporada; painel recolhível, trilho oficial de baralhos preservado; zoom plano em faixa à esquerda, filtros Atlas contextuais. Online inclui navegação de progresso e mestre.
 - Câmara: indicador compartilhado e compacto de três fases; chat remoto recolhível, gabarito e RPCs restritos ao mestre, carta A após veredito correto; sorteio remoto continua determinado pelo servidor (sem nova fase de banco), nunca sorteado independentemente no cliente. Sem alteração às migrações.
 - Rodada anterior 4a341a7: multiplayer aprovado; conferência falhou em geometria da preparação 667×375 porque teste ainda esperava empilhamento, alterado para verificar colunas reais; WebKit Libras S068.mp4 decodificou mas excedeu prazo de reprodução (49/50), manter auditoria e investigar se repetir. Não declarar homologação até inspecionar as capturas e verificar todos os workflows. Contagens reais de efeitos, integração completa das regras e teste ao vivo ainda pendentes.
+
+
+### Correção da rodada f3fa1b5
+Chromium da conferência 48343381883: 53 aprovados, 7 falhas na seleção Tabela, por dois controles acessíveis simultâneos. Montar apenas a navegação apropriada à media query; manter compatibilidade em paisagem compacta. Testes exigem unicidade dos dois controles e alternância após redimensionamento. Sem redução de critérios nem alteração de regras/RPCs.
