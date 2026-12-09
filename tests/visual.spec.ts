@@ -359,6 +359,21 @@ for(const screen of screens){
    if(role==='master')await expect(footer.getByRole('button',{name:'✓ Correto'})).toBeInViewport()
    else await expect(footer.getByRole('button',{name:'Enviar resposta ao mestre'})).toBeInViewport()
    await capture(page,info,'online-carta-'+role)
+   const alternatives=page.getByRole('radiogroup',{name:'Alternativas da carta'})
+   await expect(alternatives.getByRole('radio')).toHaveCount(4)
+   // Check both the normal and selected palettes, rather than weakening the audit.
+   if(role==='student'){
+    const first=alternatives.getByRole('radio').first()
+    await expect(first).toBeEnabled()
+    await first.check()
+    await expect(first).toBeChecked()
+    const selected=alternatives.locator('.online-answer-option[data-selected=true]')
+    await expect(selected).toHaveCount(1)
+    await expect(selected).toHaveCSS('background-color','rgb(214, 189, 133)')
+    await expect(selected).toHaveCSS('color','rgb(32, 55, 42)')
+    const audit=await new AxeBuilder({page}).include('.online-chamber [role="radiogroup"]').withRules(['color-contrast']).analyze()
+    expect(audit.violations).toEqual([])
+   }
    const dialog=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
    const chat=dialog.getByRole('button',{name:'Diálogo',exact:true})
    await expect(chat).toHaveAttribute('aria-expanded','false');await chat.click()

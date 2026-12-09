@@ -22,8 +22,10 @@ for (const [width,height] of [[667,375],[768,1024],[801,500]]) {
       const choice=modes.getByRole('button',{name:label,exact:true})
       await expect(choice).toBeVisible()
       const buttonBox=(await choice.boundingBox())!
+      // Keep the 44px requirement strict; the entry controls reserve 45px to absorb subpixel rounding.
       expect(buttonBox.width).toBeGreaterThanOrEqual(44)
       expect(buttonBox.height).toBeGreaterThanOrEqual(44)
+      await expect.poll(()=>choice.evaluate(el=>parseFloat(getComputedStyle(el).minHeight))).toBeGreaterThanOrEqual(45)
       await choice.focus()
       await page.keyboard.press('Enter')
       await expect(choice).toHaveAttribute('aria-pressed','true')

@@ -3,7 +3,7 @@
 .prep-entry .prep-entry-grid[data-entry-layout=wide]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .prep-entry .prep-entry-grid>.entry-mode:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;grid-column:1/-1}
 .prep-entry .prep-entry-grid>.entry-mode[hidden],.prep-entry .prep-entry-grid>.prep-entry-card[hidden]{display:none}
-.prep-entry .entry-mode button{min-height:44px;border:1px solid #96825a;border-radius:8px;color:#f0e6ce;background:#233a2a}
+.prep-entry .entry-mode button{box-sizing:border-box;min-height:45px;border:1px solid #96825a;border-radius:8px;color:#f0e6ce;background:#233a2a}
 .prep-entry .entry-mode [aria-pressed=true]{background:#e2c592;color:#172a1e}
 .online-match{height:100dvh;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:#132319}
 .online-match>.game-header{grid-row:1;grid-column:1/-1}
@@ -232,3 +232,12 @@
  .online-match[data-desktop-expanded=false] .online-table[data-shrine=true]{grid-template-columns:minmax(0,1fr) minmax(230px,30%)}
  .online-match[data-desktop-expanded=false] .online-table[data-shrine=true]>.online-state{grid-column:2;grid-row:1}
 }
+
+/* P0: readable options throughout the shared encounter, including selected and read-only states. */
+.online-chamber #online-card-content .online-answer-option{background:#294634;color:#f1e5cf;border-color:#96825a;cursor:pointer;opacity:1;min-height:48px}
+.online-chamber #online-card-content .online-answer-option[data-selected=true]{background:#d6bd85;color:#20372a;border-color:#e8d5a4}
+.online-chamber #online-card-content .online-answer-option[data-readonly=true]{cursor:default}
+.online-chamber #online-card-content .online-answer-option:focus-within{outline:2px solid #f1e5cf;outline-offset:2px}
+.online-chamber #online-card-content .online-answer-option>span{color:inherit}
+/* Light surfaces need their own dark text; never inherit the dark article's cream text. */
+.online-chamber #online-card-content :is(.online-symbol,.online-answer-submission,.online-answer-verdict,.online-card-error){color:#211810}
