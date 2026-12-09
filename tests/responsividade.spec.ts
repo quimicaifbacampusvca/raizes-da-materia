@@ -527,12 +527,14 @@ test('paridade online: mestre e quatro guardiões recebem carta B oficial e o me
 for(const [width,height] of [[360,640],[1280,720]]){
  test('Carta B online indisponível: pistas de contingência sem gabarito · '+width+'x'+height,async({page},info)=>{
   await page.setViewportSize({width,height})
-  await mockVirtualCard(page,'student',mockCardState())
-  await page.route('**/cartas/elementos/B08.webp',route=>route.fulfill({status:404,body:''}))
+  await mockVirtualCard(page,'student',mockCardState(),'choice',true)
+  let intercepted=0
+  await page.route('**/cartas/elementos/B08.webp',route=>{intercepted++;return route.fulfill({status:404,body:''})})
   await page.goto('./')
   const modal=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
   const investigation=modal.getByRole('region',{name:'Investigação em Libras',exact:true})
   await expect(investigation.getByText('Arte da carta indisponível. Consulte as pistas abaixo.')).toBeVisible()
+  expect(intercepted).toBeGreaterThan(0)
   const transcript=investigation.locator('.online-identification-transcript')
   await expect(transcript).toHaveAttribute('data-fallback','true')
   await expect(transcript).toBeVisible()

@@ -236,6 +236,13 @@ for(const width of [320,390,1440]){
    await mobilePanel(page,'Ações')
    await page.getByRole('button',{name:'Abrir carta',exact:true}).click()
    await expect(encounter).toBeVisible()
+   // The dialog makes the background inert, and portrait actions replace the map.
+   // Inspect the actual pawn after pausing and returning to its visible board.
+   await encounter.getByRole('button',{name:'Fechar modal'}).click()
+   await expect(encounter).toHaveCount(0)
+   if(width<900)await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Yggdrasil',exact:true}).click()
+   await expect(arena).toBeVisible()
+   await expect(pawn).toBeVisible()
    await expect(pawn).not.toHaveAttribute('data-node-id',before!)
   }
  })

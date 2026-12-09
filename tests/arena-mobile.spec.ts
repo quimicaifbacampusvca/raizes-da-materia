@@ -82,6 +82,10 @@ test.describe('Arena Mobile V2',()=>{
    await expect(decks).toBeHidden()
    await expect(page.getByRole('region',{name:'Guardiões'})).toBeVisible()
    await expect(actions(page)).toBeHidden()
+   // Guard against a later layout rule overriding the exclusive panel display.
+   await expect(page.locator('.arena-workspace-grid')).toHaveAttribute('data-mobile-panel','players')
+   await expect(page.locator('.arena-action-zone')).toHaveCSS('display','none')
+   if(height>width)await expect(tree).toBeHidden()
    await button(page,'Progresso').tap()
    const progress=page.getByRole('complementary',{name:'Progresso da expedição'})
    await expect(progress).toBeVisible()
