@@ -29,7 +29,7 @@ export default function OnlineEntryDesktop({entry,onEntry,title,onTitle,code,onC
     <section className="oed-panel oed-config" aria-label="Criar partida">
      <span className="prep-kicker">Mestre</span><h2>Criar partida</h2>
      <p>Você conduz a expedição e valida os encontros.</p>
-     <div className="oed-expedition"><div><span>Expedição</span><strong>Yggdrasil</strong></div><button type="button" disabled={busy} className="oed-secondary" onClick={onChooseExpedition}><UiIcon name="pencil"/> Alterar expedição</button></div>
+     <div className="oed-expedition"><div><span>Expedição</span><strong>Yggdrasil</strong></div><button type="button" disabled={busy} className="oed-secondary" onClick={onChooseExpedition}><UiIcon name="map"/> Alterar expedição</button></div>
      <label className="prep-field" htmlFor="room-name">Nome da sala<input id="room-name" value={title} maxLength={72} onChange={e=>onTitle(e.target.value)}/></label>
      <div className="oed-participants"><span>Participantes · até 4 guardiões</span><div aria-hidden="true">{[1,2,3,4].map(i=><span key={i}><UiIcon name="users"/></span>)}</div><small>Os participantes escolhem seus personagens ao entrar.</small></div>
      <button type="button" className="oed-primary" disabled={createDisabled} onClick={onCreate}>Criar sala multiplayer</button>
