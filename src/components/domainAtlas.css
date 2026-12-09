@@ -268,3 +268,6 @@
  .local-game .expedition-progress .expedition-families>article{min-height:clamp(70px,10dvh,96px);gap:8px;padding:10px}
  .local-game .expedition-progress .expedition-players>button{min-height:68px}
 }
+
+/* Reserve one extra CSS pixel against fractional native select geometry in Firefox. */
+.local-game.prep-theme.arena-workspace-local.arena-workspace-mobile .lg-atlas-view .board-tools .atlas-quick select{min-height:45px;flex-shrink:0}

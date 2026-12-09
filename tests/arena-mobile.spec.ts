@@ -47,7 +47,7 @@ async function startGame(page:Page,width:number,height:number){
 }
 test.describe('Arena Mobile V2',()=>{
  test.use({hasTouch:true})
- for(const [width,height] of [[320,640],[360,800],[390,844],[428,926],[667,375],[768,1024],[844,390]]){
+ for(const [width,height] of [[320,640],[360,800],[390,844],[428,926],[667,375],[768,1024],[800,600],[844,390]]){
   test('doca, painéis exclusivos e mapas · '+width+'x'+height,async({page},info)=>{
    await startGame(page,width,height)
    await closeSheet(page)
@@ -61,7 +61,7 @@ test.describe('Arena Mobile V2',()=>{
    for(const control of await page.locator('.arena-mobile-navigation button,.arena-mobile-dock button,.board-zoom:visible').all()){
     if(!await control.isVisible())continue
     const b=(await control.boundingBox())!
-    expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44)
+    const controlName=await control.getAttribute('aria-label');expect(b.width,controlName+' largura').toBeGreaterThanOrEqual(44);expect(b.height,controlName+' altura').toBeGreaterThanOrEqual(44)
     expect(b.x+b.width<=map.x+1||b.x>=map.x+map.width-1||b.y+b.height<=map.y+1||b.y>=map.y+map.height-1).toBeTruthy()
     await expect(control).toHaveAttribute('aria-label',/\S/)
    }

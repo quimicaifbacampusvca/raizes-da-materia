@@ -3,7 +3,7 @@ import {writeFile} from 'node:fs/promises'
 import {readyForCapture,visualMedia} from './visual-media'
 import {mockBackend} from './fixtures/online-room'
 
-const sizes=[[320,568],[320,640],[360,800],[390,844],[428,926],[768,1024],[667,375],[844,390],[1366,768],[1440,900]]
+const sizes=[[320,568],[320,640],[360,800],[390,844],[428,926],[768,1024],[667,375],[844,390],[800,600],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080]]
 async function evidence(page:Page,info:TestInfo,name:string){
   const result=await readyForCapture(page)
   await writeFile(info.outputPath(name+'.json'),JSON.stringify(result))

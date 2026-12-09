@@ -373,7 +373,7 @@ test('contraste do painel online com domínios conquistados · celular-320',asyn
  await expect(panel.locator('.online-player-card')).toHaveCount(4)
  await expect(panel.getByRole('heading',{name:'Domínios (4/50)'})).toBeVisible()
  await expect(page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Jogadores',exact:true})).toHaveAttribute('data-dock-active','true')
- await expect(page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Jogadores',exact:true}).locator('span').last()).toHaveCSS('color','rgb(20, 32, 23)')
+ await expect(page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Jogadores',exact:true}).locator('svg.ui-icon')).toHaveCSS('stroke','rgb(20, 32, 23)')
  await capture(page,info,'online-jogadores-com-dominios')
  await panel.getByRole('button',{name:/Guardião 2/}).click()
  await capture(page,info,'online-jogadores-selecao-alternada')

@@ -311,3 +311,8 @@ body:has(.arena-workspace-mobile){overflow:hidden;overscroll-behavior:none}
  .local-game.arena-workspace-mobile .lg-tree-view[data-view=flat]>.board-view>.board-zoom{grid-column:1;grid-row:1;align-self:start}
  .local-game.arena-workspace-mobile .lg-tree-view[data-view=flat]>.board-view>.board-window{grid-column:2;grid-row:1;height:100%}
 }
+
+/* Keep icon-only navigation compact without shrinking the interactive target. */
+.local-game.arena-workspace-mobile .arena-mobile-navigation button.match-icon-control{
+ width:44px;min-width:44px;height:44px;min-height:44px;flex:0 0 44px;box-sizing:border-box
+}

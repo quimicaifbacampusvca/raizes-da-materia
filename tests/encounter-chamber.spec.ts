@@ -37,7 +37,7 @@ async function expectCentered(modal:import('@playwright/test').Locator,page:Page
 async function artLoaded(page:Page){
  await expect.poll(()=>chamber(page).locator('.chamber-figure img:not([aria-hidden=true])').evaluateAll(imgs=>imgs.length>0&&imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
 }
-for(const [width,height] of [[1440,900],[390,844],[667,375]]){
+for(const [width,height] of [[1440,900],[1280,720],[1920,1080],[800,600],[390,844],[667,375]]){
  test('B → A: revelar, ampliar, retomar e conquistar · '+width+'x'+height,async({page},info)=>{
   test.setTimeout(60000)
   await page.setViewportSize({width,height})
@@ -59,9 +59,12 @@ for(const [width,height] of [[1440,900],[390,844],[667,375]]){
   await expect(modal.getByRole('region',{name:'Resposta da carta A'})).toHaveCount(0)
   await expect(modal.getByRole('button',{name:'Acertou',exact:true})).toHaveCount(0)
   await artLoaded(page)
+  if(width>=900&&height>=601)await expect.poll(async()=> (await modal.boundingBox())!.width).toBeLessThanOrEqual(660)
   await modal.getByRole('button',{name:'Ampliar carta'}).click()
   await expect(modal.locator('.chamber-layout')).toHaveAttribute('data-enlarged','true')
+  if(width>=900&&height>=601)await expect.poll(async()=> (await modal.boundingBox())!.width).toBeGreaterThan(660)
   await modal.getByRole('button',{name:'Reduzir carta'}).click()
+  if(width>=900&&height>=601)await expect.poll(async()=> (await modal.boundingBox())!.width).toBeLessThanOrEqual(660)
   const transcript=modal.locator('#chamber-card-transcript')
   const clue=await transcript.textContent()
   await modal.getByRole('button',{name:'Fechar modal'}).click()

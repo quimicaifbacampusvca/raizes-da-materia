@@ -181,5 +181,5 @@
 
 /* Closed details use a compact chamber; expanding the video or answer restores the full width. */
 @media(min-width:900px) and (min-height:601px){
- .local-game dialog.arena-match-modal.chamber-modal[open]:has(.chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback))){width:min(660px,calc(100vw - 24px))}
+ .local-game dialog.arena-match-modal.chamber-modal[open]:has(.chamber-layout[data-enlarged=false]):not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)){width:min(660px,calc(100vw - 24px))}
 }
