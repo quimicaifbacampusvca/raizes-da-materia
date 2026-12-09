@@ -205,7 +205,7 @@ export default function ChallengeCard({
           </p>}
           {error&&<p role="alert" className="online-card-error mb-3 rounded-lg border border-[#a04f3b] bg-[#f1c7b5] p-2 text-sm">{error}</p>}
 
-          {card&&challenge&&<>
+          {card&&challenge&&<div className="online-encounter-content" data-identification={!!identification&&!conquest}>
             {conquest?<figure className="online-conquest-result"><img src={import.meta.env.BASE_URL+conquest.art} alt="Carta A · resultado da investigação" width={827} height={1417}/><figcaption>{conquest.name}</figcaption></figure>:identification&&<OnlineIdentification key={challenge.id+':'+card.id} investigation={identification}/>}
             {card.category==='identificacao'&&!identification&&<p role="status" className="mb-2 text-sm">Carta de investigação oficial não associada a este registro. Consulte a identificação disponível e informe o mestre.</p>}
             {!identification&&byId[card.id] && <figure className="encounter-stage" key={challenge.id}>
@@ -215,7 +215,8 @@ export default function ChallengeCard({
               </div>
               {status&&!pending&&<figcaption role="status">{card.id==='A04'&&challenge.effect_result==='Guardar para outro turno'?'Na reserva de '+respondent:'Carta resolvida'}</figcaption>}
             </figure>}
-            <p className="online-card-prompt mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{identification?"Qual é o elemento químico? Observe a sinalização e as três pistas.":card.prompt}</p>
+            <div className="online-encounter-response">
+            <p className="online-card-prompt mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{identification?"Identifique o elemento químico.":card.prompt}</p>
             {!pending&&(card.mode==='choice'?<div className="space-y-2" role="radiogroup" aria-label="Alternativas da carta">
               {card.options.map((option,i)=><label key={i}
                 data-selected={choice===i} data-readonly={!canRespond}
@@ -243,7 +244,8 @@ export default function ChallengeCard({
               (status==='correct'?'border-[#426e48] bg-[#b6d5a9]':'border-[#924f3a] bg-[#e6ad9b]')}>
               {card.category==='acontecimento'?'Acontecimento resolvido.':status==='correct'?'✓ Resposta validada como correta pelo mestre.':'× Resposta marcada como incorreta pelo mestre.'}
             </p>}
-          </>}
+            </div>
+          </div>}
         </article>
 
         <aside className="flex min-w-0 flex-col gap-3">

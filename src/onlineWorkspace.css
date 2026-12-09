@@ -241,3 +241,25 @@
 .online-chamber #online-card-content .online-answer-option>span{color:inherit}
 /* Light surfaces need their own dark text; never inherit the dark article's cream text. */
 .online-chamber #online-card-content :is(.online-symbol,.online-answer-submission,.online-answer-verdict,.online-card-error){color:#211810}
+
+/* Shared chamber: card and responses use the available width; media opens on demand. */
+.online-chamber .online-encounter-content,.online-chamber .online-encounter-response{min-width:0;display:grid;align-content:start;gap:8px}
+.online-chamber .online-encounter-response>.online-card-prompt{margin:0;font-size:16px;line-height:1.3}
+.online-chamber .online-identification-media{grid-template-columns:minmax(0,1fr);gap:5px}
+.online-chamber .online-identification-clues summary{font-size:13px;padding:10px 0;min-height:44px}
+.online-chamber .online-identification-unavailable{color:#f1e5cf}
+.online-chamber .online-identification[data-enlarged=false] .online-identification-card{width:min(100%,250px,calc(36dvh * 827 / 1417))}
+.online-chamber .online-answer-option{padding:6px 10px}
+@media(min-width:900px) and (min-height:550px){
+ .online-chamber .online-chamber-body[data-host=false][data-chat-open=false] .online-encounter-content[data-identification=true]:not(:has(.online-identification[data-enlarged=true],.libras-video-panel[data-open=true])){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:start}
+}
+.online-match .online-player-name{min-width:0;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.online-match .online-state [aria-label="Jogadores na mesa"]>div{padding-inline:6px}
+@media(orientation:portrait) and (max-width:899px){
+ .online-match .online-turn-panel .shared-decks{justify-items:center;align-content:center;gap:10px}
+ .online-match .online-turn-panel .shared-decks .arena-stack-body{width:min(100%,clamp(80px,27vw,122px),calc(23dvh * 128 / 219))}
+ .online-match .online-turn-panel .shared-decks .arena-stack{width:100%}
+ .online-match .online-turn-panel[data-online-panel=acoes]{padding:12px}
+ .online-match .online-turn-panel[data-online-panel=acoes]>*{max-width:560px;margin-inline:auto;width:100%}
+ .online-match .online-turn-panel[data-online-panel=acoes] button:not([aria-label="Fechar painel"]){min-height:48px}
+}

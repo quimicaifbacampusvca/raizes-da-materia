@@ -357,7 +357,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         <section className="prep-setup-panel prep-setup-preview" data-preview-open={entryPreviewOpen}>
           <PreparationPreviewHeader open={entryPreviewOpen} controls="online-preview-content" locked={entry==='join'} onToggle={()=>setEntryPreviewOpen(v=>!v)}/>
           <div id="online-preview-content" className="prep-preview-content" hidden={!entryPreviewOpen}>
-            <nav className="prep-view-controls" aria-label="Visualização da mesa"><button type="button" aria-pressed={!entryPreview3D} onClick={()=>setEntryPreview3D(false)}>Mapa plano</button><button type="button" aria-pressed={entryPreview3D} onClick={()=>setEntryPreview3D(true)}>Mesa 3D</button></nav>
+            <nav className="prep-view-controls" aria-label="Visualização da mesa"><button type="button" className="match-icon-control" aria-label="Mapa plano" title="Mapa plano" aria-pressed={!entryPreview3D} onClick={()=>setEntryPreview3D(false)}><UiIcon name="map"/></button><button type="button" className="match-icon-control" aria-label="Mesa 3D" title="Mesa 3D" aria-pressed={entryPreview3D} onClick={()=>setEntryPreview3D(true)}><UiIcon name="orbit"/></button></nav>
             {entryPreview3D?<Arena pawns={[]} targets={[]} onMove={()=>{}} busy={false} gestureOnly hideDecks/>:<PhysicalTree pawns={[]} targets={[]} onMove={()=>{}} busy={false} focusedNodeId={0}/>}
             <div className="prep-map-legend">{Object.entries(labels).map(([k,v])=><span key={k}><i style={{background:tones[k as Kind]}}/>{v}</span>)}</div>
             <small>{houses.length} casas · Prévia do percurso dos guardiões.</small>
@@ -398,7 +398,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
             const playing=room.phase!=='finished' && player.user_id===current?.user_id
             const domains=claims.filter(claim=>claim.owner_id===player.user_id).length
             return <div key={player.user_id} className={'min-w-0 rounded-xl border px-3 py-2 '+(playing?'border-[#d3ad69] bg-[#394332]':'border-[#746548] bg-[#18291f]')}>
-              <strong className="block truncate text-[#f3dfb7]">{player.nickname}</strong>
+              <strong className="online-player-name block text-[#f3dfb7]" title={player.nickname}>{player.nickname}</strong>
               <span className="text-xs">{playing?'Na vez · ':''}{domains} {domains===1?'domínio':'domínios'}</span>
             </div>
           })}
@@ -448,11 +448,11 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         {([
           {key:'arvore',name:'Árvore',symbol:'tree'},
           {key:'tabela',name:'Tabela',symbol:'atlas'},
+          {key:'acoes',name:room.phase==='challenge'?'Carta':'Ações',symbol:room.phase==='challenge'?'layers':'actions'},
           {key:'baralhos',name:'Baralhos',symbol:'layers'},
           {key:'pessoas',name:'Jogadores',symbol:'users'},
           {key:'progresso',name:'Progresso',symbol:'chart'},
           {key:'mestre',name:'Mestre',symbol:'book'},
-          {key:'acoes',name:room.phase==='challenge'?'Carta':'Ações',symbol:room.phase==='challenge'?'layers':'dice'},
         ] as const).filter(tab=>!splitNavigation||(tab.key!=='arvore'&&tab.key!=='tabela')).map(tab=>{
           const selected=tab.key==='arvore'||tab.key==='tabela'?board===tab.key&&panel===null:panel===tab.key
           return <button key={tab.key} type="button" aria-label={tab.name} title={tab.name} onClick={()=>clickDock(tab.key)}

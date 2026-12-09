@@ -19,7 +19,7 @@ export default function OnlineIdentification({investigation}:{investigation:Inve
      <p>{card.description}</p>
     </details>
    </div>
-   {clip?<LibrasVideo z={z} compact initiallyOpen/>:<p role="status" className="online-identification-unavailable">Vídeo ainda indisponível. Utilize a carta e as pistas.</p>}
+   {clip?<LibrasVideo z={z} compact/>:<p role="status" className="online-identification-unavailable">Vídeo ainda indisponível. Utilize a carta e as pistas.</p>}
   </div>
  </section>
 }
