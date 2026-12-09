@@ -68,6 +68,8 @@ for(const [width,height] of [[1440,900],[1280,720],[1920,1080],[800,600],[390,84
   if(width>=900&&height>=601)await expect.poll(async()=> (await modal.boundingBox())!.width).toBeLessThanOrEqual(660)
   const transcript=modal.locator('#chamber-card-transcript')
   const clue=await transcript.textContent()
+  expect(clue?.trim().length).toBeGreaterThan(0)
+  await expect(modal.locator('.chamber-flip-front')).toHaveAccessibleDescription(clue!.trim().replace(/\s+/g,' '))
   await modal.getByRole('button',{name:'Fechar modal'}).click()
   await expect(modal).toHaveCount(0)
   await openActions(page)

@@ -119,9 +119,6 @@
 .online-chamber .online-identification-art{display:grid;position:relative;justify-items:center;gap:6px;min-width:0}
 .online-chamber .online-identification-card{display:block;width:min(100%,255px,calc(43dvh * 827 / 1417));height:auto;aspect-ratio:827/1417;object-fit:contain;border-radius:8px;box-shadow:0 4px 14px #27170966}
 .online-chamber .online-identification-zoom{position:absolute;right:0;top:0;display:grid;place-items:center;min-height:44px;min-width:44px;border:1px solid #80613d;border-radius:8px;background:#293e30;color:#f5dfb0}
-.online-chamber .online-identification-clues{width:100%;min-width:0;color:#211810;background:#f3dfb9;border:1px solid #997a55;border-radius:7px;padding:0 9px;box-sizing:border-box}
-.online-chamber .online-identification-clues summary{display:list-item;cursor:pointer;min-height:44px;padding:11px 0;font-weight:600;font-size:14px}
-.online-chamber .online-identification-clues p{margin:0 0 10px;line-height:1.45;font-size:14px;overflow-wrap:anywhere}
 .online-chamber .online-identification .libras-video-panel{margin:0;min-width:0}
 .online-chamber .online-identification-unavailable{color:#392b1c;font-size:13px}
 .online-chamber .online-identification[data-enlarged=true] .online-identification-media{grid-template-columns:minmax(0,1fr)}
@@ -246,7 +243,6 @@
 .online-chamber .online-encounter-content,.online-chamber .online-encounter-response{min-width:0;display:grid;align-content:start;gap:8px}
 .online-chamber .online-encounter-response>.online-card-prompt{margin:0;font-size:16px;line-height:1.3}
 .online-chamber .online-identification-media{grid-template-columns:minmax(0,1fr);gap:5px}
-.online-chamber .online-identification-clues summary{font-size:13px;padding:10px 0;min-height:44px}
 .online-chamber .online-identification-unavailable{color:#f1e5cf}
 .online-chamber .online-identification[data-enlarged=false] .online-identification-card{width:min(100%,250px,calc(36dvh * 827 / 1417))}
 .online-chamber .online-answer-option{padding:6px 10px}
@@ -263,3 +259,7 @@
  .online-match .online-turn-panel[data-online-panel=acoes]>*{max-width:560px;margin-inline:auto;width:100%}
  .online-match .online-turn-panel[data-online-panel=acoes] button:not([aria-label="Fechar painel"]){min-height:48px}
 }
+
+/* Carta B: descrição acessível vinculada à imagem, sem controle visual redundante. */
+.online-chamber .online-identification-transcript[data-fallback=false]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.online-chamber .online-identification-transcript[data-fallback=true]{width:100%;min-width:0;margin:0;padding:9px;border:1px solid #997a55;border-radius:7px;color:#211810;background:#f3dfb9;line-height:1.45;overflow-wrap:anywhere}

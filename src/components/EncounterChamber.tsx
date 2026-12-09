@@ -59,7 +59,7 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
     </div>
     <div className="chamber-copy">
      {!faceDown&&!screen.atom&&<details className="chamber-effect-copy" open={artError||!front||undefined}><summary><UiIcon name="book"/> Instruções</summary><p>{screen.detail}</p></details>}
-     {investigationText&&<p id="chamber-card-transcript" className={missingFront?'chamber-art-fallback':'chamber-sr-only'} aria-hidden={missingFront?undefined:true}>{investigationText}</p>}
+     {investigationText&&<p id="chamber-card-transcript" className={missingFront?'chamber-art-fallback':'chamber-sr-only'}>{investigationText}</p>}
      {screen.atom&&screen.revealed&&<section aria-label="Resposta da carta A"><details className="chamber-answer" open={artError||!front||undefined}><summary><UiIcon name="info"/> Dados do elemento</summary><h3>{pair?.a?.name??screen.atom.symbol} · {screen.atom.symbol}</h3><p>Número atômico {screen.atom.z} · período {screen.atom.period} · {screen.atom.group?'grupo '+screen.atom.group:'bloco f'}</p></details></section>}
      {!faceDown&&!restricted&&screen.atom&&<LibrasVideo key={screen.atom.z+':'+!!screen.revealed} z={screen.atom.z} identified={!!screen.revealed} compact/>}
     </div>

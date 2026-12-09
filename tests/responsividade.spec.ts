@@ -499,7 +499,9 @@ test('paridade online: mestre e quatro guardiões recebem carta B oficial e o me
       await expect(chamber.locator('video')).toHaveAttribute('src',/S108[.]mp4$/)
       await chamber.getByRole('button',{name:'Recolher vídeo',exact:true}).click()
       await expect(chamber.locator('video')).toHaveCount(0)
-      await expect(chamber.getByText('Três pistas',{exact:true})).toBeVisible()
+      await expect(chamber.getByText('Três pistas',{exact:true})).toHaveCount(0)
+      await expect(chamber.getByRole('img',{name:'Carta B de investigação em Libras'})).toHaveAccessibleDescription(/É o elemento mais leve da tabela/)
+      await expect(chamber.locator('.online-identification-transcript')).toHaveAttribute('data-fallback','false')
       if(i===0)await expect(chamber.getByText('Referência reservada')).toBeVisible()
       else await expect(chamber.getByText('Referência reservada')).toHaveCount(0)
       if(i!==1)await expect(chamber.getByRole('button',{name:'Enviar resposta ao mestre'})).toHaveCount(0)
@@ -520,3 +522,27 @@ test('paridade online: mestre e quatro guardiões recebem carta B oficial e o me
     await Promise.all(pages.map((page,i)=>page.screenshot({path:info.outputPath('paridade-online-veredito-'+i+'-'+sizes[i].width+'x'+sizes[i].height+'.png'),animations:'disabled'})))
   }finally{await Promise.all(contexts.map(c=>c.close()))}
 })
+
+
+for(const [width,height] of [[360,640],[1280,720]]){
+ test('Carta B online indisponível: pistas de contingência sem gabarito · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height})
+  await mockVirtualCard(page,'student',mockCardState())
+  await page.route('**/cartas/elementos/B08.webp',route=>route.fulfill({status:404,body:''}))
+  await page.goto('./')
+  const modal=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+  const investigation=modal.getByRole('region',{name:'Investigação em Libras',exact:true})
+  await expect(investigation.getByText('Arte da carta indisponível. Consulte as pistas abaixo.')).toBeVisible()
+  const transcript=investigation.locator('.online-identification-transcript')
+  await expect(transcript).toHaveAttribute('data-fallback','true')
+  await expect(transcript).toBeVisible()
+  await expect(transcript).toContainText(/É o elemento mais leve da tabela/)
+  await expect(investigation.getByRole('img',{name:'Carta B de investigação em Libras'})).toHaveCount(0)
+  await expect(investigation.getByText('Três pistas',{exact:true})).toHaveCount(0)
+  await expect(modal.getByText('Referência reservada')).toHaveCount(0)
+  await expect(modal.getByRole('button',{name:'✓ Correto'})).toHaveCount(0)
+  await expect(modal.getByRole('button',{name:'Enviar resposta ao mestre'})).toBeInViewport()
+  await assertNoOverflow(page,width)
+  await page.screenshot({path:info.outputPath('online-carta-B-contingencia-'+width+'x'+height+'.png'),animations:'disabled'})
+ })
+}
