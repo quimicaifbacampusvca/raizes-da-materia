@@ -3,6 +3,7 @@ import {atoms} from '../src/game/localAtoms'
 import {librasClips,clipForAtomicNumber,atomicNumberForCard} from '../src/game/librasClips'
 import {encounterPair,investigationByAtomicNumber} from '../src/game/encounterCatalog'
 import {houses,labels} from '../src/game/yggdrasilV2'
+import {expectLocalMovement,localDestination} from './fixtures/workspace-navigation'
 
 test('50 pares A/B oficiais, sem duplicidade de carta B',()=>{
  const eligible=atoms.filter(a=>a.group!==null&&(a.group<=2||a.group>=13))
@@ -27,8 +28,8 @@ async function launch(page:Page,path:number[],shuffleValue=0){
  await page.evaluate(v=>{Math.random=()=> (v-.5)/6},path.length)
  await openActions(page)
  await action(page).getByRole('button',{name:'Lançar dado numérico'}).click()
- await expect(action(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
- for(const id of path){await action(page).getByRole('button',{name:'Casa '+(id+1)+' · '+(houses[id].name??labels[houses[id].kind]),exact:true}).click()}
+ await expectLocalMovement(page)
+ for(const id of path){const target=localDestination(page,'Casa '+(id+1)+' · '+(houses[id].name??labels[houses[id].kind]));await expect(target).toBeVisible();await target.click()}
  await expect(chamber(page)).toBeVisible()
 }
 async function expectCentered(modal:import('@playwright/test').Locator,page:Page){

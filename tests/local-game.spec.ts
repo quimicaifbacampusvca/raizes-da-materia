@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test'
+import {expectLocalMovement,localDestination,selectLocalActions} from './fixtures/workspace-navigation'
 async function mobilePanel(page:Page,name:string){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const button=dock.getByRole('button',{name,exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click()}}
 async function mobileClose(page:Page){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const selected=dock.locator('.arena-dock-primary button[aria-pressed="true"]');if(await selected.count()&&await selected.first().getAttribute('aria-label')!=='Dados')await selected.first().click()}}
 import {houses,routes,adjacent,nearest,start} from '../src/game/yggdrasilV2'
@@ -39,9 +40,9 @@ test('partida local sem Supabase',async({page})=>{
  await expect(page.getByRole('group',{name:/Yggdrasil v2/})).toBeVisible()
  await page.getByRole('button',{name:'Iniciar partida'}).click()
  await page.getByRole('button',{name:'Lançar dado numérico'}).click()
- await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
- await expect(page.getByRole('button',{name:/Casa/}).first()).toBeVisible()
- await page.getByRole('region',{name:'Ações do turno'}).getByRole('button',{name:/Casa/}).first().click()
+ await expectLocalMovement(page)
+ const target=localDestination(page,/^Casa /).first()
+ await expect(target).toBeVisible();await target.click()
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(392)
 })
 
@@ -50,7 +51,7 @@ test('alternar para arena local sem reiniciar turno',async({page})=>{
  await page.goto('./?modo=local')
  await page.getByRole('button',{name:'Iniciar partida'}).click()
  await page.getByRole('button',{name:'Lançar dado numérico'}).click()
- await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ await expectLocalMovement(page)
  await page.getByRole('button',{name:'Mesa 3D',exact:true}).click()
  const arena=page.getByRole('region',{name:'Arena de Yggdrasil'})
  await expect(arena).toBeVisible()
@@ -59,6 +60,8 @@ test('alternar para arena local sem reiniciar turno',async({page})=>{
  await page.getByRole('button',{name:'Mapa plano',exact:true}).click()
  await mobilePanel(page,'Ações')
  await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ await expect(page.getByRole('group',{name:/Yggdrasil v2/})).toBeHidden()
+ await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Yggdrasil',exact:true}).click()
  await expect(page.getByRole('group',{name:/Yggdrasil v2/})).toBeVisible()
 })
 test('consultar baralhos oficiais sem propriedade individual',async({page})=>{
@@ -294,7 +297,8 @@ test('dados locais: seis faces, raiz, resultado e bloqueio durante a animação'
  await expect(modal.getByRole('status')).toContainText(raw+' '+(raw===1?'casa':'casas'))
  await page.screenshot({path:testInfo.outputPath('dados-raiz.png')})
  await expect(modal).toHaveCount(0)
- await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+ await expectLocalMovement(page)
+ await selectLocalActions(page)
  await expect(page.getByRole('region',{name:'Ações do turno'})).toContainText(raw+' movimento(s)')
 })
 
@@ -486,8 +490,8 @@ for(const face of [1,2,3,4,5,6]){
   // turn is genuinely eligible for the second die. The root uses one draw.
   for(let player=1;player<=2;player++){
    await rig(1);await side.getByRole('button',{name:'Lançar dado numérico'}).click()
-   await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
-   await side.getByRole('button',{name:title(neutral)+'Circulação',exact:true}).click()
+   await expectLocalMovement(page)
+   await localDestination(page,title(neutral)+'Circulação').click()
    await side.getByRole('button',{name:'Próximo jogador',exact:true}).click()
   }
   await page.emulateMedia({reducedMotion:'no-preference'})
@@ -517,6 +521,7 @@ for(const face of [1,2,3,4,5,6]){
   await mobilePanel(page,'Ações')
   if(direction===0){await expect(side.getByRole('heading',{name:'Escolha o sentido'})).toBeVisible();await expect(side.getByRole('button',{name:'↑ Avançar'})).toBeVisible();await side.getByRole('button',{name:'↓ Retroceder'}).click()}
   const effective=direction===1?1:-1
+  await selectLocalActions(page)
   await expect(side.getByRole('heading',{name:/Movimentação/})).toBeVisible()
   const expected=adjacent(neutral,effective).map(id=>id+1).sort((a,b)=>a-b)
   const available=await side.getByRole('button',{name:/^Casa /}).allTextContents()

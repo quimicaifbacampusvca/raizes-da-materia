@@ -59,3 +59,7 @@ Implementação nesta rodada: painel lateral local em paisagem 4:3 600–899px; 
 
 ### Correção da rodada f3fa1b5
 Chromium da conferência 48343381883: 53 aprovados, 7 falhas na seleção Tabela, por dois controles acessíveis simultâneos. Montar apenas a navegação apropriada à media query; manter compatibilidade em paisagem compacta. Testes exigem unicidade dos dois controles e alternância após redimensionamento. Sem redução de critérios nem alteração de regras/RPCs.
+
+
+### Auditoria de seletores e fluxo — f3977b1
+Logs Firefox: 14 falhas na Câmara e 14 na validação integrada (13 casos da Câmara repetidos e um percurso por toque). A maioria interrompia o percurso antes de abrir a carta porque o teste esperava Movimentação na aba Ações quando a interface já havia retornado ao mapa central. Criado helper de navegação que exige o mapa visível e Ações oculto no retrato, com clique nos destinos reais; paisagem/desktop mantêm verificação das ações. Atualizadas referências de diálogo no cabeçalho e progresso online em aba própria, com testes de expansão e alcance. Não mascarar falhas de geometria, mídias, permissões ou efeitos; validar novamente todos os navegadores.

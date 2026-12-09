@@ -1,5 +1,6 @@
 import {test,expect,type Page} from '@playwright/test'
 import {adjacent,houses,start} from '../src/game/yggdrasilV2'
+import {expectLocalMovement,localDestination} from './fixtures/workspace-navigation'
 
 const dock=(page:Page)=>page.getByRole('navigation',{name:'Doca da arena'})
 const actions=(page:Page)=>page.getByRole('region',{name:'Ações do turno'})
@@ -161,7 +162,8 @@ test.describe('Arena Mobile V2',()=>{
   await rig(page,1)
   await actions(page).getByRole('button',{name:'Lançar dado numérico'}).tap()
   await expect(dice).toHaveCount(0)
-  await actions(page).getByRole('button',{name:'Casa '+(neutral+1)+' · Circulação',exact:true}).tap()
+  await expectLocalMovement(page)
+  await localDestination(page,'Casa '+(neutral+1)+' · Circulação').tap()
   await actions(page).getByRole('button',{name:'Próximo jogador'}).tap()
   await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
   await rig(page,6)
@@ -170,7 +172,7 @@ test.describe('Arena Mobile V2',()=>{
   await expect(dice.locator('[data-die="direction"]')).toHaveAttribute('data-direction','0')
   await expect(dice).toHaveCount(0)
   await actions(page).getByRole('button',{name:'↑ Avançar'}).tap()
-  await expect(actions(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
+  await expectLocalMovement(page)
   const before=await tree.locator('[data-guardian="1"]').getAttribute('data-node-id')
   await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Atlas periódico'}).tap()
   await expect(page.getByRole('img',{name:/Atlas periódico, 1 de 50/})).toBeVisible()
