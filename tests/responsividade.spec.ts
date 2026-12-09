@@ -9,7 +9,9 @@ const screens = [
   { name:'celular-428', width:428, height:926 },
   { name:'paisagem-667', width:667, height:375 },
   { name:'tablet-768', width:768, height:1024 },
+  { name:'mobile-4x3-800', width:800, height:600 },
   { name:'tablet-horizontal-1024', width:1024, height:768 },
+  { name:'desktop-16x9-1280', width:1280, height:720 },
   { name:'desktop-1440', width:1440, height:900 },
   { name:'desktop-wide-1920', width:1920, height:1080 },
 ] as const
@@ -307,9 +309,10 @@ type MockDigitalState={
   messages:Array<{id:number;sender_id:string;body:string;created_at:string}>
 }
 function mockCardState():MockDigitalState{return {verdict:null,submission:null,messages:[]}}
-async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigitalState,mode:'choice'|'text'='choice'){
+async function mockVirtualCard(page:Page,role:'master'|'student'|'spectator',state:MockDigitalState,mode:'choice'|'text'='choice',official=false,spectatorSeat=2){
   await page.addInitScript((id:string)=>sessionStorage.setItem('raizes-room-id',id),roomId)
-  const uid=role==='master'?masterId:playerId
+  const spectatorId=(seat:number)=>'55555555-5555-4555-8555-'+String(seat).padStart(12,'0')
+  const uid=role==='master'?masterId:role==='student'?playerId:spectatorId(spectatorSeat)
   const currentUser={...user,id:uid}
   const header=Buffer.from(JSON.stringify({alg:'none',typ:'JWT'})).toString('base64url')
   const payload=Buffer.from(JSON.stringify({sub:uid,role:'authenticated',aud:'authenticated',exp:4070908800})).toString('base64url')
@@ -328,19 +331,20 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
     }
     else if(path.includes('/rest/v1/game_players'))data=[
       {user_id:playerId,seat:1,nickname:'Estudante',node_id:3,active:true},
+      ...(official?[2,3,4].map(seat=>({user_id:spectatorId(seat),seat,nickname:'Guardião '+seat,node_id:0,active:true})):[]),
     ]
-    else if(path.includes('/rest/v1/game_claims'))data=[]
+    else if(path.includes('/rest/v1/game_claims'))data=official&&state.verdict==='correct'?[{symbol:'H',owner_id:playerId}]:[]
     else if(path.includes('/rest/v1/game_room_challenges'))data={
       id:'44444444-4444-4444-8444-444444444444',room_id:roomId,
-      turn_index:0,card_id:mode==='choice'?'el_Cu':'des_ligacao',
+      turn_index:0,card_id:official?'el_H':mode==='choice'?'el_Cu':'des_ligacao',
       player_id:playerId,node_id:3,verdict:state.verdict,
     }
     else if(path.includes('/rest/v1/game_cards'))data={
-      id:mode==='choice'?'el_Cu':'des_ligacao',category:'identificacao',
-      title:mode==='choice'?'Símbolo Cu':'Ligação metálica',
+      id:official?'el_H':mode==='choice'?'el_Cu':'des_ligacao',category:'identificacao',
+      title:official?'Investigação em Libras':mode==='choice'?'Símbolo Cu':'Ligação metálica',
       prompt:mode==='choice'?'Qual elemento químico corresponde ao símbolo Cu?':'Explique como os centros metálicos se unem.',
-      mode,options:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
-      symbol:mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
+      mode,options:official?['Hidrogênio','Sódio','Hélio','Ferro']:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
+      symbol:official?'H':mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
     }
     else if(path.includes('/rest/v1/game_challenge_submissions')){
       data=role==='master'||state.submission?.player_id===uid?state.submission:null
@@ -348,7 +352,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
     else if(path.includes('/rest/v1/game_challenge_messages'))data=state.messages
     else if(path.includes('/rest/v1/rpc/game_get_card_key')){
       if(role!=='master'){status=403;data={message:'Apenas mestre'} }
-      else data={correct_index:mode==='choice'?0:null,reference:'O cobre é representado pelo símbolo Cu.'}
+      else data={correct_index:mode==='choice'?0:null,reference:official?'Hidrogênio · H':'O cobre é representado pelo símbolo Cu.'}
     }
     else if(path.includes('/rest/v1/rpc/game_submit_answer')){
       const b=route.request().postDataJSON()
@@ -469,4 +473,38 @@ test('entrada online preserva convite ao redimensionar e alternar modalidade',as
   await expect(grid).toHaveAttribute('data-entry-layout','wide')
   await expect(nav).toBeVisible();await expect(create).toBeHidden();await expect(join).toBeVisible()
   await expect(code).toHaveValue('A01234FC')
+})
+
+// Five independent browser contexts; shared simulated server state, not a live Supabase test.
+test('paridade online: mestre e quatro guardiões recebem carta B oficial e o mesmo veredito',async({browser})=>{
+  test.setTimeout(90000)
+  const state=mockCardState()
+  const sizes=[{width:1920,height:1080},{width:800,height:600},{width:1024,height:768},{width:1280,height:720},{width:390,height:844}]
+  const contexts=await Promise.all(sizes.map(viewport=>browser.newContext({viewport})))
+  try{
+    const pages=await Promise.all(contexts.map(c=>c.newPage()))
+    await Promise.all(pages.map((page,i)=>mockVirtualCard(page,i===0?'master':i===1?'student':'spectator',state,'choice',true,i)))
+    await Promise.all(pages.map(page=>page.goto('http://127.0.0.1:4173/raizes-da-materia/')))
+    await Promise.all(pages.map(async(page,i)=>{
+      const chamber=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+      await expect(chamber).toBeVisible()
+      await expect(chamber.getByRole('img',{name:'Carta B de investigação em Libras'})).toHaveAttribute('src',/B08\\.webp$/)
+      await expect(chamber.locator('video')).toHaveAttribute('src',/S108\\.mp4$/)
+      await expect(chamber.getByText('Três pistas',{exact:true})).toBeVisible()
+      if(i===0)await expect(chamber.getByText('Referência reservada')).toBeVisible()
+      else await expect(chamber.getByText('Referência reservada')).toHaveCount(0)
+      if(i!==1)await expect(chamber.getByRole('button',{name:'Enviar resposta ao mestre'})).toHaveCount(0)
+      if(i!==0)await expect(chamber.getByRole('button',{name:'✓ Correto'})).toHaveCount(0)
+      await assertNoOverflow(page,sizes[i].width)
+    }))
+    await pages[1].getByRole('radio',{name:/A. Hidrogênio/}).check()
+    await pages[1].getByRole('button',{name:'Enviar resposta ao mestre'}).click()
+    await expect(pages[0].getByText('Resposta recebida de Estudante:')).toBeVisible({timeout:15000})
+    await pages[2].getByLabel('Mensagem para todos').fill('Investigação compartilhada.')
+    await pages[2].getByRole('button',{name:'Enviar ao chat'}).click()
+    await Promise.all(pages.map(page=>expect(page.getByText('Investigação compartilhada.',{exact:true})).toBeVisible({timeout:15000})))
+    await pages[0].getByRole('button',{name:'✓ Correto'}).click()
+    await Promise.all(pages.map(page=>expect(page.getByText('Resposta validada como correta pelo mestre.')).toBeVisible({timeout:15000})))
+    await expect(pages[0].getByRole('img',{name:'Carta A de conquista · H',includeHidden:true})).toHaveAttribute('src',/A001_H\\.webp$/,{timeout:15000})
+  }finally{await Promise.all(contexts.map(c=>c.close()))}
 })

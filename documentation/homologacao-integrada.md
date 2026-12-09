@@ -26,3 +26,20 @@ Fonte: plano-geral-implementacao-interface.md, manifesto e 25 grupos. A unidade 
 - Reconciliação: PR45 altura dos portais ajustada com correção do PR43; PR48 slot incorporado sem perder consultation; filtros não ocupam duas colunas concorrentes; largura do painel P07 usa mesma variável da área reservada.
 - O workflow tela a tela mantém nomes e referência PR42 para 295 pares, extras e medições em 3 navegadores. Não confundir cobertura de arquivos com aprovação. Verificar após execução.
 - Teste real multiplayer em dispositivos distintos, revisão linguística de sinais e mapas regionais/químicos homologados são pendências separadas.
+
+
+## P0 obrigatório — paridade funcional local/online (09/12/2026)
+A versão local é referência de regras, arte e fluxo. A online compartilha apresentação e catálogo sem duplicar o motor de regras do servidor. PR 50 não deve ser mesclado apenas por passar a galeria.
+
+| Fluxo | Critério de fechamento |
+|---|---|
+| Preparação e lobby | Mesmo padrão visual; criar/entrar e mestre são diferenças intencionais. |
+| Arena e Atlas | 4:3 800×600 e 1024×768, 16:9 1280×720 e 1920×1080, mapa livre e CTA acessível; controles 44px. |
+| Cinco baralhos | Mesmos versos e artes; contagens reais do servidor, sem inventar números. |
+| Investigação B | Carta oficial, pistas e vídeo em todas as telas; apenas jogador da vez responde; gabarito reservado ao mestre. |
+| Conquista A | Arte oficial após confirmação do domínio pelo servidor, inclusive para outros participantes; Atlas atualizado e sem duplicação. |
+| Efeitos | Cotidiano, Desafio, Acontecimento, reserva e movimento encadeado; mesma regra e resultado para todos. |
+| Santuários | Conhecimento: família e uma carta oculta; Transformação: duelo e transferência; chegada/retorno conforme regra local. |
+| Turno e vitória | Sem pular resolução pendente; vitória por família, reconexão e persistência. |
+
+Primeira entrega: aviso online de conquista usa a arte A do catálogo oficial após mudança em game_claims; fallback para símbolo. Teste novo de cinco contextos independentes com backend simulado: el_H, B08, S108, papéis, chat, veredito e confirmação da arte A. Cobertura adicionada de 800×600 e 1280×720 à suíte online. Não comprova RLS, Realtime, persistência ou funcionamento ao vivo. Próximas etapas: contagem de baralhos, paridade da Câmara e efeitos/santuários, ajustes de layout e partida real em ambiente controlado com quatro guardiões + mestre. Não alterar produção nem habilitar expansões nesta etapa.

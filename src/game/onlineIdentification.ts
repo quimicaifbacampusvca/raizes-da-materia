@@ -17,3 +17,10 @@ export function onlineIdentification(card:{id:string;category:string;symbol:stri
  if(!b)return undefined
  return {z:atom.z,card:b,clip:clipForAtomicNumber(atom.z)}
 }
+
+// The official A card is revealed only after the server reports an acquired claim.
+export function onlineConquestCard(symbol:string){
+ const element=playableElements.find(e=>e.symbol===symbol)
+ const atom=element&&atoms.find(a=>a.z===element.atomic&&a.symbol===element.symbol)
+ return atom?encounterPair(atom).a:undefined
+}

@@ -9,6 +9,7 @@ import './onlineWorkspace.css'
 import SharedDecks from './components/SharedDecks'
 import {roomCodeFrom} from './game/roomInvite'
 import {cardArt} from './game/effectCards'
+import {onlineConquestCard} from './game/onlineIdentification'
 import {PhysicalTree,PhysicalAtlas,Guardian} from './components/PhysicalBoards'
 import {adjacent} from './game/yggdrasilV2'
 import EffectDecks from "./components/EffectDecks"
@@ -319,7 +320,7 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
   return <main className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"online-match bg-[#0b1712]")}>
     {diceEvent&&<DiceRollOverlay result={diceEvent.result} pending={!diceEvent.result} player={diceEvent.player} showDirection={diceEvent.showDirection}/>}
     {room&&receipt&&<div key={receipt.text} className="holding-receipt" role="status">
-      {receipt.reserve?<img src={cardArt('A04')} alt=""/>:<b>{receipt.symbol}</b>}
+      {receipt.reserve?<img src={cardArt('A04')} alt="Carta de Acontecimento"/>:<ConquestReceiptArt symbol={receipt.symbol}/>}
       <span>{receipt.text}</span>
     </div>}
     <MatchHeader headerRef={headerRef} className="game-header-match game-header-online sticky top-0 z-[60]" title="Mesa online" guardian={self?.guardian||guardian||1} profileName={self?.nickname||localStorage.getItem('raizes-profile-name')||'Explorador'} status={room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')} roomCode={room?.code} roomCodeCompact={room?.phase==='lobby'} onCopyRoom={copyInvite} onBack={room?()=>setExitConfirm(true):onHome} onExit={room?()=>setExitConfirm(true):undefined} settings={<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir árvore em perspectiva</label>}/>
@@ -531,4 +532,10 @@ export default function OnlineRoom({onLocal,onHome}:{onLocal?:()=>void;onHome?:(
         </div>
     </dialog>}
   </main>
+}
+
+function ConquestReceiptArt({symbol}:{symbol:string}){
+ const [failed,setFailed]=useState(false)
+ const card=onlineConquestCard(symbol)
+ return card&&!failed?<img src={import.meta.env.BASE_URL+card.art} alt={'Carta A de conquista · '+symbol} onError={()=>setFailed(true)}/>:<b>{symbol}</b>
 }
