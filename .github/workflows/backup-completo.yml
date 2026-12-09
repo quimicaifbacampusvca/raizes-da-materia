@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib, subprocess, zipfile, hashlib, json
+          import pathlib, subprocess, zipfile, hashlib, json, re
           root = pathlib.Path.cwd()
           def git(*args):
               return subprocess.check_output(['git','-C','repo.git',*args])
@@ -51,11 +51,19 @@ jobs:
               tree = git('ls-tree','-r',sha).decode('utf-8','replace')
               if any(line.startswith('160000 ') for line in tree.splitlines()):
                   raise RuntimeError(f'Submódulos detectados em {name}; requer backup adicional')
-              result = subprocess.run(['git','-C','repo.git','grep','-I','-l','-F','-e','version https://git-lfs.github.com/spec/v1',sha,'--'],capture_output=True)
-              if result.returncode == 0:
-                  raise RuntimeError(f'Possíveis ponteiros LFS em {name}: {result.stdout.decode()}')
-              if result.returncode != 1:
+              # Um ponteiro LFS tem conteúdo estruturado; mencionar a assinatura em código não é um ponteiro.
+              result = subprocess.run(['git','-C','repo.git','grep','-I','-l','-z','-F','-e','version https://git-lfs.github.com/spec/v1',sha,'--'],capture_output=True)
+              if result.returncode not in (0,1):
                   raise RuntimeError(result.stderr.decode())
+              for candidate in result.stdout.split(b'\x00'):
+                  if not candidate:
+                      continue
+                  data = git('show',candidate.decode('utf-8'))
+                  lines = data.splitlines()
+                  if (lines and lines[0] == b'version https://git-lfs.github.com/spec/v1'
+                      and any(re.fullmatch(rb'oid sha256:[0-9a-f]{64}',line) for line in lines)
+                      and any(re.fullmatch(rb'size [0-9]+',line) for line in lines)):
+                      raise RuntimeError(f'Ponteiro LFS real em {name}: {candidate!r}')
           (root/'backup/manifesto.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
           ref = 'feat/homologacao-integrada-295-capturas'
           refs = dict(branches)
