@@ -1,0 +1,100 @@
+name: Backup completo — Raízes da Matéria
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/backup-completo.yml'
+permissions:
+  contents: read
+concurrency:
+  group: backup-completo
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Obter todas as branches e tags
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git clone --bare "https://github.com/$REPOSITORY.git" repo.git
+          git -C repo.git fetch --prune origin '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+          git -C repo.git fsck --full
+          mkdir -p backup/branches especificacoes
+          git -C repo.git for-each-ref --format='%(refname:short)%09%(objectname)' refs/heads > backup/branches.tsv
+          git -C repo.git for-each-ref --format='%(refname)%09%(objectname)' refs/tags > backup/tags.tsv
+          test -s backup/branches.tsv
+          git -C repo.git bundle create "$PWD/backup/raizes-da-materia.bundle" --branches --tags
+          git -C repo.git bundle verify "$PWD/backup/raizes-da-materia.bundle"
+      - name: Exportar cada branch e a documentação
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, subprocess, zipfile, hashlib, json
+          root = pathlib.Path.cwd()
+          def git(*args):
+              return subprocess.check_output(['git','-C','repo.git',*args])
+          branches = [line.split('\t') for line in (root/'backup/branches.tsv').read_text().splitlines()]
+          manifest = []
+          for index, (name, sha) in enumerate(branches, 1):
+              path = root/'backup/branches'/f'{index:03d}-{name.replace("/", "__")}.zip'
+              subprocess.run(['git','-C','repo.git','archive','--format=zip','--prefix=raizes-da-materia/','-o',str(path),sha],check=True)
+              with zipfile.ZipFile(path) as z:
+                  assert z.testzip() is None, path
+              manifest.append({'branch':name,'commit':sha,'arquivo':str(path.relative_to(root/'backup'))})
+          # Bundle preserva o histórico e inclusive arquivos sujeitos a export-ignore.
+          # Falhar explicitamente se houver ponteiros LFS ou submódulos, que exigem backup adicional.
+          for name, sha in branches:
+              tree = git('ls-tree','-r',sha).decode('utf-8','replace')
+              if any(line.startswith('160000 ') for line in tree.splitlines()):
+                  raise RuntimeError(f'Submódulos detectados em {name}; requer backup adicional')
+              result = subprocess.run(['git','-C','repo.git','grep','-I','-l','-F','-e','version https://git-lfs.github.com/spec/v1',sha,'--'],capture_output=True)
+              if result.returncode == 0:
+                  raise RuntimeError(f'Possíveis ponteiros LFS em {name}: {result.stdout.decode()}')
+              if result.returncode != 1:
+                  raise RuntimeError(result.stderr.decode())
+          (root/'backup/manifesto.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          ref = 'feat/homologacao-integrada-295-capturas'
+          refs = dict(branches)
+          if ref not in refs:
+              raise RuntimeError('Branch de especificações não encontrada')
+          sha = refs[ref]
+          files = ['plano-geral-implementacao-interface.md','mapa-subtelas.md','inventario-visual-conferencia-final.md','homologacao-integrada.md','fechamento-visual-001-024.md','revisao-pr50-falhas.md','pr43-inspecao-prioridades.md','cabecalho-unificado.md','checklist-homologacao.md','metodo-captura-prontidao.md'] + [f'inventario-visual-grupo-{i:02d}.md' for i in range(1,26)]
+          docs = root/'especificacoes'
+          parts = [f'# Especificações das telas — Raízes da Matéria\n\nOrigem: {ref} / {sha}. Consolidação de documentos originais; não representa homologação.\n'.encode()]
+          for i, file in enumerate(files):
+              data = git('show', f'{sha}:documentation/{file}')
+              if i == 0:
+                  (docs/'especificacoes-telas.md').write_bytes(data)
+              parts.append(f'\n\n---\n\n## Fonte: documentation/{file}\n\n'.encode()+data)
+          (docs/'especificacoes-telas-completas.md').write_bytes(b''.join(parts)+b'\n')
+          (docs/'inventario-visual-manifesto.csv').write_bytes(git('show',f'{sha}:documentation/inventario-visual-manifesto.csv'))
+          (root/'backup/README.txt').write_text('Cada ZIP em branches/ é uma versão independente.\nPara restaurar o histórico: git clone raizes-da-materia.bundle raizes-da-materia\nAs outras branches podem ser recuperadas do bundle com git fetch.\nNão houve merge. O backup cobre dados versionados em Git, não bancos externos, segredos ou artefatos de CI.\n',encoding='utf-8')
+          for path in docs.iterdir():
+              (root/'backup'/path.name).write_bytes(path.read_bytes())
+          with (root/'backup/SHA256SUMS.txt').open('w',encoding='utf-8') as out:
+              for path in sorted((root/'backup').rglob('*')):
+                  if path.is_file() and path.name != 'SHA256SUMS.txt':
+                      with path.open('rb') as f:
+                          digest = hashlib.file_digest(f,'sha256').hexdigest()
+                      out.write(f'{digest}  {path.relative_to(root/"backup")}\n')
+          print(f'{len(branches)} branches exportadas e verificadas; {len(files)} documentos consolidados.')
+          PY
+      - name: Disponibilizar ZIP completo
+        uses: actions/upload-artifact@v4
+        with:
+          name: raizes-da-materia-backup-completo-${{ github.run_id }}
+          path: backup/
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - name: Disponibilizar especificações separadamente
+        uses: actions/upload-artifact@v4
+        with:
+          name: especificacoes-telas-${{ github.run_id }}
+          path: especificacoes/
+          retention-days: 14
+          if-no-files-found: error
