@@ -335,6 +335,23 @@ for(const [width,height] of [[390,844],[667,375],[1440,900]]){
   const a=(await lp.boundingBox())!,b=(await lc.boundingBox())!
   await evidence(page,info,'P06-preparacao-local-unificada-'+width)
   await page.goto('./#Online')
+  if(width>=1100&&height>=601){
+   const online=page.locator('.online-entry-desktop'),modes=online.getByRole('navigation',{name:'Acesso à sala'})
+   const preview=online.getByRole('region',{name:'Expedição selecionada'}),config=online.getByRole('region',{name:'Criar partida',exact:true})
+   await expect(preview).toBeVisible();await expect(config).toBeVisible();await expect(online.locator('select')).toHaveCount(0)
+   const c=(await preview.boundingBox())!,d=(await config.boundingBox())!;expect(c.x+c.width).toBeLessThanOrEqual(d.x+1)
+   await evidence(page,info,'P06-preparacao-online-criar-'+width)
+   await modes.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+   await expect(preview).toHaveCount(0);await expect(online.getByRole('region',{name:'Seu guardião'})).toBeVisible()
+   const choices=online.getByRole('group',{name:'Seu personagem'});await expect(choices.getByRole('button')).toHaveCount(4)
+   await choices.getByRole('button',{name:/Ratatoskr/}).click();await expect(choices.getByRole('button',{name:/Ratatoskr/})).toHaveAttribute('aria-pressed','true')
+   await online.getByLabel('Código da sala').fill('A01234FC')
+   await evidence(page,info,'P06-preparacao-online-entrar-'+width)
+   await modes.getByRole('button',{name:'Criar sala',exact:true}).click();await modes.getByRole('button',{name:'Entrar por convite',exact:true}).click()
+   await expect(online.getByLabel('Código da sala')).toHaveValue('A01234FC')
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+   return
+  }
   const online=page.locator('.prep-setup-grid'),op=online.locator('.prep-setup-preview'),oc=online.locator('.prep-setup-config')
   await expect(op).toBeVisible();await expect(oc).toBeVisible()
   await expect(op.getByLabel('Expedição',{exact:true})).toHaveValue('yggdrasil')

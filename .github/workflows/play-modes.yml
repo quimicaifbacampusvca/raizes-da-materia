@@ -4,6 +4,10 @@ on:
     branches: [main, feat/remover-treino]
     paths:
       - 'src/App.tsx'
+      - 'src/OnlineRoom.tsx'
+      - 'src/components/OnlineEntryDesktop.tsx'
+      - 'src/components/onlineEntryDesktop.css'
+      - 'tests/fixtures/online-room.ts'
       - 'src/components/playModes.css'
       - 'src/components/ExpeditionPicker.tsx'
       - 'src/components/expeditionPicker.css'
@@ -30,6 +34,9 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://mock.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_web_only
       - run: npx playwright test --config=playwright.play-modes.config.ts --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()

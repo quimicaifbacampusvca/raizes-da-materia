@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import {mockBackend} from './fixtures/online-room'
 for(const [width,height] of [[390,844],[844,390],[1440,900]])test('Jogar: três modalidades e tutorial · '+width+'x'+height,async({page},info)=>{
  await page.setViewportSize({width,height})
  await page.goto('./#Jogar')
@@ -33,6 +34,7 @@ for(const [width,height] of [[390,844],[844,390],[1440,900]])test('Jogar: três 
 for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('Seleção de expedição · '+width+'x'+height,async({page},info)=>{
  const compact=width<=800||(width<=1100&&height<=550)
  await page.setViewportSize({width,height})
+ await mockBackend(page,false)
  await page.goto('./#Jogar')
  await page.getByRole('button',{name:/Mesa local —/}).click()
  const picker=page.getByRole('region',{name:'Escolha a expedição'})
@@ -81,11 +83,14 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('Sel
  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online —/}).click()
  await expect(picker.getByText('Mesa online · Mestre',{exact:true})).toBeVisible()
  await ygg.click();await continueButton.click()
- await expect(page.getByRole('heading',{name:'Reúna os guardiões'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:width>=1100&&height>=601?'Criar partida':'Reúna os guardiões',exact:true})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Criar sala multiplayer',exact:true})).toBeEnabled()
  await page.goto('./#Jogar');await page.getByRole('button',{name:/Mesa online —/}).click()
  await picker.getByRole('button',{name:'Entrar por convite',exact:true}).click()
- await expect(page.getByRole('heading',{name:'Reúna os guardiões'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:width>=1100&&height>=601?'Entrar na partida':'Reúna os guardiões',exact:true})).toBeVisible()
+ await expect(page.getByLabel('Código da sala')).toBeVisible()
  await page.goto('./#sala=ABCDEF12');await expect(picker).toHaveCount(0)
+ await expect(page.getByLabel('Código da sala')).toHaveValue('ABCDEF12')
 })
 
 test('Ícones funcionais: menu, acessibilidade e painéis',async({page},info)=>{
