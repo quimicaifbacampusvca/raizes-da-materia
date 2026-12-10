@@ -1,0 +1,3 @@
+# Carta de Desafio online — regressão visual
+
+Relato de carta ausente em partida online. Consulta somente leitura confirmou projeto ativo, encontro D09 pendente em tabuleiro v2 e registro público correspondente; a arte D09 e o verso D existem em public. Hipótese de layout: o figure com margens automáticas pode colapsar, pois as faces têm posição absoluta. Fixar largura do contêiner no layout online, sem modificar sorteio, banco, regras ou validação. Testes em desktop e mobile, mestre, jogador e observador, verificam decodificação, dimensões, presença no viewport e capturas reais do navegador com backend simulado. Ainda requer reprodução e confirmação em partida real; não assumir causa definitiva antes dos testes.

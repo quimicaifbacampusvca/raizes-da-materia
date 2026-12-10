@@ -263,3 +263,9 @@
 /* Carta B: descrição acessível vinculada à imagem, sem controle visual redundante. */
 .online-chamber .online-identification-transcript[data-fallback=false]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 .online-chamber .online-identification-transcript[data-fallback=true]{width:100%;min-width:0;margin:0;padding:9px;border:1px solid #997a55;border-radius:7px;color:#211810;background:#f3dfb9;line-height:1.45;overflow-wrap:anywhere}
+
+/* Online effect artwork must have an explicit containing width: both faces
+   are absolutely positioned and cannot establish a grid item's intrinsic size. */
+.online-chamber .online-encounter-content > .encounter-stage {width:100%;min-width:0;box-sizing:border-box;justify-self:stretch;margin-inline:0}
+.online-chamber .online-encounter-content > .encounter-stage > .encounter-card:not(.settled) {width:min(100%,16rem,calc(42dvh * 827 / 1417));min-width:0}
+.online-chamber .online-encounter-content > .encounter-stage .encounter-front {object-fit:contain}

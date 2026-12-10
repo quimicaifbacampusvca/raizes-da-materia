@@ -666,3 +666,34 @@ test('convite direto no desktop e alteração explícita da expedição',async({
  await desktop.getByRole('button',{name:'Alterar expedição'}).click()
  await expect(page.getByRole('region',{name:'Escolha a expedição'})).toBeVisible()
 })
+
+// Regression: the official D09 artwork must be rendered, not just its text.
+for(const [width,height] of [[390,844],[1280,720]]){
+ test('Desafio D09 online: arte compartilhada visível antes da resposta · '+width+'x'+height,async({browser},info)=>{
+  test.setTimeout(60000)
+  const state=mockCardState()
+  state.effect={id:'D09',category:'desafio',node:5,choices:[],selected:null,revision:4,calls:[]}
+  const contexts=await Promise.all([0,1,2].map(()=>browser.newContext({viewport:{width,height}})))
+  try{
+   const pages=await Promise.all(contexts.map(c=>c.newPage()))
+   await Promise.all(pages.map((p,i)=>mockVirtualCard(p,i===0?'master':i===1?'student':'spectator',state,'text',true)))
+   await Promise.all(pages.map(p=>p.goto('./')))
+   for(const [i,p] of pages.entries()){
+    const dialog=p.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+    const front=dialog.locator('.encounter-front')
+    await expect(dialog).toBeVisible()
+    await expect(front).toHaveAttribute('src',/D09[.]webp$/)
+    await expect(front).toBeVisible()
+    await expect.poll(()=>front.evaluate(async node=>{
+     const img=node as HTMLImageElement;await img.decode();const rect=img.getBoundingClientRect()
+     return img.naturalWidth>0&&rect.width>=60&&rect.height>=100
+    })).toBeTruthy()
+    await expect(front).toBeInViewport()
+    await assertNoOverflow(p,width)
+    await p.screenshot({path:info.outputPath('desafio-D09-'+i+'-'+width+'x'+height+'.png'),animations:'disabled'})
+   }
+   await expect(pages[1].getByLabel('Sua resposta para avaliação')).toBeEnabled()
+   await expect(pages[2].getByLabel('Sua resposta para avaliação')).toBeDisabled()
+  }finally{await Promise.all(contexts.map(c=>c.close()))}
+ })
+}
