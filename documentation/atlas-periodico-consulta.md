@@ -13,3 +13,9 @@ Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno
 - Filtros recolhíveis em compactos, cabeçalho único, ficha com duas colunas em tablet/paisagem (640–1099px). Desktop mantém ficha lateral recolhível.
 - Testes verificam limites do viewport, 118 posições únicas, grupos/períodos, 50 jogáveis, ampliação, recolhimento e retorno. O teste de Regras → Atlas agora verifica a seleção dos sete gases nobres e abertura da ficha de Hélio, não um título removido.
 - Workflow História usa Ubuntu 24.04 e novas tentativas de instalação após falha de dependências do WebKit; não ignora falhas.
+
+## Terceira rodada — acessibilidade e evidências independentes
+- Nomes acessíveis explícitos nos cinco seletores nativos, incluindo Família, Período e Acervo. Mantidas as verificações por rótulo e por função acessível; sem remover asserções nem aumentar o timeout do teste para mascarar falhas.
+- Os cenários de geometria/ampliação, filtros e ficha/recursos são independentes em cada uma das oito dimensões. As quatro capturas previstas por dimensão permanecem; a falha em filtros não impede as demais.
+- Matriz focalizada em três navegadores no workflow de responsividade, com artefatos próprios, mais regressão Regras → Atlas → Libras. A matriz geral mantém os demais testes e tempo suficiente para os três navegadores.
+- Resultado e inspeção visual ainda pendentes; sem alteração de arte, dados científicos ou regras.
