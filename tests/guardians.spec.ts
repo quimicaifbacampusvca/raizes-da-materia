@@ -29,6 +29,7 @@ for(const width of [390,1440]){
   const supported=await page.evaluate(()=>{try{const gl=document.createElement('canvas').getContext('webgl2');gl?.getExtension('WEBGL_lose_context')?.loseContext();return !!gl}catch{return false}})
   for(const id of ids){
    const model=arena.locator('[data-model="'+id+'"]')
+   await expect(model).toHaveAttribute('data-guardian-finish','ouro-envelhecido')
    await expect(model).toHaveAttribute('data-model-status',supported?'ready':'fallback',{timeout:25000})
    if(supported){await expect(model.locator('canvas')).toBeVisible();await expect.poll(()=>model.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).width/Math.max(1,c.clientWidth)),{timeout:10000,message:'Canvas deve atingir a densidade mínima após estabilizar o ResizeObserver'}).toBeGreaterThanOrEqual(1.8)}
    else await expect(model.locator('img')).toBeVisible()
@@ -58,7 +59,7 @@ for(const width of [390,1440]){
   await expect(tokens).toHaveCount(4)
   await expect(tokens.locator('text')).toHaveCount(0)
   await expect(page.locator('.board-model-token[aria-label]')).toHaveCount(4)
-  if(supported)await expect(page.locator('.board-model-token[data-token-status=ready]')).toHaveCount(4,{timeout:25000})
+  if(supported){await expect(page.locator('.board-model-token[data-token-status=ready]')).toHaveCount(4,{timeout:25000});await expect(tokens.locator('[data-guardian-finish=ouro-envelhecido]')).toHaveCount(0);await expect(page.locator('.board-model-token[data-guardian-finish=ouro-envelhecido]')).toHaveCount(4)}
   expect(new Set(await tokens.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('transform')))).size).toBe(4)
   await page.screenshot({path:info.outputPath('guardioes-'+width+'-plano.png'),fullPage:true,animations:'disabled'})
  })

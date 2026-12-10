@@ -46,3 +46,25 @@
 @media(max-width:639px){.tutorial-workspace{gap:8px}.tutorial-progress{grid-template-columns:repeat(5,minmax(0,1fr))}.tutorial-stage{grid-template-columns:1fr;gap:10px}.tutorial-coach{padding:9px}.tutorial-coach::after{top:auto;bottom:-7px;right:24px;transform:rotate(135deg)}.tutorial-coach p{font-size:13px}.tutorial-card-exercise{gap:8px}.tutorial-card-exercise>.tutorial-card{flex-basis:88px;max-width:40%}.tutorial-guardians button svg{width:54px;height:54px}.tutorial-navigation>span{font-size:11px}.tutorial-workspace .chamber-modal .chamber-layout{min-height:0;overflow:auto}}
 @media(orientation:landscape) and (max-height:550px){.tutorial-workspace{gap:6px}.tutorial-top h2{font-size:22px}.tutorial-stage{grid-template-columns:minmax(135px,.6fr) minmax(0,1.4fr);gap:8px}.tutorial-coach{padding:8px}.tutorial-coach p{font-size:12px}.tutorial-exercise{padding:8px;gap:6px}.tutorial-progress button{min-height:44px}.tutorial-card{max-height:28dvh}.tutorial-guardians button{flex:1 1 80px;font-size:11px}.tutorial-guardians button svg{width:38px;height:38px}.tutorial-workspace .chamber-modal .encounter-chamber{gap:4px;padding:6px}.tutorial-chamber-hint{font-size:11px;padding:4px}}
 @media(prefers-reduced-motion:reduce){.tutorial-workspace *{scroll-behavior:auto}}
+
+/* P11: one instruction per exercise, shared gold miniature and responsive stage. */
+.tutorial-coach{display:flex;align-items:flex-start;gap:8px;padding:12px}
+.tutorial-coach>.ui-icon{flex:none;width:20px;height:20px;color:#e5c88b}
+.tutorial-coach p{margin:0}
+.tutorial-guardian-preview{position:relative;width:min(100%,220px);height:clamp(96px,22dvh,200px)}
+.tutorial-guardian-preview .guardian-model{position:relative;display:block;width:100%;height:100%}
+.tutorial-guardian-preview .guardian-model-canvas{position:absolute;inset:0;display:block}
+.tutorial-guardian-preview canvas{display:block;width:100%;height:100%}
+.tutorial-guardian-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tutorial-guardian-preview img.is-hidden{visibility:hidden}
+.tutorial-family{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.tutorial-family button{min-width:0;width:100%}
+.tutorial-workspace .arena-match-modal.chamber-modal[open]{position:fixed;inset:0;margin:auto;max-width:calc(100vw - 16px);height:max-content;max-height:calc(100dvh - 16px);box-sizing:border-box}
+@media(min-width:1100px) and (min-height:700px){
+ .tutorial-map>svg{max-height:60dvh}
+ .tutorial-stage{grid-template-columns:minmax(180px,.55fr) minmax(0,2fr)}
+ .tutorial-guardians{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .tutorial-exercise{min-height:clamp(220px,38dvh,420px);align-content:center}
+}
+@media(max-width:639px){.tutorial-family{grid-template-columns:repeat(4,minmax(44px,1fr))}.tutorial-family button{min-height:48px}.tutorial-coach{padding:8px}.tutorial-guardian-preview{height:112px}}
+@media(orientation:landscape) and (max-height:550px){.tutorial-guardian-preview{height:80px}.tutorial-map>svg{max-height:50dvh}.tutorial-coach{padding:6px}}

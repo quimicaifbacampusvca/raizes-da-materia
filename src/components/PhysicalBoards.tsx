@@ -22,8 +22,7 @@ export function Guardian({seat,size=24}:{seat:number;size?:number}){
  const i=seat-1
  return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={guardians[i]}>
    <title>{guardians[i]}</title>
-   <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" style={{clipPath:'circle(48%)'}}/>
-   <circle cx="50" cy="50" r="47" fill="none" stroke={guardianInk(i)} strokeWidth="6"/>
+   <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" preserveAspectRatio="xMidYMid meet" data-portrait-status="legacy-pending-original"/>
  </svg>
 }
 export function GuardianPicker({value,onChange,label}:{value:number;onChange:(v:number)=>void;label:string}){
