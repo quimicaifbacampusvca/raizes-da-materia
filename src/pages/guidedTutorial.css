@@ -191,7 +191,7 @@
 .tutorial-exercise[data-exercise="8"] .tutorial-sanctuary-map {gap:5px}
 .tutorial-exercise[data-exercise="8"] .tutorial-sanctuary-map span {flex:1 1 auto;justify-content:center;text-align:center}
 .tutorial-sanctuary-scene {display:grid;grid-template-columns:minmax(100px,.65fr) minmax(0,1.35fr);align-items:center;gap:clamp(8px,2vw,20px);width:100%;min-width:0;max-width:1050px}
-.tutorial-sanctuary-art {display:block;width:100%;height:auto;max-height:35dvh;min-width:0;border-radius:8px;border:1px solid #a78e59;background:#e7d3a7}
+.tutorial-sanctuary-art {display:block;width:100%;height:auto;max-height:35dvh;min-width:0;object-fit:contain;background:transparent;border:0}
 .tutorial-sanctuary-content {display:grid;justify-items:center;gap:8px;min-width:0;text-align:center}
 .tutorial-sanctuary-cards,.tutorial-origin-attempts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,480px)}
 .tutorial-origin-attempts {grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,240px)}

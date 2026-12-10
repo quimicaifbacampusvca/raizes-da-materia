@@ -55,13 +55,11 @@ function Exercise({step,guardian,setGuardian,done,finish}:ExerciseProps){
   const selected=pool.find(a=>a.z===chosen)
   const sanctuary=phase<=1?'Origem':phase<=3?'Conhecimento':'Transformação'
   const defender=guardian%4+1
-  const views={Origem:'48 43 112 78',Conhecimento:'272 39 110 70',Transformação:'465 45 112 81'}
+  const sanctuaryArt={Origem:'origem',Conhecimento:'conhecimento',Transformação:'transformacao'}
   return stage(<>
    <div className="tutorial-sanctuary-map" aria-label="Santuários da expedição">{(['Origem','Conhecimento','Transformação'] as const).map(name=><span key={name} data-current={name===sanctuary}>{name}</span>)}</div>
    <div className="tutorial-sanctuary-scene" data-sanctuary={sanctuary}>
-    <svg className="tutorial-sanctuary-art" role="img" aria-label={'Gravura oficial do Santuário · '+sanctuary} viewBox={views[sanctuary]}>
-     <image href={boardArt} width="600" height="637"/>
-    </svg>
+    <img className="tutorial-sanctuary-art" src={import.meta.env.BASE_URL+'santuarios/yggdrasil/santuario-'+sanctuaryArt[sanctuary]+'.webp'} alt={'Gravura oficial do Santuário · '+sanctuary}/>
     <div className="tutorial-sanctuary-content">
      {phase===0?<><h3>Origem</h3><p>Até duas identificações na família escolhida.</p><Button onClick={()=>{setPhase(1);setFeedback('Na Origem, o mestre valida cada tentativa.')}}>Escolher grupo 1</Button></>:phase===1?<><h3>Origem · até duas identificações</h3><div className="tutorial-origin-attempts" aria-label="Até duas tentativas"><img src={import.meta.env.BASE_URL+'cartas/elementosB-back.webp'} alt="Primeira tentativa" width={827} height={1417}/><img src={import.meta.env.BASE_URL+'cartas/elementosB-back.webp'} alt="Segunda tentativa" width={827} height={1417}/></div><Button onClick={()=>{setPhase(2);setFeedback('Exemplo de benefício concluído. Retorno à raiz.')}}>Concluir visita à Origem</Button></>:phase===2?<><h3>Conhecimento</h3><p>Com H conquistado, escolha uma carta da família.</p><div className="tutorial-sanctuary-cards" role="group" aria-label="Três cartas ocultas">{pool.map((a,i)=><Button key={a.z} label={'Carta '+(i+1)} onClick={()=>{setChosen(a.z);setPhase(3);setFeedback('Uma carta por visita.')}}><img src={import.meta.env.BASE_URL+'cartas/elementosB-back.webp'} alt="" width={827} height={1417}/><span>Carta {i+1}</span></Button>)}</div></>:phase===3?<><h3>Conhecimento · carta selecionada</h3>{selected&&<img className="tutorial-card" src={import.meta.env.BASE_URL+encounterPair(selected).b?.art} alt="Carta B selecionada" width={827} height={1417}/>}<Button onClick={()=>{setPhase(4);setFeedback('Uma identificação encerra a visita, mesmo se houver erro.')}}>Concluir visita ao Conhecimento</Button></>:<><h3>Transformação · disputa de Li</h3><p>Dispute Li. Empate favorece o defensor.</p><div className="tutorial-duel tutorial-sanctuary-duel">
       <div className="tutorial-duel-player" data-duel-role="atacante" data-guardian-seat={guardian}><Guardian seat={guardian} size={72}/><strong>Atacante · {guardians[guardian-1]}</strong><DiceTray result={{value:5,direction:null,showDirection:false,forced:'Atacante'}}/></div>
