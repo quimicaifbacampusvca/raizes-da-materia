@@ -1,6 +1,33 @@
 import {expect,type Page} from '@playwright/test'
+/** Check center alignment independently of the capture dimensions and browser. */
+async function verifyTutorialAlignment(page:Page){
+ await expect.poll(async()=>page.evaluate(()=>{
+  const root=document.querySelector('.tutorial-workspace')
+  const title=root?.querySelector('.tutorial-top>div')
+  const header=root?.querySelector('.tutorial-top')
+  const nav=root?.querySelector('.tutorial-navigation')
+  const status=nav?.querySelector('span')
+  const next=nav?.querySelector('.tutorial-next')
+  const back=nav?.querySelector('button:first-child')
+  if(!root||!title||!header||!nav||!status||!next||!back)return false
+  const r=root.getBoundingClientRect(),t=title.getBoundingClientRect(),h=header.getBoundingClientRect()
+  const n=nav.getBoundingClientRect(),s=status.getBoundingClientRect(),f=next.getBoundingClientRect(),b=back.getBoundingClientRect()
+  const center=(v:DOMRect)=>v.x+v.width/2
+  if(Math.abs(center(r)-center(h))>2||Math.abs(center(t)-center(h))>2||Math.abs(center(r)-center(n))>2)return false
+  if(s.left<b.right-1||s.right>f.left+1)return false
+  if(innerWidth>639&&Math.abs(center(s)-center(n))>2)return false
+  const dialog=root.querySelector('dialog[open]')
+  if(dialog){
+   const d=dialog.getBoundingClientRect(),dh=dialog.querySelector('header')?.getBoundingClientRect(),dt=dialog.querySelector('header h2')?.getBoundingClientRect()
+   if(!dh||!dt||Math.abs(center(d)-innerWidth/2)>3||Math.abs(d.y+d.height/2-innerHeight/2)>3)return false
+   if(Math.abs(center(dh)-center(d))>3||Math.abs(center(dt)-center(dh))>3)return false
+  }
+  return true
+ }),{message:'P11: títulos e navegação alinhados; Câmara centralizada no viewport',timeout:5000}).toBeTruthy()
+}
 /** Shared P11 interactions. Captures are supplied by each audit to retain its own instrumentation. */
-export async function runGuidedTutorial(page:Page,capture:(name:string)=>Promise<void>=async()=>{}){
+export async function runGuidedTutorial(page:Page,captureEvidence:(name:string)=>Promise<void>=async()=>{}){
+  const capture=async(name:string)=>{await verifyTutorialAlignment(page);await captureEvidence(name)}
   const tutor=page.getByRole('region',{name:'Etapas do tutorial'})
   const next=tutor.getByRole('button',{name:'Continuar',exact:true})
   const go=async(step:number)=>{await expect(next).toBeEnabled();await next.click();await expect(tutor).toHaveAttribute('data-tutorial-step',String(step))}

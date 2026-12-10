@@ -1,0 +1,95 @@
+/* P11: alignment corrections only. No shared modal or match layout changes. */
+.exp-game-menu[data-page="Tutorial"] .exp-topbar.game-header-lobby.game-header-unified {
+ position: relative;
+ top: auto;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace {
+ box-sizing: border-box;
+ margin-inline: auto;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-top {
+ display: grid;
+ grid-template-columns: 44px minmax(0,1fr) 44px;
+ width: 100%;
+ max-width: none;
+ margin: 0;
+ box-sizing: border-box;
+ align-items: center;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-top>div {
+ grid-column: 2;
+ min-width: 0;
+ text-align: center;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-top .tutorial-kicker {
+ justify-content: center;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-top>button {
+ grid-column: 3;
+ justify-self: end;
+ width: 44px;
+ padding: 6px;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-navigation {
+ display: grid;
+ grid-template-columns: minmax(44px,1fr) auto minmax(44px,1fr);
+ width: 100%;
+ box-sizing: border-box;
+ align-items: center;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-navigation>button:first-child {justify-self: start}
+.exp-game-menu[data-page="Tutorial"] .tutorial-navigation>span {text-align: center}
+.exp-game-menu[data-page="Tutorial"] .tutorial-navigation>.tutorial-next {justify-self: end}
+.exp-game-menu[data-page="Tutorial"] .tutorial-exercise[data-exercise="4"] .tutorial-card-exercise {
+ max-width: 680px;
+ margin-inline: auto;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-exercise[data-exercise="4"] .tutorial-card-exercise>div {
+ flex: 0 1 380px;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace dialog.arena-match-modal.chamber-modal[open] {
+ position: fixed;
+ inset: 0;
+ margin: auto;
+ box-sizing: border-box;
+ height: fit-content;
+ max-width: calc(100vw - 16px);
+ max-height: calc(100dvh - 16px);
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal>header {
+ position: static;
+ width: 100%;
+ max-width: none;
+ margin: 0;
+ box-sizing: border-box;
+ display: grid;
+ grid-template-columns: 44px minmax(0,1fr) 44px;
+ align-items: center;
+ flex: none;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal>header h2 {
+ grid-column: 2;
+ min-width: 0;
+ text-align: center;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal>header button {
+ grid-column: 3;
+ justify-self: end;
+ width: 44px;
+ padding: 6px;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal>.arena-modal-body {
+ min-width: 0;
+ min-height: 0;
+ width: 100%;
+ padding: 0;
+}
+@media(max-width: 639px) {
+ .exp-game-menu[data-page="Tutorial"] .tutorial-top {gap: 4px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-navigation {
+  grid-template-columns: 44px minmax(0,1fr) auto;
+  gap: 6px;
+ }
+ .exp-game-menu[data-page="Tutorial"] .tutorial-navigation>.tutorial-next {max-width: 140px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal>header {gap: 4px}
+}
