@@ -1,0 +1,44 @@
+name: Atlas — integridade da coleção original do Cordel
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/import_atlas_collection.py'
+      - 'scripts/import_atlas_context.py'
+      - 'public/atlas-cordel/**'
+      - 'src/game/atlasContext.json'
+      - 'src/game/atlasScience.json'
+      - '.github/workflows/atlas-collection-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: quimicaifbacampusvca/tabela-periodica
+          ref: c20d5690fd095c461a7d4787687d6989feeeab2f
+          path: source-cordel
+          persist-credentials: false
+          sparse-checkout: |
+            assets/colecao
+            assets/elementos-fichas.json
+            elementos
+      - name: Conferir cópias e metadados sem publicar
+        run: |
+          python3 scripts/import_atlas_collection.py --source source-cordel
+          git diff --exit-code -- src/game/atlasContext.json public/atlas-cordel/
+          test -z "$(git ls-files --others --exclude-standard -- public/atlas-cordel/ src/game/atlasContext.json)"
+      - name: Preservar auditoria
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-colecao-auditoria
+          path: atlas-editorial-import/
+          if-no-files-found: error

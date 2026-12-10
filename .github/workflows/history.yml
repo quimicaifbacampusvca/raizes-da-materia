@@ -32,7 +32,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   history:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -44,7 +44,15 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Instalar navegador com nova tentativa em falha de infraestrutura
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps ${{ matrix.browser }}; then exit 0; fi
+            echo "::warning::Falha na instalação do navegador (tentativa $attempt)"
+            sleep 10
+          done
+          exit 1
       - name: Identificar revisão sob teste
         run: |
           git rev-parse HEAD
