@@ -51,3 +51,6 @@ Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno
 ### Importação efetivada e verificação de bytes
 - Commit 82552057acc52cf42de0e784834ecbab62c491e8: 118/118 gravuras e 118/118 fichas editoriais materializadas. Todos os blobs WebP conferidos contra a árvore original, com SHA Git idêntico; 8.093.336 bytes no total.
 - A importação automática foi concluída. As verificações do commit automatizado ficaram em action_required; substituída a etapa de escrita por auditoria somente leitura e nova execução de PR via commit regular. A matriz visual precisa ser homologada antes do merge.
+
+### Correção do cenário de homologação
+- Commit 661a71c: 126/150 testes focalizados aprovados, 24 falhas idênticas na expectativa de que Og não fosse jogável. A lista oficial `playableElements` inclui Og (grupo 18, período 7), com carta B42 e clipe preliminar S021.mp4. Fe é de consulta. A nova asserção verifica a presença dos recursos de H/Og e ausência em Fe, além da ressalva científica sobre o estado de Og. Sem alterações ao produto, à coleção ou às regras. As capturas de contexto de Og que ficaram interrompidas serão geradas após a correção.

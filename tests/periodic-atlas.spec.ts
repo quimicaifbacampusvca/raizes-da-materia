@@ -175,10 +175,18 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
    await detail.getByRole('button',{name:'Contexto',exact:true}).click()
    await expect(detail.getByRole('heading',{name:'Ocorrência e obtenção'})).toBeVisible()
    await expect(detail.locator('.atlas-study-context')).not.toContainText('em importação')
-   if(z===118){await expect(detail.locator('.atlas-study-context')).toContainText('não significa que seu estado gasoso tenha sido confirmado');await expect(detail.getByRole('button',{name:'Jogo e Libras'})).toHaveCount(0)}
+   if(z===118)await expect(detail.locator('.atlas-study-context')).toContainText('não significa que seu estado gasoso tenha sido confirmado')
+   if(z===26)await expect(detail.getByRole('button',{name:'Jogo e Libras'})).toHaveCount(0)
+   else await expect(detail.getByRole('button',{name:'Jogo e Libras'})).toBeVisible()
    await page.screenshot({path:info.outputPath('atlas-contexto-'+z+'-'+width+'.png'),animations:'disabled',fullPage:true})
    await detail.getByRole('button',{name:'Referências',exact:true}).click()
    await expect(detail.locator('.atlas-study-references li').first()).toBeVisible()
+   if(z===118){
+    await detail.getByRole('button',{name:'Jogo e Libras'}).click()
+    await expect(detail.getByRole('link',{name:'Ampliar carta A'})).toBeVisible()
+    await expect(detail.getByRole('link',{name:'Ampliar carta B'})).toBeVisible()
+    await expect(detail.getByRole('button',{name:'Exibir vídeo'})).toBeVisible()
+   }
    if(width<1100)await detail.getByRole('button',{name:'Voltar à consulta'}).click()
   }
  })
