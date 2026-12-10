@@ -29,7 +29,7 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 
 ## Referências
 - [Main atual](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/main)
-- [Acervo histórico de 118 elementos](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/pesquisa-libras-118)
+- [Acervo histórico de 118 elementos](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/desenvolvimento-libras/archive/libras)
 
 ## Inventário visual e pendências
 - [Grupo 01 — primeiras 12 interfaces, instruções de implementação e critérios](documentation/inventario-visual-grupo-01.md) · 07/12/2026 · PR #42.
@@ -86,3 +86,6 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 - [Conferência final e suplemento 296–302](documentation/inventario-visual-conferencia-final.md) · 07/12/2026.
 - [Manifesto de cobertura por arquivo e pacote](documentation/inventario-visual-manifesto.csv) · 295 caminhos / 302 registros.
 - [Plano geral de implementação — P00 a P14](documentation/plano-geral-implementacao-interface.md) · 07/12/2026. Início da conferência P00/P01; nenhuma alteração funcional.
+
+## Auditoria de ramos
+- [Preservação dos ramos históricos e restauração de documentos](archive/registro-ramos-2026-12-10.md)
