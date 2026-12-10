@@ -23,8 +23,25 @@ async function capture(page:Page,info:TestInfo,name:string){
   await expect(die.locator('.dice-face:visible')).toHaveCount(1)
   if(face==='3'){const dir=page.locator('.tutorial-exercise .dice-scene.direction');await expect(dir).toHaveAttribute('data-direction','1');await expect(dir.locator('.dice-face:visible')).toHaveCount(1);await expect(dir.locator('.dice-face:visible')).toContainText('Avanço')}
  }
+ // Full-viewport screenshots expose unused space hidden by a full-page crop.
+ const viewport=page.viewportSize()!
+ if(viewport.width>=1024&&viewport.height>=720&&/p11-0[12]-/.test(name)){
+  await expect.poll(()=>page.locator('.tutorial-navigation').evaluate(el=>el.getBoundingClientRect().bottom),{message:'P11: navegação usa a altura disponível'}).toBeGreaterThanOrEqual(viewport.height-45)
+  await expect.poll(()=>page.locator('.tutorial-exercise').evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(viewport.height*.45)
+ }
+ if(viewport.width>=1024&&viewport.height>=720&&name.includes('p11-04-percurso')){
+  await expect.poll(()=>page.locator('.tutorial-map>svg').evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(viewport.height*.5)
+ }
+ if(viewport.width>viewport.height&&viewport.height<=550&&name.includes('p11-06-camara')){
+  await expect.poll(()=>page.locator('dialog[open] .chamber-layout').evaluate(el=>{
+   const card=el.querySelector('.chamber-flip,.chamber-back-card')
+   if(!card)return false
+   const r=el.getBoundingClientRect(),c=card.getBoundingClientRect()
+   return c.top>=r.top-2&&c.bottom<=r.bottom+2&&c.height>=70
+  }),{message:'P11: carta inteira na Câmara em paisagem',timeout:5000}).toBeTruthy()
+ }
  await page.screenshot({path:info.outputPath(name+'.png'),animations:'disabled',fullPage:true})
- if(name.includes('camara')||name.includes('percurso')||name.includes('libras')||name.includes('transformacao'))await page.screenshot({path:info.outputPath(name+'-viewport.png'),animations:'disabled'})
+ if(/p11-0[1246]-/.test(name)||name.includes('libras')||name.includes('transformacao'))await page.screenshot({path:info.outputPath(name+'-viewport.png'),animations:'disabled'})
 }
 for(const [width,height] of dimensions){
  test('Tutorial guiado · percurso completo · '+width+'x'+height,async({page},info)=>{

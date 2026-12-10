@@ -7,6 +7,7 @@ import {atoms} from '../game/localAtoms'
 import {playableElements} from '../game/board'
 import tree from '../assets/yggdrasil-v2.png'
 import './fieldGuide.css'
+import './tutorialAlignment.css'
 
 const lessons = [
   {title:'Preparar a expedição', text:'Na mesa local, escolha de dois a quatro jogadores e os seus guardiões. Na mesa online, o mestre cria a sala e compartilha o convite.'},

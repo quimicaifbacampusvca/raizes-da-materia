@@ -33,3 +33,6 @@ Base 2ad6cd9, referência visual: 360 capturas do PR 56 (1897174). A estrutura d
 ## Restauração das miniaturas volumétricas no mapa plano
 - Decisão da inspeção do PR 57: o mapa plano volta a usar a renderização transparente dos mesmos GLBs dourados da mesa espacial, pelo cache compartilhado renderGuardianToken. O cenário permanece 2D; não há pedestal nem círculo de identificação. WebP oficiais continuam preservados nos retratos, no carregamento e no fallback sem WebGL. Sem alteração de regras, coordenadas ou modelos.
 - Testes de guardiões conferem os quatro marcadores em 390 e 1440 px: origem GLB renderizada (PNG 384 × 384 com transparência e conteúdo), fallback WebP quando necessário, acabamento e ausência de círculo. Capturas do mapa plano, superior e em rotação permanecem obrigatórias para inspeção. Não mesclar automaticamente.
+
+## Integração com PR 56
+Preservados os 14 workflows em Ubuntu 24.04, documentação do backlog P11-G01–G04, alinhamento, ocupação do viewport, sincronização de diálogos e união das asserções/capturas dos dois PRs. Seleção mantém prévia 3D e grade 2×2 de retratos. Os refinamentos didáticos dos três santuários serão tratados isoladamente no PR seguinte; a conclusão do tutorial permanece fora desse escopo. Inspeção anterior: 48 capturas selecionadas Chromium, 11 workflows aprovados no c78a5a1; nova combinação exige validação.
