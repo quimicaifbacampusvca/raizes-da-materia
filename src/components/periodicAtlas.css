@@ -85,3 +85,76 @@
 @media(max-width:480px){.atlas-study-toolbar{grid-template-columns:minmax(0,1fr) auto}.atlas-study-search{grid-column:1/-1}.atlas-study-filter-toggle{grid-column:1/-1;justify-self:end}.atlas-study-controls>span{flex:0 0 auto}.atlas-study-controls{justify-content:space-between}.atlas-study-controls>div{flex:1 1 auto}}
 @media(min-width:640px) and (max-width:1099px){.atlas-study-properties{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.atlas-study-detail .atlas-study-tabs{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.atlas-study-properties>div{min-width:0}.atlas-study-cards{max-width:420px}}
 @media(min-width:1500px){.atlas-study-grid{gap:16px}.atlas-study-browser,.atlas-study-detail{padding:14px}.atlas-study-detail{max-height:calc(100dvh - 160px)}.atlas-study-properties>div{font-size:14px}.atlas-study-table{grid-template-rows:20px repeat(9,minmax(0,auto))}}
+
+/* AT01–AT04: native icon controls and content-driven geometry. Scoped to consultation. */
+.exp-game-menu[data-page="Atlas"] .exp-workspace{max-width:1920px}
+.periodic-atlas .atlas-icon-control{min-width:44px;min-height:44px;padding:6px;position:relative}
+.periodic-atlas .atlas-icon-control .ui-icon{width:21px;height:21px;flex:none}
+.atlas-filter-count{font-size:11px;line-height:1}
+.atlas-study-controls>div{flex:0 0 auto}
+.atlas-study-controls>span{white-space:nowrap}
+.atlas-study-tabs{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+.atlas-study-tabs .atlas-tab-control{flex-wrap:wrap}
+.atlas-study-compare-toggle{justify-self:start}
+.atlas-study-cards{width:100%;max-width:560px;justify-self:center;align-items:start}
+.atlas-study-cards .media-card-art{max-width:260px;max-height:none}
+.atlas-study-video{min-width:0;align-self:start;width:100%}
+.periodic-atlas .atlas-study-video .libras-video-panel{margin:0;padding:8px}
+.periodic-atlas .atlas-study-video video{max-height:50dvh;aspect-ratio:2/1}
+@media(min-width:1100px){
+ .periodic-atlas[data-focused=true] .atlas-study-grid{grid-template-columns:minmax(190px,1fr) minmax(0,3fr)}
+ .periodic-atlas[data-focused=true] .atlas-study-detail{max-height:none;position:static}
+ .periodic-atlas[data-focused=true] .atlas-study-properties{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+ .periodic-atlas[data-focused=true] .atlas-study-list{grid-template-columns:1fr}
+ .periodic-atlas[data-tab=resources][data-collapsed=false] .atlas-study-grid{grid-template-columns:minmax(200px,2fr) minmax(0,3fr)}
+ .periodic-atlas[data-focused=true][data-tab=resources] .atlas-study-grid{grid-template-columns:minmax(190px,1fr) minmax(0,3fr)}
+}
+@media(min-width:640px) and (max-width:1099px), (min-width:1100px){
+ .periodic-atlas[data-focused=true] .atlas-study-resources,.periodic-atlas[data-layout=compact] .atlas-study-resources{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:14px}
+ .periodic-atlas[data-focused=true] .atlas-study-resources:not(:has(.atlas-study-video)),.periodic-atlas[data-layout=compact] .atlas-study-resources:not(:has(.atlas-study-video)){grid-template-columns:1fr}
+ .periodic-atlas .atlas-study-resources:has(.atlas-study-video) .atlas-study-cards{max-width:none}
+}
+@media(max-width:639px){
+ .exp-game-menu[data-page="Atlas"] .exp-content{padding:6px}
+ .exp-game-menu[data-page="Atlas"] .exp-content>h1{font-size:22px;margin-bottom:5px}
+ .periodic-atlas{gap:5px}
+ .periodic-atlas .atlas-study-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:5px;align-items:center}
+ .periodic-atlas .atlas-study-search{grid-column:1;gap:0}
+ .periodic-atlas .atlas-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .periodic-atlas .atlas-study-filter-toggle{grid-column:2;justify-self:end}
+ .periodic-atlas .atlas-study-filter-toggle .atlas-control-text,.periodic-atlas .atlas-tab-control .atlas-control-text,.periodic-atlas .atlas-study-detail-top .atlas-control-text{display:none}
+ .periodic-atlas .atlas-study-controls{display:flex;justify-content:start;gap:4px}
+ .periodic-atlas .atlas-study-controls>div{flex:0 0 auto}
+ .periodic-atlas .atlas-study-controls>span{flex:1 1 auto;text-align:center;font-size:11px}
+ .periodic-atlas .atlas-study-controls>button{flex:0 0 44px;padding:5px}
+ .periodic-atlas .atlas-study-browser,.periodic-atlas .atlas-study-detail{padding:5px;gap:6px}
+ .periodic-atlas .atlas-study-scroll{padding:1px}
+ .periodic-atlas .atlas-study-legend{gap:5px;font-size:10px}
+ .periodic-atlas .atlas-study-overview-note{font-size:10px}
+ .periodic-atlas .atlas-study-cards{max-width:none}
+ .periodic-atlas .atlas-study-video video{max-height:46dvh}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:1099px){
+ .exp-game-menu[data-page="Atlas"] .exp-content{padding:4px 8px}
+ .exp-game-menu[data-page="Atlas"] .exp-content>h1{font-size:20px;margin-bottom:4px;line-height:1.15}
+ .periodic-atlas[data-detail=false]{grid-template-columns:minmax(130px,155px) minmax(0,1fr);align-items:start;gap:6px}
+ .periodic-atlas[data-detail=false] .atlas-study-toolbar{grid-template-columns:minmax(0,1fr) 44px;padding:5px;gap:4px}
+ .periodic-atlas .atlas-study-search{grid-column:1/-1}
+ .periodic-atlas .atlas-search-label{font-size:11px}
+ .periodic-atlas .atlas-study-filter-toggle{grid-column:1/-1;justify-self:start}
+ .periodic-atlas .atlas-study-filter-toggle .atlas-control-text{display:none}
+ .periodic-atlas .atlas-study-filters{display:grid;grid-template-columns:1fr;gap:3px}
+ .periodic-atlas .atlas-study-filters>label{font-size:11px}
+ .periodic-atlas .atlas-study-browser{padding:4px;gap:3px}
+ .periodic-atlas .atlas-study-controls{gap:4px}
+ .periodic-atlas .atlas-study-scroll[data-zoom=false] .atlas-study-table{grid-template-rows:12px repeat(9,minmax(18px,1fr));gap:1px;padding-bottom:0}
+ .periodic-atlas .atlas-study-scroll[data-zoom=false] .atlas-study-cell{min-height:18px;padding:0 1px;border-radius:2px}
+ .periodic-atlas .atlas-study-scroll[data-zoom=false] .atlas-study-cell small{display:none}
+ .periodic-atlas .atlas-study-scroll[data-zoom=false] .atlas-study-cell b{font-size:clamp(9px,1.8cqw,13px)}
+ .periodic-atlas .atlas-study-legend{gap:5px;font-size:10px}
+ .periodic-atlas .atlas-study-overview-note{font-size:10px}
+ .periodic-atlas[data-detail=true] .atlas-study-detail{gap:5px;padding:7px}
+ .periodic-atlas .atlas-tab-control .atlas-control-text,.periodic-atlas .atlas-study-detail-top .atlas-control-text{display:none}
+ .periodic-atlas .atlas-study-resources .atlas-study-cards{max-width:320px}
+ .periodic-atlas .atlas-study-video video{max-height:48dvh}
+}

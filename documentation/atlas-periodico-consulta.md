@@ -19,3 +19,10 @@ Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno
 - Os cenários de geometria/ampliação, filtros e ficha/recursos são independentes em cada uma das oito dimensões. As quatro capturas previstas por dimensão permanecem; a falha em filtros não impede as demais.
 - Matriz focalizada em três navegadores no workflow de responsividade, com artefatos próprios, mais regressão Regras → Atlas → Libras. A matriz geral mantém os demais testes e tempo suficiente para os três navegadores.
 - Resultado e inspeção visual ainda pendentes; sem alteração de arte, dados científicos ou regras.
+
+## Quarta rodada — prioridades altas AT01–AT04 e AT07
+- Controles de tabela/lista com ícones nativos e nomes acessíveis; filtros e abas compactados em mobile, sem eliminar acesso aos rótulos por tecnologia assistiva.
+- Mobile paisagem: trilho lateral de pesquisa/filtros e grade vertical reduzida, preservando a ampliação e a lista acessível.
+- Ficha ganha largura ao consultar até três resultados em lista; propriedades em duas colunas, cartas maiores e coluna de Libras em telas largas. Artes e regras intactas.
+- Evidências adicionais para filtros, comparação, referências e vídeo aberto, com verificação de carregamento de mídia. 5 cenários × 8 dimensões × 3 navegadores, 8 capturas por dimensão (192 previstas), além da regressão de navegação.
+- AT08: conteúdo científico exige importação rastreável e revisão especializada, sem declarar homologação. AT05, AT06, AT09 ficam para a rodada média.
