@@ -99,7 +99,7 @@
 .exp-game-menu .home-shortcuts-v4 button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;padding:9px;background:#243b2c;border-radius:12px;text-align:left;min-height:0}
 .home-shortcut-art{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:3/4;min-height:115px;overflow:hidden;border:1px solid #bda675;border-radius:7px;background:radial-gradient(#fff0ce,#d7bc85);color:#594a30}
 .home-shortcut-art::after{content:"";position:absolute;inset:6px;border:1px solid #8c79544a;border-radius:4px;pointer-events:none}
-.home-shortcut-art>:is(img,svg.atlas-current-art){width:88%;height:80%;object-fit:contain;filter:drop-shadow(0 4px 3px #4b362e50);transition:transform .3s}
+.home-shortcut-art>:is(img,svg:where(.atlas-current-art)){width:88%;height:80%;object-fit:contain;filter:drop-shadow(0 4px 3px #4b362e50);transition:transform .3s}
 .home-shortcut-art .home-shortcut-libras{width:70%;height:82%;transform:rotate(-7deg)}
 .home-shortcut-art .home-quick-icon{position:absolute;left:7px;bottom:7px;width:32px;height:32px;background:#172c22;border-color:#d2b77b;z-index:2}
 .home-shortcut-art .home-quick-icon svg{width:20px;height:20px}
@@ -112,12 +112,12 @@
 .home-shortcuts-v4 .home-quick-copy small{font-size:12px;overflow-wrap:anywhere}
 .home-shortcut-arrow{display:grid;justify-content:end;color:#f3d89f}
 .home-shortcut-arrow svg{width:18px;height:18px}
-.home-shortcuts-v4 button:hover .home-shortcut-art>:is(img,svg.atlas-current-art),.home-shortcuts-v4 button:focus-visible .home-shortcut-art>:is(img,svg.atlas-current-art){transform:scale(1.055)}
+.home-shortcuts-v4 button:hover .home-shortcut-art>:is(img,svg:where(.atlas-current-art)),.home-shortcuts-v4 button:focus-visible .home-shortcut-art>:is(img,svg:where(.atlas-current-art)){transform:scale(1.055)}
 .home-shortcuts-v4 button:hover .home-shortcut-art .home-shortcut-libras,.home-shortcuts-v4 button:focus-visible .home-shortcut-art .home-shortcut-libras{transform:rotate(-11deg) scale(1.05)}
 @media(max-width:1050px) and (min-width:801px){.home-shortcuts-v4{grid-template-columns:repeat(2,minmax(0,1fr))}.home-shortcut-art{aspect-ratio:5/3;min-height:96px}.home-identity-v4{gap:10px}.home-identity-copy h2{font-size:43px}}
 @media(max-width:800px){.home-lobby-v4{grid-template-columns:1fr;grid-template-areas:"identity" "play" "decks" "shortcuts";max-width:620px;margin:auto;gap:14px}.home-identity-v4{padding:12px 2px;gap:13px}.home-identity-copy h2{font-size:clamp(38px,8.8vw,56px)}.home-identity-mark{width:clamp(80px,22vw,118px)}.home-identity-copy>span{font-size:10px}.exp-game-menu .home-identity-copy p{font-size:12px}.exp-game-menu .home-play-v4 .home-play-feature{min-height:155px;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);padding:13px;gap:10px}.home-play-v4 .home-play-feature-copy strong{font-size:clamp(36px,10vw,56px)}.home-play-v4 .home-play-feature-copy small{font-size:12px}.home-play-v4 .home-play-illustration{height:auto;aspect-ratio:1}.home-play-v4 .home-play-emblem{width:40px;height:40px}.home-play-v4 .home-play-emblem svg{width:21px;height:21px}.home-play-kicker{font-size:10px}.home-play-link{font-size:11px;margin-top:3px}.home-play-link svg{width:17px;height:17px}.home-decks-v4 .home-main-covers img{height:140px}.home-decks-v4 .home-effect-covers img{height:62px}.home-shortcuts-v4{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-shortcut-art{aspect-ratio:5/3;min-height:85px}.home-shortcuts-v4 .home-quick-copy strong{font-size:19px}.home-shortcuts-v4 .home-quick-copy small{font-size:11px}}
 @media(max-width:350px){.home-identity-v4{gap:9px}.home-identity-mark{width:66px}.home-identity-copy h2{font-size:33px}.home-identity-copy>span{font-size:9px}.home-play-v4 .home-play-feature-copy strong{font-size:34px}.home-play-kicker{font-size:9px}.home-decks-v4 .home-main-covers img{height:118px}.home-decks-v4 .home-effect-covers img{height:53px}.home-shortcut-art{min-height:76px}}
-@media(prefers-reduced-motion:reduce){.home-shortcuts-v4 button:hover .home-shortcut-art>:is(img,svg.atlas-current-art),.home-shortcuts-v4 button:focus-visible .home-shortcut-art>:is(img,svg.atlas-current-art){transform:none!important}}
+@media(prefers-reduced-motion:reduce){.home-shortcuts-v4 button:hover .home-shortcut-art>:is(img,svg:where(.atlas-current-art)),.home-shortcuts-v4 button:focus-visible .home-shortcut-art>:is(img,svg:where(.atlas-current-art)){transform:none!important}}
 
 /* Mobile: lobby compacto inspirado na hierarquia funcional do vídeo,
    sem reproduzir seu estilo gráfico ou categorias. */
@@ -153,7 +153,7 @@
  .exp-game-menu .home-shortcuts-v4 button{display:grid;grid-template-columns:56px minmax(0,1fr) 22px;align-items:center;gap:10px;padding:7px 10px;min-height:65px;border-radius:10px;box-shadow:0 2px 0 #0c1710}
  .home-shortcut-art{width:56px;height:49px;aspect-ratio:auto;min-height:0;border-radius:5px}
  .home-shortcut-art::after{inset:3px}
- .home-shortcut-art>:is(img,svg.atlas-current-art){width:86%;height:87%}
+ .home-shortcut-art>:is(img,svg:where(.atlas-current-art)){width:86%;height:87%}
  .home-shortcut-art .home-shortcut-libras{width:64%;height:89%}
  .home-shortcut-art .home-quick-icon{width:19px;height:19px;bottom:2px;left:2px;border-radius:4px}
  .home-shortcut-art .home-quick-icon svg{width:12px;height:12px}

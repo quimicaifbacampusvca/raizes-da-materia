@@ -218,7 +218,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
 
 // VF-012: all public entry points must use the same updated edition, not the raw legacy WebP.
 for(const [width,height] of [[1440,900],[390,844],[320,568]]){
- test('VF-012 · Atlas vigente em Materiais, Início e consulta · '+width+'x'+height,async({page},info)=>{
+ test('Atlas de consulta · VF-012 · Atlas vigente em Materiais, Início e consulta · '+width+'x'+height,async({page},info)=>{
   await page.setViewportSize({width,height})
   await page.goto('./#Atlas')
   await page.getByRole('button',{name:'Visualizar Atlas físico'}).click()
@@ -226,6 +226,8 @@ for(const [width,height] of [[1440,900],[390,844],[320,568]]){
   await expect(reference).toBeVisible()
   await expect(reference.locator('[data-element]')).toHaveCount(118)
   const approved=await reference.innerHTML()
+  await page.getByRole('button',{name:'Fechar Atlas físico'}).click()
+  await expect(reference).not.toBeVisible()
   await page.goto('./#Materiais')
   const trigger=page.getByRole('button',{name:'Ampliar Atlas de domínios',exact:true})
   const thumb=trigger.locator('svg.atlas-current-art')
