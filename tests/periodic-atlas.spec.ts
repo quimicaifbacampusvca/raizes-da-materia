@@ -5,6 +5,8 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   await page.goto('./#Atlas')
   const atlas=page.getByRole('region',{name:'Consulta do Atlas'})
   await expect(atlas).toBeVisible()
+  if(width<=639){const label=atlas.locator('.atlas-study-search input');const toggle=atlas.getByRole('button',{name:/^Filtros/});const [a,b]=await Promise.all([label.boundingBox(),toggle.boundingBox()]);expect(Math.abs(a!.y-b!.y)).toBeLessThanOrEqual(8)}
+  if(height<=550&&width>height&&width<1100){const [a,b]=await Promise.all([atlas.locator('.atlas-study-toolbar').boundingBox(),atlas.locator('.atlas-study-browser').boundingBox()]);expect(a!.x+a!.width).toBeLessThanOrEqual(b!.x+1)}
   await atlas.getByRole('button',{name:'Tabela',exact:true}).click()
   await expect(atlas.locator('.atlas-study-cell')).toHaveCount(118)
   await expect(atlas.locator('.atlas-study-cell[data-playable=true]')).toHaveCount(50)
@@ -109,8 +111,11 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   const video=detail.locator('video')
   await expect(video).toBeVisible()
   await expect(detail.getByRole('button',{name:'Reproduzir'})).toBeVisible()
-  await expect.poll(()=>video.evaluate(v=>v.readyState),{timeout:15000}).toBeGreaterThanOrEqual(2)
   await page.screenshot({path:info.outputPath('atlas-video-aberto-'+width+'.png'),animations:'disabled',fullPage:true})
+  await detail.getByRole('button',{name:'Reproduzir'}).click()
+  await expect.poll(()=>video.evaluate(v=>v.currentTime),{timeout:15000}).toBeGreaterThan(0)
+  if(await detail.getByRole('button',{name:'Pausar'}).isVisible())await detail.getByRole('button',{name:'Pausar'}).click()
+  await page.screenshot({path:info.outputPath('atlas-video-reproduzido-'+width+'.png'),animations:'disabled',fullPage:true})
   await detail.getByRole('button',{name:'Recolher vídeo'}).click()
   await expect(video).toHaveCount(0)
  })

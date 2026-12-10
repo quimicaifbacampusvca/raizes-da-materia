@@ -26,3 +26,8 @@ Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno
 - Ficha ganha largura ao consultar até três resultados em lista; propriedades em duas colunas, cartas maiores e coluna de Libras em telas largas. Artes e regras intactas.
 - Evidências adicionais para filtros, comparação, referências e vídeo aberto, com verificação de carregamento de mídia. 5 cenários × 8 dimensões × 3 navegadores, 8 capturas por dimensão (192 previstas), além da regressão de navegação.
 - AT08: conteúdo científico exige importação rastreável e revisão especializada, sem declarar homologação. AT05, AT06, AT09 ficam para a rodada média.
+
+## AT08 — extração de candidatos para revisão
+- Limite de consultas individuais impediu a importação direta das 118 páginas. O workflow `atlas-editorial.yml` usa checkout somente de dados em revisão imutável c20d5690fd095c461a7d4787687d6989feeeab2f, extrai as seções de contexto/aplicações, obtenção e referências e compara cada campo da base científica atual com a base de origem. Não executa scripts do Cordel e não publica conteúdo automaticamente.
+- Artefatos candidatos e relatório de divergências precisam ser inspecionados antes de inclusão na interface. História sistemática e validação científica independente permanecem pendentes. Nenhum valor científico foi alterado.
+- AT07: verificação de reprodução efetiva (currentTime > 0), captura de vídeo aberto antes da reprodução e captura após reprodução; 216 imagens previstas (9 × 8 × 3). Geometria de pesquisa/filtro compactos e trilho paisagem recebe asserções específicas. AT05, AT06, AT09 continuam reservados à próxima rodada.

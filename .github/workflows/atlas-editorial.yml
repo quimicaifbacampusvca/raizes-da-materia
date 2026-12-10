@@ -1,0 +1,38 @@
+name: Atlas — auditoria editorial do Cordel
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/import_atlas_context.py'
+      - 'src/game/atlasScience.json'
+      - '.github/workflows/atlas-editorial.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: quimicaifbacampusvca/tabela-periodica
+          ref: c20d5690fd095c461a7d4787687d6989feeeab2f
+          path: source-cordel
+          persist-credentials: false
+          sparse-checkout: |
+            assets/elementos-fichas.json
+            elementos
+      - name: Extrair contexto e auditar correspondência
+        run: python3 scripts/import_atlas_context.py --source source-cordel --output atlas-editorial
+      - name: Preservar evidências para revisão especializada
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-editorial-cordel
+          path: atlas-editorial/
+          if-no-files-found: error
+          retention-days: 14
