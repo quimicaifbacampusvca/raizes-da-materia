@@ -226,3 +226,16 @@
 @media(max-width:639px) and (max-height:650px) and (orientation:portrait) {
  .exp-game-menu[data-page="Tutorial"] .tutorial-stage {flex:0 0 auto}
 }
+
+/* Integration PR56 + PR57: keep the live preview and four portraits in its own 2x2 grid. */
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace {min-height:0}
+.exp-game-menu[data-page="Tutorial"] .tutorial-exercise[data-exercise="1"] .tutorial-guardians {grid-template-columns:repeat(2,minmax(0,1fr))}
+.exp-game-menu[data-page="Tutorial"] .tutorial-exercise[data-exercise="1"] .tutorial-guardians button {min-height:110px}
+@media(max-width:767px) and (orientation:portrait) {
+ .exp-game-menu[data-page="Tutorial"] .tutorial-exercise[data-exercise="1"] .tutorial-guardians button {min-height:64px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-exercise[data-exercise="1"] .tutorial-guardians button svg {width:42px;height:42px}
+}
+@media(orientation:landscape) and (max-height:550px) {
+ .exp-game-menu[data-page="Tutorial"] .tutorial-exercise[data-exercise="1"] .tutorial-guardians button {min-height:44px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-exercise[data-exercise="1"] .tutorial-guardians button svg {width:32px;height:32px}
+}

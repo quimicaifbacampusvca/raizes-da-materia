@@ -55,11 +55,11 @@
 .atlas-study-identity h2{font:clamp(21px,2vw,29px) Georgia,serif;margin:0;color:#f5dca4;overflow-wrap:anywhere}
 .atlas-study-identity p{margin:4px 0 0;font-size:12px}
 .atlas-study-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-.atlas-study-properties,.atlas-study-comparison dl{margin:0;display:grid;gap:0}
-.atlas-study-properties>div,.atlas-study-comparison dl>div{display:flex;justify-content:space-between;align-items:start;gap:8px;padding:9px 0;border-bottom:1px solid #617658;font-size:12px}
-.atlas-study-properties dt{flex:1}.atlas-study-properties dd,.atlas-study-comparison dd{margin:0;text-align:right;max-width:55%;overflow-wrap:anywhere;color:#fff0cf}
+.atlas-study-properties{margin:0;display:grid;gap:0}
+.atlas-study-properties>div{display:flex;justify-content:space-between;align-items:start;gap:8px;padding:9px 0;border-bottom:1px solid #617658;font-size:12px}
+.atlas-study-properties dt{flex:1}.atlas-study-properties dd{margin:0;text-align:right;max-width:55%;overflow-wrap:anywhere;color:#fff0cf}
 .atlas-study-note{font-size:12px;color:#e5d8b8;line-height:1.45;margin:0}
-.atlas-study-comparison,.atlas-study-context,.atlas-study-resources{display:grid;gap:8px;min-width:0}
+.atlas-study-context,.atlas-study-resources{display:grid;gap:8px;min-width:0}
 .atlas-study-context h3,.atlas-study-context p{margin:0;line-height:1.5}
 .atlas-study-context h3{font-size:15px;color:#f1d7a3}.atlas-study-context p{font-size:13px}
 .periodic-atlas a{color:#f5dba0;text-decoration:underline;overflow-wrap:anywhere}
@@ -159,12 +159,12 @@
 
 /* Follow-up: a single desktop grid rule consumes the layout's track variable.
    Native controls stay keyboard-accessible; only their closed appearance changes. */
-.periodic-atlas .atlas-study-filters select,.periodic-atlas .atlas-study-comparison select{
+.periodic-atlas .atlas-study-filters select{
  appearance:none;color-scheme:dark;padding-right:28px;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5c88b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
  background-size:15px;background-repeat:no-repeat;background-position:right 8px center
 }
-.periodic-atlas .atlas-study-filters select option,.periodic-atlas .atlas-study-comparison select option{background:#294432;color:#f8eacf}
+.periodic-atlas .atlas-study-filters select option{background:#294432;color:#f8eacf}
 .atlas-study-cards a{text-decoration:none;position:relative}
 .atlas-study-cards .atlas-card-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;color:var(--atlas-gold);border:1px solid var(--atlas-line);border-radius:6px;padding:4px 8px;box-sizing:border-box}
 .atlas-card-action .ui-icon{width:18px;height:18px}
@@ -215,3 +215,12 @@
 @media(orientation:landscape) and (max-height:550px) and (max-width:1099px){
  .periodic-atlas .atlas-study-identity{grid-template-columns:112px minmax(0,1fr);gap:8px}
 }
+
+/* Use the updated shared atlas, centered in the viewport, never the raw legacy WebP. */
+.atlas-study-original[open]{position:fixed;inset:0;margin:auto;width:min(calc(100vw - 16px),1240px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);box-sizing:border-box;overflow:auto}
+.atlas-study-original>button{min-height:44px}
+.atlas-study-board{min-width:0;margin-top:6px}
+.atlas-study-board .board-window:not(.expanded) .board-paper>svg{width:100%;height:auto;max-height:calc(100dvh - 124px);margin-inline:auto;display:block}
+.atlas-study-board .board-window.expanded{max-height:calc(100dvh - 135px)}
+.atlas-libras-reference{display:grid;gap:6px;border-top:1px solid #617658;padding-top:10px;min-width:0}
+.atlas-libras-reference p{margin:0;overflow-wrap:anywhere}

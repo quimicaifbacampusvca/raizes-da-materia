@@ -1,5 +1,54 @@
+import {createHash} from 'node:crypto'
 import {test,expect} from '@playwright/test'
 const ids=['dainn','vedrfolnir','ratatoskr','nidhoggr']
+const portraits=[
+  {
+    "id": "dainn",
+    "sha256": "2677caee8ce1040674a2377266357dda2157d5261a50c62ad5011b485051f737",
+    "width": 476,
+    "height": 723
+  },
+  {
+    "id": "vedrfolnir",
+    "sha256": "b5fe6bd04792470fb0c740932321585ed6c5d678a72e22a20e77f7dd1aa25a13",
+    "width": 403,
+    "height": 522
+  },
+  {
+    "id": "ratatoskr",
+    "sha256": "501d4ebd13442ccd62f87f9aa2d2031eeee886bf6d4c45c1dfc7983ec14eda2f",
+    "width": 475,
+    "height": 544
+  },
+  {
+    "id": "nidhoggr",
+    "sha256": "be29439b20f9b5bdc199346a8d5226982bacb9b99e1fcc7e61da1ec366429695",
+    "width": 442,
+    "height": 646
+  }
+] as const
+test('gravuras oficiais em ouro envelhecido são íntegras e transparentes',async({request,page})=>{
+ await page.goto('./#Tutorial')
+ for(const art of portraits){
+  const url='./peoes/'+art.id+'.webp'
+  const response=await request.get(url)
+  expect(response.ok()).toBeTruthy()
+  const bytes=await response.body()
+  expect(bytes.subarray(0,4).toString()).toBe('RIFF')
+  expect(bytes.subarray(8,12).toString()).toBe('WEBP')
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(art.sha256)
+  const decoded=await page.evaluate(async url=>{
+   const im=new Image();im.src=new URL(url,document.baseURI).href;await im.decode()
+   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight
+   const ctx=c.getContext('2d')!;ctx.drawImage(im,0,0)
+   const data=ctx.getImageData(0,0,c.width,c.height).data
+   let transparent=false,opaque=false
+   for(let i=3;i<data.length;i+=4){if(data[i]===0)transparent=true;if(data[i]===255)opaque=true;if(transparent&&opaque)break}
+   return {width:im.naturalWidth,height:im.naturalHeight,transparent,opaque}
+  },url)
+  expect(decoded).toEqual({width:art.width,height:art.height,transparent:true,opaque:true})
+ }
+})
 test('arquivos GLB oficiais adaptados são servidos localmente',async({request})=>{
  const response=await request.get('./guardioes-3d/manifest.json')
  expect(response.ok()).toBeTruthy()
@@ -16,7 +65,7 @@ test('arquivos GLB oficiais adaptados são servidos localmente',async({request})
 })
 for(const width of [390,1440]){
  test('quatro guardiões volumétricos e rotação · '+width,async({page},info)=>{
-  test.setTimeout(60000)
+  test.setTimeout(90000)
   await page.setViewportSize({width,height:900})
   await page.goto('./?modo=local')
   await page.getByLabel('Participantes',{exact:true}).selectOption('4')
@@ -29,6 +78,9 @@ for(const width of [390,1440]){
   const supported=await page.evaluate(()=>{try{const gl=document.createElement('canvas').getContext('webgl2');gl?.getExtension('WEBGL_lose_context')?.loseContext();return !!gl}catch{return false}})
   for(const id of ids){
    const model=arena.locator('[data-model="'+id+'"]')
+   await expect(model).toHaveAttribute('data-guardian-finish','ouro-envelhecido')
+   await expect(model).toHaveAttribute('data-pedestal','none')
+   await expect(model.locator('img')).toHaveAttribute('src',new RegExp('peoes/'+id+'[.]webp$'))
    await expect(model).toHaveAttribute('data-model-status',supported?'ready':'fallback',{timeout:25000})
    if(supported){await expect(model.locator('canvas')).toBeVisible();await expect.poll(()=>model.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).width/Math.max(1,c.clientWidth)),{timeout:10000,message:'Canvas deve atingir a densidade mínima após estabilizar o ResizeObserver'}).toBeGreaterThanOrEqual(1.8)}
    else await expect(model.locator('img')).toBeVisible()
@@ -58,7 +110,29 @@ for(const width of [390,1440]){
   await expect(tokens).toHaveCount(4)
   await expect(tokens.locator('text')).toHaveCount(0)
   await expect(page.locator('.board-model-token[aria-label]')).toHaveCount(4)
-  if(supported)await expect(page.locator('.board-model-token[data-token-status=ready]')).toHaveCount(4,{timeout:25000})
+  // The flat map must show the same GLB-derived antique-gold miniatures as the spatial board.
+  await expect(tokens.locator('circle')).toHaveCount(0)
+  for(const [i,id] of ids.entries()){
+   const token=page.locator('.board-model-token[data-guardian="'+(i+1)+'"]')
+   await expect(token).toHaveAttribute('data-guardian-finish','ouro-envelhecido')
+   await expect(token).toHaveAttribute('data-pedestal','none')
+   await expect(token).toHaveAttribute('data-token-status',supported?'ready':'fallback',{timeout:25000})
+   await expect(token).toHaveAttribute('data-portrait-status',supported?'model-render':'official-gold')
+   const image=token.locator('image')
+   if(supported){
+    await expect(image).toHaveAttribute('href',/^data:image\/png;base64,/)
+    const raster=await image.evaluate(async node=>{
+     const im=new Image();im.src=node.getAttribute('href')!;await im.decode()
+     const canvas=document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight
+     const ctx=canvas.getContext('2d')!;ctx.drawImage(im,0,0)
+     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data
+     let transparent=false,opaque=false
+     for(let k=3;k<pixels.length;k+=4){if(pixels[k]===0)transparent=true;if(pixels[k]>200)opaque=true;if(transparent&&opaque)break}
+     return {width:canvas.width,height:canvas.height,transparent,opaque}
+    })
+    expect(raster).toEqual({width:384,height:384,transparent:true,opaque:true})
+   }else await expect(image).toHaveAttribute('href',new RegExp('peoes/'+id+'[.]webp$'))
+  }
   expect(new Set(await tokens.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('transform')))).size).toBe(4)
   await page.screenshot({path:info.outputPath('guardioes-'+width+'-plano.png'),fullPage:true,animations:'disabled'})
  })

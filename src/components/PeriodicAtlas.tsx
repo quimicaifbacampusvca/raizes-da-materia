@@ -8,6 +8,8 @@ import atlasContext from '../game/atlasContext.json'
 import LibrasVideo from './LibrasVideo'
 import MediaCardArt from './MediaCardArt'
 import UiIcon from './UiIcon'
+import {PhysicalAtlas} from './PhysicalBoards'
+import LibrasSourceReference from './LibrasSourceReference'
 import './periodicAtlas.css'
 
 const playable=new Set(playableElements.map(e=>e.atomic))
@@ -38,7 +40,6 @@ export default function PeriodicAtlas(){
  const [mode,setMode]=useState<'table'|'list'>('table')
  const [wide,setWide]=useState(()=>window.matchMedia('(min-width: 1100px)').matches)
  const [selected,setSelected]=useState(1),[detail,setDetail]=useState(false),[collapsed,setCollapsed]=useState(false),[zoom,setZoom]=useState(false),[tab,setTab]=useState<Tab>('properties')
- const [compare,setCompare]=useState(false),[other,setOther]=useState(8),[prop,setProp]=useState('en')
  const [original,setOriginal]=useState(false),[filtersOpen,setFiltersOpen]=useState(false)
  const tableScroll=useRef<HTMLDivElement>(null)
  const restoreFocus=useRef(false)
@@ -61,10 +62,6 @@ export default function PeriodicAtlas(){
  const panelCollapsed=collapsed||(wide&&mode==='table'&&zoom)
  const focused=wide&&detail&&!panelCollapsed&&mode==='list'&&visible.length<=3
  const tabIcons={properties:'chart',context:'book',resources:'hand',sources:'info'} as const
- const compareKey=prop as 'en'|'ei'|'radius'|'fusion'|'boiling'
- const otherElement=elements[other-1]
- const unit=prop==='ei'?'eV':prop==='radius'?'pm':prop==='en'?'':'°C'
- const validCompare=e[compareKey]!=null&&otherElement[compareKey]!=null&&(prop!=='radius'||e.radiusType===otherElement.radiusType)&&(!['fusion','boiling'].includes(prop)||!!e.temperatureComparable&&!!otherElement.temperatureComparable)
  return <section className="periodic-atlas" aria-label="Consulta do Atlas" data-layout={wide?'desktop':'compact'} data-detail={detail} data-collapsed={panelCollapsed} data-mode={mode} data-focused={focused} data-tab={tab}>
   <div className="atlas-study-toolbar" hidden={hiddenBrowser}>
    <label className="atlas-study-search"><span className="atlas-search-label">Pesquisar elemento</span><input aria-label="Pesquisar elemento" type="search" value={query} onChange={v=>setQuery(v.target.value)} placeholder="Nome, símbolo ou Z"/></label>
@@ -99,14 +96,13 @@ export default function PeriodicAtlas(){
     <div className="atlas-study-identity"><ElementArt key={e.z} e={e} editorial={editorial}/><div className="atlas-study-identification"><h2 ref={heading} tabIndex={-1}>{e.name}</h2><p className="atlas-element-meta"><strong className="atlas-element-number" aria-label={'Número atômico '+e.z}>{e.z}</strong><strong className="atlas-element-symbol" aria-label={'Símbolo '+e.symbol}>{e.symbol}</strong><span>{e.category}</span></p><p className="atlas-element-position">{e.group==null?'Série interna':'Grupo '+e.group} · Período {e.period}</p>{editorial&&<p className="atlas-element-caption">{editorial.art.alt}</p>}</div></div>
     <div role="group" className="atlas-study-tabs" aria-label="Seções da ficha">{tabs.filter(([id])=>id!=='resources'||e.playable).map(([id,label])=><button key={id} className="atlas-icon-control atlas-tab-control" aria-label={label} title={label} aria-pressed={tab===id} onClick={()=>setTab(id)}><UiIcon name={tabIcons[id]}/><span className="atlas-control-text">{label}</span></button>)}</div>
     {tab==='properties'&&<><dl className="atlas-study-properties"><div><dt>Bloco</dt><dd>{e.block??'Não disponível'}</dd></div>{properties(e).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{e.temperatureNote&&<p className="atlas-study-note">{e.temperatureNote}</p>}{e.mass?.startsWith('[')&&<p className="atlas-study-note">Colchetes indicam número de massa de um isótopo, não massa atômica média.</p>}
-      <button className="atlas-study-compare-toggle" aria-label="Comparar propriedades" title="Comparar propriedades" aria-expanded={compare} onClick={()=>setCompare(v=>!v)}><UiIcon name="chart"/><span className="atlas-control-text">Comparar propriedades</span></button>
-      {compare&&<div className="atlas-study-comparison"><label>Comparar com<select aria-label="Comparar com" value={other} onChange={v=>setOther(Number(v.target.value))}>{elements.map(a=><option key={a.z} value={a.z}>{a.z} · {a.name}</option>)}</select></label><label>Propriedade<select aria-label="Propriedade" value={prop} onChange={v=>setProp(v.target.value)}><option value="en">Eletronegatividade</option><option value="ei">1ª ionização</option><option value="radius">Raio</option><option value="fusion">Fusão</option><option value="boiling">Ebulição</option></select></label><dl><div><dt>{e.name}</dt><dd>{format(e[compareKey],unit)}</dd></div><div><dt>{otherElement.name}</dt><dd>{format(otherElement[compareKey],unit)}</dd></div></dl><p className="atlas-study-note">{validCompare?'Valores de referência; consulte condições e métodos das fontes.':'Comparação direta indisponível: valor ausente, definição de raio distinta ou condição especial de temperatura.'}</p></div>}
+
     </>}
     {tab==='context'&&<div className="atlas-study-context"><h3>Contexto e aplicações</h3><p>{editorial?.context??'Conteúdo contextual em importação.'}</p><h3>Ocorrência e obtenção</h3><p>{editorial?.origin??'Conteúdo de obtenção em importação.'}</p><p className="atlas-study-note">A gravura representa um contexto de uso, ocorrência ou pesquisa, não necessariamente uma amostra pura. Textos do Cordel dos Elementos; revisão científica independente e complementação histórica pendentes.</p>{pair.b&&<><h3>Informações da carta de investigação</h3><p>{pair.b.description}</p></>}</div>}
     {tab==='resources'&&e.playable&&<div className="atlas-study-resources"><div className="atlas-study-cards">{[pair.a,pair.b].map((card,i)=>card&&<a key={card.id} href={import.meta.env.BASE_URL+card.art} target="_blank" rel="noopener noreferrer" aria-label={'Ampliar carta '+(i?'B':'A')} title={'Ampliar carta '+(i?'B':'A')}><MediaCardArt src={import.meta.env.BASE_URL+card.art} alt={'Carta '+(i?'B':'A')+' · '+e.name} eager/><span className="atlas-card-action" aria-hidden="true"><UiIcon name="maximize"/><b>{i?'B':'A'}</b></span></a>)}</div>{clip&&<div className="atlas-study-video"><LibrasVideo key={e.z} z={e.z} identified compact/></div>}</div>}
-    {tab==='sources'&&<div className="atlas-study-context"><h3>Origem das informações</h3><p>Base textual do Cordel dos Elementos. Valores ausentes são preservados, sem estimativas novas; revisão científica independente em andamento.</p><a href={'https://quimicaifbacampusvca.github.io/tabela-periodica/elementos/'+e.slug+'/'} target="_blank" rel="noopener noreferrer">Referências e ficha científica de origem</a>{editorial&&<><h3>Referências da ficha de origem</h3><ul className="atlas-study-references">{editorial.references.map((r,i)=><li key={i}>{r.url?<a href={r.url} target="_blank" rel="noopener noreferrer">{r.text}</a>:r.text}</li>)}</ul></>}<p>As condições de referência e as notas da fonte devem ser consideradas na interpretação dos valores.</p></div>}
+    {tab==='sources'&&<div className="atlas-study-context"><h3>Origem das informações</h3><p>Base textual do Cordel dos Elementos. Valores ausentes são preservados, sem estimativas novas; revisão científica independente em andamento.</p><a href={'https://quimicaifbacampusvca.github.io/tabela-periodica/elementos/'+e.slug+'/'} target="_blank" rel="noopener noreferrer">Referências e ficha científica de origem</a>{editorial&&<><h3>Referências da ficha de origem</h3><ul className="atlas-study-references">{editorial.references.map((r,i)=><li key={i}>{r.url?<a href={r.url} target="_blank" rel="noopener noreferrer">{r.text}</a>:r.text}</li>)}</ul></>}<p>As condições de referência e as notas da fonte devem ser consideradas na interpretação dos valores.</p>{clip&&<LibrasSourceReference key={clip.z} z={clip.z} file={clip.file}/>}</div>}
    </section>}
   </div>
-  <dialog ref={originalDialog} className="atlas-study-original" aria-label="Atlas físico original" onCancel={()=>setOriginal(false)} onClose={()=>{setOriginal(false);originalTrigger.current?.focus()}}><button onClick={()=>setOriginal(false)} aria-label="Fechar Atlas físico"><UiIcon name="x"/> Fechar</button>{original&&<img src={import.meta.env.BASE_URL+'atlas-conquistas.webp'} alt="Atlas de domínios original impresso"/>}</dialog>
+  <dialog ref={originalDialog} className="atlas-study-original" aria-label="Atlas físico original" onCancel={()=>setOriginal(false)} onClose={()=>{setOriginal(false);originalTrigger.current?.focus()}}><button onClick={()=>setOriginal(false)} aria-label="Fechar Atlas físico"><UiIcon name="x"/> Fechar</button>{original&&<div className="atlas-study-board"><PhysicalAtlas marks={[]} consultation/></div>}</dialog>
  </section>
 }
