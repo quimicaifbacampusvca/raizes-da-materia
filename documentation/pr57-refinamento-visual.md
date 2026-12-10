@@ -24,3 +24,8 @@ Base 2ad6cd9, referência visual: 360 capturas do PR 56 (1897174). A estrutura d
 - Mesa tridimensional mantém geometria, esqueleto, animações e material dourado dos GLBs; removidos cilindro e aro adicionados pelo renderizador compartilhado. Atributo data-pedestal=none. As capturas reais devem confirmar o resultado.
 - Corrigido também o seletor ambíguo do Atlas (seleção explícita do SVG de consulta pelo nome acessível, não dos ícones), preservando as asserções de regra, centralização e referências.
 - Testes verificam SHA-256, dimensões, transparência, referências locais e utilização no mapa plano e fallback. A recuperação das quatro artes foi concluída; a homologação visual e funcional ainda é necessária. Não mesclar automaticamente.
+
+## Correção da bateria a7cbba1
+- Atlas e Tutorial: três navegadores aprovados. A regressão geral e Arena não iniciaram os cenários por string de expressão regular truncada em guardians.spec.ts (linha 83), causada pela expansão indevida do marcador de substituição do JavaScript. Reconstruído o arquivo a partir da versão válida 7896bdf, preservado o teste SHA-256 e transparência; asserções de caminhos usando [.]webp e fim de string, sem duplicação do restante do arquivo.
+- A auditoria global exigia position:sticky inclusive no Tutorial, cuja correção de sobreposição usa position:relative intencionalmente. Exceção restrita ao Tutorial, com teste de ausência de sobreposição; demais rotas e mesas continuam exigindo sticky. Não altera o layout aprovado.
+- A instalação do Chromium na Arena falhou com código 100; nova execução necessária. Sem alteração da aplicação ou das gravuras nesta rodada.

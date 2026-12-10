@@ -27,7 +27,17 @@ async function checkHeader(page:Page,width:number,activeRoom=false){
   expect(box.y,context+' — '+name+' dentro da barra').toBeGreaterThanOrEqual(bar.y-1)
   expect(box.y+box.height,context+' — '+name+' dentro da barra').toBeLessThanOrEqual(bar.y+bar.height+1)
  }
- expect(await h.evaluate(e=>getComputedStyle(e).position)).toBe('sticky')
+ // Tutorial intentionally scrolls its header with the document to avoid covering exercises.
+ const tutorial=await h.evaluate(e=>e.closest('main')?.getAttribute('data-page')==='Tutorial')
+ expect(await h.evaluate(e=>getComputedStyle(e).position)).toBe(tutorial?'relative':'sticky')
+ if(tutorial){
+  const geometry=await page.evaluate(()=>{
+   const header=document.querySelector('.game-header-unified')!.getBoundingClientRect()
+   const content=document.querySelector('.tutorial-workspace')!.getBoundingClientRect()
+   return {headerBottom:header.bottom,contentTop:content.top}
+  })
+  expect(geometry.contentTop+1,'Tutorial: conteúdo começa depois do cabeçalho').toBeGreaterThanOrEqual(geometry.headerBottom)
+ }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
 }
 for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]]){
