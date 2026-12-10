@@ -47,3 +47,7 @@ Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno
 - O cabeçalho exibe a gravura original e sua descrição, nome, número atômico e símbolo junto à classificação/grupo/período. A representação é contextual, não necessariamente amostra pura. Fallback neutro caso uma imagem falhe. Ícones das demais ações mantidos.
 - Matriz visual mantém as 216 capturas anteriores e acrescenta H, Fe e Og em oito resoluções e três navegadores, para ficha com gravura e contexto (+144 capturas = 360 previstas). Teste adicional verifica integridade SHA-256, correspondência dos 118 registros e decodificação no navegador de todos os WebP.
 - O primeiro commit prepara código e importador; workflow restrito ao PR 55 materializa os arquivos em um segundo commit e solicita a matriz visual desse commit. O merge fica condicionado à homologação, não é automático. Revisão científica especializada e histórico sistemático continuam pendentes.
+
+### Importação efetivada e verificação de bytes
+- Commit 82552057acc52cf42de0e784834ecbab62c491e8: 118/118 gravuras e 118/118 fichas editoriais materializadas. Todos os blobs WebP conferidos contra a árvore original, com SHA Git idêntico; 8.093.336 bytes no total.
+- A importação automática foi concluída. As verificações do commit automatizado ficaram em action_required; substituída a etapa de escrita por auditoria somente leitura e nova execução de PR via commit regular. A matriz visual precisa ser homologada antes do merge.
