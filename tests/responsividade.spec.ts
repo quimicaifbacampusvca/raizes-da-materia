@@ -345,10 +345,10 @@ async function mockVirtualCard(page:Page,role:'master'|'student'|'spectator',sta
     }
     else if(path.includes('/rest/v1/game_cards'))data={
       id:state.effect?.id??(official?'el_H':mode==='choice'?'el_Cu':'des_ligacao'),category:state.effect?.category??'identificacao',
-      title:state.effect?'Carta de efeito':official?'Investigação em Libras':mode==='choice'?'Símbolo Cu':'Ligação metálica',
-      prompt:mode==='choice'?'Qual elemento químico corresponde ao símbolo Cu?':'Explique como os centros metálicos se unem.',
-      mode,options:official?['Hidrogênio','Sódio','Hélio','Ferro']:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
-      symbol:state.effect?null:official?'H':mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
+      title:state.effect?.id==='D09'?'Símbolo escondido':state.effect?'Carta de efeito':official?'Investigação em Libras':mode==='choice'?'Símbolo Cu':'Ligação metálica',
+      prompt:state.effect?.id==='D09'?'O símbolo do estanho vem do latim stannum. Como ele é escrito? Se acertar, avance duas casas.':mode==='choice'?'Qual elemento químico corresponde ao símbolo Cu?':'Explique como os centros metálicos se unem.',
+      mode:state.effect?.id==='D09'?'text':mode,options:state.effect?.id==='D09'?[]:official?['Hidrogênio','Sódio','Hélio','Ferro']:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
+      symbol:state.effect?null:official?'H':mode==='choice'?'Cu':null,instructions:state.effect?.id==='D09'?'':'Dialogue com os colegas.',
     }
     else if(path.includes('/rest/v1/game_challenge_submissions')){
       data=role==='master'||state.submission?.player_id===uid?state.submission:null
@@ -356,7 +356,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student'|'spectator',sta
     else if(path.includes('/rest/v1/game_challenge_messages'))data=state.messages
     else if(path.includes('/rest/v1/rpc/game_get_card_key')){
       if(role!=='master'){status=403;data={message:'Apenas mestre'} }
-      else data={correct_index:mode==='choice'?0:null,reference:official?'Hidrogênio · H':'O cobre é representado pelo símbolo Cu.'}
+      else data=state.effect?.id==='D09'?{correct_index:null,reference:'Sn'}:{correct_index:mode==='choice'?0:null,reference:official?'Hidrogênio · H':'O cobre é representado pelo símbolo Cu.'}
     }
     else if(path.includes('/rest/v1/rpc/game_submit_answer')){
       const b=route.request().postDataJSON()
@@ -666,3 +666,59 @@ test('convite direto no desktop e alteração explícita da expedição',async({
  await desktop.getByRole('button',{name:'Alterar expedição'}).click()
  await expect(page.getByRole('region',{name:'Escolha a expedição'})).toBeVisible()
 })
+
+// Regression: the official D09 artwork must be rendered, not just its text.
+for(const [width,height] of [[390,844],[1280,720]]){
+ test('Desafio D09 online: arte compartilhada visível antes da resposta · '+width+'x'+height,async({browser},info)=>{
+  test.setTimeout(60000)
+  const state=mockCardState()
+  state.effect={id:'D09',category:'desafio',node:5,choices:[],selected:null,revision:4,calls:[]}
+  const contexts=await Promise.all([0,1,2].map(()=>browser.newContext({viewport:{width,height}})))
+  try{
+   const pages=await Promise.all(contexts.map(c=>c.newPage()))
+   await Promise.all(pages.map((p,i)=>mockVirtualCard(p,i===0?'master':i===1?'student':'spectator',state,'text',true)))
+   await Promise.all(pages.map(p=>p.goto('./')))
+   for(const [i,p] of pages.entries()){
+    const dialog=p.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+    const front=dialog.locator('.encounter-front')
+    await expect(dialog).toBeVisible()
+    await expect(front).toHaveAttribute('src',/D09[.]webp$/)
+    await expect(front).toBeVisible()
+    await expect.poll(()=>front.evaluate(async node=>{
+     const img=node as HTMLImageElement;await img.decode();const rect=img.getBoundingClientRect()
+     return img.naturalWidth>0&&rect.width>=60&&rect.height>=100
+    })).toBeTruthy()
+    await expect(front).toBeInViewport()
+    const transcript=dialog.locator('.online-card-transcript')
+    await expect(transcript).toHaveCount(1)
+    await expect(transcript.locator('p')).toHaveText('O símbolo do estanho vem do latim stannum. Como ele é escrito? Se acertar, avance duas casas.')
+    await expect(transcript.locator('p')).not.toBeVisible()
+    await transcript.locator('summary').click()
+    await expect(transcript.locator('p')).toBeVisible()
+    await transcript.locator('summary').click()
+    if(i===0){
+     await expect(dialog.locator('#online-card-validator').getByText('Sn',{exact:true})).toBeVisible()
+     await expect(dialog.locator('#online-card-validator')).not.toContainText('Hidrogênio')
+     await expect(dialog.getByLabel('Sua resposta para avaliação')).toHaveCount(0)
+    }else{
+     await expect(dialog.locator('#online-card-validator')).toHaveCount(0)
+     await expect(dialog.getByText('Referência reservada')).toHaveCount(0)
+    }
+    if(i===1){
+     await expect(dialog.getByLabel('Sua resposta para avaliação')).toBeInViewport()
+     if(width>=900){const art=await front.boundingBox(),response=await dialog.getByLabel('Sua resposta para avaliação').boundingBox();expect(art&&response&&response.x>=art.x+art.width-2).toBeTruthy()}
+    }
+    await assertNoOverflow(p,width)
+    await p.screenshot({path:info.outputPath('desafio-D09-'+i+'-'+width+'x'+height+'.png'),animations:'disabled'})
+   }
+   await expect(pages[1].getByLabel('Sua resposta para avaliação')).toBeEnabled()
+   await expect(pages[2].getByLabel('Sua resposta para avaliação')).toHaveCount(0)
+   await pages[1].getByLabel('Sua resposta para avaliação').fill('Sn')
+   await pages[1].getByRole('button',{name:'Enviar resposta ao mestre'}).click()
+   await expect.poll(()=>state.submission?.answer_text).toBe('Sn')
+   await expect(pages[0].locator('#online-card-validator')).toContainText('Resposta recebida de Estudante:')
+   await expect(pages[0].locator('#online-card-validator').getByText('Sn',{exact:true})).toHaveCount(2)
+   await expect(pages[2].locator('#online-card-validator')).toHaveCount(0)
+  }finally{await Promise.all(contexts.map(c=>c.close()))}
+ })
+}
