@@ -1,0 +1,3 @@
+# PR58 — Santuários do Tutorial P11
+
+Escopo exclusivo: etapa 9, demonstração dos santuários. Reutiliza a gravura oficial de Yggdrasil por recorte SVG não destrutivo, versos reais do baralho B para Origem e Conhecimento e retratos oficiais dourados para os dois adversários da Transformação. A seleção de três cartas continua determinística e revela apenas a escolhida; o defensor usa um guardião diferente. Mantém regras, dados de demonstração, isolamento e sequência do Tutorial; não altera partidas local/online, Atlas, modelos, demais etapas ou conclusão. Testes compartilhados conferem gravuras, número/verso das cartas e identidade dos adversários, preservando nomes de capturas históricos. Homologação funcional e visual pendentes; manter Draft até aprovação.
