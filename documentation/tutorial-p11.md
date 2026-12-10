@@ -33,3 +33,19 @@ O workflow responsivo executa matriz específica em 8 dimensões × 3 navegadore
 
 ## Estabilização dos runners de CI
 - Logs dos PRs 56 e 57 registram erros APT (código 100) na instalação Playwright em ubuntu-latest (26.04), antes da execução dos testes. Fixado ubuntu-24.04 nos workflows que instalam Playwright; Histórico já utilizava a versão 24.04. Preservados cenários, asserções, navegadores e artefatos. Não é correção da falha de reprodução de Libras; a nova bateria deve confirmar esse cenário separadamente.
+
+## Homologação visual — b2e010d (10/12/2026)
+- Bateria encerrada: 13 workflows aprovados, 2 ignorados, nenhum reprovado. Tutorial P11, responsividade, Atlas, conferência de telas e reprodução de Libras aprovados em Chromium, Firefox e WebKit.
+- Revisão manual de 36 capturas selecionadas do Chromium, cobrindo as dez etapas e três formatos de tela. A ocupação do espaço melhorou; a centralização e a exibição integral da carta em paisagem foram observadas.
+- Decisão do responsável pelo projeto: os refinamentos geométricos abaixo não são impeditivos para a etapa atual. Registrar no backlog, sem implementar agora e sem exigir nova rodada de layout para o PR 56.
+
+| ID | Refinamento futuro | Critério de verificação |
+| --- | --- | --- |
+| P11-G01 | Ajustar a altura/enquadramento do mapa Yggdrasil | Melhorar a coexistência do mapa e da navegação no desktop e em paisagem, preservando rolagem natural em telas pequenas. |
+| P11-G02 | Ampliar a carta na Câmara de Revelação em paisagem | Melhorar legibilidade sem cortar a arte, ocultar controles ou alterar a proporção original. |
+| P11-G03 | Redimensionar os dados no desktop | Aproveitar a área disponível sem interferir na leitura das faces nem nas ações. |
+| P11-G04 | Refinar proporção entre carta e descrição nos exercícios de encontros | Equilibrar a distribuição visual sem perder legibilidade nem acesso às respostas. |
+
+- Estado dos quatro itens: pendentes, prioridade futura/não bloqueante, sem prazo definido. Ao retomá-los, comparar capturas antes/depois e manter a matriz de oito resoluções por três navegadores.
+- Refinamentos didáticos e identidade visual dos guardiões/santuários permanecem separados no escopo do PR 57; não são considerados concluídos por este registro.
+- Este registro não altera a implementação, não dispensa as verificações funcionais e não autoriza merge automático.
