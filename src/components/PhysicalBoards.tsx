@@ -37,10 +37,16 @@ export function atlasCell(a:(typeof atoms)[number]){
  const f=a.row>=8
  return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-8)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
 }
-export function PhysicalAtlas({marks,filter='all',family='all',activeSeat,protectedSymbols=[],onSelect,consultation=false,controls}:{controls?:ReactNode;consultation?:boolean;marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}){
+type PhysicalAtlasArtworkProps={consultation?:boolean;marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}
+export function PhysicalAtlas({controls,...props}:PhysicalAtlasArtworkProps & {controls?:ReactNode}){
+ return <BoardViewport label="Atlas" width={1600} controls={controls}><PhysicalAtlasArtwork {...props}/></BoardViewport>
+}
+// A single current edition for the match, consultation and material previews.
+// The source WebP remains unmodified; its outdated instructions are covered by the shared SVG.
+export function PhysicalAtlasArtwork({marks,filter='all',family='all',activeSeat,protectedSymbols=[],onSelect,consultation=false}:PhysicalAtlasArtworkProps){
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
  const playable=new Set(playableElements.map(e=>e.symbol))
- return <BoardViewport label="Atlas" width={1600} controls={controls}><svg viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={consultation?'Atlas periódico de consulta': 'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
+ return <svg className="atlas-current-art" viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={consultation?'Atlas periódico de consulta': 'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
    <image className="atlas-original-art" data-art-source="original" href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} x="0" y="0" width="1888" height="1335" preserveAspectRatio="xMidYMid meet"/>
    {/* The physical artwork is kept intact as a source. Overlay only obsolete rules and the former multi-owner token wells. */}
    <rect x="45" y="62" width="1125" height="45" fill="#0c1727"/>
@@ -71,5 +77,5 @@ export function PhysicalAtlas({marks,filter='all',family='all',activeSeat,protec
    <rect x="52" y="1110" width="1785" height="125" fill="#f9f6e9"/>
    <text x="54" y="1145" fill="#0c1727" fontSize="24" fontFamily="Georgia,serif">Marcas dos guardiões</text>
    {guardians.map((name,i)=><g key={name} transform={`translate(${58+i*435} 1160)`}><Guardian seat={i+1} size={48}/><text x="60" y="30" fill="#182636" fontSize="20" fontFamily="Georgia,serif">{name}</text></g>)}
- </svg></BoardViewport>
+ </svg>
 }
