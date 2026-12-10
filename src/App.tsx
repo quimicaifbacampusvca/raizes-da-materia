@@ -94,7 +94,7 @@ export default function App(){
  const visibleCards=catalog.filter(c=>(deck==='todos'||c.deck===deck)&&normalize(c.name+' '+c.elementSymbol+' '+c.id+' '+c.description+' '+catalogDecks[c.deck]).includes(normalize(search)))
  const cardIndex=visibleCards.findIndex(c=>c.id===selected)
  const subtitles:Record<string,string>={'Jogar':'Escolha uma modalidade de expedição.','Casual':'Organize sua mesa e convide os participantes.','Baralhos':'Conheça a função e a arte de cada baralho oficial.','Cartas':'Selecione uma carta para consultar seu conteúdo.','Materiais':'Conheça os tabuleiros, guardiões e dados.','Atlas':'Conheça os elementos e as famílias que podem ser conquistadas.','Regras':'Entenda o objetivo, o percurso e as condições de vitória.','Libras':'Consulte a datilologia e as pistas das cartas B.','Amigos':'Encontre uma sala através de um convite.','Configurações':'Ajuste as preferências deste dispositivo.','Perfil':'Personalize sua identidade local.','Tutorial':'Aprenda o percurso de uma partida.','História':'Conheça os territórios, as histórias e as raízes das expedições.'}
- const compactTitle=['Jogar','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial'].includes(page)
+ const compactTitle=['Atlas','Jogar','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial'].includes(page)
  const activePage=page==='Casual'||isExpeditionPicker?'Jogar':page==='Cartas'?'Baralhos':page
  const navButton=(name:string,icon:string)=><button key={name} aria-current={activePage===name?'page':undefined} onClick={()=>{go(name);setMenuOpen(false)}}><NavIcon name={icon}/><span>{name==='Amigos'?'Convites':name}</span></button>
  return <main className="exp-shell exp-v2 exp-game-menu" data-page={page}>

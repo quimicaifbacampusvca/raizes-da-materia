@@ -29,14 +29,16 @@ const properties=(e:Entry)=>[
 function Family({e}:{e:Entry}){return <>{e.category} · {e.group==null?'Série interna':'Grupo '+e.group} · Período {e.period}</>}
 export default function PeriodicAtlas(){
  const [query,setQuery]=useState(''),[scope,setScope]=useState('all'),[family,setFamily]=useState('all'),[period,setPeriod]=useState('all')
- const [mode,setMode]=useState<'table'|'list'>(()=>window.matchMedia('(max-width: 600px)').matches?'list':'table')
+ const [mode,setMode]=useState<'table'|'list'>('table')
  const [wide,setWide]=useState(()=>window.matchMedia('(min-width: 1100px)').matches)
  const [selected,setSelected]=useState(1),[detail,setDetail]=useState(false),[collapsed,setCollapsed]=useState(false),[zoom,setZoom]=useState(false),[tab,setTab]=useState<Tab>('properties')
  const [compare,setCompare]=useState(false),[other,setOther]=useState(8),[prop,setProp]=useState('en')
- const [original,setOriginal]=useState(false)
+ const [original,setOriginal]=useState(false),[filtersOpen,setFiltersOpen]=useState(false)
+ const tableScroll=useRef<HTMLDivElement>(null)
+ useEffect(()=>{if(!zoom&&tableScroll.current)tableScroll.current.scrollLeft=0},[zoom,mode])
  const browser=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),last=useRef<HTMLElement|null>(null),originalDialog=useRef<HTMLDialogElement>(null),originalTrigger=useRef<HTMLButtonElement>(null)
  useEffect(()=>{const m=window.matchMedia('(min-width: 1100px)');const update=()=>setWide(m.matches);m.addEventListener('change',update);return()=>m.removeEventListener('change',update)},[])
- useEffect(()=>{if(!wide&&detail)heading.current?.focus({preventScroll:true})},[detail,wide,selected])
+ useEffect(()=>{if(!wide&&detail){heading.current?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}},[detail,wide,selected])
  useEffect(()=>{const d=originalDialog.current;if(original&&!d?.open)d?.showModal();else if(!original&&d?.open)d.close()},[original])
  const e=elements[selected-1],pair=encounterPair(atoms[selected-1]),clip=clipForAtomicNumber(selected)
  const visible=elements.filter(a=>(scope==='all'||a.playable)&&(family==='all'||(family==='series'?a.group==null:String(a.group)===family))&&(period==='all'||String(a.period)===period)&&(!query.trim()||norm(a.name??'').includes(norm(query))||norm(a.symbol).includes(norm(query))||String(a.z)===query.trim()))
@@ -44,6 +46,7 @@ export default function PeriodicAtlas(){
  function choose(z:number,target:HTMLElement){last.current=target;setSelected(z);setCollapsed(false);setDetail(true);setTab('properties')}
  function back(){setDetail(false);requestAnimationFrame(()=>last.current?.focus({preventScroll:true}))}
  function reset(){setQuery('');setScope('all');setFamily('all');setPeriod('all')}
+ const filterCount=Number(scope!=='all')+Number(family!=='all')+Number(period!=='all')
  const hiddenBrowser=!wide&&detail
  const compareKey=prop as 'en'|'ei'|'radius'|'fusion'|'boiling'
  const otherElement=elements[other-1]
@@ -52,10 +55,13 @@ export default function PeriodicAtlas(){
  return <section className="periodic-atlas" aria-label="Consulta do Atlas" data-layout={wide?'desktop':'compact'} data-detail={detail} data-collapsed={collapsed}>
   <div className="atlas-study-toolbar" hidden={hiddenBrowser}>
    <label className="atlas-study-search"><span>Pesquisar elemento</span><input type="search" value={query} onChange={v=>setQuery(v.target.value)} placeholder="Nome, símbolo ou número atômico"/></label>
+   {!wide&&<button className="atlas-study-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="atlas-study-filters" onClick={()=>setFiltersOpen(v=>!v)}><UiIcon name="actions"/> Filtros{filterCount>0?' ('+filterCount+')':''}<UiIcon name={filtersOpen?'chevron-up':'chevron-down'}/></button>}
+   <div className="atlas-study-filters" id="atlas-study-filters" hidden={!wide&&!filtersOpen}>
    <label><span>Acervo</span><select value={scope} onChange={v=>setScope(v.target.value)}><option value="all">118 elementos</option><option value="play">50 jogáveis</option></select></label>
    <label><span>Família</span><select value={family} onChange={v=>setFamily(v.target.value)}><option value="all">Todas</option>{groups.map(g=><option key={g} value={g}>Grupo {g}</option>)}<option value="series">Lantanídeos e actinídeos</option></select></label>
    <label><span>Período</span><select value={period} onChange={v=>setPeriod(v.target.value)}><option value="all">Todos</option>{groups.slice(0,7).map(g=><option key={g} value={g}>{g}</option>)}</select></label>
    <button type="button" onClick={reset} aria-label="Limpar filtros" title="Limpar filtros"><UiIcon name="reset"/></button>
+   </div>
   </div>
   <div className="atlas-study-grid">
    <div ref={browser} className="atlas-study-browser" hidden={hiddenBrowser}>
@@ -67,12 +73,13 @@ export default function PeriodicAtlas(){
      {wide&&collapsed&&<button onClick={()=>setCollapsed(false)} aria-label="Abrir ficha"><UiIcon name="panel-open"/></button>}
     </div>
     {visible.length===0&&<p role="status">Nenhum elemento corresponde aos filtros.</p>}
-    {mode==='table'?<><div className="atlas-study-scroll" role="region" aria-label="Tabela periódica navegável" tabIndex={0} data-zoom={zoom}>
+    {mode==='table'?<><div ref={tableScroll} className="atlas-study-scroll" role="region" aria-label="Tabela periódica navegável" tabIndex={0} data-zoom={zoom}>
      <div className="atlas-study-table" role="group" aria-label="Tabela periódica de consulta">
       {groups.map(g=><span key={'g'+g} className="atlas-study-axis" style={{gridColumn:g,gridRow:1}}>{g}</span>)}
-      {elements.map(a=><button key={a.z} type="button" className="atlas-study-cell" data-z={a.z} data-playable={a.playable} data-match={shown.has(a.z)} aria-pressed={selected===a.z} disabled={!shown.has(a.z)} title={a.name??a.symbol} aria-label={a.z+' · '+a.name+' · '+a.symbol} style={{gridColumn:a.col,gridRow:a.row+1}} onClick={ev=>choose(a.z,ev.currentTarget)}><small>{a.z}</small><b>{a.symbol}</b><span>{a.name}</span></button>)}
+      {[6,7].map((r,i)=><span key={'series'+r} className="atlas-study-series" style={{gridColumn:3,gridRow:r+1}} title={i?'Actinídeos: 89–103':'Lantanídeos: 57–71'}>{i?'89–103':'57–71'}</span>)}
+      {elements.map(a=><button key={a.z} type="button" className="atlas-study-cell" data-z={a.z} data-group={a.group??'series'} data-playable={a.playable} data-match={shown.has(a.z)} aria-pressed={selected===a.z} disabled={!shown.has(a.z)} title={a.name??a.symbol} aria-label={a.z+' · '+a.name+' · '+a.symbol} style={{gridColumn:a.col,gridRow:a.row+1}} onClick={ev=>choose(a.z,ev.currentTarget)}><small>{a.z}</small><b>{a.symbol}</b><span>{a.name}</span></button>)}
      </div>
-    </div><div className="atlas-study-legend"><span><i data-kind="play"/> Jogáveis (50)</span><span><i data-kind="ref"/> Consulta (68)</span><span><i data-kind="selected"/> Selecionado</span></div></>:<div className="atlas-study-list" role="group" aria-label="Lista de elementos">{visible.map(a=><button type="button" key={a.z} data-z={a.z} aria-pressed={selected===a.z} onClick={ev=>choose(a.z,ev.currentTarget)}><b>{a.symbol}</b><span><strong>{a.name}</strong><small>{a.z} · {a.category}</small></span><small>{a.playable?'Jogável':'Consulta'}</small><UiIcon name="chevron-right"/></button>)}</div>}
+    </div><div className="atlas-study-legend"><span><i data-kind="play"/> Jogáveis (50)</span><span><i data-kind="ref"/> Consulta (68)</span><span><i data-kind="selected"/> Selecionado</span></div><p className="atlas-study-overview-note">{zoom?'Deslize a tabela para consultar as células ampliadas.':'Visão geral · amplie ou use a lista para uma leitura detalhada.'}</p></>:<div className="atlas-study-list" role="group" aria-label="Lista de elementos">{visible.map(a=><button type="button" key={a.z} data-z={a.z} aria-pressed={selected===a.z} onClick={ev=>choose(a.z,ev.currentTarget)}><b>{a.symbol}</b><span><strong>{a.name}</strong><small>{a.z} · {a.category}</small></span><small>{a.playable?'Jogável':'Consulta'}</small><UiIcon name="chevron-right"/></button>)}</div>}
    </div>
    {((wide&&!collapsed)||(!wide&&detail))&&<section className="atlas-study-detail" aria-label="Ficha do elemento">
     <div className="atlas-study-detail-top"><button type="button" onClick={()=>wide?setCollapsed(true):back()} aria-label={wide?'Recolher ficha':'Voltar à consulta'}><UiIcon name={wide?'panel-close':'chevron-left'}/>{!wide&&'Voltar à consulta'}</button><span>{e.playable?'Elemento jogável':'Consulta científica'}</span></div>

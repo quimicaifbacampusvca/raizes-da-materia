@@ -7,3 +7,9 @@ Base textual: quimicaifbacampusvca/tabela-periodica, branch tabelaifbavca, asset
 Desktop: tabela e ficha lateral recolhível a partir de 1100px; lista alternativa. Compacto: lista/tabela navegável e ficha individual, retorno preserva filtros e foco. Tabela tem rolagem interna e ampliação, sem overflow global. 50 jogáveis, 68 de consulta. Cartas A/B oficiais e vídeo em revisão somente onde disponíveis. Atlas físico permanece em diálogo. Comparação textual conserva limites de raio/temperatura da fonte.
 
 Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno e recursos; inspecionar capturas antes de integrar. Completar contexto científico no mesmo PR antes da homologação final.
+
+## Revisão visual — segunda rodada
+- Visão geral enquadrada com 18 colunas, símbolos prioritários; ampliação com nomes completos e células de pelo menos 44px, rolagem interna. Marcadores das duas séries internas na posição do grupo 3.
+- Filtros recolhíveis em compactos, cabeçalho único, ficha com duas colunas em tablet/paisagem (640–1099px). Desktop mantém ficha lateral recolhível.
+- Testes verificam limites do viewport, 118 posições únicas, grupos/períodos, 50 jogáveis, ampliação, recolhimento e retorno. O teste de Regras → Atlas agora verifica a seleção dos sete gases nobres e abertura da ficha de Hélio, não um título removido.
+- Workflow História usa Ubuntu 24.04 e novas tentativas de instalação após falha de dependências do WebKit; não ignora falhas.
