@@ -43,18 +43,19 @@ export default function PeriodicAtlas(){
  const e=elements[selected-1],pair=encounterPair(atoms[selected-1]),clip=clipForAtomicNumber(selected)
  const visible=elements.filter(a=>(scope==='all'||a.playable)&&(family==='all'||(family==='series'?a.group==null:String(a.group)===family))&&(period==='all'||String(a.period)===period)&&(!query.trim()||norm(a.name??'').includes(norm(query))||norm(a.symbol).includes(norm(query))||String(a.z)===query.trim()))
  const shown=new Set(visible.map(a=>a.z))
- function choose(z:number,target:HTMLElement){last.current=target;setSelected(z);setCollapsed(false);setDetail(true);setTab('properties')}
+ function choose(z:number,target:HTMLElement){last.current=target;setSelected(z);setCollapsed(false);if(wide)setZoom(false);setDetail(true);setTab('properties')}
  function back(){setDetail(false);requestAnimationFrame(()=>last.current?.focus({preventScroll:true}))}
  function reset(){setQuery('');setScope('all');setFamily('all');setPeriod('all')}
  const filterCount=Number(scope!=='all')+Number(family!=='all')+Number(period!=='all')
  const hiddenBrowser=!wide&&detail
- const focused=wide&&detail&&!collapsed&&mode==='list'&&visible.length<=3
+ const panelCollapsed=collapsed||(wide&&mode==='table'&&zoom)
+ const focused=wide&&detail&&!panelCollapsed&&mode==='list'&&visible.length<=3
  const tabIcons={properties:'chart',context:'book',resources:'hand',sources:'info'} as const
  const compareKey=prop as 'en'|'ei'|'radius'|'fusion'|'boiling'
  const otherElement=elements[other-1]
  const unit=prop==='ei'?'eV':prop==='radius'?'pm':prop==='en'?'':'°C'
  const validCompare=e[compareKey]!=null&&otherElement[compareKey]!=null&&(prop!=='radius'||e.radiusType===otherElement.radiusType)&&(!['fusion','boiling'].includes(prop)||!!e.temperatureComparable&&!!otherElement.temperatureComparable)
- return <section className="periodic-atlas" aria-label="Consulta do Atlas" data-layout={wide?'desktop':'compact'} data-detail={detail} data-collapsed={collapsed} data-mode={mode} data-focused={focused} data-tab={tab}>
+ return <section className="periodic-atlas" aria-label="Consulta do Atlas" data-layout={wide?'desktop':'compact'} data-detail={detail} data-collapsed={panelCollapsed} data-mode={mode} data-focused={focused} data-tab={tab}>
   <div className="atlas-study-toolbar" hidden={hiddenBrowser}>
    <label className="atlas-study-search"><span className="atlas-search-label">Pesquisar elemento</span><input aria-label="Pesquisar elemento" type="search" value={query} onChange={v=>setQuery(v.target.value)} placeholder="Nome, símbolo ou número atômico"/></label>
    {!wide&&<button className="atlas-study-filter-toggle atlas-icon-control" type="button" aria-label={filterCount?`Filtros (${filterCount})`:'Filtros'} title="Filtros" aria-expanded={filtersOpen} aria-controls="atlas-study-filters" onClick={()=>setFiltersOpen(v=>!v)}><UiIcon name="actions"/><span className="atlas-control-text">Filtros</span>{filterCount>0&&<span className="atlas-filter-count">{filterCount}</span>}</button>}
@@ -72,7 +73,7 @@ export default function PeriodicAtlas(){
      <span role="status">{visible.length} de 118</span>
      <button ref={originalTrigger} onClick={()=>setOriginal(true)} title="Atlas físico" aria-label="Visualizar Atlas físico"><UiIcon name="map"/></button>
      {mode==='table'&&<button onClick={()=>setZoom(v=>!v)} aria-pressed={zoom} title={zoom?'Ajustar tabela':'Ampliar tabela'} aria-label={zoom?'Ajustar tabela':'Ampliar tabela'}><UiIcon name={zoom?'minimize':'maximize'}/></button>}
-     {wide&&collapsed&&<button onClick={()=>setCollapsed(false)} aria-label="Abrir ficha"><UiIcon name="panel-open"/></button>}
+     {wide&&panelCollapsed&&!zoom&&<button onClick={()=>setCollapsed(false)} aria-label="Abrir ficha" title="Abrir ficha"><UiIcon name="panel-open"/></button>}
     </div>
     {visible.length===0&&<p role="status">Nenhum elemento corresponde aos filtros.</p>}
     {mode==='table'?<><div ref={tableScroll} className="atlas-study-scroll" role="region" aria-label="Tabela periódica navegável" tabIndex={0} data-zoom={zoom}>
@@ -83,8 +84,8 @@ export default function PeriodicAtlas(){
      </div>
     </div><div className="atlas-study-legend"><span><i data-kind="play"/> Jogáveis (50)</span><span><i data-kind="ref"/> Consulta (68)</span><span><i data-kind="selected"/> Selecionado</span></div><p className="atlas-study-overview-note">{zoom?'Deslize a tabela para consultar as células ampliadas.':'Visão geral · amplie ou use a lista para uma leitura detalhada.'}</p></>:<div className="atlas-study-list" role="group" aria-label="Lista de elementos">{visible.map(a=><button type="button" key={a.z} data-z={a.z} aria-pressed={selected===a.z} onClick={ev=>choose(a.z,ev.currentTarget)}><b>{a.symbol}</b><span><strong>{a.name}</strong><small>{a.z} · {a.category}</small></span><small>{a.playable?'Jogável':'Consulta'}</small><UiIcon name="chevron-right"/></button>)}</div>}
    </div>
-   {((wide&&!collapsed)||(!wide&&detail))&&<section className="atlas-study-detail" aria-label="Ficha do elemento">
-    <div className="atlas-study-detail-top"><button type="button" onClick={()=>wide?setCollapsed(true):back()} aria-label={wide?'Recolher ficha':'Voltar à consulta'}><UiIcon name={wide?'panel-close':'chevron-left'}/>{!wide&&<span className="atlas-control-text">Voltar à consulta</span>}</button><span>{e.playable?'Elemento jogável':'Consulta científica'}</span></div>
+   {((wide&&!panelCollapsed)||(!wide&&detail))&&<section className="atlas-study-detail" aria-label="Ficha do elemento">
+    <div className="atlas-study-detail-top"><button type="button" onClick={()=>wide?setCollapsed(true):back()} aria-label={wide?'Recolher ficha':'Voltar à consulta'} title={wide?'Recolher ficha':'Voltar à consulta'}><UiIcon name={wide?'panel-close':'chevron-left'}/>{!wide&&<span className="atlas-control-text">Voltar à consulta</span>}</button><span>{e.playable?'Elemento jogável':'Consulta científica'}</span></div>
     <div className="atlas-study-identity"><div><small>{e.z}</small><b>{e.symbol}</b></div><div><h2 ref={heading} tabIndex={-1}>{e.name}</h2><p><Family e={e}/></p></div></div>
     <div role="group" className="atlas-study-tabs" aria-label="Seções da ficha">{tabs.filter(([id])=>id!=='resources'||e.playable).map(([id,label])=><button key={id} className="atlas-icon-control atlas-tab-control" aria-label={label} title={label} aria-pressed={tab===id} onClick={()=>setTab(id)}><UiIcon name={tabIcons[id]}/><span className="atlas-control-text">{label}</span></button>)}</div>
     {tab==='properties'&&<><dl className="atlas-study-properties"><div><dt>Bloco</dt><dd>{e.block??'Não disponível'}</dd></div>{properties(e).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{e.temperatureNote&&<p className="atlas-study-note">{e.temperatureNote}</p>}{e.mass?.startsWith('[')&&<p className="atlas-study-note">Colchetes indicam número de massa de um isótopo, não massa atômica média.</p>}
@@ -92,7 +93,7 @@ export default function PeriodicAtlas(){
       {compare&&<div className="atlas-study-comparison"><label>Comparar com<select aria-label="Comparar com" value={other} onChange={v=>setOther(Number(v.target.value))}>{elements.map(a=><option key={a.z} value={a.z}>{a.z} · {a.name}</option>)}</select></label><label>Propriedade<select aria-label="Propriedade" value={prop} onChange={v=>setProp(v.target.value)}><option value="en">Eletronegatividade</option><option value="ei">1ª ionização</option><option value="radius">Raio</option><option value="fusion">Fusão</option><option value="boiling">Ebulição</option></select></label><dl><div><dt>{e.name}</dt><dd>{format(e[compareKey],unit)}</dd></div><div><dt>{otherElement.name}</dt><dd>{format(otherElement[compareKey],unit)}</dd></div></dl><p className="atlas-study-note">{validCompare?'Valores de referência; consulte condições e métodos das fontes.':'Comparação direta indisponível: valor ausente, definição de raio distinta ou condição especial de temperatura.'}</p></div>}
     </>}
     {tab==='context'&&<div className="atlas-study-context"><h3>História, ocorrência e aplicações</h3><p>Conteúdo histórico e contextual em revisão editorial. Os dados serão integrados após conferência das fontes.</p>{pair.b&&<><h3>Informações da carta de investigação</h3><p>{pair.b.description}</p></>}</div>}
-    {tab==='resources'&&e.playable&&<div className="atlas-study-resources"><div className="atlas-study-cards">{[pair.a,pair.b].map((card,i)=>card&&<a key={card.id} href={import.meta.env.BASE_URL+card.art} target="_blank" rel="noopener noreferrer" aria-label={'Ampliar carta '+(i?'B':'A')}><MediaCardArt src={import.meta.env.BASE_URL+card.art} alt={'Carta '+(i?'B':'A')+' · '+e.name} eager/><span>Ampliar carta {i?'B':'A'}</span></a>)}</div>{clip&&<div className="atlas-study-video"><LibrasVideo key={e.z} z={e.z} identified compact/></div>}</div>}
+    {tab==='resources'&&e.playable&&<div className="atlas-study-resources"><div className="atlas-study-cards">{[pair.a,pair.b].map((card,i)=>card&&<a key={card.id} href={import.meta.env.BASE_URL+card.art} target="_blank" rel="noopener noreferrer" aria-label={'Ampliar carta '+(i?'B':'A')} title={'Ampliar carta '+(i?'B':'A')}><MediaCardArt src={import.meta.env.BASE_URL+card.art} alt={'Carta '+(i?'B':'A')+' · '+e.name} eager/><span className="atlas-card-action" aria-hidden="true"><UiIcon name="maximize"/><b>{i?'B':'A'}</b></span></a>)}</div>{clip&&<div className="atlas-study-video"><LibrasVideo key={e.z} z={e.z} identified compact/></div>}</div>}
     {tab==='sources'&&<div className="atlas-study-context"><h3>Origem das informações</h3><p>Base textual do Cordel dos Elementos. Valores ausentes são preservados, sem estimativas novas; revisão científica independente em andamento.</p><a href={'https://quimicaifbacampusvca.github.io/tabela-periodica/elementos/'+e.slug+'/'} target="_blank" rel="noopener noreferrer">Referências e ficha científica de origem</a><p>As condições de referência e as notas da fonte devem ser consideradas na interpretação dos valores.</p></div>}
    </section>}
   </div>

@@ -396,6 +396,8 @@ for(const [width,height] of [[320,640],[390,844],[442,916],[768,900],[1280,720],
   await expect(modes.getByRole('button',{name:/Mesa local/})).toBeVisible()
   await expect(modes.getByRole('button',{name:/Mesa online/})).toBeVisible()
   await expect.poll(()=>modes.locator('img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBeTruthy()
+  await page.evaluate(()=>document.fonts.ready.then(()=>undefined))
+  if(width>800)expect(await page.locator('.exp-content').evaluate(el=>getComputedStyle(el).transform)).toBe('none')
   const boxes=await Promise.all((await portals.all()).map(el=>el.boundingBox()))
   for(const box of boxes){expect(box).not.toBeNull();expect(box!.height).toBeGreaterThanOrEqual(48);expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width+2)}
   if(width>800){for(let i=1;i<boxes.length;i++){expect(Math.abs(boxes[i]!.y-boxes[0]!.y)).toBeLessThan(2);expect(boxes[i]!.x).toBeGreaterThan(boxes[i-1]!.x)};expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(height+2)}

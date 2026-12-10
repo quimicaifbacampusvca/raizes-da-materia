@@ -177,3 +177,13 @@
  .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-mode-cta{font-size:11px;min-height:24px;padding-top:4px}
  .exp-game-menu[data-page="Jogar"] .play-modes-v2 .journey-network-guardians>svg,.exp-game-menu[data-page="Jogar"] .play-local-scene .journey-guardians svg{max-width:30px}
 }
+
+/* AT09: the general exp-enter translates content by 5px, temporarily
+   increasing document scrollHeight in a viewport-fitted route. Fade only. */
+@keyframes play-mode-enter{from{opacity:0}to{opacity:1}}
+@media(min-width:801px) and (min-height:551px){
+ .exp-game-menu[data-page="Jogar"] .exp-content{animation:play-mode-enter .22s ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+ .exp-game-menu[data-page="Jogar"] .exp-content{animation:none}
+}

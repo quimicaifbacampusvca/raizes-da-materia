@@ -21,11 +21,13 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   await page.screenshot({path:info.outputPath('atlas-tabela-'+width+'.png'),animations:'disabled'})
   await atlas.getByRole('button',{name:'Ampliar tabela',exact:true}).click()
   await expect(viewport).toHaveAttribute('data-zoom','true')
+  if(width>=1100){await expect(atlas.getByRole('region',{name:'Ficha do elemento'})).toHaveCount(0);await expect(atlas).toHaveAttribute('data-collapsed','true')}
   const expanded=await atlas.locator('.atlas-study-cell[data-z="1"]').boundingBox();expect(expanded!.width).toBeGreaterThanOrEqual(44);expect(expanded!.height).toBeGreaterThanOrEqual(44)
   await expect(atlas.locator('.atlas-study-cell[data-z="1"] span')).toBeVisible()
   await page.screenshot({path:info.outputPath('atlas-ampliado-'+width+'.png'),animations:'disabled'})
   await atlas.getByRole('button',{name:'Ajustar tabela',exact:true}).click()
   await expect.poll(()=>viewport.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
+  if(width>=1100){await expect(atlas.getByRole('region',{name:'Ficha do elemento'})).toBeVisible();await expect(atlas).toHaveAttribute('data-collapsed','false')}
  })
  test('Atlas de consulta · filtros · '+width+'x'+height,async({page},info)=>{
   await page.setViewportSize({width,height})
@@ -68,7 +70,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   const detail=atlas.getByRole('region',{name:'Ficha do elemento'})
   await expect(detail.getByRole('heading',{name:'Ferro',exact:true})).toBeVisible()
   await expect(detail).toContainText('55,845 u')
-  if(width>=1100){await expect(atlas).toHaveAttribute('data-focused','true');const [b,d]=await Promise.all([atlas.locator('.atlas-study-browser').boundingBox(),detail.boundingBox()]);expect(d!.width).toBeGreaterThan(b!.width)}
+  if(width>=1100){await expect(atlas).toHaveAttribute('data-focused','true');const [b,d]=await Promise.all([atlas.locator('.atlas-study-browser').boundingBox(),detail.boundingBox()]);expect(d!.width).toBeGreaterThan(b!.width);expect(d!.width/(b!.width+d!.width)).toBeGreaterThanOrEqual(0.65);expect(await detail.locator('.atlas-study-properties').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2)}
   if(width>=640&&width<1100){const columns=await detail.locator('.atlas-study-properties').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);expect(columns).toBe(2)}
   if(width>=1100){await detail.getByRole('button',{name:'Recolher ficha'}).click();await expect(detail).toBeHidden();await atlas.getByRole('button',{name:'Abrir ficha'}).click();await expect(detail.getByRole('heading',{name:'Ferro',exact:true})).toBeVisible()}
   await expect(detail.getByRole('button',{name:'Jogo e Libras'})).toHaveCount(0)
@@ -81,6 +83,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   await expect(detail.getByRole('link',{name:'Ampliar carta A'})).toBeVisible()
   await expect(detail.getByRole('link',{name:'Ampliar carta B'})).toBeVisible()
   await expect(detail.getByRole('button',{name:'Exibir vídeo'})).toBeVisible()
+  if(width>=640){const [c,v]=await Promise.all([detail.locator('.atlas-study-cards').boundingBox(),detail.locator('.atlas-study-video').boundingBox()]);expect(c!.x+c!.width).toBeLessThanOrEqual(v!.x+1)}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy()
   await expect.poll(()=>detail.locator('.atlas-study-cards img').evaluateAll(imgs=>imgs.every(img=>(img as HTMLImageElement).complete&&(img as HTMLImageElement).naturalWidth>0))).toBeTruthy()
   await page.screenshot({path:info.outputPath('atlas-recursos-'+width+'.png'),animations:'disabled',fullPage:true})
@@ -110,6 +113,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   await detail.getByRole('button',{name:'Exibir vídeo'}).click()
   const video=detail.locator('video')
   await expect(video).toBeVisible()
+  if(width>=640){const [c,v]=await Promise.all([detail.locator('.atlas-study-cards').boundingBox(),detail.locator('.atlas-study-video').boundingBox()]);expect(c!.x+c!.width).toBeLessThanOrEqual(v!.x+1)}
   await expect(detail.getByRole('button',{name:'Reproduzir'})).toBeVisible()
   await page.screenshot({path:info.outputPath('atlas-video-aberto-'+width+'.png'),animations:'disabled',fullPage:true})
   await detail.getByRole('button',{name:'Reproduzir'}).click()
