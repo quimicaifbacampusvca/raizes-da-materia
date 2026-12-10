@@ -186,3 +186,33 @@
 .tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene[data-face="5"] .dice-face[data-face-index="5"],
 .tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene[data-face="6"] .dice-face[data-face-index="6"]{display:grid;transform:none!important;backface-visibility:visible}
 .tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene.direction:not([data-face=""]) .dice-face[style]{align-content:center}
+
+/* PR58: only Tutorial step 9 — preserve all other stage layouts. */
+.tutorial-exercise[data-exercise="8"] .tutorial-sanctuary-map {gap:5px}
+.tutorial-exercise[data-exercise="8"] .tutorial-sanctuary-map span {flex:1 1 auto;justify-content:center;text-align:center}
+.tutorial-sanctuary-scene {display:grid;grid-template-columns:minmax(100px,.65fr) minmax(0,1.35fr);align-items:center;gap:clamp(8px,2vw,20px);width:100%;min-width:0;max-width:1050px}
+.tutorial-sanctuary-art {display:block;width:100%;height:auto;max-height:35dvh;min-width:0;object-fit:contain;background:transparent;border:0}
+.tutorial-sanctuary-content {display:grid;justify-items:center;gap:8px;min-width:0;text-align:center}
+.tutorial-sanctuary-cards,.tutorial-origin-attempts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,480px)}
+.tutorial-origin-attempts {grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,240px)}
+.tutorial-sanctuary-cards button {width:100%;min-width:44px;padding:4px;flex-direction:column;gap:4px}
+.tutorial-sanctuary-cards img,.tutorial-origin-attempts img {display:block;width:100%;height:auto;max-height:27dvh;object-fit:contain}
+.tutorial-sanctuary-duel {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.tutorial-duel-player {display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;border:1px solid #87784f;border-radius:8px;padding:6px}
+.tutorial-duel-player>svg {width:clamp(44px,9dvh,80px);height:auto;max-width:100%}
+.tutorial-duel-player>strong {font-size:12px;overflow-wrap:anywhere}
+.tutorial-duel-player>.dice-tray {width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:767px) and (orientation:portrait) {
+ .tutorial-sanctuary-scene {grid-template-columns:minmax(0,1fr)}
+ .tutorial-sanctuary-art {max-height:18dvh;width:min(100%,220px);justify-self:center}
+ .tutorial-sanctuary-cards {gap:4px}
+ .tutorial-sanctuary-cards img,.tutorial-origin-attempts img {max-height:20dvh}
+ .tutorial-duel-player {padding:4px}
+}
+@media(orientation:landscape) and (max-height:550px) {
+ .tutorial-sanctuary-scene {grid-template-columns:minmax(80px,.45fr) minmax(0,1.55fr);gap:6px}
+ .tutorial-sanctuary-art {max-height:28dvh}
+ .tutorial-sanctuary-content {gap:5px}
+ .tutorial-sanctuary-cards img,.tutorial-origin-attempts img {max-height:24dvh}
+ .tutorial-duel-player>svg {width:44px}
+}
