@@ -5,7 +5,7 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js'
 
 import {guardianIds as ids} from './guardianLayout'
 // One antique-gold material for every guardian; identity comes from the silhouette.
-export const guardianFinish={name:'ouro-envelhecido',body:'#a98a49',base:'#756037',rim:'#c6a76a',metalness:.64,roughness:.56} as const
+export const guardianFinish={name:'ouro-envelhecido',body:'#a98a49',metalness:.64,roughness:.56} as const
 type Asset=Awaited<ReturnType<GLTFLoader['loadAsync']>>
 const cache=new Map<string,Promise<Asset>>()
 function getModel(id:string){
@@ -45,13 +45,9 @@ function miniature(asset:Asset){
  if(!Number.isFinite(extent)||extent<=0)throw Error('Malha sem dimensão')
  pivot.scale.setScalar(1.48/extent)
  offset.position.set(-center.x,-box.min.y,-center.z)
- const baseGeometry=new THREE.CylinderGeometry(.74,.78,.105,48)
- const baseMaterial=new THREE.MeshStandardMaterial({color:guardianFinish.base,metalness:.52,roughness:.62})
- const base=new THREE.Mesh(baseGeometry,baseMaterial);base.position.y=-.055
- const rimGeometry=new THREE.TorusGeometry(.73,.025,8,48),rimMaterial=new THREE.MeshStandardMaterial({color:guardianFinish.rim,metalness:.58,roughness:.5})
- const rim=new THREE.Mesh(rimGeometry,rimMaterial);rim.rotation.x=-Math.PI/2;rim.position.y=.012
- const group=new THREE.Group();group.add(swing,base,rim)
- return {geometry,group,swing,dispose:()=>{materials.forEach(m=>m.dispose());baseGeometry.dispose();rimGeometry.dispose();baseMaterial.dispose();rimMaterial.dispose()}}
+ // The original guardian silhouette is the miniature: no synthetic pedestal or rim.
+ const group=new THREE.Group();group.add(swing)
+ return {geometry,group,swing,dispose:()=>{materials.forEach(m=>m.dispose())}}
 }
 function configureRenderer(renderer:THREE.WebGLRenderer){
  renderer.setClearColor(0x000000,0)
@@ -142,5 +138,5 @@ export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}
   void init()
   return()=>{cancelled=true;cancelAnimationFrame(frame);observer?.disconnect();detach?.();mixer?.stopAllAction();if(geometry)mixer?.uncacheRoot(geometry);disposeFigure?.();renderer?.dispose();renderer?.domElement.remove()}
  },[id,seat,preview])
- return <span className="guardian-model" data-model={id} data-model-status={status} data-guardian-finish={guardianFinish.name} aria-hidden="true"><img className={status==='ready'?'guardian-model-fallback is-hidden':'guardian-model-fallback'} alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+id+'.webp'}/><span className="guardian-model-canvas" ref={host}/></span>
+ return <span className="guardian-model" data-model={id} data-model-status={status} data-guardian-finish={guardianFinish.name} data-pedestal="none" aria-hidden="true"><img className={status==='ready'?'guardian-model-fallback is-hidden':'guardian-model-fallback'} alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+id+'.webp'}/><span className="guardian-model-canvas" ref={host}/></span>
 }

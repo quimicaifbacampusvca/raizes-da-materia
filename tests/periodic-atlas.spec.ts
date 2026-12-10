@@ -97,9 +97,10 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   await trigger.click()
   const dialog=page.getByRole('dialog',{name:'Atlas físico original'})
   await expect(dialog).toBeVisible()
-  await expect(dialog.locator('svg [data-element]')).toHaveCount(118)
-  await expect(dialog.locator('svg')).toContainText('Cada elemento jogável pertence a um único guardião.')
-  await expect(dialog.locator('svg')).toContainText('Atlas periódico de domínios')
+  const board=dialog.getByRole('img',{name:'Atlas periódico de consulta',exact:true})
+  await expect(board.locator('[data-element]')).toHaveCount(118)
+  await expect(board).toContainText('Cada elemento jogável pertence a um único guardião.')
+  await expect(board).toContainText('Atlas periódico de domínios')
   const box=(await dialog.boundingBox())!
   expect(Math.abs(box.x+box.width/2-width/2)).toBeLessThanOrEqual(2)
   expect(Math.abs(box.y+box.height/2-height/2)).toBeLessThanOrEqual(2)

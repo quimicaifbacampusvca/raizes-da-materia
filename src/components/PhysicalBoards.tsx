@@ -1,6 +1,5 @@
 import BoardViewport from './BoardViewport'
-import {useEffect,useState,type ReactNode} from 'react'
-import {renderGuardianToken} from './GuardianModel'
+import {type ReactNode} from 'react'
 import GuardianBoardTokens from './GuardianBoardTokens'
 import {houses,labels} from '../game/yggdrasilV2'
 import {atoms} from '../game/localAtoms'
@@ -22,7 +21,7 @@ export function Guardian({seat,size=24}:{seat:number;size?:number}){
  const i=seat-1
  return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={guardians[i]}>
    <title>{guardians[i]}</title>
-   <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" preserveAspectRatio="xMidYMid meet" data-portrait-status="legacy-pending-original"/>
+   <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" preserveAspectRatio="xMidYMid meet" data-portrait-status="official-gold"/>
  </svg>
 }
 export function GuardianPicker({value,onChange,label}:{value:number;onChange:(v:number)=>void;label:string}){
@@ -31,9 +30,7 @@ export function GuardianPicker({value,onChange,label}:{value:number;onChange:(v:
  <Guardian seat={i+1} size={48}/><span>{name}</span></button>)}</div></fieldset>
 }
 export function DomainAvatar({seat}:{seat:number}){
- const [png,setPng]=useState<string|null>(null)
- useEffect(()=>{let alive=true;setPng(null);renderGuardianToken(seat).then(url=>{if(alive)setPng(url)},()=>{});return()=>{alive=false}},[seat])
- return <image key={seat} className="domain-avatar" data-guardian={seat} data-format={png?'png':'webp-fallback'} href={png??import.meta.env.BASE_URL+'peoes/'+portraits[seat-1]+'.webp'} x="3" y="0" width="35" height="35" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
+ return <image className="domain-avatar" data-guardian={seat} data-format="webp" data-portrait-status="official-gold" href={import.meta.env.BASE_URL+'peoes/'+portraits[seat-1]+'.webp'} x="3" y="0" width="35" height="35" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
 }
 // Coordinates measured on the unchanged 1888 × 1335 physical Atlas artwork.
 export function atlasCell(a:(typeof atoms)[number]){
