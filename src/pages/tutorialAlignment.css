@@ -93,3 +93,136 @@
  .exp-game-menu[data-page="Tutorial"] .tutorial-navigation>.tutorial-next {max-width: 140px}
  .exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal>header {gap: 4px}
 }
+
+/* P11 — occupation of the available viewport, without changing other routes. */
+.exp-game-menu[data-page="Tutorial"] {
+ display:flex;flex-direction:column;min-height:100dvh;box-sizing:border-box;
+}
+.exp-game-menu[data-page="Tutorial"] > .exp-topbar {flex:none}
+.exp-game-menu[data-page="Tutorial"] > .exp-workspace {
+ display:flex;flex:1 0 auto;width:100%;min-height:0;max-width:1600px;margin-inline:auto;
+}
+.exp-game-menu[data-page="Tutorial"] .exp-content {
+ display:flex;flex-direction:column;flex:1;min-width:0;max-width:1520px;
+ padding:clamp(8px,1.4vw,20px);box-sizing:border-box;margin:0 auto;
+}
+.exp-game-menu[data-page="Tutorial"] .exp-content>.exp-page-intro {display:none}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace {
+ display:flex;flex-direction:column;flex:1;max-width:none;min-width:0;
+ gap:clamp(6px,1.2vh,12px);
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-stage {
+ flex:1 0 auto;grid-template-columns:minmax(190px,.54fr) minmax(0,1.46fr);
+ align-items:stretch;gap:clamp(10px,1.4vw,20px);
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-coach {align-self:start}
+.exp-game-menu[data-page="Tutorial"] .tutorial-coach p {margin:6px 0}
+.exp-game-menu[data-page="Tutorial"] .tutorial-exercise {
+ align-content:center;align-items:center;min-width:0;gap:clamp(10px,2vh,20px);
+ padding:clamp(10px,1.6vw,24px);
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-navigation {flex:none;margin-top:auto}
+.exp-game-menu[data-page="Tutorial"] .tutorial-family {
+ display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;
+ max-width:900px;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-family button {
+ min-width:0;min-height:clamp(58px,9dvh,96px);padding:6px;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-family b {font-size:clamp(20px,3vw,34px)}
+.exp-game-menu[data-page="Tutorial"] .tutorial-options {max-width:900px}
+.exp-game-menu[data-page="Tutorial"] .tutorial-objective {gap:clamp(12px,3dvh,30px)}
+.exp-game-menu[data-page="Tutorial"] .tutorial-objective>.ui-icon {
+ width:clamp(52px,9dvh,90px);height:clamp(52px,9dvh,90px);
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-guardians {
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:1000px;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-guardians button {
+ min-height:clamp(104px,24dvh,220px);padding:8px;overflow-wrap:anywhere;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-guardians button svg {
+ width:clamp(64px,13dvh,140px);height:auto;max-width:100%;flex-shrink:0;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-map>svg {
+ width:min(100%,calc(62dvh * 600 / 637));height:auto;max-height:none;min-height:0;
+ aspect-ratio:600/637;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-card {
+ width:min(100%,240px,calc(44dvh * .584));height:auto;max-height:none;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-card-exercise>.tutorial-card {flex:0 1 auto}
+.exp-game-menu[data-page="Tutorial"] .tutorial-card-exercise {
+ max-width:960px;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-pair {max-width:900px}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal>.arena-modal-body {
+ flex-direction:column;overflow:hidden;
+}
+.exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal .encounter-chamber {
+ min-width:0;width:100%;box-sizing:border-box;
+}
+@media(max-width:639px) {
+ .exp-game-menu[data-page="Tutorial"] .exp-content {padding:8px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-stage {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:8px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-exercise {padding:8px;gap:10px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-guardians {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-guardians button {min-height:112px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-guardians button svg {width:clamp(66px,10dvh,90px)}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-family {gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-family button {min-height:58px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-map>svg {width:min(100%,calc(56dvh * 600 / 637))}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-card-exercise>.tutorial-card {width:min(40%,calc(38dvh * .584))}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-card {width:min(100%,180px,calc(38dvh * .584))}
+}
+@media(min-width:380px) and (max-width:639px) {
+ .exp-game-menu[data-page="Tutorial"] .tutorial-family {grid-template-columns:repeat(7,minmax(0,1fr))}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-family button {padding:4px;min-width:0}
+}
+@media(orientation:landscape) and (max-height:550px) {
+ .exp-game-menu[data-page="Tutorial"] .exp-content {padding:5px 8px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace {gap:5px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-top h2 {font-size:20px;margin:2px 0}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-stage {grid-template-columns:minmax(135px,.52fr) minmax(0,1.48fr);grid-template-rows:auto;gap:8px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-exercise {padding:6px;gap:6px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-coach {padding:7px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-coach p {font-size:12px;margin:4px 0}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-coach::after {right:-7px;top:23px;bottom:auto;transform:rotate(45deg)}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-guardians {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-guardians button {min-height:92px;padding:4px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-guardians button svg {width:clamp(48px,17dvh,90px)}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-family {grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-family button {min-height:54px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-objective {gap:6px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-objective>.ui-icon {width:36px;height:36px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-map {grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-map:not(:has(>button)) {grid-template-columns:minmax(0,1fr)}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-map>svg {width:min(100%,calc(max(140px,100dvh - 175px) * 600 / 637))}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-map>button {max-width:150px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-card {width:min(100%,160px,calc(40dvh * .584))}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-navigation {padding-top:4px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace dialog.arena-match-modal.chamber-modal[open] {
+  height:calc(100dvh - 16px);
+ }
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal .encounter-chamber {gap:4px;padding:5px}
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) {
+  container-type:size;align-items:center;align-content:stretch;justify-items:stretch;gap:6px;
+ }
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false][data-closed-card=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ }
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback))>.chamber-art-panel {
+  width:100%;max-width:none;box-sizing:border-box;align-self:center;padding:3px;
+ }
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) :is(.chamber-flip,.chamber-back-card) {
+  width:min(100%,160px,calc(max(70px,100dvh - 205px) * .584));
+  width:min(100%,190px,calc(max(70px,100cqh - 14px) * .584));
+ }
+ .exp-game-menu[data-page="Tutorial"] .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false][data-closed-card=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback))>.chamber-copy {
+  width:100%;max-width:none;box-sizing:border-box;align-self:center;
+ }
+}
+/* Small devices must retain reachability, not force all content into one screen. */
+@media(max-width:639px) and (max-height:650px) and (orientation:portrait) {
+ .exp-game-menu[data-page="Tutorial"] .tutorial-stage {flex:0 0 auto}
+}
