@@ -59,7 +59,7 @@ permissions:
 jobs:
   interface:
     name: Playwright — ${{ matrix.browser }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -91,7 +91,7 @@ jobs:
 
   atlas:
     name: Atlas Periódico — ${{ matrix.browser }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -120,7 +120,7 @@ jobs:
 
   tutorial:
     name: Tutorial P11 — ${{ matrix.browser }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
