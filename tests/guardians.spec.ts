@@ -65,7 +65,7 @@ test('arquivos GLB oficiais adaptados são servidos localmente',async({request})
 })
 for(const width of [390,1440]){
  test('quatro guardiões volumétricos e rotação · '+width,async({page},info)=>{
-  test.setTimeout(60000)
+  test.setTimeout(90000)
   await page.setViewportSize({width,height:900})
   await page.goto('./?modo=local')
   await page.getByLabel('Participantes',{exact:true}).selectOption('4')
@@ -110,10 +110,28 @@ for(const width of [390,1440]){
   await expect(tokens).toHaveCount(4)
   await expect(tokens.locator('text')).toHaveCount(0)
   await expect(page.locator('.board-model-token[aria-label]')).toHaveCount(4)
-  await expect(page.locator('.board-model-token[data-portrait-status=official-gold]')).toHaveCount(4)
+  // The flat map must show the same GLB-derived antique-gold miniatures as the spatial board.
+  await expect(tokens.locator('circle')).toHaveCount(0)
   for(const [i,id] of ids.entries()){
-   const image=page.locator('.board-model-token[data-guardian="'+(i+1)+'"] image')
-   await expect(image).toHaveAttribute('href',new RegExp('peoes/'+id+'[.]webp$'))
+   const token=page.locator('.board-model-token[data-guardian="'+(i+1)+'"]')
+   await expect(token).toHaveAttribute('data-guardian-finish','ouro-envelhecido')
+   await expect(token).toHaveAttribute('data-pedestal','none')
+   await expect(token).toHaveAttribute('data-token-status',supported?'ready':'fallback',{timeout:25000})
+   await expect(token).toHaveAttribute('data-portrait-status',supported?'model-render':'official-gold')
+   const image=token.locator('image')
+   if(supported){
+    await expect(image).toHaveAttribute('href',/^data:image\/png;base64,/)
+    const raster=await image.evaluate(async node=>{
+     const im=new Image();im.src=node.getAttribute('href')!;await im.decode()
+     const canvas=document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight
+     const ctx=canvas.getContext('2d')!;ctx.drawImage(im,0,0)
+     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data
+     let transparent=false,opaque=false
+     for(let k=3;k<pixels.length;k+=4){if(pixels[k]===0)transparent=true;if(pixels[k]>200)opaque=true;if(transparent&&opaque)break}
+     return {width:canvas.width,height:canvas.height,transparent,opaque}
+    })
+    expect(raster).toEqual({width:384,height:384,transparent:true,opaque:true})
+   }else await expect(image).toHaveAttribute('href',new RegExp('peoes/'+id+'[.]webp$'))
   }
   expect(new Set(await tokens.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('transform')))).size).toBe(4)
   await page.screenshot({path:info.outputPath('guardioes-'+width+'-plano.png'),fullPage:true,animations:'disabled'})
