@@ -269,3 +269,25 @@
 .online-chamber .online-encounter-content > .encounter-stage {width:100%;min-width:0;box-sizing:border-box;justify-self:stretch;margin-inline:0}
 .online-chamber .online-encounter-content > .encounter-stage > .encounter-card:not(.settled) {width:min(100%,16rem,calc(42dvh * 827 / 1417));min-width:0}
 .online-chamber .online-encounter-content > .encounter-stage .encounter-front {object-fit:contain}
+
+
+/* PR59: compact illustrated challenges only; keep identification and other decks unchanged. */
+.online-chamber[data-illustrated-challenge=true] #online-card-content{padding:clamp(8px,1.3vw,16px)}
+.online-chamber[data-illustrated-challenge=true] .online-card-context{margin-bottom:8px}
+.online-chamber[data-illustrated-challenge=true] .online-card-context>div>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.online-chamber[data-illustrated-challenge=true] .online-encounter-content,.online-chamber[data-illustrated-challenge=true] .online-encounter-response{gap:6px}
+.online-chamber[data-illustrated-challenge=true] .online-encounter-content>.encounter-stage{margin:0}
+.online-chamber[data-illustrated-challenge=true] .online-encounter-content>.encounter-stage>.encounter-card:not(.settled){width:min(100%,17rem,calc(38dvh * 827 / 1417))}
+.online-chamber[data-illustrated-challenge=true] .online-card-transcript{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.online-chamber[data-illustrated-challenge=true] .online-card-transcript summary{cursor:pointer;width:fit-content;min-height:44px;line-height:44px;color:#e7d5b1;text-decoration:underline;text-underline-offset:3px}
+.online-chamber[data-illustrated-challenge=true] .online-card-transcript p{margin:0 0 4px}
+.online-chamber[data-illustrated-challenge=true] #card-answer{min-height:76px;resize:vertical}
+.online-chamber[data-illustrated-challenge=true] .online-observer-note{margin:0}
+.online-chamber[data-illustrated-challenge=true] .online-chamber-body[data-host=false][data-chat-open=false]{grid-template-columns:minmax(0,1fr)}
+.online-chamber[data-illustrated-challenge=true] .online-chamber-body[data-host=false][data-chat-open=false]>aside{display:none}
+@media(min-width:900px) and (min-height:550px){
+ .online-chamber[data-illustrated-challenge=true] .online-chamber-body{gap:12px;padding:12px}
+ .online-chamber[data-illustrated-challenge=true] .online-chamber-body[data-host=false][data-chat-open=false] .online-encounter-content{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:center}
+ .online-chamber[data-illustrated-challenge=true] .online-encounter-content>.encounter-stage>.encounter-card:not(.settled){width:min(100%,19rem,calc(52dvh * 827 / 1417))}
+ .online-chamber[data-illustrated-challenge=true] #card-answer{min-height:120px}
+}
