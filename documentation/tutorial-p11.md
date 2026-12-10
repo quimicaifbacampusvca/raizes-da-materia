@@ -11,3 +11,8 @@ Base: main 7392beab, após PR 55. O P11 passa de quatro páginas estáticas a de
 
 ## Homologação
 O workflow responsivo executa matriz específica em 8 dimensões × 3 navegadores, com dois cenários por dimensão (percurso completo e isolamento/reinício), 48 testes e 360 capturas previstas (15 por dimensão/navegador). Preserva regressões gerais e Atlas. Inspeção visual pendente. Não mesclar sem inspeção e aprovação do P11.
+
+## Segunda rodada — consistência dos testes históricos
+- O primeiro commit passou nos três jobs específicos do P11. A conferência global falhou porque inventory.audit.ts, play-modes.audit.ts e screen-review.audit.ts ainda esperavam quatro páginas estáticas; a galeria perdeu oito pares.
+- Centralizado o percurso real dos dez exercícios em tests/fixtures/guided-tutorial.ts, usado na matriz focalizada e nas três auditorias. Mantidos os caminhos históricos do manifesto por tema: 1 preparação → guardiões (nova etapa 2); 2 dados/movimento → dois dados (etapa 3); 3 identificação → resposta A na Câmara (etapa 6); 4 família → conclusão (etapa 10). São equivalências temáticas, não estados idênticos. As 15 capturas focalizadas por resolução preservam os estados adicionais.
+- Inventário mantém os títulos antigos somente para conservar o caminho relativo dos 295 pares. A duração do cenário de inventário foi ajustada para percorrer dez exercícios e quatro capturas instrumentadas; as asserções e os limites individuais de interação permanecem. Não alterado o código do jogo. A nova rodada deve confirmar todos os workflows e a galeria antes de mesclar.
