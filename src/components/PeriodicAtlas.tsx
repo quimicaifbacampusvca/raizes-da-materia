@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {atoms} from '../game/localAtoms'
 import {playableElements} from '../game/board'
 import {encounterPair} from '../game/encounterCatalog'
@@ -41,6 +41,7 @@ export default function PeriodicAtlas(){
  const [compare,setCompare]=useState(false),[other,setOther]=useState(8),[prop,setProp]=useState('en')
  const [original,setOriginal]=useState(false),[filtersOpen,setFiltersOpen]=useState(false)
  const tableScroll=useRef<HTMLDivElement>(null)
+ const restoreFocus=useRef(false)
  useEffect(()=>{if(!zoom&&tableScroll.current)tableScroll.current.scrollLeft=0},[zoom,mode])
  const browser=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null),last=useRef<HTMLElement|null>(null),originalDialog=useRef<HTMLDialogElement>(null),originalTrigger=useRef<HTMLButtonElement>(null)
  useEffect(()=>{const m=window.matchMedia('(min-width: 1100px)');const update=()=>setWide(m.matches);m.addEventListener('change',update);return()=>m.removeEventListener('change',update)},[])
@@ -51,7 +52,9 @@ export default function PeriodicAtlas(){
  const visible=elements.filter(a=>(scope==='all'||a.playable)&&(family==='all'||(family==='series'?a.group==null:String(a.group)===family))&&(period==='all'||String(a.period)===period)&&(!query.trim()||norm(a.name??'').includes(norm(query))||norm(a.symbol).includes(norm(query))||String(a.z)===query.trim()))
  const shown=new Set(visible.map(a=>a.z))
  function choose(z:number,target:HTMLElement){last.current=target;setSelected(z);setCollapsed(false);if(wide)setZoom(false);setDetail(true);setTab('properties')}
- function back(){setDetail(false);requestAnimationFrame(()=>last.current?.focus({preventScroll:true}))}
+ // Restore focus in the same committed layout, before the user can start another search.
+ useLayoutEffect(()=>{if(!detail&&restoreFocus.current){restoreFocus.current=false;last.current?.focus({preventScroll:true})}},[detail])
+ function back(){restoreFocus.current=true;setDetail(false)}
  function reset(){setQuery('');setScope('all');setFamily('all');setPeriod('all')}
  const filterCount=Number(scope!=='all')+Number(family!=='all')+Number(period!=='all')
  const hiddenBrowser=!wide&&detail

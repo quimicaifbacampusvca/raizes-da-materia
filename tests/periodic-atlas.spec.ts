@@ -158,9 +158,14 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   const atlas=page.getByRole('region',{name:'Consulta do Atlas'})
   const detail=atlas.getByRole('region',{name:'Ficha do elemento'})
   for(const [z,name,symbol,alt] of [[1,'Hidrogênio','H','Copo de água'],[26,'Ferro','Fe','Panela de ferro fundido'],[118,'Oganessônio','Og','Conjunto de detectores']] as const){
-   await atlas.getByLabel('Pesquisar elemento').fill(String(z))
+   const search=atlas.getByLabel('Pesquisar elemento')
+   await expect(search).toBeVisible()
+   await search.fill(String(z))
+   await expect(search).toHaveValue(String(z))
    await atlas.getByRole('button',{name:'Lista',exact:true}).click()
-   await atlas.locator('.atlas-study-list button[data-z="'+z+'"]').click()
+   const result=atlas.locator('.atlas-study-list button[data-z="'+z+'"]')
+   await expect(result).toBeVisible()
+   await result.click()
    await expect(detail.getByRole('heading',{name,exact:true})).toBeVisible()
    await expect(detail.locator('.atlas-element-number')).toHaveText(String(z))
    await expect(detail.locator('.atlas-element-symbol')).toHaveText(symbol)
@@ -187,7 +192,12 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
     await expect(detail.getByRole('link',{name:'Ampliar carta B'})).toBeVisible()
     await expect(detail.getByRole('button',{name:'Exibir vídeo'})).toBeVisible()
    }
-   if(width<1100)await detail.getByRole('button',{name:'Voltar à consulta'}).click()
+   if(width<1100){
+    await detail.getByRole('button',{name:'Voltar à consulta'}).click()
+    await expect(detail).toHaveCount(0)
+    await expect(result).toBeFocused()
+    await expect(search).toHaveValue(String(z))
+   }
   }
  })
 }

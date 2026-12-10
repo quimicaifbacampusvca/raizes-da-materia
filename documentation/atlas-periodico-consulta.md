@@ -54,3 +54,6 @@ Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno
 
 ### Correção do cenário de homologação
 - Commit 661a71c: 126/150 testes focalizados aprovados, 24 falhas idênticas na expectativa de que Og não fosse jogável. A lista oficial `playableElements` inclui Og (grupo 18, período 7), com carta B42 e clipe preliminar S021.mp4. Fe é de consulta. A nova asserção verifica a presença dos recursos de H/Og e ausência em Fe, além da ressalva científica sobre o estado de Og. Sem alterações ao produto, à coleção ou às regras. As capturas de contexto de Og que ficaram interrompidas serão geradas após a correção.
+
+### Sincronização de retorno à consulta
+- Commit 99ffdff: 149/150 cenários focalizados passaram. WebKit 844×390 falhou também na tentativa automática. Os snapshots mostram o campo mantendo a busca anterior (1 ou 26) após voltar da ficha; não é possível atribuir o problema somente ao limite de tempo. A hipótese de disputa de foco é tratada movendo a restauração de foco de requestAnimationFrame para useLayoutEffect, durante o commit da interface. O teste verifica foco restaurado, valor da busca e visibilidade do resultado antes de clicar. Limite de 30s preservado. Nova execução necessária antes do merge.
