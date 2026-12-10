@@ -89,3 +89,6 @@ Lista com status curto e legível, prévia de mapa sem sobreposição, informaç
 
 ## Tela 10 — História das expedições
 A rota História usa um componente independente, `src/pages/History.tsx`, com as coleções Mitológica, Raízes do Brasil e História da Química. Consulta narrativa separada da escolha de partida; os dados de territórios, destinos, disponibilidade e guardiões vêm do catálogo compartilhado. Os três capítulos originais foram adaptados como narrativa ficcional de Yggdrasil. Os cinco territórios brasileiros exibem os destinos já cadastrados, sem inventar guardiões, fatos históricos ou artes ausentes. Mapas históricos em desenvolvimento aparecem como coleção, sem inventar títulos. A Tela 1, Tutorial, motor e servidor permanecem inalterados. Testes dedicados em 320×640, 390×844, 844×390 e 1440×900, três navegadores, contraste, geometria e navegação.
+
+## P11 — Tutorial interativo
+Substituição das quatro lições por dez exercícios guiados e isolados. Orientação contextual exclusiva da rota Tutorial, componentes e artes compartilhados, progresso e reinício, sem partidas reais nem persistência de resultados. Ver `documentation/tutorial-p11.md`. Homologação em oito dimensões e três navegadores pendente.

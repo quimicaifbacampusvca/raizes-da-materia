@@ -23,7 +23,7 @@ const actionPresentation=(label:string):{icon:'flip'|'eye'|'check'|'x'|'archive'
  return {icon:'actions',text:label}
 }
 const backArt=(deck:Deck)=>deck==='elementosA'||deck==='elementosB'?import.meta.env.BASE_URL+'cartas/'+deck+'-back.webp':cardArt(deck+'-back')
-export default function EncounterChamber({screen,round,player,onClose}:{screen:Screen;round:number;player:string;onClose:()=>void}){
+export default function EncounterChamber({screen,round,player,onClose,tutorialHint}:{screen:Screen;round:number;player:string;onClose:()=>void;tutorialHint?:string}){
  const pair=screen.atom?encounterPair(screen.atom):undefined
  const faceDown=!!screen.back||!!screen.atom&&!screen.investigating
  const deck:Deck=screen.atom?(screen.revealed?'elementosA':'elementosB'):(screen.card?.id[0]??screen.back) as Deck
@@ -47,6 +47,7 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
   <div ref={contentRef} className="encounter-chamber" data-deck={deck} data-stage={stage}>
    <div className="chamber-context"><span>{player}</span><span title={'Rodada '+round} aria-label={'Rodada '+round}><UiIcon name="dice"/> {round}</span></div>
    <ChamberSteps step={step} stageRef={stageRef}/>
+   {tutorialHint&&<div className="tutorial-chamber-hint" role="status"><UiIcon name="lightbulb"/><span>{tutorialHint}</span></div>}
    <div className="chamber-layout" data-enlarged={zoom} data-closed-card={faceDown}>
     <div className="chamber-art-panel">
      {restricted?<p className="chamber-art-note">Somente datilologia. O mestre apresenta a carta física.</p>:artError||!faceDown&&!front?<p role="status" className="chamber-art-note">Arte indisponível. Consulte a carta física correspondente; a tentativa continua disponível.</p>:<figure className="chamber-figure">

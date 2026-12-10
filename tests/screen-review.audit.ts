@@ -1,3 +1,4 @@
+import {runGuidedTutorial} from './fixtures/guided-tutorial'
 import {test,expect,type Page,type TestInfo} from '@playwright/test'
 import {writeFile} from 'node:fs/promises'
 import {readyForCapture,visualMedia} from './visual-media'
@@ -96,6 +97,7 @@ for(const [width,height] of [[390,844],[667,375],[1440,900]]){
   })
 }
 test('Preferências, convite e tutorial têm retorno e contexto',async({page},info)=>{
+  test.setTimeout(90000)
   await page.setViewportSize({width:390,height:844})
   await page.goto('./#Perfil')
   await page.getByLabel('Nome de exibição neste aparelho').fill('Aruã')
@@ -118,13 +120,12 @@ test('Preferências, convite e tutorial têm retorno e contexto',async({page},in
   await expect(page.locator('#invite-code')).toBeVisible()
   await expect(page.locator('#invite-code')).toHaveValue('A01234FC')
   await page.goto('./#Treino')
-  for(let step=1;step<=4;step++){
-    await expect(page.locator('.guide-steps [aria-current=step]')).toHaveText(String(step))
-    await evidence(page,info,'P11-tutorial-'+step+'-390x844')
-    if(step<4)await page.getByRole('button',{name:'Continuar',exact:true}).click()
-  }
+  const historical:Record<string,number>={'p11-02-guardiao':1,'p11-03-dois-dados':2,'p11-06-camara-a':3,'p11-10-conclusao':4}
+  await runGuidedTutorial(page,async name=>{
+    if(historical[name])await evidence(page,info,'P11-tutorial-'+historical[name]+'-390x844')
+  })
   await page.getByRole('button',{name:'Anterior',exact:true}).click()
-  await expect(page.getByRole('heading',{name:'Identificar o elemento'})).toBeFocused()
+  await expect(page.getByRole('heading',{name:'Visite os santuários',exact:true})).toBeFocused()
   await page.goto('./#Casual');await expect(page).toHaveURL(/#Jogar$/)
   await page.reload();await expect(page.getByRole('region',{name:'Escolher modalidade'})).toBeVisible()
 })

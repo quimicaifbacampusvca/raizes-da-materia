@@ -21,6 +21,7 @@ on:
       - 'tests/encounter-chamber.spec.ts'
       - 'tests/domain-atlas.spec.ts'
       - 'tests/periodic-atlas.spec.ts'
+      - 'tests/guided-tutorial.spec.ts'
       - 'tests/accessibility.spec.ts'
       - 'tests/fixtures/**'
       - 'tests/sql/**'
@@ -45,6 +46,7 @@ on:
       - 'tests/encounter-chamber.spec.ts'
       - 'tests/domain-atlas.spec.ts'
       - 'tests/periodic-atlas.spec.ts'
+      - 'tests/guided-tutorial.spec.ts'
       - 'tests/accessibility.spec.ts'
       - 'tests/fixtures/**'
       - 'tests/sql/**'
@@ -57,7 +59,7 @@ permissions:
 jobs:
   interface:
     name: Playwright — ${{ matrix.browser }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -75,7 +77,7 @@ jobs:
       - name: Compilar aplicativo
         run: npm run build
       - name: Testar dimensões, doca e painéis
-        run: npx playwright test --grep-invert 'Atlas de consulta ·' --project=${{ matrix.browser }}
+        run: npx playwright test --grep-invert 'Atlas de consulta ·|Tutorial guiado ·' --project=${{ matrix.browser }}
       - name: Preservar evidências e capturas
         if: always()
         uses: actions/upload-artifact@v4
@@ -89,7 +91,7 @@ jobs:
 
   atlas:
     name: Atlas Periódico — ${{ matrix.browser }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -110,6 +112,35 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: atlas-periodico-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: error
+          retention-days: 7
+
+  tutorial:
+    name: Tutorial P11 — ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - name: Validar exercícios e isolamento do Tutorial
+        run: npx playwright test tests/guided-tutorial.spec.ts --project=${{ matrix.browser }}
+      - name: Preservar evidências do P11
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tutorial-p11-${{ matrix.browser }}
           path: |
             playwright-report/
             test-results/

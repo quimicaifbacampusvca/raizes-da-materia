@@ -27,7 +27,17 @@ async function checkHeader(page:Page,width:number,activeRoom=false){
   expect(box.y,context+' — '+name+' dentro da barra').toBeGreaterThanOrEqual(bar.y-1)
   expect(box.y+box.height,context+' — '+name+' dentro da barra').toBeLessThanOrEqual(bar.y+bar.height+1)
  }
- expect(await h.evaluate(e=>getComputedStyle(e).position)).toBe('sticky')
+ // Tutorial intentionally scrolls its header with the document to avoid covering exercises.
+ const tutorial=await h.evaluate(e=>e.closest('main')?.getAttribute('data-page')==='Tutorial')
+ expect(await h.evaluate(e=>getComputedStyle(e).position)).toBe(tutorial?'relative':'sticky')
+ if(tutorial){
+  const geometry=await page.evaluate(()=>{
+   const header=document.querySelector('.game-header-unified')!.getBoundingClientRect()
+   const content=document.querySelector('.tutorial-workspace')!.getBoundingClientRect()
+   return {headerBottom:header.bottom,contentTop:content.top}
+  })
+  expect(geometry.contentTop+1,'Tutorial: conteúdo começa depois do cabeçalho').toBeGreaterThanOrEqual(geometry.headerBottom)
+ }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
 }
 for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]]){
@@ -133,8 +143,13 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]]){
   await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await expect(page.getByRole('dialog',{name:'Encerrar sala?'})).toBeVisible()
   await page.getByRole('button',{name:'Cancelar'}).click()
+  // Wait for the first native dialog to be unmounted before opening the next.
+  await expect(page.getByRole('dialog',{name:'Encerrar sala?',includeHidden:true})).toHaveCount(0)
   await page.locator('.game-header-unified').getByRole('button',{name:'Menu',exact:true}).click()
-  await page.getByRole('dialog',{name:'Menu da partida'}).getByRole('button',{name:'Sair da sala',exact:true}).click()
+  const roomMenu=page.getByRole('dialog',{name:'Menu da partida'})
+  await expect(roomMenu).toBeVisible()
+  await roomMenu.getByRole('button',{name:'Sair da sala',exact:true}).click()
+  await expect(roomMenu).toBeHidden()
   await expect(page.getByRole('dialog',{name:'Encerrar sala?'})).toBeVisible()
   await page.getByRole('button',{name:'Cancelar'}).click()
  })

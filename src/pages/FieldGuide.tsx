@@ -1,4 +1,5 @@
-import {useEffect, useRef, useState} from 'react'
+import {useState} from 'react'
+export {default as Tutorial} from './GuidedTutorial'
 import {DiceTray} from '../components/DiceTray'
 import {Guardian} from '../components/PhysicalBoards'
 import {encounterPair} from '../game/encounterCatalog'
@@ -6,6 +7,7 @@ import {atoms} from '../game/localAtoms'
 import {playableElements} from '../game/board'
 import tree from '../assets/yggdrasil-v2.png'
 import './fieldGuide.css'
+import './tutorialAlignment.css'
 
 const lessons = [
   {title:'Preparar a expedição', text:'Na mesa local, escolha de dois a quatro jogadores e os seus guardiões. Na mesa online, o mestre cria a sala e compartilha o convite.'},
@@ -28,20 +30,6 @@ function LessonArt({step}:{step:number}){
   if(step===1)return <figure className="guide-plate"><DiceTray result={{value:3,direction:1,showDirection:true}}/><figcaption>Exemplo de movimento na árvore</figcaption></figure>
   if(step===2)return <figure className="guide-plate guide-pair">{[pair.b,pair.a].map((c,i)=>c&&<div key={c.id}><img src={import.meta.env.BASE_URL+c.art} width={827} height={1417} loading="eager" alt={i?'Carta A de Hidrogênio':'Carta B de investigação do Hidrogênio'}/><span>{i?'A · Conquista':'B · Investigação'}</span></div>)}</figure>
   return <figure className="guide-plate"><div className="guide-family">{playableElements.filter(e=>e.group===1).map(e=><span key={e.atomic}><small>{e.atomic}</small>{e.symbol}</span>)}</div><figcaption>Grupo 1 · Família completa no Atlas</figcaption></figure>
-}
-
-export function Tutorial({step,onStep,onPlay}:{step:number;onStep:(step:number)=>void;onPlay:()=>void}){
-  const heading=useRef<HTMLHeadingElement>(null)
-  const previous=useRef(step)
-  useEffect(()=>{if(previous.current!==step)heading.current?.focus({preventScroll:true});previous.current=step},[step])
-  return <section className="field-guide guide-lesson" aria-label="Etapas do tutorial">
-    <LessonArt step={step}/>
-    <div className="guide-copy">
-      <ol className="guide-steps" aria-label="Progresso do tutorial">{lessons.map((lesson,i)=><li key={lesson.title} aria-current={step===i?'step':undefined}><button type="button" onClick={()=>onStep(i)} aria-label={'Etapa '+(i+1)+' de 4 · '+lesson.title}>{i+1}</button></li>)}</ol>
-      <h2 ref={heading} tabIndex={-1}>{lessons[step].title}</h2><p>{lessons[step].text}</p>
-      <nav aria-label="Navegação do tutorial"><button type="button" disabled={step===0} onClick={()=>onStep(step-1)}>Anterior</button><button type="button" className="guide-primary" onClick={()=>step===3?onPlay():onStep(step+1)}>{step===3?'Escolher partida':'Continuar'}</button></nav>
-    </div>
-  </section>
 }
 
 export function Rules({onAtlas,onTutorial}:{onAtlas:()=>void;onTutorial:()=>void}){

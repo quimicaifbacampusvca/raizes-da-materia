@@ -1,16 +1,19 @@
+import {runGuidedTutorial} from './fixtures/guided-tutorial'
 import {test,expect} from '@playwright/test'
 import {readyForCapture} from './visual-media'
 for(const [width,height] of [[390,844],[1440,900]]) {
  test('Inventário: quatro etapas do tutorial · '+width+'x'+height,async({page},info)=>{
   await page.setViewportSize({width,height});await page.goto('./#Tutorial')
   await expect(page.getByRole('heading',{name:'Tutorial',exact:true})).toBeVisible()
-  for(let n=1;n<=4;n++){
-   await expect(page.locator('.guide-steps [aria-current=step]')).toHaveText(String(n))
-    for(const img of await page.locator('.guide-plate img').all())await expect.poll(()=>img.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0&&e.getBoundingClientRect().height>30)).toBeTruthy()
-    await readyForCapture(page)
-    await page.screenshot({path:info.outputPath('tutorial-etapa-'+n+'-'+width+'.png'),fullPage:true,animations:'disabled'})
-   if(n<4)await page.getByRole('button',{name:'Continuar',exact:true}).click()
-  }
+  // Keep the historical test title/path for the 295-image manifest. Pair by subject, not ordinal.
+  test.setTimeout(150000)
+  const historical:Record<string,number>={'p11-02-guardiao':1,'p11-03-dois-dados':2,'p11-06-camara-a':3,'p11-10-conclusao':4}
+  await runGuidedTutorial(page,async name=>{
+   const n=historical[name]
+   if(n===undefined)return
+   await readyForCapture(page)
+   await page.screenshot({path:info.outputPath('tutorial-etapa-'+n+'-'+width+'.png'),fullPage:true,animations:'disabled'})
+  })
   await page.getByRole('button',{name:'Escolher partida',exact:true}).click()
   await expect(page.getByRole('region',{name:'Escolher modalidade'})).toBeVisible()
  })

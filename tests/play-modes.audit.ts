@@ -1,3 +1,4 @@
+import {runGuidedTutorial} from './fixtures/guided-tutorial'
 import {test,expect} from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import {mockBackend} from './fixtures/online-room'
@@ -19,7 +20,7 @@ for(const [width,height] of [[390,844],[844,390],[1440,900]])test('Jogar: três 
  await page.screenshot({path:info.outputPath('jogar-tres-modalidades-'+width+'.png'),fullPage:true,animations:'disabled'})
  await modes.getByRole('button',{name:/Tutorial —/}).click()
  await expect(page.getByRole('heading',{name:'Tutorial',exact:true})).toBeVisible()
- for(let n=0;n<3;n++)await page.getByRole('button',{name:'Continuar',exact:true}).click()
+ await runGuidedTutorial(page)
  await page.getByRole('button',{name:'Escolher partida',exact:true}).click()
  await expect(modes).toBeVisible()
  await page.goto('./#Treino')

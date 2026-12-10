@@ -1,0 +1,48 @@
+/* P11 only. No shared arena or local/online state changes. */
+.exp-game-menu[data-page="Tutorial"] .exp-content{max-width:1520px;padding:clamp(8px,1.5vw,24px)}
+.tutorial-workspace{width:100%;min-width:0;max-width:1360px;margin-inline:auto;display:grid;gap:12px;color:#f0e7d0}
+.tutorial-top,.tutorial-navigation{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tutorial-top h2{font:clamp(23px,2.8vw,36px)/1.12 Georgia,serif;color:#f5ddb0;margin:4px 0}
+.tutorial-kicker{display:flex;align-items:center;gap:6px;font-size:12px;color:#e5d0a2;letter-spacing:.03em}
+.tutorial-workspace button{min-height:44px;min-width:44px;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 11px;border:1px solid #9a8c66;border-radius:7px;background:#294432;color:#f8eacf;cursor:pointer;white-space:normal;box-sizing:border-box}
+.tutorial-workspace button:focus-visible{outline:3px solid #f8d997;outline-offset:2px}
+.tutorial-workspace button:disabled{opacity:.65;cursor:default}
+.tutorial-progress{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;min-width:0}
+.tutorial-progress button{padding:4px;min-width:0;min-height:44px;flex-direction:column;gap:2px;font-size:10px}
+.tutorial-progress button[aria-current=step],.tutorial-workspace button[aria-pressed=true],.tutorial-workspace .tutorial-next:not(:disabled){background:#e5c88b;color:#192b21;border-color:#f2d99d}
+.tutorial-progress button[data-complete=true]:not([aria-current=step]){background:#395b40;color:#fff0c9}
+.tutorial-stage{display:grid;grid-template-columns:minmax(190px,.7fr) minmax(0,1.8fr);align-items:start;gap:16px}
+.tutorial-coach{min-width:0;position:relative;padding:14px;border:1px solid #c7ab70;border-radius:10px;background:#263c2d;line-height:1.45;box-sizing:border-box}
+.tutorial-coach p{margin:7px 0;font-size:15px}.tutorial-coach small{font-size:11px;color:#ded1b3}
+.tutorial-coach::after{content:"";position:absolute;right:-7px;top:23px;width:12px;height:12px;background:#263c2d;border-top:1px solid #c7ab70;border-right:1px solid #c7ab70;transform:rotate(45deg)}
+.tutorial-exercise{min-width:0;display:grid;gap:10px;justify-items:center;padding:clamp(10px,2vw,20px);border:1px solid #87784f;border-radius:10px;background:#192f23;box-sizing:border-box}
+.tutorial-exercise h3,.tutorial-exercise p{margin:0;line-height:1.4}
+.tutorial-options,.tutorial-guardians,.tutorial-family,.tutorial-sanctuary-map{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;min-width:0}
+.tutorial-options button{flex:1 1 130px}
+.tutorial-guardians button{flex:1 1 calc(50% - 8px);min-width:0;flex-direction:column}
+.tutorial-family button{display:grid;position:relative;justify-items:start;align-content:start;min-width:48px;min-height:58px;background:#f2e6c9;color:#24382a;flex:1 1 48px}
+.tutorial-family button[data-owned=true]{background:#d8c48c;color:#17291f;opacity:1}
+.tutorial-family button .ui-icon{position:absolute;right:3px;bottom:3px;width:16px;height:16px}
+.tutorial-family small{font-size:10px}.tutorial-family b{font-size:20px;font-family:Georgia,serif}
+.tutorial-objective{width:100%;display:grid;justify-items:center;gap:12px}.tutorial-objective>.ui-icon{width:54px;height:54px;color:#e5c88b}
+.tutorial-map{width:100%;display:grid;gap:8px;justify-items:center}.tutorial-map>svg{display:block;width:100%;max-height:48dvh;min-height:120px}
+.tutorial-card{display:block;object-fit:contain;width:min(100%,190px);height:auto;max-height:34dvh}
+.tutorial-pair,.tutorial-card-exercise,.tutorial-conquest,.tutorial-duel{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0}
+.tutorial-pair .tutorial-card{max-width:45%}.tutorial-card-exercise>.tutorial-card{flex:0 1 160px;min-width:0}.tutorial-card-exercise>div,.tutorial-card-exercise>.libras-video-panel{flex:1;min-width:0}
+.tutorial-card-exercise p{font-size:13px;color:#eadcc0}.tutorial-house-options i{width:12px;height:12px;border:1px solid #e9d8ac;border-radius:3px}
+.tutorial-feedback{width:100%;box-sizing:border-box;padding:8px;border-left:3px solid #e5c88b;background:#263e2e;color:#f4e7c9;font-size:13px}
+.tutorial-feedback[data-complete=true]{border-left-color:#a8cb90}
+.tutorial-sanctuary-map span{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #9a8c66;border-radius:6px;font-size:12px}
+.tutorial-sanctuary-map span[data-current=true]{background:#e5c88b;color:#192b21}
+.tutorial-duel>.dice-tray{flex:1;min-width:0}.tutorial-duel .dice-type{font-size:11px}
+.tutorial-navigation{border-top:1px solid #87784f;padding-top:8px}.tutorial-navigation>span{font-size:12px;color:#e3d6b8}
+.tutorial-workspace .arena-match-modal.chamber-modal[open]{display:flex;flex-direction:column;width:min(960px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:0;overflow:hidden;background:#1a3024;color:#f1e5cf;border:1px solid #af9765;border-radius:10px}
+.tutorial-workspace .chamber-modal::backdrop{background:#09130dd9}
+.tutorial-workspace .chamber-modal>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;flex:none}
+.tutorial-workspace .chamber-modal>header h2{margin:0;font-size:20px}
+.tutorial-workspace .chamber-modal>.arena-modal-body{flex:1 1 auto;display:flex;min-height:0;overflow:hidden}
+.tutorial-chamber-hint{display:flex;align-items:center;gap:8px;border:1px solid #c7ab70;background:#263c2d;color:#f4e7c9;padding:7px;border-radius:6px;font-size:13px;flex:none}
+.tutorial-chamber-hint .ui-icon{flex:none}
+@media(max-width:639px){.tutorial-workspace{gap:8px}.tutorial-progress{grid-template-columns:repeat(5,minmax(0,1fr))}.tutorial-stage{grid-template-columns:1fr;gap:10px}.tutorial-coach{padding:9px}.tutorial-coach::after{top:auto;bottom:-7px;right:24px;transform:rotate(135deg)}.tutorial-coach p{font-size:13px}.tutorial-card-exercise{gap:8px}.tutorial-card-exercise>.tutorial-card{flex-basis:88px;max-width:40%}.tutorial-guardians button svg{width:54px;height:54px}.tutorial-navigation>span{font-size:11px}.tutorial-workspace .chamber-modal .chamber-layout{min-height:0;overflow:auto}}
+@media(orientation:landscape) and (max-height:550px){.tutorial-workspace{gap:6px}.tutorial-top h2{font-size:22px}.tutorial-stage{grid-template-columns:minmax(135px,.6fr) minmax(0,1.4fr);gap:8px}.tutorial-coach{padding:8px}.tutorial-coach p{font-size:12px}.tutorial-exercise{padding:8px;gap:6px}.tutorial-progress button{min-height:44px}.tutorial-card{max-height:28dvh}.tutorial-guardians button{flex:1 1 80px;font-size:11px}.tutorial-guardians button svg{width:38px;height:38px}.tutorial-workspace .chamber-modal .encounter-chamber{gap:4px;padding:6px}.tutorial-chamber-hint{font-size:11px;padding:4px}}
+@media(prefers-reduced-motion:reduce){.tutorial-workspace *{scroll-behavior:auto}}
