@@ -1,0 +1,828 @@
+[
+  {
+    "z": 1,
+    "name": "Hidrogênio",
+    "file": "S108.mp4",
+    "review": "piloto",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 2,
+    "name": "Hélio",
+    "file": "S038.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 3,
+    "name": "Lítio",
+    "file": "S079.mp4",
+    "review": "piloto",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 4,
+    "name": "Berílio",
+    "file": "S017.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 5,
+    "name": "Boro",
+    "file": "S044.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 6,
+    "name": "Carbono",
+    "file": "S046.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 7,
+    "name": "Nitrogênio",
+    "file": "S058.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 8,
+    "name": "Oxigênio",
+    "file": "S089.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 9,
+    "name": "Flúor",
+    "file": "S020.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 10,
+    "name": "Neônio",
+    "file": "S075.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 11,
+    "name": "Sódio",
+    "file": "S059.mp4",
+    "review": "piloto",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 12,
+    "name": "Magnésio",
+    "file": "S092.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 13,
+    "name": "Alumínio",
+    "file": "S031.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 14,
+    "name": "Silício",
+    "file": "S116.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 15,
+    "name": "Fósforo",
+    "file": "S052.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 16,
+    "name": "Enxofre",
+    "file": "S002.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 17,
+    "name": "Cloro",
+    "file": "S022.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 18,
+    "name": "Argônio",
+    "file": "S077.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 19,
+    "name": "Potássio",
+    "file": "S043.mp4",
+    "review": "piloto",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 20,
+    "name": "Cálcio",
+    "file": "S041.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 21,
+    "name": "Escândio",
+    "file": "S010.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 22,
+    "name": "Titânio",
+    "file": "S019.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 23,
+    "name": "Vanádio",
+    "file": "S097.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 24,
+    "name": "Cromo",
+    "file": "S112.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 25,
+    "name": "Manganês",
+    "file": "S064.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 26,
+    "name": "Ferro",
+    "file": "S094.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 27,
+    "name": "Cobalto",
+    "file": "S005.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 28,
+    "name": "Níquel",
+    "file": "S025.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 29,
+    "name": "Cobre",
+    "file": "S007.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 30,
+    "name": "Zinco",
+    "file": "S037.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 31,
+    "name": "Gálio",
+    "file": "S039.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 32,
+    "name": "Germânio",
+    "file": "S055.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 33,
+    "name": "Arsênio",
+    "file": "S068.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 34,
+    "name": "Selênio",
+    "file": "S082.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 35,
+    "name": "Bromo",
+    "file": "S032.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 36,
+    "name": "Criptônio",
+    "file": "S063.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 37,
+    "name": "Rubídio",
+    "file": "S060.mp4",
+    "review": "piloto",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 38,
+    "name": "Estrôncio",
+    "file": "S084.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 39,
+    "name": "Ítrio",
+    "file": "S045.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 40,
+    "name": "Zircônio",
+    "file": "S103.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 41,
+    "name": "Nióbio",
+    "file": "S050.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 42,
+    "name": "Molibdênio",
+    "file": "S001.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 43,
+    "name": "Tecnécio",
+    "file": "S028.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 44,
+    "name": "Rutênio",
+    "file": "S076.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 45,
+    "name": "Ródio",
+    "file": "S109.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 46,
+    "name": "Paládio",
+    "file": "S057.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 47,
+    "name": "Prata",
+    "file": "S110.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 48,
+    "name": "Cádmio",
+    "file": "S053.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 49,
+    "name": "Índio",
+    "file": "S107.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 50,
+    "name": "Estanho",
+    "file": "S073.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 51,
+    "name": "Antimônio",
+    "file": "S051.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 52,
+    "name": "Telúrio",
+    "file": "S018.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 53,
+    "name": "Iodo",
+    "file": "S081.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 54,
+    "name": "Xenônio",
+    "file": "S061.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 55,
+    "name": "Césio",
+    "file": "S026.mp4",
+    "review": "piloto",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 56,
+    "name": "Bário",
+    "file": "S088.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 57,
+    "name": "Lantânio",
+    "file": "S080.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 58,
+    "name": "Cério",
+    "file": "S086.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 59,
+    "name": "Praseodímio",
+    "file": "S085.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 60,
+    "name": "Neodímio",
+    "file": "S072.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 61,
+    "name": "Promécio",
+    "file": "S095.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 62,
+    "name": "Samário",
+    "file": "S048.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 63,
+    "name": "Európio",
+    "file": "S054.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 64,
+    "name": "Gadolínio",
+    "file": "S049.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 65,
+    "name": "Térbio",
+    "file": "S015.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 66,
+    "name": "Disprósio",
+    "file": "S098.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 67,
+    "name": "Hólmio",
+    "file": "S027.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 68,
+    "name": "Érbio",
+    "file": "S066.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 69,
+    "name": "Túlio",
+    "file": "S009.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 70,
+    "name": "Itérbio",
+    "file": "S065.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 71,
+    "name": "Lutécio",
+    "file": "S104.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 72,
+    "name": "Háfnio",
+    "file": "S083.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 73,
+    "name": "Tântalo",
+    "file": "S067.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 74,
+    "name": "Tungstênio",
+    "file": "S099.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 75,
+    "name": "Rênio",
+    "file": "S062.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 76,
+    "name": "Ósmio",
+    "file": "S016.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 77,
+    "name": "Irídio",
+    "file": "S087.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 78,
+    "name": "Platina",
+    "file": "S102.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 79,
+    "name": "Ouro",
+    "file": "S118.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 80,
+    "name": "Mercúrio",
+    "file": "S113.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 81,
+    "name": "Tálio",
+    "file": "S012.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 82,
+    "name": "Chumbo",
+    "file": "S034.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 83,
+    "name": "Bismuto",
+    "file": "S035.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 84,
+    "name": "Polônio",
+    "file": "S024.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 85,
+    "name": "Astato",
+    "file": "S117.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 86,
+    "name": "Radônio",
+    "file": "S074.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 87,
+    "name": "Frâncio",
+    "file": "S069.mp4",
+    "review": "piloto",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 88,
+    "name": "Rádio",
+    "file": "S042.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 89,
+    "name": "Actínio",
+    "file": "S101.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 90,
+    "name": "Tório",
+    "file": "S006.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 91,
+    "name": "Protactínio",
+    "file": "S023.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 92,
+    "name": "Urânio",
+    "file": "S093.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 93,
+    "name": "Netúnio",
+    "file": "S011.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 94,
+    "name": "Plutônio",
+    "file": "S115.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 95,
+    "name": "Amerício",
+    "file": "S030.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 96,
+    "name": "Cúrio",
+    "file": "S105.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 97,
+    "name": "Berquélio",
+    "file": "S106.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 98,
+    "name": "Califórnio",
+    "file": "S070.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 99,
+    "name": "Einstênio",
+    "file": "S036.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 100,
+    "name": "Férmio",
+    "file": "S033.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 101,
+    "name": "Mendelévio",
+    "file": "S014.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 102,
+    "name": "Nobélio",
+    "file": "S040.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 103,
+    "name": "Laurêncio",
+    "file": "S078.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 104,
+    "name": "Rutherfórdio",
+    "file": "S013.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 105,
+    "name": "Dúbnio",
+    "file": "S100.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 106,
+    "name": "Seabórgio",
+    "file": "S056.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 107,
+    "name": "Bóhrio",
+    "file": "S111.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 108,
+    "name": "Hássio",
+    "file": "S114.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 109,
+    "name": "Meitnério",
+    "file": "S090.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 110,
+    "name": "Darmstádtio",
+    "file": "S071.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 111,
+    "name": "Roentgênio",
+    "file": "S003.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 112,
+    "name": "Copernício",
+    "file": "S091.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 113,
+    "name": "Nihônio",
+    "file": "S008.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 114,
+    "name": "Fleróvio",
+    "file": "S096.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 115,
+    "name": "Moscóvio",
+    "file": "S029.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 116,
+    "name": "Livermório",
+    "file": "S047.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 117,
+    "name": "Tenessino",
+    "file": "S004.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  },
+  {
+    "z": 118,
+    "name": "Oganessônio",
+    "file": "S021.mp4",
+    "review": "preliminar",
+    "linguisticType": "a_verificar"
+  }
+]
