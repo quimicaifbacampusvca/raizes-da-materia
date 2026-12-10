@@ -40,3 +40,10 @@ Testar oito dimensões, três navegadores, pesquisa, filtros, seleção, retorno
 - AT06: aparência fechada padronizada para selects nativos, mantendo opções, foco e nomes acessíveis. Menus abertos continuam nativos do navegador.
 - AT09: transição de entrada de Jogar em desktop sem deslocamento vertical (somente opacidade); preservada a tolerância de 2px e espera de fontes, teste verifica transform none. Resultado ainda não homologado.
 - Sem alteração de regras de jogo, artes oficiais ou dados físico-químicos. Nova inspeção visual e integração dos textos editoriais necessárias antes do merge.
+
+## Sexta rodada — integração das gravuras originais do Cordel
+- Coleção de 118 WebP em `assets/colecao/arte-NNN.webp`, revisão c20d5690fd095c461a7d4787687d6989feeeab2f. Não são capas ou cenas dos versos. Ferro: panela de ferro fundido; H: copo de água; Og: conjunto de detectores.
+- Importação reproduzível na branch do PR 55, sem recompressão: cada imagem é conferida contra a ficha HTML e número atômico, copiada para `public/atlas-cordel/` e registrada com descrição e SHA-256. O contexto, obtenção e referências também são importados da auditoria editorial. Não altera `atlasScience.json` nem declara validação científica independente.
+- O cabeçalho exibe a gravura original e sua descrição, nome, número atômico e símbolo junto à classificação/grupo/período. A representação é contextual, não necessariamente amostra pura. Fallback neutro caso uma imagem falhe. Ícones das demais ações mantidos.
+- Matriz visual mantém as 216 capturas anteriores e acrescenta H, Fe e Og em oito resoluções e três navegadores, para ficha com gravura e contexto (+144 capturas = 360 previstas). Teste adicional verifica integridade SHA-256, correspondência dos 118 registros e decodificação no navegador de todos os WebP.
+- O primeiro commit prepara código e importador; workflow restrito ao PR 55 materializa os arquivos em um segundo commit e solicita a matriz visual desse commit. O merge fica condicionado à homologação, não é automático. Revisão científica especializada e histórico sistemático continuam pendentes.

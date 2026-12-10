@@ -1,3 +1,5 @@
+import {readFileSync,readdirSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {test,expect} from '@playwright/test'
 for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768],[1280,720],[1440,900],[1920,1080]]){
  test('Atlas de consulta · tabela e ampliação · '+width+'x'+height,async({page},info)=>{
@@ -122,5 +124,62 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]
   await page.screenshot({path:info.outputPath('atlas-video-reproduzido-'+width+'.png'),animations:'disabled',fullPage:true})
   await detail.getByRole('button',{name:'Recolher vídeo'}).click()
   await expect(video).toHaveCount(0)
+ })
+}
+
+test('Atlas de consulta · integridade das 118 gravuras originais',async({page})=>{
+ const entries=JSON.parse(readFileSync('src/game/atlasContext.json','utf8')) as {z:number;slug:string;art:{path:string;alt:string;sha256:string};context:string;origin:string;references:unknown[]}[]
+ const science=JSON.parse(readFileSync('src/game/atlasScience.json','utf8')) as {z:number;slug:string}[]
+ expect(entries).toHaveLength(118)
+ expect(readdirSync('public/atlas-cordel').filter(name=>/^arte-\d{3}\.webp$/.test(name))).toHaveLength(118)
+ for(const [i,entry] of entries.entries()){
+  expect(entry.z).toBe(i+1);expect(entry.slug).toBe(science[i].slug)
+  expect(entry.art.path).toBe('atlas-cordel/arte-'+String(i+1).padStart(3,'0')+'.webp')
+  expect(entry.art.alt.length).toBeGreaterThan(0)
+  expect(createHash('sha256').update(readFileSync('public/'+entry.art.path)).digest('hex')).toBe(entry.art.sha256)
+  expect(entry.context.length).toBeGreaterThan(20);expect(entry.origin.length).toBeGreaterThan(20);expect(entry.references.length).toBeGreaterThanOrEqual(2)
+ }
+ await page.goto('./#Atlas')
+ const results=await page.evaluate(async paths=>{
+  const out:boolean[]=[]
+  for(let i=0;i<paths.length;i+=12){
+   const batch=await Promise.all(paths.slice(i,i+12).map(async path=>{
+    const img=new Image();img.src=new URL(path,document.baseURI).href
+    try{await img.decode();return img.naturalWidth>0&&img.naturalHeight>0}catch{return false}
+   }));out.push(...batch)
+  }
+  return out
+ },entries.map(e=>e.art.path))
+ expect(results).toEqual(Array(118).fill(true))
+})
+for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768],[1280,720],[1440,900],[1920,1080]]){
+ test('Atlas de consulta · gravuras Cordel e contexto · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height});await page.goto('./#Atlas')
+  const atlas=page.getByRole('region',{name:'Consulta do Atlas'})
+  const detail=atlas.getByRole('region',{name:'Ficha do elemento'})
+  for(const [z,name,symbol,alt] of [[1,'Hidrogênio','H','Copo de água'],[26,'Ferro','Fe','Panela de ferro fundido'],[118,'Oganessônio','Og','Conjunto de detectores']] as const){
+   await atlas.getByLabel('Pesquisar elemento').fill(String(z))
+   await atlas.getByRole('button',{name:'Lista',exact:true}).click()
+   await atlas.locator('.atlas-study-list button[data-z="'+z+'"]').click()
+   await expect(detail.getByRole('heading',{name,exact:true})).toBeVisible()
+   await expect(detail.locator('.atlas-element-number')).toHaveText(String(z))
+   await expect(detail.locator('.atlas-element-symbol')).toHaveText(symbol)
+   const image=detail.locator('.atlas-element-art img')
+   await expect(image).toHaveAttribute('alt',alt)
+   await expect(image).toHaveAttribute('src',new RegExp('atlas-cordel/arte-'+String(z).padStart(3,'0')+'\\.webp$'))
+   await expect.poll(()=>image.evaluate(img=>(img as HTMLImageElement).complete&&(img as HTMLImageElement).naturalWidth>0)).toBeTruthy()
+   const [art,meta]=await Promise.all([detail.locator('.atlas-element-art').boundingBox(),detail.locator('.atlas-study-identification').boundingBox()])
+   expect(art!.width).toBeGreaterThanOrEqual(90);expect(art!.x+art!.width).toBeLessThanOrEqual(meta!.x+1)
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy()
+   await page.screenshot({path:info.outputPath('atlas-gravura-'+z+'-'+width+'.png'),animations:'disabled',fullPage:true})
+   await detail.getByRole('button',{name:'Contexto',exact:true}).click()
+   await expect(detail.getByRole('heading',{name:'Ocorrência e obtenção'})).toBeVisible()
+   await expect(detail.locator('.atlas-study-context')).not.toContainText('em importação')
+   if(z===118){await expect(detail.locator('.atlas-study-context')).toContainText('não significa que seu estado gasoso tenha sido confirmado');await expect(detail.getByRole('button',{name:'Jogo e Libras'})).toHaveCount(0)}
+   await page.screenshot({path:info.outputPath('atlas-contexto-'+z+'-'+width+'.png'),animations:'disabled',fullPage:true})
+   await detail.getByRole('button',{name:'Referências',exact:true}).click()
+   await expect(detail.locator('.atlas-study-references li').first()).toBeVisible()
+   if(width<1100)await detail.getByRole('button',{name:'Voltar à consulta'}).click()
+  }
  })
 }

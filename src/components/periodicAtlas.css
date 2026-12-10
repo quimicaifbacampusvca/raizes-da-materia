@@ -52,8 +52,6 @@
 .atlas-study-detail{display:grid;gap:10px;max-height:calc(100dvh - 200px);overflow:auto}
 .atlas-study-detail-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
 .atlas-study-identity{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px;align-items:center}
-.atlas-study-identity>div:first-child{background:#e5c88b;color:#192b21;display:grid;justify-items:center;padding:8px;border-radius:5px}
-.atlas-study-identity b{font-size:30px;line-height:1.2}
 .atlas-study-identity h2{font:clamp(21px,2vw,29px) Georgia,serif;margin:0;color:#f5dca4;overflow-wrap:anywhere}
 .atlas-study-identity p{margin:4px 0 0;font-size:12px}
 .atlas-study-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
@@ -189,4 +187,31 @@
 }
 @media(max-width:639px) and (min-height:700px) and (orientation:portrait){
  .periodic-atlas .atlas-study-scroll[data-zoom=false] .atlas-study-cell{min-height:clamp(28px,5dvh,44px)}
+}
+
+/* Cordel: original landscape engravings, no cropped or regenerated art. */
+.periodic-atlas .atlas-study-identity{grid-template-columns:minmax(104px,clamp(112px,12vw,192px)) minmax(0,1fr);gap:12px;align-items:center}
+.periodic-atlas .atlas-element-art{margin:0;min-width:0;width:100%;aspect-ratio:640/427;display:grid;place-items:center;overflow:hidden;border:1px solid #9d906b;border-radius:7px;background:#eadcba;box-sizing:border-box}
+.periodic-atlas .atlas-element-art img{display:block;width:100%;height:100%;min-width:0;object-fit:contain}
+.atlas-element-art-fallback{color:#324734;display:grid;place-items:center}
+.atlas-element-art-fallback .ui-icon{width:28px;height:28px}
+.atlas-study-identification{min-width:0}
+.atlas-study-identity .atlas-element-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:12px}
+.atlas-element-meta strong{font-size:16px;line-height:1.2;color:#f5dca4}
+.atlas-element-meta strong+strong{border-left:1px solid #839271;padding-left:7px}
+.atlas-study-identity .atlas-element-caption{font-size:11px;color:#e5d8b8;overflow-wrap:anywhere;line-height:1.35}
+.atlas-study-references{margin:0;padding-left:20px;display:grid;gap:7px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+@media(min-width:1100px){
+ .periodic-atlas[data-focused=true] .atlas-study-identity{grid-template-columns:minmax(160px,clamp(160px,18vw,252px)) minmax(0,1fr)}
+ .periodic-atlas[data-focused=true] .atlas-study-identity h2{font-size:clamp(26px,3vw,38px)}
+}
+@media(max-width:639px){
+ .periodic-atlas .atlas-study-identity{grid-template-columns:clamp(96px,32vw,140px) minmax(0,1fr);gap:8px}
+ .atlas-study-identity .atlas-element-meta{gap:3px 5px;font-size:11px}
+ .atlas-element-meta strong{font-size:14px}
+ .atlas-study-identity .atlas-element-caption{font-size:10px}
+ .periodic-atlas .atlas-study-search input::placeholder{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:1099px){
+ .periodic-atlas .atlas-study-identity{grid-template-columns:112px minmax(0,1fr);gap:8px}
 }

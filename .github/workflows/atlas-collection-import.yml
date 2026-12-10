@@ -1,0 +1,64 @@
+name: Atlas — importar coleção original do Cordel
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/import_atlas_collection.py'
+      - '.github/workflows/atlas-collection-import.yml'
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.event.pull_request.number == 55 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/atlas-periodico-consulta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: atlas-cordel-import-pr55
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: quimicaifbacampusvca/tabela-periodica
+          ref: c20d5690fd095c461a7d4787687d6989feeeab2f
+          path: source-cordel
+          persist-credentials: false
+          sparse-checkout: |
+            assets/colecao
+            assets/elementos-fichas.json
+            elementos
+      - name: Conferir e importar originais
+        run: python3 scripts/import_atlas_collection.py --source source-cordel
+      - name: Preservar auditoria
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-colecao-auditoria
+          path: atlas-editorial-import/
+          if-no-files-found: error
+      - name: Registrar arquivos somente na branch do PR 55
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- src/game/atlasContext.json public/atlas-cordel/
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "assets(atlas): importar 118 gravuras WebP e contexto original do Cordel"
+          git push origin HEAD:refs/heads/feat/atlas-periodico-consulta
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Disparar matriz visual no commit importado
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run responsive.yml --repo "$GITHUB_REPOSITORY" --ref feat/atlas-periodico-consulta
