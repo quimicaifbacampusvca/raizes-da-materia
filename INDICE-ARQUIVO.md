@@ -13,4 +13,7 @@ Snapshot de referência: 8be38a7e82714b3f174a30d462b64f21e84172ff. Esta branch �
 
 ## Referências
 - [Main atual](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/main)
-- [Acervo histórico de 118 elementos](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/pesquisa-libras-118)
+- [Acervo histórico de 118 elementos](https://github.com/quimicaifbacampusvca/raizes-da-materia/tree/arquivo/desenvolvimento-libras/archive/libras)
+
+## Auditoria de ramos
+- [Histórico preservado das revisões de Arena, Câmara, Atlas e Progresso](archive/registro-ramos-2026-12-10.md)
