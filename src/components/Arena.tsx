@@ -7,7 +7,7 @@ import {guardianFor} from './GuardianContext'
 import './arena.css'
 import SharedDecks from './SharedDecks'
 import GuardianModel from './GuardianModel'
-import {guardianOffset} from './guardianLayout'
+import {guardianOffset,guardianBoardScale} from './guardianLayout'
 import {fitWidth,normalizeCamera,zoomAt,projectPoint,type Camera} from '../game/arenaCamera'
 
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
@@ -80,8 +80,8 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  <div className="arena-map" ref={mapRef} style={{aspectRatio:width+' / '+height}}><img src={art} width={width} height={height} loading="eager" alt={'Mapa de navegação de '+name} draggable={false}/></div>
  {!hideDecks&&<SharedDecks spatial counts={counts}/>}
  </div></div>
- <div className="arena-projected-pawns" aria-label="Guardiões no mapa">{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const delta=guardianOffset(p,pawns,definition.id!=='yggdrasil'&&p.nodeId===definition.start),pos=project(h.x+delta.x,h.y+delta.y),size=definition.id==='yggdrasil'?clamp(mapBox.w*camera.zoom*.115,30,92):clamp(mapBox.w*camera.zoom*.137,38,108)
- return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardianFor(definition.id,p.seat)?.name||'Guardião')} style={{left:'calc(50% + '+pos.x+'px)',top:'calc(50% + '+pos.y+'px)',width:size+'px',height:size+'px','--pawn-color':pigments[p.seat-1]} as CSSProperties}><span className="arena-pawn-stand"><GuardianModel mapId={definition.id} seat={p.seat} yaw={camera.yaw} pitch={camera.pitch} nodeId={p.nodeId}/></span></div>})}</div>
+ <div className="arena-projected-pawns" aria-label="Guardiões no mapa">{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const atStart=p.nodeId===definition.start,scale=guardianBoardScale(definition.id,atStart),delta=guardianOffset(p,pawns,definition.id!=='yggdrasil'&&atStart,definition.id),pos=project(h.x+delta.x,h.y+delta.y),size=(definition.id==='yggdrasil'?clamp(mapBox.w*camera.zoom*.115,30,92):clamp(mapBox.w*camera.zoom*.137,38,108))*scale
+ return <div key={p.seat} data-guardian={p.seat} data-board-scale={scale} data-offset-x={delta.x} data-offset-y={delta.y} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardianFor(definition.id,p.seat)?.name||'Guardião')} style={{left:'calc(50% + '+pos.x+'px)',top:'calc(50% + '+pos.y+'px)',width:size+'px',height:size+'px','--pawn-color':pigments[p.seat-1]} as CSSProperties}><span className="arena-pawn-stand"><GuardianModel mapId={definition.id} seat={p.seat} yaw={camera.yaw} pitch={camera.pitch} nodeId={p.nodeId}/></span></div>})}</div>
  <div className="arena-projected-targets" aria-label="Destinos no mapa">{validTargets.map(id=>{const h=houses[id],pos=project(h.x,h.y),inside=dimensions.w>0&&Math.abs(pos.x)<=dimensions.w/2-22&&Math.abs(pos.y)<=dimensions.h/2-22;return <button key={id} className="arena-target" disabled={busy} hidden={!inside} style={{left:'calc(50% + '+pos.x+'px)',top:'calc(50% + '+pos.y+'px)'}} aria-label={'Mover para casa '+(id+1)} title={h.name||labels[h.kind]} onClick={()=>onMove(id)}><span aria-hidden="true"/></button>})}</div>
  </div>
  <p className="arena-hint">Arraste para deslocar; pinça para zoom; torça dois dedos para girar ou deslize-os juntos na vertical para inclinar. Toque duplo restaura a vista. Os destinos iluminados indicam os movimentos permitidos.</p>
