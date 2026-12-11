@@ -14,31 +14,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: feat/grupo-d-mapas-regionais
-      - uses: actions/checkout@v4
-        with:
-          ref: 4bb09fc03cb73315a79216d363b6e54b9e0af1ab
-          path: .map-source
-          sparse-checkout: .map-import
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Verificar os originais e converter as artes recuperadas
         run: |
-          python -m pip install Pillow==11.3.0
+          python -m pip install Pillow==11.3.0 gdown==5.2.0
           python - <<'PY'
-          import base64, hashlib, io, json
+          import hashlib, io, json, tempfile
+          import gdown
           from pathlib import Path
           from PIL import Image
           manifest=Path('documentation/manifesto-mapas-regionais.json')
           data=json.loads(manifest.read_text())
           for m in data['maps']:
-              if m['status']!='segments_available':
+              if m['status']!='recovered_transfer_pending':
                   continue
-              parts=sorted((Path('.map-source/.map-import')/m['id']).glob('*.b64'))
-              if len(parts)!=4:
-                  raise ValueError('Segmentos ausentes: '+m['id'])
-              raw=base64.b64decode(''.join(p.read_text() for p in parts),validate=True)
+              with tempfile.TemporaryDirectory() as tmp:
+                  source=Path(tmp)/'original.png'
+                  if not gdown.download(id=m['drive_file_id'],output=str(source),quiet=False):
+                      raise ValueError('Download indisponível: '+m['id'])
+                  raw=source.read_bytes()
               if hashlib.sha256(raw).hexdigest()!=m['source_sha256']:
                   raise ValueError('Hash divergente: '+m['id'])
               with Image.open(io.BytesIO(raw)) as original:
@@ -59,7 +55,6 @@ jobs:
           PY
       - name: Registrar somente WebPs finais na branch de expansão
         run: |
-          rm -rf .map-source
           git add public/mapas/regionais documentation/manifesto-mapas-regionais.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
