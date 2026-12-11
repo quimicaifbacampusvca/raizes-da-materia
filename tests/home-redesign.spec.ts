@@ -159,3 +159,49 @@ for(const width of [320,390,442,768,1280,1366,1440,1649,1920]){
   await expect(page.getByRole('region',{name:'Preparação da partida'}).getByRole('heading',{name:width>=1100?'Criar partida':'Configurar partida',exact:true})).toBeVisible()
  })
 }
+
+// VF-001/002: targeted visual evidence; existing home tests continue to cover the full flow.
+for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]]) {
+ test('PR62 · Início e Perfil · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height})
+  await page.goto('./#In%C3%ADcio')
+  const stage=page.getByRole('region',{name:'Expedição de Yggdrasil'})
+  const compact=stage.locator('.mobile-deck-row'),fan=stage.locator('.deck-fixed-fan')
+  if(width<=800){
+   const toggle=compact.getByRole('button',{name:'Prévia',exact:true})
+   await expect(toggle).toHaveText('')
+   await expect(toggle).toHaveAttribute('aria-expanded','false')
+   await expect(toggle.locator('[data-ui-icon="chevron-down"]')).toBeVisible()
+   const r=(await toggle.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44)
+   if(height>width)expect((await compact.locator('img').boundingBox())!.height).toBeGreaterThanOrEqual(52)
+   await expect(fan).toBeHidden()
+   await page.screenshot({path:info.outputPath('pr62-inicio-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
+   await toggle.click();await expect(fan.locator('button[data-slot]')).toHaveCount(5)
+   await expect(fan).toBeVisible()
+   await expect(compact.getByRole('button',{name:'Recolher',exact:true}).locator('[data-ui-icon="chevron-up"]')).toBeVisible()
+   await page.screenshot({path:info.outputPath('pr62-inicio-previa-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
+   await compact.getByRole('button',{name:'Recolher',exact:true}).click();await expect(fan).toBeHidden()
+  }else{
+   await expect(fan).toBeVisible();await page.screenshot({path:info.outputPath('pr62-inicio-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await page.goto('./#Perfil')
+  const profile=page.locator('.profile-workspace'),gallery=profile.locator('.profile-guardian-gallery'),choices=gallery.getByRole('button'),name=profile.locator('#profile-name')
+  await expect(choices).toHaveCount(4)
+  await expect(gallery.locator('[data-portrait-status="official-gold"]')).toHaveCount(4)
+  const boxes=await choices.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}))
+  expect(Math.abs(boxes[0].y-boxes[1].y)).toBeLessThanOrEqual(2);expect(Math.abs(boxes[2].y-boxes[3].y)).toBeLessThanOrEqual(2);expect(boxes[2].y).toBeGreaterThan(boxes[0].y)
+  for(const choice of await choices.all()){const r=(await choice.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44);expect((await choice.locator('svg[role="img"]').boundingBox())!.width).toBeGreaterThanOrEqual(64)}
+  await name.fill('Explorador de teste')
+  await choices.nth(2).click()
+  await expect(choices.nth(2)).toHaveAttribute('aria-pressed','true')
+  await expect(gallery.locator('[aria-pressed="true"]')).toHaveCount(1)
+  await expect(choices.nth(2).locator('[data-ui-icon="check"]')).toBeVisible()
+  await expect(profile.locator('.profile-portrait image')).toHaveAttribute('href',/ratatoskr\.webp$/)
+  await expect(profile.locator('.profile-portrait strong')).toHaveText('Explorador de teste')
+  await page.reload()
+  await expect(name).toHaveValue('Explorador de teste');await expect(choices.nth(2)).toHaveAttribute('aria-pressed','true')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await page.screenshot({path:info.outputPath('pr62-perfil-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
+ })
+}

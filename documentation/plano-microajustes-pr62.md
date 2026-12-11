@@ -1,0 +1,9 @@
+# PR 62 — Grupo B: Início e Perfil
+
+Base main 60284fcb3ef09e87c2e2f084b4ea58acb5ab6738, PR61 aprovado. Referências históricas 002, 007 e 008, marcadores VF-001 e VF-002.
+
+- VF-001: aumentar miniatura de baralho em mobile retrato, manter prévia inicialmente recolhida e cinco cartas oficiais ao expandir. Substituir texto Prévia/Recolher por chevrons, manter nome acessível e área 44×44. Preservar Jogar, atalhos e desktop.
+- VF-002: ampliar retrato oficial dourado; organizar seletor em galeria 2×2, seleção por contorno e check (não somente cor), preservar nome e persistência local. Escopo exclusivo Perfil, não mudar guardiões de preparação/partidas.
+- VF-003 (009–010): adiado para etapa final de acessibilidade, conforme decisão do responsável; Configurações e preferências atuais ficam intactas.
+
+Aceitação: ausência de overflow horizontal, controles atingíveis, cinco cartas e atalhos preservados, seleção e persistência após recarga, capturas em cinco resoluções, comparação visual antes/depois e aprovação antes do merge. Testes novos no home-redesign.spec.ts; execução geral pela configuração existente.

@@ -133,8 +133,8 @@ export default function App(){
  {page==='Regras'&&<Rules onAtlas={()=>go('Atlas')} onTutorial={()=>go('Tutorial')}/>}
  {page==='Libras'&&<LibrasManual/>}
  {page==='Perfil'&&<section className="reference-page profile-workspace">
-   <figure className="profile-portrait"><Guardian seat={guardian} size={144}/><figcaption><strong>{nickname||'Explorador'}</strong><span>{guardians[guardian-1]}</span></figcaption></figure>
-   <div className="pref-section"><label htmlFor="profile-name">Nome de exibição neste aparelho</label><input id="profile-name" maxLength={32} value={nickname} onChange={e=>{setNickname(e.target.value);localStorage.setItem('raizes-profile-name',e.target.value)}}/><GuardianPicker value={guardian} label="Guardião preferido" onChange={chooseGuardian}/><p>O nome e o guardião ficam salvos neste aparelho.</p></div>
+   <figure className="profile-portrait"><Guardian seat={guardian} size={280}/><figcaption><strong>{nickname||'Explorador'}</strong><span>{guardians[guardian-1]}</span></figcaption></figure>
+   <div className="pref-section"><label htmlFor="profile-name">Nome de exibição neste aparelho</label><input id="profile-name" maxLength={32} value={nickname} onChange={e=>{setNickname(e.target.value);localStorage.setItem('raizes-profile-name',e.target.value)}}/><GuardianPicker value={guardian} label="Guardião preferido" onChange={chooseGuardian} gallery/><p>O nome e o guardião ficam salvos neste aparelho.</p></div>
  </section>}
  {page==='Configurações'&&<section className="reference-page preferences-workspace">
    <section className="pref-section"><h2>Mesa online</h2><label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir a árvore online em perspectiva</label></section>
