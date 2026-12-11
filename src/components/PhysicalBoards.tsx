@@ -38,8 +38,8 @@ export function atlasCell(a:(typeof atoms)[number]){
  return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-8)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
 }
 type PhysicalAtlasArtworkProps={consultation?:boolean;marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}
-export function PhysicalAtlas({controls,...props}:PhysicalAtlasArtworkProps & {controls?:ReactNode}){
- return <BoardViewport label="Atlas" width={1600} controls={controls}><PhysicalAtlasArtwork {...props}/></BoardViewport>
+export function PhysicalAtlas({controls,zoomIcons=false,...props}:PhysicalAtlasArtworkProps & {controls?:ReactNode;zoomIcons?:boolean}){
+ return <BoardViewport label="Atlas" width={1600} controls={controls} zoomIcons={zoomIcons}><PhysicalAtlasArtwork {...props}/></BoardViewport>
 }
 // A single current edition for the match, consultation and material previews.
 // The source WebP remains unmodified; its outdated instructions are covered by the shared SVG.
@@ -49,7 +49,7 @@ export function PhysicalAtlasArtwork({marks,filter='all',family='all',activeSeat
  return <svg className="atlas-current-art" viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={consultation?'Atlas periódico de consulta': 'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
    <image className="atlas-original-art" data-art-source="original" href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} x="0" y="0" width="1888" height="1335" preserveAspectRatio="xMidYMid meet"/>
    {/* The physical artwork is kept intact as a source. Overlay only obsolete rules and the former multi-owner token wells. */}
-   <rect x="45" y="62" width="1125" height="45" fill="#0c1727"/>
+   <rect x="45" y="62" width="1125" height="58" fill="#0c1727"/>
    <text x="46" y="96" fill="#fffaf0" fontSize="35" fontFamily="Georgia,serif">Atlas periódico de domínios</text>
    <rect x="1200" y="45" width="640" height="66" fill="#0c1727"/>
    <text x="1830" y="70" textAnchor="end" fill="#e8cc90" fontSize="16" fontWeight="bold">118 ELEMENTOS · 50 JOGÁVEIS</text>

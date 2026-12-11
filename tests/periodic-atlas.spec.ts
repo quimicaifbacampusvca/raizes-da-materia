@@ -272,3 +272,78 @@ for(const [width,height] of [[1440,900],[390,844],[320,568]]){
   await page.screenshot({path:info.outputPath('vf012-inicio-'+width+'.png'),animations:'disabled'})
  })
 }
+
+
+// PR 61 / VF-004 + VF-011 — equivalent Materials and Atlas consultation screens.
+for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]]){
+ test('Atlas de consulta · PR61 · visualizadores e Materiais · '+width+'x'+height,async({page},info)=>{
+  await page.setViewportSize({width,height})
+  await page.goto('./#Materiais')
+  const guardians=page.locator('.material-guardians')
+  await expect(guardians.locator('section')).toHaveCount(4)
+  await expect(page.locator('.material-zoom-icon [data-ui-icon="expand"]')).toHaveCount(2)
+  if(width<=800){
+   const boxes=await guardians.locator('section').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y}}))
+   expect(Math.abs(boxes[0].y-boxes[1].y)).toBeLessThan(2)
+   expect(Math.abs(boxes[2].y-boxes[3].y)).toBeLessThan(2)
+   expect(boxes[2].y).toBeGreaterThan(boxes[0].y)
+   expect(Math.abs(boxes[0].x-boxes[2].x)).toBeLessThan(2)
+  }
+  await expect.poll(()=>page.locator('.exp-materials img').evaluateAll(nodes=>nodes.every(n=>(n as HTMLImageElement).complete&&(n as HTMLImageElement).naturalWidth>0))).toBeTruthy()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  await page.screenshot({path:info.outputPath('pr61-materiais-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
+  const checkViewer=async(dialog:import('@playwright/test').Locator,closeName:string,zoomName:string,tag:string)=>{
+   await expect(dialog).toBeVisible()
+   const box=(await dialog.boundingBox())!
+   expect(Math.abs(box.x+box.width/2-width/2)).toBeLessThanOrEqual(2)
+   expect(Math.abs(box.y+box.height/2-height/2)).toBeLessThanOrEqual(2)
+   const close=dialog.getByRole('button',{name:closeName,exact:true}),zoom=dialog.locator('.board-zoom')
+   await expect(zoom).toHaveAccessibleName(zoomName)
+   await expect(close).toHaveAccessibleName(closeName)
+   await expect(close).toHaveAttribute('title',closeName)
+   await expect(zoom).toHaveAttribute('title',zoomName)
+   await expect(close).toHaveText('')
+   await expect(close.locator('[data-ui-icon="x"]')).toBeVisible()
+   await expect(zoom.locator('[data-ui-icon="zoom-in"]')).toBeVisible()
+   await expect(zoom.locator('span')).toBeHidden()
+   for(const control of [close,zoom]){
+    const rect=(await control.boundingBox())!
+    expect(rect.height).toBeGreaterThanOrEqual(44)
+    expect(rect.width).toBeGreaterThanOrEqual(44)
+    expect(rect.x).toBeGreaterThanOrEqual(0)
+    expect(rect.x+rect.width).toBeLessThanOrEqual(width+1)
+    expect(rect.y).toBeGreaterThanOrEqual(0)
+    expect(rect.y+rect.height).toBeLessThanOrEqual(height+1)
+   }
+   expect(Math.abs((await close.boundingBox())!.y-(await zoom.boundingBox())!.y)).toBeLessThanOrEqual(2)
+   await page.screenshot({path:info.outputPath('pr61-'+tag+'-integral-'+width+'x'+height+'.png'),animations:'disabled'})
+   await zoom.click();await expect(zoom).toHaveAttribute('aria-pressed','true')
+   await expect(zoom).toHaveAccessibleName('Ver mapa inteiro')
+   await expect(zoom.locator('[data-ui-icon="zoom-out"]')).toBeVisible()
+   await expect(zoom.locator('span')).toBeHidden()
+   const viewport=dialog.locator('.board-window')
+   await expect(viewport).toHaveClass(/expanded/)
+   expect(await viewport.evaluate(n=>n.scrollWidth>n.clientWidth||n.scrollHeight>n.clientHeight)).toBeTruthy()
+   await page.screenshot({path:info.outputPath('pr61-'+tag+'-ampliado-'+width+'x'+height+'.png'),animations:'disabled'})
+   await zoom.click();await expect(zoom).toHaveAttribute('aria-pressed','false')
+   await close.click();await expect(dialog).not.toBeVisible()
+  }
+  const materials=page.getByRole('dialog',{name:'Visualizador de tabuleiro'})
+  const atlas=page.getByRole('button',{name:'Ampliar Atlas de domínios',exact:true})
+  await atlas.click()
+  await expect(materials.locator('[data-element]')).toHaveCount(118)
+  await expect(materials.locator('.atlas-current-art')).toContainText('Cada elemento jogável pertence a um único guardião.')
+  await checkViewer(materials,'Fechar visualizador','Ampliar Atlas','atlas-material')
+  await expect(atlas).toBeFocused()
+  const map=page.getByRole('button',{name:'Ampliar Mapa oficial de Yggdrasil',exact:true})
+  await map.click()
+  await expect(materials.getByRole('img',{name:'Mapa oficial de Yggdrasil'})).toBeVisible()
+  await checkViewer(materials,'Fechar visualizador','Ampliar mapa de Yggdrasil','mapa-material')
+  await expect(map).toBeFocused()
+  await page.goto('./#Atlas')
+  const trigger=page.getByRole('button',{name:'Visualizar Atlas físico'})
+  await trigger.click()
+  await checkViewer(page.getByRole('dialog',{name:'Atlas físico original'}),'Fechar Atlas físico','Ampliar Atlas','atlas-consulta')
+  await expect(trigger).toBeFocused()
+ })
+}
