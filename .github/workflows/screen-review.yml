@@ -9,6 +9,7 @@ on:
       - 'package*.json'
       - 'playwright*.ts'
       - 'scripts/compare-screens.py'
+      - 'documentation/transicoes-inventario-visual.json'
       - 'scripts/instrument-captures.py'
       - '.github/workflows/screen-review.yml'
   workflow_dispatch:
@@ -137,7 +138,11 @@ jobs:
           path: medidas
       - name: Relacionar cada par aos critérios da proposta
         run: |
-          python3 scripts/compare-screens.py --before antes --after depois --extras medidas --proposal proposta/documentation --output conferencia --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
+          transition_args=()
+          if [ -f documentation/transicoes-inventario-visual.json ]; then
+            transition_args=(--transitions documentation/transicoes-inventario-visual.json)
+          fi
+          python3 scripts/compare-screens.py --before antes --after depois --extras medidas --proposal proposta/documentation --output conferencia --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" "${transition_args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -154,5 +159,6 @@ jobs:
           coverage=json.loads(Path("conferencia/cobertura.json").read_text())
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
               print(f'**{coverage["pares"]}/295 pares** · {coverage["registros"]} registros. Abra index.html no artefato conferencia-tela-a-tela.',file=out)
+              print(f'Estados substituídos explicitamente: {coverage.get("transicoes",0)}; pares do mesmo estado: {coverage.get("pares_mesmo_estado",coverage["pares"])}',file=out)
               print(f'Prontidão: {coverage["prontidao"]}',file=out)
           PY

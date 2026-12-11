@@ -332,3 +332,15 @@
  .library-viewer .library-viewer-libras .libras-video-panel.is-compact[data-open=true] video{grid-column:1;max-height:39dvh}
  .library-viewer .library-viewer-libras .libras-video-panel.is-compact[data-open=true] .libras-video-controls{grid-column:1;max-width:none}
 }
+
+/* C05: enlarge only the open audiovisual state on wide screens; leave the
+   integral-card modal and the approved portrait/landscape compositions intact. */
+@media(min-width:1000px) and (min-height:501px){
+ .exp-game-menu .library-viewer[data-video=true][open]{width:min(1100px,calc(100vw - 32px))}
+ .library-viewer[data-video=true] .library-viewer-stage{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:16px;padding:12px}
+ .library-viewer .library-viewer-libras .libras-video-panel video{max-height:56dvh}
+}
+/* Match snapport insets to the true tile footprint (including WebKit). */
+@media(max-width:800px){
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters{padding:0;scroll-padding-inline:0}
+}

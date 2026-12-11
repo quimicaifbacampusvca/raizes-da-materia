@@ -1,4 +1,6 @@
 import {test,expect,type Page} from '@playwright/test'
+import {captureSettled} from './capture-settled'
+import {readFile} from 'node:fs/promises'
 import {createRoomSnapshotGate} from '../src/game/roomSnapshotGate'
 import {expectLocalMovement,localDestination,selectLocalActions} from './fixtures/workspace-navigation'
 async function mobilePanel(page:Page,name:string){const dock=page.getByRole('navigation',{name:'Doca da arena'});if(await dock.isVisible()){const button=dock.getByRole('button',{name,exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click()}}
@@ -738,8 +740,21 @@ for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]
   if(name.startsWith('biblioteca-')||name.startsWith('categoria-')){
    await expect.poll(()=>library.locator('.media-card-art').evaluateAll(nodes=>nodes.filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}).every(el=>{const img=el.querySelector('img');return el.getAttribute('data-media-state')==='ready'&&!!img?.complete&&!!img.naturalWidth})),{timeout:15000,message:'Todas as artes visíveis devem estar prontas'}).toBe(true)
   }
-  await page.evaluate(()=>document.fonts.ready)
-  await page.screenshot({path:info.outputPath('pr63-'+name+'-'+width+'x'+height+'.png'),animations:'disabled'})
+  // onLoad/complete alone do not prove a decoded frame is painted.
+  // Use the shared inventory's geometry/decode settling method, plus
+  // assert the visible library artwork has left its loading opacity state.
+  const path=info.outputPath('pr63-'+name+'-'+width+'x'+height+'.png')
+  if(name.startsWith('biblioteca-')||name.startsWith('categoria-')){
+   await library.locator('.media-card-art img').evaluateAll(async nodes=>{
+    const visible=nodes.filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}) as HTMLImageElement[]
+    await Promise.all(visible.map(img=>img.decode()))
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+   })
+   await expect.poll(()=>library.locator('.media-card-art img').evaluateAll(nodes=>nodes.filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}).every(el=>getComputedStyle(el).opacity==='1'))).toBe(true)
+  }
+  await captureSettled(page,{path,animations:'disabled'})
+  const readiness=JSON.parse(await readFile(path+'.readiness.json','utf8'))
+  expect(readiness.status,JSON.stringify(readiness)).toBe('ready')
  }
  const loaded=async(card:import('@playwright/test').Locator)=>expect.poll(()=>card.locator('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
  await expect(cards).toHaveCount(136)
@@ -748,7 +763,11 @@ for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]
  const next=library.getByRole('button',{name:'Deslizar filtros'}),prev=library.getByRole('button',{name:'Filtros anteriores'})
  if(width<=800){
   await expect(prev).toBeDisabled()
-  for(let n=0;n<8&&!(await next.isDisabled());n++)await next.click()
+  for(let n=0;n<8&&!(await next.isDisabled());n++){
+   const before=await nav.evaluate(el=>el.scrollLeft)
+   await next.click()
+   await expect.poll(()=>nav.evaluate(el=>el.scrollLeft)).toBeGreaterThan(before)
+  }
   await expect(next).toBeDisabled()
   await expect(prev).toBeEnabled()
   const last=nav.getByRole('button',{name:'Acontecimento',exact:true})
@@ -757,7 +776,11 @@ for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]
   expect(lr.x).toBeGreaterThanOrEqual(nr.x-1);expect(lr.x+lr.width).toBeLessThanOrEqual(nr.x+nr.width+1)
   await expect(library.getByRole('status')).toHaveText('12 cartas')
   await loaded(cards.first());await shot('categoria-final')
-  for(let n=0;n<8&&!(await prev.isDisabled());n++)await prev.click()
+  for(let n=0;n<8&&!(await prev.isDisabled());n++){
+   const before=await nav.evaluate(el=>el.scrollLeft)
+   await prev.click()
+   await expect.poll(()=>nav.evaluate(el=>el.scrollLeft)).toBeLessThan(before)
+  }
   await expect(prev).toBeDisabled()
  }else{await expect(next).toBeHidden();await expect(prev).toBeHidden()}
  await nav.getByRole('button',{name:'Todos',exact:true}).click()
@@ -815,6 +838,7 @@ for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]
  await expect(movie).toBeVisible()
  await expect.poll(()=>movie.evaluate((el:HTMLVideoElement)=>el.readyState>=2&&el.videoWidth>0),{timeout:20000}).toBe(true)
  if(width<=540){await expect(art).toBeHidden();await expect(zoom).toBeHidden()}else await expect(art).toBeVisible()
+ if(width>=1000&&height>500){const vb=(await movie.boundingBox())!;expect(vb.width).toBeGreaterThan(integral.width*.65)}
  await expect(viewer.getByRole('button',{name:'Reproduzir',exact:true})).toBeVisible()
  await expect(viewer.getByRole('button',{name:'Repetir',exact:true})).toBeVisible()
  await expect(viewer.getByRole('combobox',{name:'Velocidade'})).toBeVisible()

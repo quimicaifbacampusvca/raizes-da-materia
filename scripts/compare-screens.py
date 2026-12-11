@@ -11,6 +11,7 @@ parser = argparse.ArgumentParser()
 for flag in ("before", "after", "proposal", "output"):
     parser.add_argument("--" + flag, type=Path, required=True)
 parser.add_argument("--extras", type=Path)
+parser.add_argument("--transitions", type=Path, help="Explicit historical-state replacements in the candidate revision")
 parser.add_argument("--base-sha", required=True)
 parser.add_argument("--head-sha", required=True)
 args = parser.parse_args()
@@ -66,20 +67,30 @@ def readiness(path):
 notes = proposal_notes()
 rows = []
 missing = []
+transitions = json.loads(args.transitions.read_text()) if args.transitions else {}
+used_transitions = set()
 with (args.proposal / "inventario-visual-manifesto.csv").open() as source:
     for i, item in enumerate(csv.DictReader(source, delimiter=";"), 1):
         path = Path(item["caminho_png"])
         ids = [int(n) for n in re.findall(r"\d+",item["registros"])]
+        transition = transitions.get(path.as_posix())
+        after_path = Path(transition["after"]) if transition else path
+        if transition:
+            if ids != transition["ids"] or not transition.get("reason"):
+                raise ValueError("Transição sem correspondência exata no manifesto: "+str(path))
+            used_transitions.add(path.as_posix())
         base = install(args.before / path, Path("antes",f"{i:03}.png"))
-        head = install(args.after / path, Path("depois",f"{i:03}.png"))
+        head = install(args.after / after_path, Path("depois",f"{i:03}.png"))
         if not base or not head:
-            missing.append(str(path))
+            missing.append(str(path)+" -> "+str(after_path))
         records = [notes[n] for n in ids]
         rows.append(dict(package=item["pacote_principal"],ids=ids,title=records[0]["title"],
                          records=records, criteria=list(dict.fromkeys(note for r in records for note in r["notes"])),
-                         path=path.as_posix(),before=base,after=head,
+                         path=path.as_posix(),after_path=after_path.as_posix(),transition=transition,before=base,after=head,
                          readiness_before=readiness(args.before / path),
-                         readiness_after=readiness(args.after / path)))
+                         readiness_after=readiness(args.after / after_path)))
+if used_transitions != set(transitions):
+    raise ValueError("Transições sem entrada no manifesto histórico.")
 pairs = len(rows)-len(missing)
 seen = {i for row in rows for i in row["ids"]}
 if not (len(rows)==295 and seen==set(range(1,303)) and all(notes[n]["notes"] for n in seen)):
@@ -97,7 +108,7 @@ if args.extras:
                          before=None,after=dest))
 from collections import Counter
 prontidao = {side:dict(Counter(row['readiness_'+side].get('status','missing') for row in rows if row['ids'])) for side in ('before','after')}
-meta = dict(antes=args.base_sha,depois=args.head_sha,pares=pairs,esperados=295,registros=302,ausentes=missing,prontidao=prontidao)
+meta = dict(antes=args.base_sha,depois=args.head_sha,pares=pairs,esperados=295,registros=302,ausentes=missing,prontidao=prontidao,transicoes=len(used_transitions),pares_mesmo_estado=pairs-sum(bool(r.get("transition") and r["before"] and r["after"]) for r in rows))
 (args.output/"cobertura.json").write_text(json.dumps(meta,ensure_ascii=False,indent=2))
 (args.output/"inventario.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2))
 template = """<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -123,12 +134,13 @@ el('screen').replaceChildren(...results.map((r,i)=>new Option(r.package+' · '+r
 function show(){const r=results[index];el('screen').selectedIndex=index;el('prev').disabled=index<1;el('next').disabled=index>=results.length-1;
 el('pair').replaceChildren();el('criteria').replaceChildren();el('title').textContent=r?r.title:'Nenhuma tela encontrada';
 el('position').textContent=r?(index+1)+' de '+results.length+(r.ids.length?' · Registros '+r.ids.join(', '):' · Captura complementar'):'';
-el('file').textContent=r?.path||'';if(!r)return;
+el('file').textContent=r?(r.path+(r.transition?' → '+r.after_path:'')):'';if(!r)return;
+if(r.transition){const p=document.createElement('p');p.textContent='Estado substituído intencionalmente: '+r.transition.reason;el('criteria').append(p)}
 for(const record of r.records){const notes=document.createElement('details'),label=document.createElement('summary');
 label.textContent='Proposta · registro '+record.id+' · '+record.title;notes.append(label);
 for(const line of record.notes){const p=document.createElement('p');p.textContent=line;notes.append(p)}el('criteria').append(notes)}
 for(const [field,label] of [['before','Antes'],['after','PR em conferência']]){
-if(!r.ids.length&&field==='before')continue;const fig=document.createElement('figure'),cap=document.createElement('figcaption'),frame=document.createElement('div');const ready=r['readiness_'+field];cap.textContent=label+(ready?' · '+({'ready':'mídia e geometria prontas','incomplete':'INCOMPLETA — revisar','missing':'sem diagnóstico','intentional-animation':'animação intencional'}[ready.status]||ready.status)+(ready.elapsedMs!==undefined?' · '+ready.elapsedMs+' ms':''):'');frame.className='frame';
+if(!r.ids.length&&field==='before')continue;const fig=document.createElement('figure'),cap=document.createElement('figcaption'),frame=document.createElement('div');const ready=r['readiness_'+field];cap.textContent=label+(field==='after'&&r.transition?' · estado substituto':'')+(ready?' · '+({'ready':'mídia e geometria prontas','incomplete':'INCOMPLETA — revisar','missing':'sem diagnóstico','intentional-animation':'animação intencional'}[ready.status]||ready.status)+(ready.elapsedMs!==undefined?' · '+ready.elapsedMs+' ms':''):'');frame.className='frame';
 if(r[field]){const a=document.createElement('a'),img=new Image();a.href=r[field];a.target='_blank';a.rel='noopener';img.src=r[field];img.alt=label+' · '+r.title;a.append(img);frame.append(a)}else frame.textContent='Captura ausente';
 fig.append(cap,frame);if(ready){const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Diagnóstico de prontidão';pre.style.whiteSpace='pre-wrap';pre.style.overflowWrap='anywhere';pre.textContent=JSON.stringify(ready,null,2);details.append(summary,pre);fig.append(details)}el('pair').append(fig)}}
 el('group').onchange=select;el('pack').onchange=select;el('filter').oninput=select;el('screen').onchange=e=>{index=Number(e.target.value);show()};

@@ -11,7 +11,12 @@ export default function LibraryFilters({categories,selected,onSelect}:Props){
  const [edges,setEdges]=useState({start:true,end:false})
  function measure(){
   const nav=rail.current;if(!nav)return
-  const start=nav.scrollLeft<=2,end=nav.scrollLeft+nav.clientWidth>=nav.scrollWidth-2
+  const box=nav.getBoundingClientRect(),first=nav.firstElementChild?.getBoundingClientRect(),last=nav.lastElementChild?.getBoundingClientRect()
+  const left=box.left+nav.clientLeft,right=left+nav.clientWidth
+  // WebKit may settle a snap a few pixels before scrollWidth-clientWidth.
+  // A fully visible last/first tile is the meaningful navigation boundary.
+  const start=nav.scrollLeft<=2||!!first&&first.left>=left-2
+  const end=nav.scrollLeft+nav.clientWidth>=nav.scrollWidth-2||!!last&&last.right<=right+2
   setEdges(old=>old.start===start&&old.end===end?old:{start,end})
  }
  function revealActive(){
@@ -19,7 +24,7 @@ export default function LibraryFilters({categories,selected,onSelect}:Props){
   if(!nav||!active)return
   if(nav.scrollWidth>nav.clientWidth+2){
    const box=nav.getBoundingClientRect(),item=active.getBoundingClientRect()
-   nav.scrollLeft+=item.left-box.left-nav.clientLeft-parseFloat(getComputedStyle(nav).paddingLeft||'0')
+   nav.scrollTo({left:nav.scrollLeft+item.left-box.left-nav.clientLeft-parseFloat(getComputedStyle(nav).paddingLeft||'0'),behavior:'instant'})
   }
   measure()
  }
@@ -34,10 +39,15 @@ export default function LibraryFilters({categories,selected,onSelect}:Props){
   const nav=rail.current;if(!nav)return
   const box=nav.getBoundingClientRect()
   const items=Array.from(nav.querySelectorAll('button')).map(el=>el.getBoundingClientRect())
-  const positions=items.map(r=>nav.scrollLeft+r.left-box.left-nav.clientLeft-parseFloat(getComputedStyle(nav).paddingLeft||'0'))
-  const target=direction===1?positions.find(x=>x>nav.scrollLeft+2):positions.slice().reverse().find(x=>x<nav.scrollLeft-2)
-  nav.scrollLeft=target??(direction===1?nav.scrollWidth:0)
-  measure()
+  if(!items.length)return
+  const left=box.left+nav.clientLeft+parseFloat(getComputedStyle(nav).paddingLeft||'0')
+  // Step by tile index, not a fractional scrollLeft threshold that can
+  // repeatedly select the same snap point on a short landscape viewport.
+  const current=items.reduce((best,r,i)=>Math.abs(r.left-left)<Math.abs(items[best].left-left)?i:best,0)
+  const index=Math.max(0,Math.min(items.length-1,current+direction))
+  const target=index===0?0:index===items.length-1?Math.max(0,nav.scrollWidth-nav.clientWidth):nav.scrollLeft+items[index].left-left
+  nav.scrollTo({left:target,behavior:'instant'})
+  measure();requestAnimationFrame(measure)
  }
  return <div className="library-filter-rail">
   <button type="button" className="library-filter-more library-filter-previous" aria-label="Filtros anteriores" title="Baralhos anteriores" disabled={edges.start} onClick={()=>move(-1)}><UiIcon name="chevron-left"/></button>
