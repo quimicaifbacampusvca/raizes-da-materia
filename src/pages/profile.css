@@ -1,0 +1,110 @@
+/* Profile is a separate responsive workspace; no theme or match rules change. */
+.exp-game-menu .reference-page.profile-workspace.profile-dashboard{
+ width:min(100%,1180px);max-width:100%;margin-inline:auto;display:grid;
+ grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+ grid-template-areas:"identity guardians" "expeditions trajectory";
+ gap:clamp(10px,1.5vw,20px);align-items:stretch;align-content:start;
+}
+.profile-dashboard .profile-identity{grid-area:identity}
+.profile-dashboard .profile-guardians{grid-area:guardians}
+.profile-dashboard .profile-expeditions{grid-area:expeditions}
+.profile-dashboard .profile-trajectory{grid-area:trajectory}
+.exp-game-menu .profile-dashboard .profile-pane{
+ box-sizing:border-box;min-width:0;margin:0;padding:clamp(12px,1.7vw,22px);
+ border:1px solid #827452;border-radius:12px;background:#203427;
+ display:flex;flex-direction:column;gap:10px;
+}
+.profile-dashboard .profile-pane h2{display:flex;align-items:center;gap:8px;margin:0;font:clamp(18px,1.8vw,24px)/1.3 Georgia,serif;color:#f5ddb0;overflow-wrap:anywhere}
+.profile-dashboard .profile-pane h2 .ui-icon{width:20px;height:20px;flex:none}
+.exp-game-menu .profile-dashboard .profile-portrait{
+ display:flex;flex:1 1 auto;min-height:0;min-width:0;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;gap:8px;
+ padding:8px;margin:0;border:0;background:transparent;border-radius:0;
+}
+.exp-game-menu .profile-dashboard .profile-portrait>svg{width:clamp(142px,min(21vw,26dvh),246px);height:auto;max-width:100%;flex:none}
+.profile-dashboard .profile-portrait figcaption{display:grid;min-width:0;max-width:100%;gap:4px}
+.exp-game-menu .profile-dashboard .profile-portrait strong{margin:0;font-size:clamp(24px,2.8vw,38px);overflow-wrap:anywhere}
+.profile-dashboard .profile-portrait figcaption>span{overflow-wrap:anywhere}
+.profile-dashboard .profile-name-field{display:grid;gap:4px;min-width:0}
+.exp-game-menu .profile-dashboard #profile-name{box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:8px 10px;font:inherit}
+.exp-game-menu .profile-dashboard .profile-note{margin:0;font-size:.86rem;line-height:1.45;color:#dfd5ba;overflow-wrap:anywhere}
+.profile-dashboard .profile-guardian-gallery{min-width:0;margin:0;padding:0;border:0;flex:1}
+.profile-dashboard .profile-guardian-gallery legend{margin-bottom:7px}
+.profile-dashboard .profile-guardian-gallery>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.exp-game-menu .profile-dashboard .profile-guardian-gallery button{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ min-width:0;min-height:44px;padding:10px 6px;border:1px solid #827452;
+ text-align:center;line-height:1.3;overflow-wrap:anywhere;
+}
+.exp-game-menu .profile-dashboard .profile-guardian-gallery button>svg{width:clamp(76px,min(12vw,14dvh),128px);height:auto;max-width:100%;flex:none}
+.exp-game-menu .profile-dashboard .profile-guardian-gallery button[aria-pressed=true]{border-color:#e9cf91;box-shadow:inset 0 0 0 1px #e9cf91}
+.profile-dashboard .profile-guardian-selected{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ead09b;color:#1d2c20}
+.profile-dashboard .profile-guardian-selected .ui-icon{width:15px;height:15px}
+.profile-dashboard .profile-expedition-list{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.profile-dashboard .profile-expedition-list li{display:flex;align-items:center;gap:10px;min-width:0}
+.profile-dashboard .profile-expedition-list li>img{width:48px;height:60px;object-fit:contain;flex:none}
+.profile-dashboard .profile-expedition-list li>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.profile-dashboard .profile-expedition-list li span{font-size:.86rem;color:#dfd5ba}
+.exp-game-menu .profile-dashboard .profile-catalog-link{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:44px;margin-top:auto}
+.profile-dashboard .profile-catalog-link .ui-icon{flex:none}
+.profile-dashboard .profile-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.profile-dashboard .profile-metrics>div{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;min-width:0;gap:4px;text-align:center;padding:8px 3px;border:1px solid #746a49;border-radius:8px}
+.profile-dashboard .profile-metrics dt{font-size:.8rem;overflow-wrap:anywhere;line-height:1.3}
+.profile-dashboard .profile-metrics dd{margin:0;font:1.5rem Georgia,serif;color:#f5ddb0}
+.profile-dashboard button:focus-visible,.profile-dashboard input:focus-visible{outline:3px solid #ffe19a;outline-offset:2px}
+@media(max-width:760px) and (orientation:portrait), (max-width:540px){
+ .exp-game-menu .reference-page.profile-workspace.profile-dashboard{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "guardians" "expeditions" "trajectory";gap:10px}
+ .exp-game-menu .profile-dashboard .profile-pane{padding:12px;gap:8px}
+ .exp-game-menu .profile-dashboard .profile-portrait{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:0}
+ .exp-game-menu .profile-dashboard .profile-portrait>svg{width:clamp(88px,28vw,116px)}
+ .exp-game-menu .profile-dashboard .profile-portrait strong{font-size:clamp(21px,6vw,29px)}
+ .exp-game-menu .profile-dashboard .profile-guardian-gallery button>svg{width:clamp(76px,25vw,108px)}
+ .exp-game-menu .profile-dashboard .profile-guardian-gallery button{padding:8px 5px}
+ .profile-dashboard .profile-expedition-list li>img{width:42px;height:50px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:541px){
+ .exp-game-menu .reference-page.profile-workspace.profile-dashboard{gap:8px}
+ .exp-game-menu .profile-dashboard .profile-pane{padding:10px;gap:6px}
+ .exp-game-menu .profile-dashboard .profile-portrait{flex-direction:row;justify-content:flex-start;text-align:left;padding:0;gap:8px}
+ .exp-game-menu .profile-dashboard .profile-portrait>svg{width:clamp(80px,24dvh,120px)}
+ .exp-game-menu .profile-dashboard .profile-guardian-gallery button>svg{width:clamp(64px,17dvh,90px)}
+ .exp-game-menu .profile-dashboard .profile-guardian-gallery button{padding:6px}
+}
+
+/* VF-002 final — override the legacy FieldGuide portrait minimum only on Profile.
+   Natural row heights, proportional gold artwork and a readable metric label. */
+.exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-portrait{min-height:0}
+.exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-portrait>svg{
+ width:clamp(142px,min(21vw,26dvh),246px);height:auto
+}
+.profile-dashboard .profile-guardian-gallery{flex:0 0 auto}
+.profile-dashboard .profile-guardians>.profile-note{margin-top:auto}
+.profile-dashboard .profile-trajectory .profile-metrics{align-items:stretch}
+.profile-dashboard .profile-trajectory .profile-note{margin-top:auto}
+.profile-dashboard :is(button,input){scroll-margin-top:76px;scroll-margin-bottom:12px}
+@media(min-width:801px) and (max-height:800px){
+ .exp-game-menu[data-page="Perfil"] .exp-content{padding-block:clamp(12px,2.4dvh,22px)}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-pane{padding:clamp(12px,1.4vw,18px);gap:8px}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-portrait>svg{width:clamp(128px,min(19vw,22dvh),210px)}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-portrait{padding:4px;gap:6px}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-guardian-gallery button{padding-block:8px}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:540px){
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-portrait>svg{width:clamp(88px,28vw,116px)}
+}
+@media(max-width:360px){
+ .profile-dashboard .profile-metrics{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.55fr);gap:4px}
+ .profile-dashboard .profile-metrics>div{padding-inline:3px}
+ /* Keep enlarged text able to reflow rather than clip. */
+ .profile-dashboard .profile-metrics dt{overflow-wrap:anywhere}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:541px){
+ .exp-game-menu[data-page="Perfil"] .exp-content{padding-block:12px}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-portrait{flex:0 0 auto;min-height:0;gap:8px}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-portrait>svg{width:clamp(80px,24dvh,120px)}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-identity{justify-content:flex-start}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-portrait strong{font-size:clamp(20px,3.2vw,26px)}
+ .exp-game-menu[data-page="Perfil"] .profile-dashboard .profile-guardian-gallery button>svg{width:clamp(64px,17dvh,90px)}
+ .profile-dashboard .profile-guardian-gallery legend{margin-bottom:4px}
+ .profile-dashboard .profile-guardian-gallery>div{gap:6px}
+}

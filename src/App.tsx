@@ -6,7 +6,7 @@ import OnlineRoom from './OnlineRoom'
 import LocalGame from './LocalGame'
 import elements from './game/elementCatalog.json'
 import {cards,cardArt} from './game/effectCards'
-import {Guardian,GuardianPicker,guardians,PhysicalAtlas,PhysicalAtlasArtwork} from './components/PhysicalBoards'
+import {Guardian,guardians,PhysicalAtlas,PhysicalAtlasArtwork} from './components/PhysicalBoards'
 import tree from './assets/yggdrasil-v2.png'
 import BoardViewport from './components/BoardViewport'
 import './expedition.css'
@@ -18,6 +18,7 @@ import LibrasManual from './components/LibrasManual'
 import PeriodicAtlas from './components/PeriodicAtlas'
 import ExpeditionPicker from './components/ExpeditionPicker'
 import History from './pages/History'
+import Profile from './pages/Profile'
 import {Rules,Tutorial} from './pages/FieldGuide'
 import {roomCodeFrom} from './game/roomInvite'
 import LibrasVideo from './components/LibrasVideo'
@@ -104,7 +105,7 @@ export default function App(){
  <aside className="exp-sidebar is-open exp-drawer"><div className="exp-drawer-head game-menu-heading"><div className="exp-drawer-title"><img src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={44} height={44}/><div><h2 id="exp-menu-heading">Menu</h2><small>Raízes da Matéria</small></div></div><button type="button" className="exp-drawer-close" aria-label="Fechar menu" onClick={()=>setMenuOpen(false)}><UiIcon name="x"/></button></div>
  <nav aria-label="Navegação principal">{navigation.map(group=><section key={group.label}><p>{group.label}</p>{group.items.map(([name,icon])=>navButton(name,icon))}</section>)}<section aria-label="Preferências"><p>Preferências</p>{navButton('Configurações','settings')}<AccessibilityButton/></section></nav><div className="exp-sidebar-footer"><span>✦</span> Edição digital</div></aside></dialog>
  <div className="exp-workspace">
- <article className="exp-content" key={page}>{!isLibrary&&!isExpeditionPicker&&page!=='Libras'&&page!=='História'&&<>{!compactTitle&&<h1 className={page==='Início'?'exp-home-heading':''}>{page==='Início'?'Raízes da Matéria':page}</h1>}{page!=='Início'&&page!=='Libras'&&page!=='Jogar'&&page!=='Atlas'&&page!=='Tutorial'&&<p className="exp-page-intro">{subtitles[page]}</p>}</>}
+ <article className="exp-content" key={page}>{!isLibrary&&!isExpeditionPicker&&page!=='Libras'&&page!=='História'&&<>{!compactTitle&&<h1 className={page==='Início'?'exp-home-heading':''}>{page==='Início'?'Raízes da Matéria':page}</h1>}{page!=='Início'&&page!=='Libras'&&page!=='Jogar'&&page!=='Atlas'&&page!=='Tutorial'&&page!=='Perfil'&&<p className="exp-page-intro">{subtitles[page]}</p>}</>}
  {page==='Início'&&<section className="home-lobby-v4" aria-label="Expedição de Yggdrasil">
  <div className="home-identity-v4"><div className="home-identity-mark"><img className="raizes-brand-hero" src={import.meta.env.BASE_URL+'logo-raizes.png'} alt="" width={128} height={128}/></div><div className="home-identity-copy"><span>Uma jornada pelo universo dos elementos</span><h2>Raízes <em>da Matéria</em></h2><p>Explore diferentes expedições. Identifique elementos. Conquiste uma família.</p></div></div>
  <section className="home-play-panel home-play-exclusive home-play-v4" aria-label="Iniciar partida"><LivingCard className="home-play-button home-play-feature living-play" onClick={()=>go('Jogar')} aria-label="Jogar — escolher modalidade"><span className="home-play-feature-copy"><span className="home-play-kicker">Sua expedição começa aqui</span><strong>Jogar</strong><small>Escolha como iniciar sua expedição.</small><span className="home-play-link">Escolher modalidade <NavIcon name="arrow"/></span></span><span className="home-play-illustration" aria-hidden="true"><img src={tree} alt="" loading="eager"/><span className="home-play-emblem"><NavIcon name="play"/></span><span className="home-play-guardian-row">{[1,2,3,4].map(seat=><Guardian key={seat} seat={seat} size={40}/>)}</span></span></LivingCard></section>
@@ -132,10 +133,7 @@ export default function App(){
  </section>}
  {page==='Regras'&&<Rules onAtlas={()=>go('Atlas')} onTutorial={()=>go('Tutorial')}/>}
  {page==='Libras'&&<LibrasManual/>}
- {page==='Perfil'&&<section className="reference-page profile-workspace">
-   <figure className="profile-portrait"><Guardian seat={guardian} size={144}/><figcaption><strong>{nickname||'Explorador'}</strong><span>{guardians[guardian-1]}</span></figcaption></figure>
-   <div className="pref-section"><label htmlFor="profile-name">Nome de exibição neste aparelho</label><input id="profile-name" maxLength={32} value={nickname} onChange={e=>{setNickname(e.target.value);localStorage.setItem('raizes-profile-name',e.target.value)}}/><GuardianPicker value={guardian} label="Guardião preferido" onChange={chooseGuardian}/><p>O nome e o guardião ficam salvos neste aparelho.</p></div>
- </section>}
+ {page==='Perfil'&&<Profile nickname={nickname} guardian={guardian} onNameChange={value=>{setNickname(value);localStorage.setItem('raizes-profile-name',value)}} onGuardianChange={chooseGuardian} onExpeditions={()=>go('História')}/>}
  {page==='Configurações'&&<section className="reference-page preferences-workspace">
    <section className="pref-section"><h2>Mesa online</h2><label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir a árvore online em perspectiva</label></section>
    <section className="pref-section"><h2>Leitura e acessibilidade</h2><AccessibilityButton label="Ajustar acessibilidade"/></section>

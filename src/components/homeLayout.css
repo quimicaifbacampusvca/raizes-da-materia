@@ -136,3 +136,29 @@
  .home-lobby-v4 .home-quick-copy small{font-size:10px;line-height:1.2;overflow-wrap:normal}
  .home-lobby-v4 .home-shortcut-arrow{display:none}
 }
+
+/* VF-001 — somente a faixa mobile de Baralhos. Um único contorno visual,
+   acesso à biblioteca sempre disponível e seta de prévia independente.
+   Preservar a miniatura, a composição original e o desktop da main. */
+@media(max-width:800px){
+ .exp-game-menu .home-lobby-v4 .deck-showcase .mobile-deck-row{
+  width:100%;box-sizing:border-box;align-self:stretch;justify-self:stretch;
+  border:1px solid #817b57;background:#20372a;border-radius:8px;gap:4px;padding:4px;
+ }
+ .exp-game-menu .home-lobby-v4 .mobile-deck-row>button:first-child{
+  flex:1 1 0;min-width:0;min-height:45px;border:0;background:transparent;
+  box-shadow:none;padding:4px 8px;text-align:left;
+ }
+ .exp-game-menu .home-lobby-v4 .mobile-deck-row>button:first-child>span{min-width:0;overflow-wrap:anywhere}
+ .exp-game-menu .home-lobby-v4 .mobile-deck-row .mobile-deck-toggle{
+  display:grid;place-items:center;flex:0 0 45px;width:45px;height:45px;
+  min-width:45px;min-height:45px;box-sizing:border-box;padding:0;
+  border:0;border-left:1px solid #817b57;border-radius:0 6px 6px 0;
+  background:transparent;box-shadow:none;color:#f5ddb0;
+ }
+ .exp-game-menu .home-lobby-v4 .mobile-deck-row>button:hover{background:#2e4633}
+ .exp-game-menu .home-lobby-v4 .mobile-deck-row>button:focus-visible{outline-offset:-2px}
+ .exp-game-menu .home-lobby-v4 .deck-showcase #home-deck-preview[data-expanded="true"]{grid-template-rows:auto auto}
+ /* The compact row already opens the library: do not repeat that action below the fan. */
+ .exp-game-menu .home-lobby-v4 .deck-showcase #home-deck-preview .deck-library-entry{display:none}
+}

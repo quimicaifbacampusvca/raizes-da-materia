@@ -1,4 +1,5 @@
 import BoardViewport from './BoardViewport'
+import UiIcon from './UiIcon'
 import {type ReactNode} from 'react'
 import GuardianBoardTokens from './GuardianBoardTokens'
 import {houses,labels} from '../game/yggdrasilV2'
@@ -24,10 +25,10 @@ export function Guardian({seat,size=24}:{seat:number;size?:number}){
    <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" preserveAspectRatio="xMidYMid meet" data-portrait-status="official-gold"/>
  </svg>
 }
-export function GuardianPicker({value,onChange,label}:{value:number;onChange:(v:number)=>void;label:string}){
- return <fieldset className="my-3"><legend>{label}</legend><div className="grid grid-cols-2 gap-2">
- {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm" style={{borderColor:value===i+1?guardianInk(i):undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+guardianInk(i):undefined}}>
- <Guardian seat={i+1} size={48}/><span>{name}</span></button>)}</div></fieldset>
+export function GuardianPicker({value,onChange,label,gallery=false}:{value:number;onChange:(v:number)=>void;label:string;gallery?:boolean}){
+ return <fieldset className={'my-3'+(gallery?' profile-guardian-gallery':'')}><legend>{label}</legend><div className="grid grid-cols-2 gap-2">
+ {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm" style={gallery?undefined:{borderColor:value===i+1?guardianInk(i):undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+guardianInk(i):undefined}}>
+ <Guardian seat={i+1} size={gallery?128:48}/><span>{name}</span>{gallery&&value===i+1&&<span className="profile-guardian-selected" aria-hidden="true"><UiIcon name="check"/></span>}</button>)}</div></fieldset>
 }
 export function DomainAvatar({seat}:{seat:number}){
  return <image className="domain-avatar" data-guardian={seat} data-format="webp" data-portrait-status="official-gold" href={import.meta.env.BASE_URL+'peoes/'+portraits[seat-1]+'.webp'} x="3" y="0" width="35" height="35" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
