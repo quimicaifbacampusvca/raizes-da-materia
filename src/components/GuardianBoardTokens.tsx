@@ -15,10 +15,10 @@ function Token({pawn,pawns,definition}:{pawn:BoardPawn;pawns:BoardPawn[];definit
   return()=>{live=false}
  },[pawn.seat,definition.id])
  const house=houses[pawn.nodeId];if(!house||!identity)return null
- const delta=guardianOffset(pawn,pawns),x=Math.min(width-28,Math.max(28,house.x+delta.x)),y=Math.min(height-31,Math.max(28,house.y+delta.y))
+ const delta=guardianOffset(pawn,pawns,definition.id!=='yggdrasil'&&pawn.nodeId===definition.start),x=Math.min(width-28,Math.max(28,house.x+delta.x)),y=Math.min(height-31,Math.max(28,house.y+delta.y))
  return <g className="board-model-token" data-guardian={pawn.seat} data-model={identity.id} data-node-id={pawn.nodeId} data-token-status={art?'ready':failed?'fallback':'loading'} data-guardian-finish={guardianFinish.name} data-pedestal="none" data-portrait-status={art?'model-render':definition.id==='yggdrasil'?'official-gold':'pending'} role="img" aria-label={(pawn.nickname?pawn.nickname+' · ':'')+identity.name} pointerEvents="none" transform={`translate(${x} ${y})`} style={{transform:`translate(${x}px,${y}px)`}}>
   <title>{identity.name} · casa {pawn.nodeId+1}</title>
-  {art||definition.id==='yggdrasil'?<image href={art??pilotPortrait(identity.id)} x="-27" y="-28" width="54" height="54" preserveAspectRatio="xMidYMid meet"/>:<path d="M0 -15L14 0L0 15L-14 0Z" fill="#a98a49" stroke="#584222"/>}
+  {art||definition.id==='yggdrasil'?<image href={art??pilotPortrait(identity.id)} x={definition.id==='yggdrasil'?-27:-30} y={definition.id==='yggdrasil'?-28:-30} width={definition.id==='yggdrasil'?54:60} height={definition.id==='yggdrasil'?54:60} preserveAspectRatio="xMidYMid meet"/>:<path d="M0 -15L14 0L0 15L-14 0Z" fill="#a98a49" stroke="#584222"/>}
  </g>
 }
 export default function GuardianBoardTokens({pawns,definition=pilotBoard}:{pawns:BoardPawn[];definition?:BoardDefinition}){

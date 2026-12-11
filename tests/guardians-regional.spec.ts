@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import {readFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const manifest=JSON.parse(readFileSync('documentation/mapas/guardioes-regionais.selecao.json','utf8'))
 const groups=['samauma','umbuzeiro','pequizeiro','jequitiba','erva-mate']
@@ -25,13 +25,23 @@ for(const map of groups)for(const width of [390,1440]){
   const ids=manifest.models.filter(m=>m.map===map).map(m=>'regionais/'+m.map+'/'+m.id)
   await expect(page.locator('main[data-expedition]')).toHaveAttribute('data-expedition',map)
   await page.getByRole('button',{name:'Iniciar partida'}).click()
+  await page.getByRole('button',{name:'Mapa plano',exact:true}).click()
+  if(width===390)await expect(page.locator('[data-mobile-panel]')).toHaveAttribute('data-mobile-panel','none')
   const tokens=page.locator('.board-model-token')
+  const board=page.locator('.lg-main-board')
+  await expect(board).toBeVisible()
+  await expect(tokens.first()).toBeVisible()
+  await expect.poll(()=>board.evaluate(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return r.width>100&&r.height>100&&el.contains(document.elementFromPoint(x,y))})).toBeTruthy()
   await expect(tokens).toHaveCount(4)
   for(const id of ids){
    const token=tokens.locator('xpath=descendant-or-self::*[@data-model="'+id+'"]')
    await expect(token).toHaveCount(1)
    await expect(token).toHaveAttribute('data-token-status','ready',{timeout:45000})
    await expect(token.locator('image')).toHaveAttribute('href',/^data:image\/webp;base64,/)
+   const href=await token.locator('image').getAttribute('href')
+   if(width===1440)writeFileSync(info.outputPath(id.split('/').pop()+'-dourado.webp'),Buffer.from(href!.split(',')[1],'base64'))
+   const raster=await token.locator('image').evaluate(async el=>{const im=new Image();im.src=el.getAttribute('href')!;await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d')!;ctx.drawImage(im,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let opaque=0,clear=0;for(let i=3;i<d.length;i+=4){if(d[i]>200)opaque++;if(d[i]===0)clear++}return {w:c.width,h:c.height,opaque,clear}})
+   expect(raster.w).toBe(512);expect(raster.h).toBe(512);expect(raster.opaque).toBeGreaterThan(500);expect(raster.clear).toBeGreaterThan(500)
   }
   await page.screenshot({path:info.outputPath(map+'-'+width+'-2d.png'),fullPage:true,animations:'disabled'})
   await page.getByRole('button',{name:'Mesa 3D',exact:true}).click()
@@ -39,6 +49,7 @@ for(const map of groups)for(const width of [390,1440]){
    const model=page.locator('.arena-pawn .guardian-model[data-model="'+id+'"]')
    await expect(model).toHaveAttribute('data-model-status','ready',{timeout:45000})
    await expect(model).toHaveAttribute('data-guardian-finish','ouro-envelhecido')
+   if(id.endsWith('/sucuri'))await expect(model).toHaveAttribute('data-pose','upright')
    await expect(model.locator('canvas')).toBeVisible()
   }
   await page.screenshot({path:info.outputPath(map+'-'+width+'-3d.png'),fullPage:true,animations:'disabled'})
