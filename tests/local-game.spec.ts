@@ -145,10 +145,10 @@ for(const width of [320,390,768,1440]){
   await expect(page.getByRole('heading',{name:'Biblioteca de cartas',exact:true})).toBeVisible()
   await noOverflow()
   await page.getByRole('button',{name:'Abrir perfil'}).click()
-  await page.getByLabel('Nome de exibição neste aparelho').fill('Explorador de teste')
+  await page.getByLabel('Nome de exibição',{exact:true}).fill('Explorador de teste')
   await noOverflow()
   await page.reload()
-  await expect(page.getByLabel('Nome de exibição neste aparelho')).toHaveValue('Explorador de teste')
+  await expect(page.getByLabel('Nome de exibição',{exact:true})).toHaveValue('Explorador de teste')
   await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await page.getByRole('region',{name:'Expedição de Yggdrasil'}).getByRole('button',{name:/Jogar/}).click()
   await expect(page.getByRole('heading',{name:'Jogar',exact:true})).toBeVisible()
@@ -457,8 +457,19 @@ for(const width of [320,390,768,1440,1649]){
   expect(await cards.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-deck'),n.getAttribute('data-slot')]))).toEqual(before)
   await cards.nth(0).press('Tab');await expect(cards.nth(1)).toBeFocused();await expect(cards.nth(1)).toHaveAttribute('data-highlighted','true')
   await cards.nth(2).click()
-  const fanBox=(await fan.boundingBox())!,cta=deck.getByRole('button',{name:/Ver todas as cartas/}),ctaBox=(await cta.boundingBox())!
-  expect(ctaBox.y).toBeGreaterThanOrEqual(fanBox.y+fanBox.height-1)
+  const cta=width<=800
+   ?deck.locator('.mobile-deck-row').getByRole('button',{name:/Baralhos.*136 cartas/})
+   :deck.getByRole('button',{name:/Ver todas as cartas/})
+  await expect(cta).toBeVisible()
+  const fanBox=(await fan.boundingBox())!,ctaBox=(await cta.boundingBox())!
+  expect(ctaBox.height).toBeGreaterThanOrEqual(44)
+  if(width<=800){
+   await expect(deck.locator('.deck-library-entry')).toBeHidden()
+   expect(ctaBox.y+ctaBox.height).toBeLessThanOrEqual(fanBox.y+1)
+  }else{
+   await expect(deck.locator('.mobile-deck-row')).toBeHidden()
+   expect(ctaBox.y).toBeGreaterThanOrEqual(fanBox.y+fanBox.height-1)
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   await page.screenshot({path:info.outputPath('home-exposicao-'+width+'.png'),fullPage:true,animations:'disabled'})
   await deck.getByRole('button',{name:/Consultar carta:/}).click();await expect(page.locator('.library-detail')).toBeVisible()
@@ -652,7 +663,7 @@ for(const [width,height] of [[1920,1080],[1440,900],[390,844],[320,568],[844,390
 })
 test('Tela 7 · largura útil desktop',async({page})=>{await page.setViewportSize({width:1920,height:1080});await page.goto('./#Cartas');const section=page.getByRole('region',{name:'Biblioteca de cartas'});const box=await section.boundingBox();expect(box!.width).toBeGreaterThan(1820);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1922)})
 
-test('Rotas independentes preservadas após remodelação do manuário',async({page})=>{await page.goto('./#Perfil');await expect(page.getByLabel('Nome de exibição neste aparelho')).toBeVisible();await page.goto('./#Configurações');await expect(page.getByLabel('Abrir a árvore online em perspectiva')).toBeVisible();await page.goto('./#Amigos');await expect(page.getByLabel('Código da sala de um amigo')).toBeVisible()})
+test('Rotas independentes preservadas após remodelação do manuário',async({page})=>{await page.goto('./#Perfil');await expect(page.getByLabel('Nome de exibição',{exact:true})).toBeVisible();await page.goto('./#Configurações');await expect(page.getByLabel('Abrir a árvore online em perspectiva')).toBeVisible();await page.goto('./#Amigos');await expect(page.getByLabel('Código da sala de um amigo')).toBeVisible()})
 
 test('Tela 8 · erro e nova tentativa do vídeo',async({page})=>{
  await page.route('**/libras/videos/S108.mp4',r=>r.abort())

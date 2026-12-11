@@ -58,9 +58,20 @@ export async function runGuidedTutorial(page:Page,captureEvidence:(name:string)=
   await dialog.getByRole('button',{name:'Mestre: revelar resposta'}).click()
   await capture('p11-06-camara-a')
   await dialog.getByRole('button',{name:'Mestre: acertou'}).click();await go(7)
-  await expect(tutor.locator('video')).toBeVisible()
+  const tutorialVideo=tutor.locator('video')
+  await expect(tutorialVideo).toBeVisible()
   await tutor.getByRole('button',{name:'Reproduzir'}).click()
-  await expect.poll(()=>tutor.locator('video').evaluate(v=>v.currentTime),{timeout:15000}).toBeGreaterThan(0)
+  try{
+    await expect.poll(()=>tutorialVideo.evaluate(v=>v.currentTime),{timeout:15000}).toBeGreaterThan(0)
+  }catch(error){
+    // Diagnose a stalled video without replacing the actual playback assertion.
+    const media=await tutorialVideo.evaluateAll(videos=>videos.map(node=>{
+      const v=node as HTMLVideoElement
+      return {currentSrc:v.currentSrc,readyState:v.readyState,networkState:v.networkState,paused:v.paused,ended:v.ended,currentTime:v.currentTime,duration:v.duration,error:v.error?{code:v.error.code,message:v.error.message}:null,canPlayMP4:v.canPlayType('video/mp4'),panel:v.closest('.libras-video-panel')?.getAttribute('data-media')}
+    })).catch(()=>[])
+    console.log('TUTORIAL_LIBRAS_PLAYBACK_DIAGNOSTIC '+JSON.stringify(media))
+    throw error
+  }
   await capture('p11-07-libras')
   await tutor.getByRole('button',{name:'Hidrogênio',exact:true}).click();await go(8)
   await tutor.getByRole('button',{name:'Hidrogênio · livre'}).click()
