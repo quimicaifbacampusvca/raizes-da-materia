@@ -1,6 +1,6 @@
 {
   "map": "umbuzeiro",
-  "status": "rascunho-de-digitalizacao-nao-habilitado",
+  "status": "inventario-completo-rotas-candidatas-nao-habilitado",
   "asset": "public/mapas/regionais/umbuzeiro.webp",
   "asset_sha256": "67c27bd00f60c02b16d0cf8e9fd4ea050331e243ef7492611ea9cbf171703115",
   "width": 1217,
@@ -16,9 +16,11 @@
     "livro-verde": 5
   },
   "notes": [
-    "A placa INÍCIO e três medalhões dos santuários são posições semânticas; confirmar se contam como passos distintos.",
-    "Ícones são descrições visuais, não tipos de regra homologados. Arestas candidatas não direcionadas; não representam ainda a política de retorno ou movimentação.",
-    "Não habilitar partidas antes da revisão da sobreposição e validação das junções."
+    "62 posições visuais: 58 círculos + início + 3 medalhões. Contagem de passos e ponto de acionamento dos santuários pendentes.",
+    "Funções candidatas derivadas das convenções de Kind/labels/tones em src/game/yggdrasilV2.ts. Papéis dos santuários não atribuídos.",
+    "Arestas não direcionadas são candidatas; validar direção e retorno antes de usar no motor.",
+    "Quatro junções requerem confirmação em sobreposição de alta resolução; não considerar o grafo homologado.",
+    "IDs 1..62 são de documentação. O motor utiliza índices 0-based; converter explicitamente na futura integração. Não habilitar mapa."
   ],
   "nodes": [
     {
@@ -28,7 +30,15 @@
       "y": 1216,
       "u": 0.484799,
       "v": 0.941176,
-      "icon": "inicio"
+      "icon": "inicio",
+      "code": "UMB-01",
+      "kind_candidate": "S",
+      "game_function": "inicio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        2
+      ],
+      "position_type": "semantic-marker"
     },
     {
       "id": 2,
@@ -37,7 +47,15 @@
       "y": 1154,
       "u": 0.474938,
       "v": 0.893189,
-      "icon": "estrela-roxa"
+      "icon": "estrela-roxa",
+      "code": "UMB-02",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        1,
+        3
+      ]
     },
     {
       "id": 3,
@@ -46,7 +64,15 @@
       "y": 1096,
       "u": 0.458505,
       "v": 0.848297,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-03",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        2,
+        4
+      ]
     },
     {
       "id": 4,
@@ -55,7 +81,15 @@
       "y": 1034,
       "u": 0.451931,
       "v": 0.80031,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-04",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        3,
+        5
+      ]
     },
     {
       "id": 5,
@@ -64,7 +98,15 @@
       "y": 975,
       "u": 0.468365,
       "v": 0.754644,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-05",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        4,
+        6
+      ]
     },
     {
       "id": 6,
@@ -73,7 +115,17 @@
       "y": 916,
       "u": 0.484799,
       "v": 0.708978,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-06",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        5,
+        7,
+        19,
+        41
+      ]
     },
     {
       "id": 7,
@@ -82,7 +134,15 @@
       "y": 861,
       "u": 0.501233,
       "v": 0.666409,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-07",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        6,
+        8
+      ]
     },
     {
       "id": 8,
@@ -91,7 +151,15 @@
       "y": 803,
       "u": 0.511915,
       "v": 0.621517,
-      "icon": "espadas"
+      "icon": "espadas",
+      "code": "UMB-08",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        7,
+        9
+      ]
     },
     {
       "id": 9,
@@ -100,7 +168,17 @@
       "y": 745,
       "u": 0.504519,
       "v": 0.576625,
-      "icon": "lupa-azul"
+      "icon": "lupa-azul",
+      "code": "UMB-09",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        8,
+        10,
+        29
+      ],
+      "note": "Participa de conexão candidata que exige revisão visual; consultar review.junctions_to_confirm."
     },
     {
       "id": 10,
@@ -109,7 +187,17 @@
       "y": 680,
       "u": 0.511915,
       "v": 0.526316,
-      "icon": "estrela-roxa"
+      "icon": "estrela-roxa",
+      "code": "UMB-10",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        9,
+        11,
+        49
+      ],
+      "note": "Participa de conexão candidata que exige revisão visual; consultar review.junctions_to_confirm."
     },
     {
       "id": 11,
@@ -118,7 +206,15 @@
       "y": 615,
       "u": 0.504519,
       "v": 0.476006,
-      "icon": "lupa-azul"
+      "icon": "lupa-azul",
+      "code": "UMB-11",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        10,
+        12
+      ]
     },
     {
       "id": 12,
@@ -127,7 +223,15 @@
       "y": 571,
       "u": 0.468365,
       "v": 0.44195,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-12",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        11,
+        13
+      ]
     },
     {
       "id": 13,
@@ -136,7 +240,15 @@
       "y": 518,
       "u": 0.446179,
       "v": 0.400929,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-13",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        12,
+        14
+      ]
     },
     {
       "id": 14,
@@ -145,7 +257,15 @@
       "y": 458,
       "u": 0.46097,
       "v": 0.354489,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-14",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        13,
+        15
+      ]
     },
     {
       "id": 15,
@@ -154,7 +274,17 @@
       "y": 397,
       "u": 0.479869,
       "v": 0.307276,
-      "icon": "estrela-roxa"
+      "icon": "estrela-roxa",
+      "code": "UMB-15",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        14,
+        16,
+        40,
+        62
+      ]
     },
     {
       "id": 16,
@@ -163,7 +293,15 @@
       "y": 347,
       "u": 0.503698,
       "v": 0.268576,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-16",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        15,
+        17
+      ]
     },
     {
       "id": 17,
@@ -172,7 +310,15 @@
       "y": 293,
       "u": 0.518488,
       "v": 0.22678,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-17",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        16,
+        18
+      ]
     },
     {
       "id": 18,
@@ -181,7 +327,17 @@
       "y": 151,
       "u": 0.513558,
       "v": 0.116873,
-      "icon": "santuario"
+      "icon": "santuario",
+      "code": "UMB-18",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        17
+      ],
+      "destination": "Olinda · PE",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
     },
     {
       "id": 19,
@@ -190,7 +346,15 @@
       "y": 876,
       "u": 0.41742,
       "v": 0.678019,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-19",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        6,
+        20
+      ]
     },
     {
       "id": 20,
@@ -199,7 +363,15 @@
       "y": 839,
       "u": 0.349219,
       "v": 0.649381,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-20",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        19,
+        21
+      ]
     },
     {
       "id": 21,
@@ -208,7 +380,15 @@
       "y": 823,
       "u": 0.277732,
       "v": 0.636997,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-21",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        20,
+        22
+      ]
     },
     {
       "id": 22,
@@ -217,7 +397,15 @@
       "y": 793,
       "u": 0.214462,
       "v": 0.613777,
-      "icon": "espadas"
+      "icon": "espadas",
+      "code": "UMB-22",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        21,
+        23
+      ]
     },
     {
       "id": 23,
@@ -226,7 +414,15 @@
       "y": 732,
       "u": 0.164339,
       "v": 0.566563,
-      "icon": "livro-verde"
+      "icon": "livro-verde",
+      "code": "UMB-23",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        22,
+        24
+      ]
     },
     {
       "id": 24,
@@ -235,7 +431,15 @@
       "y": 663,
       "u": 0.201315,
       "v": 0.513158,
-      "icon": "livro-verde"
+      "icon": "livro-verde",
+      "code": "UMB-24",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        23,
+        25
+      ]
     },
     {
       "id": 25,
@@ -244,7 +448,15 @@
       "y": 611,
       "u": 0.259655,
       "v": 0.47291,
-      "icon": "espadas"
+      "icon": "espadas",
+      "code": "UMB-25",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        24,
+        26
+      ]
     },
     {
       "id": 26,
@@ -253,7 +465,15 @@
       "y": 620,
       "u": 0.33032,
       "v": 0.479876,
-      "icon": "livro-verde"
+      "icon": "livro-verde",
+      "code": "UMB-26",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        25,
+        27
+      ]
     },
     {
       "id": 27,
@@ -262,7 +482,17 @@
       "y": 608,
       "u": 0.367297,
       "v": 0.470588,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-27",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        26,
+        28,
+        30
+      ],
+      "note": "Participa de conexão candidata que exige revisão visual; consultar review.junctions_to_confirm."
     },
     {
       "id": 28,
@@ -271,7 +501,15 @@
       "y": 641,
       "u": 0.421528,
       "v": 0.49613,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-28",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        27,
+        29
+      ]
     },
     {
       "id": 29,
@@ -280,7 +518,16 @@
       "y": 688,
       "u": 0.466721,
       "v": 0.532508,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-29",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        9,
+        28
+      ],
+      "note": "Participa de conexão candidata que exige revisão visual; consultar review.junctions_to_confirm."
     },
     {
       "id": 30,
@@ -289,7 +536,17 @@
       "y": 548,
       "u": 0.336072,
       "v": 0.424149,
-      "icon": "espadas"
+      "icon": "espadas",
+      "code": "UMB-30",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        27,
+        31,
+        37
+      ],
+      "note": "Participa de conexão candidata que exige revisão visual; consultar review.junctions_to_confirm."
     },
     {
       "id": 31,
@@ -298,7 +555,15 @@
       "y": 509,
       "u": 0.293344,
       "v": 0.393963,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-31",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        30,
+        32
+      ]
     },
     {
       "id": 32,
@@ -307,7 +572,15 @@
       "y": 463,
       "u": 0.263763,
       "v": 0.358359,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-32",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        31,
+        33
+      ]
     },
     {
       "id": 33,
@@ -316,7 +589,15 @@
       "y": 431,
       "u": 0.21857,
       "v": 0.333591,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-33",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        32,
+        34
+      ]
     },
     {
       "id": 34,
@@ -325,7 +606,15 @@
       "y": 380,
       "u": 0.195563,
       "v": 0.294118,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-34",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        33,
+        35
+      ]
     },
     {
       "id": 35,
@@ -334,7 +623,15 @@
       "y": 328,
       "u": 0.188989,
       "v": 0.25387,
-      "icon": "livro-verde"
+      "icon": "livro-verde",
+      "code": "UMB-35",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        34,
+        36
+      ]
     },
     {
       "id": 36,
@@ -343,7 +640,17 @@
       "y": 183,
       "u": 0.16023,
       "v": 0.141641,
-      "icon": "santuario"
+      "icon": "santuario",
+      "code": "UMB-36",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        35
+      ],
+      "destination": "Salvador · BA",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
     },
     {
       "id": 37,
@@ -352,7 +659,15 @@
       "y": 489,
       "u": 0.327855,
       "v": 0.378483,
-      "icon": "espadas"
+      "icon": "espadas",
+      "code": "UMB-37",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        30,
+        38
+      ]
     },
     {
       "id": 38,
@@ -361,7 +676,15 @@
       "y": 440,
       "u": 0.351684,
       "v": 0.340557,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-38",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        37,
+        39
+      ]
     },
     {
       "id": 39,
@@ -370,7 +693,15 @@
       "y": 422,
       "u": 0.390304,
       "v": 0.326625,
-      "icon": "livro-verde"
+      "icon": "livro-verde",
+      "code": "UMB-39",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        38,
+        40
+      ]
     },
     {
       "id": 40,
@@ -379,7 +710,15 @@
       "y": 420,
       "u": 0.435497,
       "v": 0.325077,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-40",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        15,
+        39
+      ]
     },
     {
       "id": 41,
@@ -388,7 +727,15 @@
       "y": 873,
       "u": 0.550534,
       "v": 0.675697,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-41",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        6,
+        42
+      ]
     },
     {
       "id": 42,
@@ -397,7 +744,15 @@
       "y": 836,
       "u": 0.617913,
       "v": 0.647059,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-42",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        41,
+        43
+      ]
     },
     {
       "id": 43,
@@ -406,7 +761,15 @@
       "y": 842,
       "u": 0.688578,
       "v": 0.651703,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-43",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        42,
+        44
+      ]
     },
     {
       "id": 44,
@@ -415,7 +778,15 @@
       "y": 794,
       "u": 0.74774,
       "v": 0.614551,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-44",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        43,
+        45
+      ]
     },
     {
       "id": 45,
@@ -424,7 +795,15 @@
       "y": 781,
       "u": 0.813476,
       "v": 0.604489,
-      "icon": "estrela-roxa"
+      "icon": "estrela-roxa",
+      "code": "UMB-45",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        44,
+        46
+      ]
     },
     {
       "id": 46,
@@ -433,7 +812,15 @@
       "y": 709,
       "u": 0.806902,
       "v": 0.548762,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-46",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        45,
+        47
+      ]
     },
     {
       "id": 47,
@@ -442,7 +829,15 @@
       "y": 682,
       "u": 0.738702,
       "v": 0.527864,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-47",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        46,
+        48
+      ]
     },
     {
       "id": 48,
@@ -451,7 +846,16 @@
       "y": 604,
       "u": 0.710764,
       "v": 0.467492,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-48",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        47,
+        52
+      ],
+      "note": "Participa de conexão candidata que exige revisão visual; consultar review.junctions_to_confirm."
     },
     {
       "id": 49,
@@ -460,7 +864,16 @@
       "y": 696,
       "u": 0.557108,
       "v": 0.5387,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-49",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        10,
+        50
+      ],
+      "note": "Participa de conexão candidata que exige revisão visual; consultar review.junctions_to_confirm."
     },
     {
       "id": 50,
@@ -469,7 +882,15 @@
       "y": 654,
       "u": 0.614626,
       "v": 0.506192,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-50",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        49,
+        51
+      ]
     },
     {
       "id": 51,
@@ -478,7 +899,15 @@
       "y": 595,
       "u": 0.657354,
       "v": 0.460526,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-51",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        50,
+        52
+      ]
     },
     {
       "id": 52,
@@ -487,7 +916,18 @@
       "y": 519,
       "u": 0.68447,
       "v": 0.401703,
-      "icon": "lupa-azul"
+      "icon": "lupa-azul",
+      "code": "UMB-52",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        48,
+        51,
+        53,
+        59
+      ],
+      "note": "Participa de conexão candidata que exige revisão visual; consultar review.junctions_to_confirm."
     },
     {
       "id": 53,
@@ -496,7 +936,15 @@
       "y": 491,
       "u": 0.72309,
       "v": 0.380031,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-53",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        52,
+        54
+      ]
     },
     {
       "id": 54,
@@ -505,7 +953,15 @@
       "y": 469,
       "u": 0.764996,
       "v": 0.363003,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-54",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        53,
+        55
+      ]
     },
     {
       "id": 55,
@@ -514,7 +970,15 @@
       "y": 419,
       "u": 0.782251,
       "v": 0.324303,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-55",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        54,
+        56
+      ]
     },
     {
       "id": 56,
@@ -523,7 +987,15 @@
       "y": 375,
       "u": 0.808546,
       "v": 0.290248,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-56",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        55,
+        57
+      ]
     },
     {
       "id": 57,
@@ -532,7 +1004,15 @@
       "y": 326,
       "u": 0.831553,
       "v": 0.252322,
-      "icon": "espadas"
+      "icon": "espadas",
+      "code": "UMB-57",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        56,
+        58
+      ]
     },
     {
       "id": 58,
@@ -541,7 +1021,17 @@
       "y": 189,
       "u": 0.847987,
       "v": 0.146285,
-      "icon": "santuario"
+      "icon": "santuario",
+      "code": "UMB-58",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        57
+      ],
+      "destination": "São Luís · MA",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
     },
     {
       "id": 59,
@@ -550,7 +1040,15 @@
       "y": 451,
       "u": 0.683648,
       "v": 0.349071,
-      "icon": "espadas"
+      "icon": "espadas",
+      "code": "UMB-59",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        52,
+        60
+      ]
     },
     {
       "id": 60,
@@ -559,7 +1057,15 @@
       "y": 414,
       "u": 0.639277,
       "v": 0.320433,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-60",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        59,
+        61
+      ]
     },
     {
       "id": 61,
@@ -568,7 +1074,15 @@
       "y": 412,
       "u": 0.580937,
       "v": 0.318885,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-61",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        60,
+        62
+      ]
     },
     {
       "id": 62,
@@ -577,7 +1091,15 @@
       "y": 391,
       "u": 0.533279,
       "v": 0.302632,
-      "icon": "circulacao"
+      "icon": "circulacao",
+      "code": "UMB-62",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        15,
+        61
+      ]
     }
   ],
   "paths": {
@@ -957,6 +1479,34 @@
       "salvador": 36,
       "olinda": 18,
       "sao-luis": 58
-    }
+    },
+    "sanctuary_edges_pending": [
+      [
+        17,
+        18
+      ],
+      [
+        35,
+        36
+      ],
+      [
+        57,
+        58
+      ]
+    ],
+    "movement_direction": "pending",
+    "return_policy": "pending",
+    "sanctuary_roles": "pending"
+  },
+  "schema_version": 2,
+  "rule_reference": "main:src/game/yggdrasilV2.ts",
+  "validation": {
+    "nodes": 62,
+    "unique_codes": 62,
+    "edges": 65,
+    "reachable_undirected": 62,
+    "cycles_undirected": 4,
+    "directed_movement_validated": false,
+    "visual_overlay_approved": false
   }
 }
