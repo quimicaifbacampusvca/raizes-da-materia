@@ -15,6 +15,7 @@ on:
       - 'tests/play-modes.audit.ts'
       - 'playwright.play-modes.config.ts'
       - '.github/workflows/play-modes.yml'
+      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +29,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

@@ -9,8 +9,10 @@ on:
       - 'package*.json'
       - 'playwright*.ts'
       - 'scripts/compare-screens.py'
+      - 'documentation/transicoes-inventario-visual.json'
       - 'scripts/instrument-captures.py'
       - '.github/workflows/screen-review.yml'
+      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,10 +39,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ matrix.revision == 'antes' && env.BASE_SHA || env.HEAD_SHA }}
+      - uses: ./.github/actions/interface-suite
+        if: matrix.revision == 'depois'
       # Both revisions receive the same test-only capture instrumentation.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.HEAD_SHA }}
+          ref: 1b045d0645f5ac063645a446e02d09a2ccd45806
           path: capture-method
           sparse-checkout: |
             tests/capture-settled.ts
@@ -92,6 +96,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.HEAD_SHA }}
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -116,6 +121,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.HEAD_SHA }}
+      - uses: ./.github/actions/interface-suite
       - uses: actions/checkout@v4
         with:
           ref: 0e0250e4f536b7af5b1d14cbecebc2e580079af4
@@ -137,7 +143,11 @@ jobs:
           path: medidas
       - name: Relacionar cada par aos critérios da proposta
         run: |
-          python3 scripts/compare-screens.py --before antes --after depois --extras medidas --proposal proposta/documentation --output conferencia --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA"
+          transition_args=()
+          if [ -f documentation/transicoes-inventario-visual.json ]; then
+            transition_args=(--transitions documentation/transicoes-inventario-visual.json)
+          fi
+          python3 scripts/compare-screens.py --before antes --after depois --extras medidas --proposal proposta/documentation --output conferencia --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" "${transition_args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -154,5 +164,6 @@ jobs:
           coverage=json.loads(Path("conferencia/cobertura.json").read_text())
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
               print(f'**{coverage["pares"]}/295 pares** · {coverage["registros"]} registros. Abra index.html no artefato conferencia-tela-a-tela.',file=out)
+              print(f'Estados substituídos explicitamente: {coverage.get("transicoes",0)}; pares do mesmo estado: {coverage.get("pares_mesmo_estado",coverage["pares"])}',file=out)
               print(f'Prontidão: {coverage["prontidao"]}',file=out)
           PY

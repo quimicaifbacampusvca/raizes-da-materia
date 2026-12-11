@@ -26,6 +26,7 @@ on:
       - 'tests/fixtures/**'
       - 'tests/sql/**'
       - '.github/workflows/responsive.yml'
+      - '.github/actions/interface-suite/**'
   push:
     branches: [main]
     paths:
@@ -51,6 +52,7 @@ on:
       - 'tests/fixtures/**'
       - 'tests/sql/**'
       - '.github/workflows/responsive.yml'
+      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 
 permissions:
@@ -67,6 +69,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -99,6 +102,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -128,6 +132,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
