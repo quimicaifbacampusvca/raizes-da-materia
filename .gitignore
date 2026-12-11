@@ -4,3 +4,20 @@ dist/
 .env.local
 .DS_Store
 *.tsbuildinfo
+
+# Distribuição legada e resultados gerados; manter fontes dos testes.
+/docs/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/deployment-smoke/
+/blob-report/
+/coverage/
+*.log
+
+# Suítes hidratadas pelo CI a partir da branch de desenvolvimento de interface.
+/tests/
+/playwright*.config.ts
+/scripts/compare-screens.py
+/scripts/instrument-captures.py
+/documentation/transicoes-inventario-visual.json

@@ -8,6 +8,7 @@ on:
       - 'tests/manual-layout.audit.ts'
       - 'playwright.manual-layout.config.ts'
       - '.github/workflows/manual-layout.yml'
+      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +22,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

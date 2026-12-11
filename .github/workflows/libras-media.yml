@@ -13,6 +13,7 @@ on:
       - 'tests/libras-media.audit.ts'
       - 'playwright.libras.config.ts'
       - '.github/workflows/libras-media.yml'
+      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +25,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - name: Instalar FFmpeg
         run: command -v ffprobe && command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - name: Metadados, ordem dos átomos MP4 e decodificação completa
@@ -42,6 +44,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

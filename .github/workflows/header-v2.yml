@@ -15,6 +15,7 @@ on:
       - 'tests/header.audit.ts'
       - 'playwright.header.config.ts'
       - '.github/workflows/header-v2.yml'
+      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +35,7 @@ jobs:
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_web_only
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

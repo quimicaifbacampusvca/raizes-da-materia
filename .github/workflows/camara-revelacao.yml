@@ -79,6 +79,7 @@ jobs:
     name: Câmara — ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

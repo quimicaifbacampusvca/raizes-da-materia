@@ -12,6 +12,7 @@ on:
       - 'documentation/transicoes-inventario-visual.json'
       - 'scripts/instrument-captures.py'
       - '.github/workflows/screen-review.yml'
+      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,10 +39,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ matrix.revision == 'antes' && env.BASE_SHA || env.HEAD_SHA }}
+      - uses: ./.github/actions/interface-suite
+        if: matrix.revision == 'depois'
       # Both revisions receive the same test-only capture instrumentation.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.HEAD_SHA }}
+          ref: 1b045d0645f5ac063645a446e02d09a2ccd45806
           path: capture-method
           sparse-checkout: |
             tests/capture-settled.ts
@@ -93,6 +96,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.HEAD_SHA }}
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -117,6 +121,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.HEAD_SHA }}
+      - uses: ./.github/actions/interface-suite
       - uses: actions/checkout@v4
         with:
           ref: 0e0250e4f536b7af5b1d14cbecebc2e580079af4

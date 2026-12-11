@@ -1,0 +1,17 @@
+name: Recuperar suíte de interface homologada
+description: Hidrata somente testes, configurações e utilitários de auditoria da revisão explícita da branch arquivo/desenvolvimento-interface; não substitui código do candidato.
+runs:
+  using: composite
+  steps:
+    - name: Recuperar testes de revisão fixada
+      shell: bash
+      run: |
+        set -euo pipefail
+        suite="1b045d0645f5ac063645a446e02d09a2ccd45806"
+        git fetch --no-tags --depth=1 origin "$suite"
+        test "$(git rev-parse FETCH_HEAD)" = "$suite"
+        git archive "$suite" tests playwright.captura.config.ts playwright.config.ts playwright.header.config.ts playwright.history.config.ts playwright.inventory.config.ts playwright.libras.config.ts playwright.manual-layout.config.ts playwright.play-modes.config.ts playwright.review.config.ts playwright.visual.config.ts scripts/compare-screens.py scripts/instrument-captures.py documentation/transicoes-inventario-visual.json | tar -x
+        test -s tests/local-game.spec.ts
+        test -s playwright.config.ts
+        echo "INTERFACE_SUITE_SHA=$suite" >> "$GITHUB_ENV"
+        echo "Suíte de interface: $suite"
