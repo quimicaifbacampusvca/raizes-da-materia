@@ -40,3 +40,10 @@
 .board-reference-dialog .board-window.expanded .board-paper>img{
  display:block;width:100%;height:auto;max-height:none;max-width:none;margin:0
 }
+
+/* VF-011: icon-only reference viewers; visible labels are unnecessary.
+   Accessible names and tooltips stay intact. Match-board controls are unchanged. */
+.board-reference-dialog .board-tools>button{
+ flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0
+}
+.board-reference-dialog .board-tools .board-zoom>span{display:none}

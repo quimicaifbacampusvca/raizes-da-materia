@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react'
-type Name='tree'|'atlas'|'x'|'chevron-down'|'chevron-up'|'chevron-left'|'chevron-right'|'panel-close'|'panel-open'|'panel-left'|'reset'|'actions'|'layers'|'dice'|'users'|'chart'|'book'|'maximize'|'minimize'|'route'|'map'|'hand'|'orbit'|'minus'|'plus'|'focus'|'eye'|'check'|'play'|'pause'|'info'|'lightbulb'|'flip'|'archive'
+type Name='tree'|'atlas'|'x'|'chevron-down'|'chevron-up'|'chevron-left'|'chevron-right'|'panel-close'|'panel-open'|'panel-left'|'reset'|'actions'|'layers'|'dice'|'users'|'chart'|'book'|'maximize'|'minimize'|'route'|'map'|'hand'|'orbit'|'minus'|'plus'|'focus'|'eye'|'check'|'play'|'pause'|'info'|'lightbulb'|'flip'|'archive'|'zoom-in'|'zoom-out'|'expand'|'shrink'
 const paths:Record<Name,ReactNode>={
  tree:<path d="m12 2 7 9h-4l6 7H3l6-7H5l7-9ZM12 18v4"/>,
  atlas:<path d="M3 4h5v5H3zM10 4h5v5h-5zM17 4h4v5h-4zM3 11h5v5H3zM10 11h5v5h-5zM17 11h4v5h-4zM6 18h12v2H6z"/>,
@@ -26,6 +26,10 @@ const paths:Record<Name,ReactNode>={
  users:<><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6m6 9v-2a5 5 0 0 0-4-5"/></>,
  chart:<><path d="M3 3v18h18M8 17v-5m5 5V8m5 9V5"/></>,
  book:<><path d="M12 6C9 3 5 3 2 4v16c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Zm0 0v16"/></>,
+ 'zoom-in':<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 5.3 5.3M10.5 7.5v6M7.5 10.5h6"/></>,
+ 'zoom-out':<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 5.3 5.3M7.5 10.5h6"/></>,
+ expand:<path d="M15 3h6v6M21 3l-7 7M9 21H3v-6m0 6 7-7"/>,
+ shrink:<path d="M21 3l-7 7m0-6v6h6M3 21l7-7m0 6v-6H4"/>,
  maximize:<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>,
  minimize:<path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/>,
  route:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h10a4 4 0 0 1 0 8H7a2 2 0 0 0 0 4h10"/></>,

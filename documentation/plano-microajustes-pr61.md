@@ -35,3 +35,12 @@ Base atual: `8a9ecf072ff1806c6332768c60d6e40d88bafe68` (PR 60 mesclado após apr
 
 ## Procedimento de aprovação
 Para cada família: comparar estado equivalente e resolução com o baseline, testar o estado afetado e adjacentes, capturar novos PNGs, inspecionar visualmente em pares e aprovar com o responsável; merge só depois dos testes e da aprovação. Não exigir que páginas de consulta extensas caibam num viewport, nem tratar corte deliberado por zoom, loading aprovado ou expansão em preparo como defeito. Sem redesign geral, sem alterar motor/RPCs, cartas, sinais, mapas ou avatares aprovados. Manter contagem original de 291 evidências; reconciliar cobertura funcional separadamente.
+
+### Refinamento aprovado pelo responsável — controles por ícones
+Nos três visualizadores do Grupo A (Atlas de Materiais, Yggdrasil e Atlas físico da consulta), eliminar textos visíveis de Fechar/Ampliar/Ver mapa inteiro; manter X, lupas +/− para zoom e setas diagonais opostas para expansão de área, nomes acessíveis, títulos e áreas mínimas de 44×44 px. Não modificar controles dos tabuleiros das partidas. Validar os cinco cenários direcionados, pois a nova alteração vale para todas as resoluções. A solução anterior de duas colunas para o texto foi aprovada pelos testes mas substituída por esta simplificação.
+
+### Padrão de ícones definido pelo responsável
+- Recolher/expandir painéis: setas simples direcionais (chevrons), conforme o lado do painel.
+- Ampliar/reduzir imagem: lupas com + e −; não confundir com expandir/restaurar a área.
+- Expandir/restaurar área: setas diagonais opostas para fora/dentro. O acesso à área do visualizador nas miniaturas de Materiais usa expandir; dentro do visualizador, o zoom usa lupa +/−. O ícone de fechar continua X.
+- Este PR aplica somente o Grupo A; registra o padrão para migração gradual dos outros grupos. Não altera os controles das partidas ou a geometria. A versão anterior sem texto passou nos 15 casos direcionados da execução 48761780354; a revisão com novas lupas precisa de evidências próprias.

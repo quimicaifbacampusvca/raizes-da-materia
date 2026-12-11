@@ -38,8 +38,8 @@ export function atlasCell(a:(typeof atoms)[number]){
  return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-8)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
 }
 type PhysicalAtlasArtworkProps={consultation?:boolean;marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}
-export function PhysicalAtlas({controls,...props}:PhysicalAtlasArtworkProps & {controls?:ReactNode}){
- return <BoardViewport label="Atlas" width={1600} controls={controls}><PhysicalAtlasArtwork {...props}/></BoardViewport>
+export function PhysicalAtlas({controls,zoomIcons=false,...props}:PhysicalAtlasArtworkProps & {controls?:ReactNode;zoomIcons?:boolean}){
+ return <BoardViewport label="Atlas" width={1600} controls={controls} zoomIcons={zoomIcons}><PhysicalAtlasArtwork {...props}/></BoardViewport>
 }
 // A single current edition for the match, consultation and material previews.
 // The source WebP remains unmodified; its outdated instructions are covered by the shared SVG.
