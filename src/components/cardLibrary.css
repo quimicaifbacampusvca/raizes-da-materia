@@ -223,3 +223,56 @@
  .exp-game-menu .library-v2 .library-filters button{min-height:44px;white-space:nowrap}
  .exp-game-menu .library-v2 .library-grid[data-layout="auto"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* VF-005 — use the existing toolbar and filters as persistent controls.
+   Offsets follow the measured global header and search height, not a guessed
+   browser-specific value. Scope all additions to the official library. */
+.library-v2{--library-header:58px;--library-search-height:44px;--library-controls-gap:8px}
+.exp-game-menu .library-v2 .library-toolbar{
+ position:sticky;top:var(--library-header);z-index:12;
+ background:#172b20;padding-block:4px;box-sizing:border-box;
+}
+.exp-game-menu .library-v2 .library-filter-rail{
+ top:calc(var(--library-header) + var(--library-search-height) + var(--library-controls-gap));
+ z-index:11;align-self:start;max-width:100%;
+}
+.library-v2 .library-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.library-v2 .library-search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.library-v2 .library-search input::-ms-clear{display:none}
+.library-v2 .library-grid button{scroll-margin-top:calc(var(--library-header) + var(--library-search-height) + 16px);scroll-margin-bottom:8px}
+@media(max-width:800px){
+ .exp-game-menu .library-v2 .library-filter-rail{
+  position:sticky;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+  gap:4px;align-items:center;background:#172b20;padding-block:4px;
+  top:calc(var(--library-header) + var(--library-search-height));
+ }
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters{
+  grid-column:2;grid-row:1;min-width:0;max-width:100%;scroll-padding-inline:4px;
+  overscroll-behavior-x:contain;scrollbar-width:thin;
+ }
+ .exp-game-menu .library-v2 .library-filter-previous{grid-column:1;grid-row:1}
+ .exp-game-menu .library-v2 .library-filter-next{grid-column:3;grid-row:1}
+ .exp-game-menu .library-v2 .library-filter-more:disabled{opacity:.35}
+ .library-v2 .library-grid button{scroll-margin-top:calc(var(--library-header) + var(--library-search-height) + 76px)}
+}
+@media(max-height:420px) and (min-width:801px){
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters{
+  max-height:calc(100dvh - var(--library-header) - var(--library-search-height) - 20px);
+  overflow-y:auto;
+ }
+}
+/* VF-021 — separate the scrolling stage from the controls on compact phones.
+   Preserve the integral artwork size, zoom and desktop layout. */
+@media(max-width:540px){
+ .exp-game-menu .library-viewer[open]{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  max-height:calc(100dvh - 16px);overflow:hidden;
+ }
+ .library-viewer .library-detail-head,.library-viewer .library-detail-nav{position:static}
+ .library-viewer .library-viewer-stage{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px 12px;padding-bottom:12px}
+ .library-viewer .library-viewer-panel{margin-bottom:4px}
+}
+@media(max-height:500px) and (min-width:541px){
+ .library-viewer .library-viewer-stage{scroll-padding-block:8px 12px;padding-bottom:12px}
+ .library-viewer .library-viewer-panel{margin-bottom:4px}
+}
