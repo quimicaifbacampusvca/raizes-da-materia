@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 
-import {guardianIds as ids} from './guardianLayout'
+import {guardianFor,useGuardianMap,pilotPortrait} from './GuardianContext'
 // One antique-gold material for every guardian; identity comes from the silhouette.
 export const guardianFinish={name:'ouro-envelhecido',body:'#a98a49',metalness:.64,roughness:.56} as const
 type Asset=Awaited<ReturnType<GLTFLoader['loadAsync']>>
@@ -59,14 +59,16 @@ function pointCamera(camera:THREE.OrthographicCamera,yaw:number,pitch:number){
  const az=THREE.MathUtils.degToRad(36-yaw),polar=THREE.MathUtils.degToRad(Math.max(25,Math.min(80,pitch)))
  camera.position.set(4*Math.sin(polar)*Math.sin(az),.5+4*Math.cos(polar),4*Math.sin(polar)*Math.cos(az));camera.lookAt(0,.5,0)
 }
-const tokenCache=new Map<number,Promise<string>>()
+const tokenCache=new Map<string,Promise<string>>()
 let tokenQueue=Promise.resolve()
 // Render once at 384×384, not a screenshot of a low-resolution on-board canvas.
 // Sequential rendering avoids allocating dozens of GPU contexts on the Atlas or map.
-export function renderGuardianToken(seat:number):Promise<string>{
- const cached=tokenCache.get(seat);if(cached)return cached
+export function renderGuardianToken(seat:number,map='yggdrasil'):Promise<string>{
+ const id=guardianFor(map,seat)?.id
+ if(!id)return Promise.reject(Error('Guardião inválido'))
+ const cached=tokenCache.get(id);if(cached)return cached
  const task=tokenQueue.then(async()=>{
-  const asset=await getModel(ids[seat-1]),renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
+  const asset=await getModel(id),renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
   let figure:ReturnType<typeof miniature>|undefined
   try{
    configureRenderer(renderer);renderer.setPixelRatio(1);renderer.setSize(384,384,false)
@@ -75,17 +77,20 @@ export function renderGuardianToken(seat:number):Promise<string>{
    const idle=asset.animations.find(c=>/idle|rest|stand/i.test(c.name))
    if(idle){const mixer=new THREE.AnimationMixer(figure.geometry);mixer.clipAction(idle).play();mixer.update(.08);renderer.render(scene,camera);mixer.stopAllAction();mixer.uncacheRoot(figure.geometry)}
    else renderer.render(scene,camera)
-   return renderer.domElement.toDataURL('image/png')
+   return renderer.domElement.toDataURL(map==='yggdrasil'?'image/png':'image/webp',.94)
   }finally{figure?.dispose();renderer.dispose();renderer.forceContextLoss()}
  })
- tokenQueue=task.then(()=>{},()=>{});tokenCache.set(seat,task);task.catch(()=>tokenCache.delete(seat))
+ tokenQueue=task.then(()=>{},()=>{});tokenCache.set(id,task);task.catch(()=>tokenCache.delete(id))
  return task
 }
-type Props={seat:number;yaw?:number;pitch?:number;nodeId?:number;preview?:boolean}
-export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}:Props){
+type Props={mapId?:string;seat:number;yaw?:number;pitch?:number;nodeId?:number;preview?:boolean}
+export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false,mapId}:Props){
  const host=useRef<HTMLSpanElement>(null),live=useRef({yaw,pitch,nodeId})
  const [status,setStatus]=useState<'loading'|'ready'|'fallback'>('loading')
- const id=ids[seat-1]
+ const contextMap=useGuardianMap(),map=mapId??contextMap
+ const identity=guardianFor(map,seat),id=identity?.id
+ const [portrait,setPortrait]=useState<string|null>(null)
+ useEffect(()=>{let live=true;setPortrait(null);if(map!=='yggdrasil')renderGuardianToken(seat,map).then(v=>{if(live)setPortrait(v)},()=>{});return()=>{live=false}},[seat,map])
  useEffect(()=>{live.current={yaw,pitch,nodeId}},[yaw,pitch,nodeId])
  useEffect(()=>{
   const el=host.current;if(!el||!id)return
@@ -138,5 +143,5 @@ export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}
   void init()
   return()=>{cancelled=true;cancelAnimationFrame(frame);observer?.disconnect();detach?.();mixer?.stopAllAction();if(geometry)mixer?.uncacheRoot(geometry);disposeFigure?.();renderer?.dispose();renderer?.domElement.remove()}
  },[id,seat,preview])
- return <span className="guardian-model" data-model={id} data-model-status={status} data-guardian-finish={guardianFinish.name} data-pedestal="none" aria-hidden="true"><img className={status==='ready'?'guardian-model-fallback is-hidden':'guardian-model-fallback'} alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+id+'.webp'}/><span className="guardian-model-canvas" ref={host}/></span>
+ return <span className="guardian-model" data-model={id} data-model-status={status} data-guardian-finish={guardianFinish.name} data-pedestal="none" aria-hidden="true">{(map==='yggdrasil'||portrait)?<img className={status==='ready'?'guardian-model-fallback is-hidden':'guardian-model-fallback'} alt="" draggable={false} src={map==='yggdrasil'&&id?pilotPortrait(id):portrait??undefined}/>:status!=='ready'?<span className="guardian-model-fallback" aria-hidden="true">◆</span>:null}<span className="guardian-model-canvas" ref={host}/></span>
 }

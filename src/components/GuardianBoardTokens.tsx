@@ -1,23 +1,24 @@
 import {useEffect,useState} from 'react'
 import {renderGuardianToken,guardianFinish} from './GuardianModel'
 import {pilotBoard,type BoardDefinition} from '../game/boardDefinitions'
-import {guardianIds,guardianOffset,type BoardPawn} from './guardianLayout'
-const names=['Dáinn','Veðrfölnir','Ratatoskr','Níðhöggr']
+import {guardianOffset,type BoardPawn} from './guardianLayout'
+import {guardianFor,pilotPortrait} from './GuardianContext'
 function Token({pawn,pawns,definition}:{pawn:BoardPawn;pawns:BoardPawn[];definition:BoardDefinition}){
  const {houses,width,height}=definition
+ const identity=guardianFor(definition.id,pawn.seat)
  const [art,setArt]=useState<string|null>(null)
  const [failed,setFailed]=useState(false)
  useEffect(()=>{
   let live=true
   setArt(null);setFailed(false)
-  renderGuardianToken(pawn.seat).then(url=>{if(live)setArt(url)},()=>{if(live)setFailed(true)})
+  renderGuardianToken(pawn.seat,definition.id).then(url=>{if(live)setArt(url)},()=>{if(live)setFailed(true)})
   return()=>{live=false}
- },[pawn.seat])
- const house=houses[pawn.nodeId];if(!house)return null
+ },[pawn.seat,definition.id])
+ const house=houses[pawn.nodeId];if(!house||!identity)return null
  const delta=guardianOffset(pawn,pawns),x=Math.min(width-28,Math.max(28,house.x+delta.x)),y=Math.min(height-31,Math.max(28,house.y+delta.y))
- return <g className="board-model-token" data-guardian={pawn.seat} data-node-id={pawn.nodeId} data-token-status={art?'ready':failed?'fallback':'loading'} data-guardian-finish={guardianFinish.name} data-pedestal="none" data-portrait-status={art?'model-render':'official-gold'} role="img" aria-label={(pawn.nickname?pawn.nickname+' · ':'')+names[pawn.seat-1]} pointerEvents="none" transform={`translate(${x} ${y})`} style={{transform:`translate(${x}px,${y}px)`}}>
-  <title>{names[pawn.seat-1]} · casa {pawn.nodeId+1}</title>
-  <image href={art??(import.meta.env.BASE_URL+'peoes/'+guardianIds[pawn.seat-1]+'.webp')} x="-27" y="-28" width="54" height="54" preserveAspectRatio="xMidYMid meet"/>
+ return <g className="board-model-token" data-guardian={pawn.seat} data-model={identity.id} data-node-id={pawn.nodeId} data-token-status={art?'ready':failed?'fallback':'loading'} data-guardian-finish={guardianFinish.name} data-pedestal="none" data-portrait-status={art?'model-render':definition.id==='yggdrasil'?'official-gold':'pending'} role="img" aria-label={(pawn.nickname?pawn.nickname+' · ':'')+identity.name} pointerEvents="none" transform={`translate(${x} ${y})`} style={{transform:`translate(${x}px,${y}px)`}}>
+  <title>{identity.name} · casa {pawn.nodeId+1}</title>
+  {art||definition.id==='yggdrasil'?<image href={art??pilotPortrait(identity.id)} x="-27" y="-28" width="54" height="54" preserveAspectRatio="xMidYMid meet"/>:<path d="M0 -15L14 0L0 15L-14 0Z" fill="#a98a49" stroke="#584222"/>}
  </g>
 }
 export default function GuardianBoardTokens({pawns,definition=pilotBoard}:{pawns:BoardPawn[];definition?:BoardDefinition}){

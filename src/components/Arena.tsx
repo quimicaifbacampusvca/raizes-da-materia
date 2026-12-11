@@ -2,7 +2,8 @@ import UiIcon from './UiIcon'
 import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react'
 import {labels} from '../game/yggdrasilV2'
 import {pilotBoard,type BoardDefinition} from '../game/boardDefinitions'
-import {guardians,pigments} from './PhysicalBoards'
+import {pigments} from './PhysicalBoards'
+import {guardianFor} from './GuardianContext'
 import './arena.css'
 import SharedDecks from './SharedDecks'
 import GuardianModel from './GuardianModel'
@@ -80,7 +81,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  {!hideDecks&&<SharedDecks spatial counts={counts}/>}
  </div></div>
  <div className="arena-projected-pawns" aria-label="Guardiões no mapa">{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const delta=guardianOffset(p,pawns),pos=project(h.x+delta.x,h.y+delta.y),size=clamp(mapBox.w*camera.zoom*.115,30,92)
- return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardians[p.seat-1]||'Guardião')} style={{left:'calc(50% + '+pos.x+'px)',top:'calc(50% + '+pos.y+'px)',width:size+'px',height:size+'px','--pawn-color':pigments[p.seat-1]} as CSSProperties}><span className="arena-pawn-stand"><GuardianModel seat={p.seat} yaw={camera.yaw} pitch={camera.pitch} nodeId={p.nodeId}/></span></div>})}</div>
+ return <div key={p.seat} data-guardian={p.seat} data-node-id={p.nodeId} className="arena-pawn" role="img" aria-label={p.nickname+' · '+(guardianFor(definition.id,p.seat)?.name||'Guardião')} style={{left:'calc(50% + '+pos.x+'px)',top:'calc(50% + '+pos.y+'px)',width:size+'px',height:size+'px','--pawn-color':pigments[p.seat-1]} as CSSProperties}><span className="arena-pawn-stand"><GuardianModel mapId={definition.id} seat={p.seat} yaw={camera.yaw} pitch={camera.pitch} nodeId={p.nodeId}/></span></div>})}</div>
  <div className="arena-projected-targets" aria-label="Destinos no mapa">{validTargets.map(id=>{const h=houses[id],pos=project(h.x,h.y),inside=dimensions.w>0&&Math.abs(pos.x)<=dimensions.w/2-22&&Math.abs(pos.y)<=dimensions.h/2-22;return <button key={id} className="arena-target" disabled={busy} hidden={!inside} style={{left:'calc(50% + '+pos.x+'px)',top:'calc(50% + '+pos.y+'px)'}} aria-label={'Mover para casa '+(id+1)} title={h.name||labels[h.kind]} onClick={()=>onMove(id)}><span aria-hidden="true"/></button>})}</div>
  </div>
  <p className="arena-hint">Arraste para deslocar; pinça para zoom; torça dois dedos para girar ou deslize-os juntos na vertical para inclinar. Toque duplo restaura a vista. Os destinos iluminados indicam os movimentos permitidos.</p>
