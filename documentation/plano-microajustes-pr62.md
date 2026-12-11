@@ -7,3 +7,7 @@ Base main 60284fcb3ef09e87c2e2f084b4ea58acb5ab6738, PR61 aprovado. Referências 
 - VF-003 (009–010): adiado para etapa final de acessibilidade, conforme decisão do responsável; Configurações e preferências atuais ficam intactas.
 
 Aceitação: ausência de overflow horizontal, controles atingíveis, cinco cartas e atalhos preservados, seleção e persistência após recarga, capturas em cinco resoluções, comparação visual antes/depois e aprovação antes do merge. Testes novos no home-redesign.spec.ts; execução geral pela configuração existente.
+
+## Refinamento aprovado — Perfil do explorador
+
+Componente próprio Profile.tsx e folha profile.css; quatro módulos independentes: Identidade, Meus guardiões, Minhas expedições e Minha trajetória. Desktop usa duas colunas e duas linhas naturais, mobile retrato uma coluna, paisagem curta duas colunas compactas com rolagem normal. Sem alturas rígidas, arte proporcional, nomes longos quebram sem overflow. Nome e guardião conservam armazenamento local e galeria dourada. Expedições derivadas do catálogo existente: Yggdrasil disponível, demais em desenvolvimento; botão funcional para História. Trajetória é estado vazio explícito (—), sem inventar estatísticas nem persistência de partidas. Novos guardiões dependem de homologação dos mapas. Configurações e tema inalterados; acessibilidade visual ampla permanece para a etapa final. Testes verificam os quatro módulos, layout, seleção, recarga, nome longo e navegação real para História nas cinco resoluções. Inspeção visual ainda necessária.
