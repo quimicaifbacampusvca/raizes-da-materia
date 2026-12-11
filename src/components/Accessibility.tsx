@@ -17,10 +17,10 @@ function read():Preferences{
 }
 export function accessReducedMotion(){return document.documentElement.classList.contains('raizes-reduce-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches}
 const AccessContext=createContext<(()=>void)|null>(null)
-export function AccessibilityButton(){
+export function AccessibilityButton({label}:{label?:string}={}){
  const open=useContext(AccessContext)
  if(!open)return null
- return <button type="button" className="raizes-access-trigger" aria-label="Acessibilidade" title="Acessibilidade" aria-haspopup="dialog" aria-controls="raizes-access-dialog" onClick={open}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="4" r="2"/><path d="M3 8l9 2 9-2m-9 2v5m0 0-5 6m5-6 5 6"/></svg></button>
+ return <button type="button" className="raizes-access-trigger" aria-label={label??"Acessibilidade"} title={label??"Acessibilidade"} aria-haspopup="dialog" aria-controls="raizes-access-dialog" onClick={open}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="4" r="2"/><path d="M3 8l9 2 9-2m-9 2v5m0 0-5 6m5-6 5 6"/></svg>{label&&<span>{label}</span>}</button>
 }
 type TranslatorWindow=Window & {VLibras?:{Widget:new(url:string)=>unknown}}
 let translatorReady=false,translatorLoading=false

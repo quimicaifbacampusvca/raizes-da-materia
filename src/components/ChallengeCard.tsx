@@ -1,6 +1,13 @@
 import './cardMotion.css'
 import {byId,cardArt} from '../game/effectCards'
-import { useCallback, useEffect, useState } from 'react'
+import {onlineIdentification} from '../game/onlineIdentification'
+import {effectDestinations,type EffectChoice} from '../game/effectMovement'
+import OnlineIdentification from './OnlineIdentification'
+import ChamberSteps from './ChamberSteps'
+import UiIcon from './UiIcon'
+import {onlineConquestCard} from '../game/onlineIdentification'
+import './encounterChamber.css'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 type Card = {
@@ -10,7 +17,7 @@ type Card = {
 }
 type Challenge={
   id:string;room_id:string;turn_index:number;card_id:string
-  effect_choices:{label:string}[];effect_result:string|null;player_id:string;node_id:number;verdict:'correct'|'incorrect'|null
+  effect_choices:EffectChoice[];effect_result:string|null;player_id:string;node_id:number;verdict:'correct'|'incorrect'|null
 }
 type Submission={player_id:string;mode:'choice'|'text';option_index:number|null;answer_text:string|null}
 type Message={id:number;sender_id:string;body:string;created_at:string}
@@ -21,7 +28,7 @@ type Props={
   client:SupabaseClient;roomId:string;turnIndex:number
   userId:string|null;host:boolean;isCurrentPlayer:boolean
   participants:CardParticipant[];playerName:string
-  onClose:()=>void;onValidated:()=>void;onEndTurn:()=>void
+  onClose:()=>void;onValidated:()=>void;onEndTurn:()=>void;onMap?:()=>void
 }
 const themes={
   identificacao:{label:'Identificação do elemento',color:'#7651a2',mark:'◈'},
@@ -34,19 +41,30 @@ const textField='w-full rounded-xl border border-[#9b7b50]/50 bg-[#18160f] px-3 
 
 export default function ChallengeCard({
   client,roomId,turnIndex,userId,host,isCurrentPlayer,participants,playerName,
-  onClose,onValidated,onEndTurn,
+  onClose,onValidated,onEndTurn,onMap,
 }:Props){
   const [challenge,setChallenge]=useState<Challenge|null>(null)
   const [card,setCard]=useState<Card|null>(null)
   const [submission,setSubmission]=useState<Submission|null>(null)
   const [messages,setMessages]=useState<Message[]>([])
-  const [key,setKey]=useState<Key|null>(null)
+  const [reservedKey,setKey]=useState<{challengeId:string;cardId:string;value:Key}|null>(null)
   const [choice,setChoice]=useState<number|null>(null)
   const [answer,setAnswer]=useState('')
   const [chatText,setChatText]=useState('')
+  const [chatOpen,setChatOpen]=useState(false)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState<string|null>(null)
   const [loaded,setLoaded]=useState(false)
+
+  const dialogRef=useRef<HTMLDialogElement>(null)
+  const submitting=useRef(false)
+  useEffect(()=>{
+    const dialog=dialogRef.current
+    if(!dialog)return
+    const previous=document.activeElement as HTMLElement|null
+    dialog.showModal()
+    return ()=>{dialog.close();previous?.focus({preventScroll:true})}
+  },[])
 
   const load=useCallback(async()=>{
     try{
@@ -81,7 +99,7 @@ export default function ChallengeCard({
         if(response.error)throw response.error
         answerKey=response.data as Key
       }
-      setKey(answerKey)
+      setKey(answerKey?{challengeId:next.id,cardId:next.card_id,value:answerKey}:null)
       setError(null)
     }catch(e){
       setError(e instanceof Error?e.message:'Não foi possível carregar esta carta.')
@@ -110,15 +128,15 @@ export default function ChallengeCard({
   },[client,load,roomId,turnIndex])
 
   async function perform(work:()=>PromiseLike<{error:{message:string}|null}>,message:string){
-    if(busy)return
-    setBusy(true);setError(null)
+    if(busy||submitting.current)return
+    submitting.current=true;setBusy(true);setError(null)
     try{
       const result=await work()
       if(result.error)throw new Error(result.error.message)
       await load()
       if(message==='validated')onValidated()
     }catch(e){setError(e instanceof Error?e.message:'Não foi possível concluir a ação.')}
-    finally{setBusy(false)}
+    finally{submitting.current=false;setBusy(false)}
   }
   function sendAnswer(){
     if(!challenge||!card||!isCurrentPlayer||challenge.verdict||submission)return
@@ -147,93 +165,99 @@ export default function ChallengeCard({
 
   useEffect(()=>{setChoice(null);setAnswer('')},[challenge?.id])
 
+  const identification=card?onlineIdentification(card):undefined
   const theme=card?themes[card.category]:null
+  const key=host&&reservedKey&&reservedKey.challengeId===challenge?.id&&reservedKey.cardId===card?.id?reservedKey.value:null
+  const illustratedChallenge=!!(card?.category==='desafio'&&byId[card.id]&&!identification)
+  const normalizePrompt=(value:string)=>value.trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR')
+  const repeatedPrompt=!!(illustratedChallenge&&card?.prompt.trim()&&normalizePrompt(byId[card.id].description).includes(normalizePrompt(card.prompt)))
   const status=challenge?.verdict
   const pending=!!challenge?.effect_choices?.length
+  const mapChoices=onMap?effectDestinations(challenge):[]
   const canRespond=isCurrentPlayer&&!status&&!submission&&!pending
+  const conquest=status==='correct'&&identification&&card?.symbol?onlineConquestCard(card.symbol):undefined
   const submitReady=card?.mode==='choice'?choice!==null:answer.trim().length>=2
   const respondent=participants.find(p=>p.user_id===challenge?.player_id)?.nickname||playerName
   const chosenText=submission?.mode==='choice'&&submission.option_index!==null
     ?card?.options[submission.option_index]:submission?.answer_text
 
-  return <div className="fixed inset-0 z-[65] flex items-center justify-center bg-[#030704]/85 px-2 py-2 backdrop-blur-sm sm:px-5 sm:py-4"
-    role="presentation">
-    <section role="dialog" aria-modal="true" aria-label="Carta de investigação compartilhada"
-      className="flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border-2 border-[#af8850] bg-[#1b2117] shadow-[0_15px_80px_#000] sm:max-h-[calc(100dvh-2rem)]">
+  return <dialog ref={dialogRef} className="online-chamber" data-illustrated-challenge={illustratedChallenge} aria-label="Carta de investigação compartilhada" onCancel={e=>{e.preventDefault();onClose()}}>
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#927447]/50 bg-[#29281d] px-3 py-2 sm:px-5">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[.13em] text-[#c8af7e]">Raízes da Matéria · Carta compartilhada</p>
+          <p className="text-[11px] uppercase tracking-[.13em] text-[#c8af7e]">Câmara de Revelação</p>
           <h2 className="truncate font-serif text-lg font-semibold text-[#f4d9a9] sm:text-2xl">
-            {card?.title||'Preparando carta…'}
+            {identification?'Investigação em Libras':card?.title||'Preparando carta…'}
           </h2>
         </div>
-        <button type="button" onClick={onClose} className={button+' shrink-0 bg-[#342d21] text-xs text-[#f1ddbc]'}>Ver tabuleiro</button>
+        <div className="online-chamber-tools"><button type="button" className="match-icon-control" aria-label="Diálogo" title="Diálogo" aria-expanded={chatOpen} aria-controls="online-card-dialogue" onClick={()=>setChatOpen(v=>!v)}><UiIcon name="users"/>{messages.length>0&&<small className="online-chat-count">{messages.length}</small>}</button><button type="button" onClick={onClose} className="match-icon-control" aria-label="Ver tabuleiro" title="Ver tabuleiro"><UiIcon name="x"/></button></div>
       </header>
+      <ChamberSteps step={!card||!challenge?0:status&&!pending?2:1}/>
 
-      <div className="grid auto-rows-max min-h-0 flex-1 gap-3 overflow-y-auto overscroll-contain p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] lg:gap-4 lg:p-5">
-        <article className="min-w-0 overflow-hidden rounded-2xl border-[3px] border-[#b7915b] bg-[#cfb487] p-3 text-[#211810] shadow-[inset_0_0_35px_#6d482a55] sm:p-5">
-          <div className="mb-3 flex items-start justify-between gap-3">
+      <div data-chat-open={chatOpen} data-host={host} className="online-chamber-body grid auto-rows-max min-h-0 flex-1 gap-3 overflow-y-auto overscroll-contain p-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)] lg:gap-4 lg:p-5">
+        <article id="online-card-content" className="min-w-0 overflow-hidden rounded-2xl border-[3px] border-[#b7915b] bg-[#cfb487] p-3 text-[#211810] shadow-[inset_0_0_35px_#6d482a55] sm:p-5">
+          <div className="online-card-context mb-3 flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#e6d19f] text-2xl text-[#fff2ca]"
-                style={{background:theme?.color??'#6c5c46'}}>{theme?.mark||'✦'}</span>
+              {!illustratedChallenge&&<span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#e6d19f] text-2xl text-[#fff2ca]"
+                style={{background:theme?.color??'#6c5c46'}}>{theme?.mark||'✦'}</span>}
               <div><p className="text-xs font-bold uppercase tracking-wide">{theme?.label||'Carta digital'}</p>
                 <p className="text-xs">Casa {challenge?challenge.node_id+1:'—'} · Vez de {respondent}</p></div>
             </div>
-            {card?.symbol&&<span className="rounded-lg border-2 border-[#78542c] bg-[#f0d6a7] px-3 py-1 font-serif text-2xl font-bold">{card.symbol}</span>}
+            {card?.symbol&&!identification&&<span className="online-symbol rounded-lg border-2 border-[#78542c] bg-[#f0d6a7] px-3 py-1 font-serif text-2xl font-bold">{card.symbol}</span>}
           </div>
 
           {!loaded&&<p className="p-4">Carregando carta para todos os participantes…</p>}
           {loaded&&!challenge&&<p className="rounded-lg border border-[#997a55] p-3 text-sm">
             Esta partida começou antes da ativação do baralho digital. A etapa atual permanece presencial; as próximas casas abrirão cartas para toda a sala.
           </p>}
-          {error&&<p role="alert" className="mb-3 rounded-lg border border-[#a04f3b] bg-[#f1c7b5] p-2 text-sm">{error}</p>}
+          {error&&<p role="alert" className="online-card-error mb-3 rounded-lg border border-[#a04f3b] bg-[#f1c7b5] p-2 text-sm">{error}</p>}
 
-          {card&&challenge&&<>
-            {byId[card.id] && <figure className="encounter-stage" key={challenge.id}>
+          {card&&challenge&&<div className="online-encounter-content" data-identification={!!identification&&!conquest}>
+            {conquest?<figure className="online-conquest-result"><img src={import.meta.env.BASE_URL+conquest.art} alt="Carta A · resultado da investigação" width={827} height={1417}/><figcaption>{conquest.name}</figcaption></figure>:identification&&<OnlineIdentification key={challenge.id+':'+card.id} investigation={identification}/>}
+            {card.category==='identificacao'&&!identification&&<p role="status" className="mb-2 text-sm">Carta de investigação oficial não associada a este registro. Consulte a identificação disponível e informe o mestre.</p>}
+            {!identification&&byId[card.id] && <figure className="encounter-stage" key={challenge.id}>
               <div className={status&&!pending?'encounter-card settled':'encounter-card'}>
                 <img className="encounter-back" src={cardArt(card.id[0]+'-back')} alt="" />
                 <img className="encounter-front" src={cardArt(card.id)} alt={card.title} width={827} height={1417}/>
               </div>
               {status&&!pending&&<figcaption role="status">{card.id==='A04'&&challenge.effect_result==='Guardar para outro turno'?'Na reserva de '+respondent:'Carta resolvida'}</figcaption>}
             </figure>}
-            <p className="mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{card.prompt}</p>
+            <div className="online-encounter-response">
+            {repeatedPrompt?<details className="online-card-transcript"><summary>Enunciado em texto</summary><p>{card.prompt}</p></details>:<p className="online-card-prompt mb-4 font-serif text-lg font-semibold leading-snug sm:text-2xl">{identification?"Identifique o elemento químico.":card.prompt}</p>}
             {!pending&&(card.mode==='choice'?<div className="space-y-2" role="radiogroup" aria-label="Alternativas da carta">
               {card.options.map((option,i)=><label key={i}
-                className={'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold sm:text-base '+
-                  (choice===i?'border-[#795224] bg-[#f4dfb6]':'border-[#80613d]/50 bg-[#e2c79a]/65')+
-                  (!canRespond?' cursor-default opacity-85':'')}>
+                data-selected={choice===i} data-readonly={!canRespond}
+                className="online-answer-option flex min-h-12 items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold sm:text-base">
                 <input type="radio" name={'answer-'+challenge.id} value={i} checked={choice===i}
                   onChange={()=>setChoice(i)} disabled={!canRespond}
-                  className="h-5 w-5 accent-[#654527]"/>
+                  className="h-5 w-5 accent-[#d6bd85]"/>
                 <span className="min-w-0 flex-1">{String.fromCharCode(65+i)}. {option}</span>
               </label>)}
-            </div>:<div>
+            </div>:(!illustratedChallenge||canRespond)&&<div>
               <label htmlFor="card-answer" className="mb-2 block text-sm font-semibold">Sua resposta para avaliação</label>
               <textarea id="card-answer" className={textField+' min-h-[104px]'} value={answer}
                 onChange={e=>setAnswer(e.target.value)} maxLength={600}
                 placeholder="Explique sua resposta ao mestre…" disabled={!canRespond}/>
             </div>)}
-            {canRespond&&<button className="mt-4 min-h-12 w-full rounded-xl bg-[#513a23] px-4 font-semibold text-[#f9e5bf] disabled:opacity-40"
-              disabled={busy||!submitReady} onClick={sendAnswer}>Enviar resposta ao mestre</button>}
-            {pending&&<section aria-live="polite"><strong>{challenge.effect_result==='Reserva disponível'?'Reserva de sementes':status?'Aplicar movimento':'Resolver acontecimento'}</strong>{isCurrentPlayer?challenge.effect_choices.map((option,index)=><button key={index} className={button+' block my-2'} disabled={busy} onClick={()=>perform(()=>client.rpc('game_choose_effect',{p_room:roomId,p_challenge:challenge.id,p_choice:index}),'validated')}>{option.label}</button>):<p>Aguardando a escolha de {respondent}.</p>}</section>}
+            {pending&&<section aria-live="polite"><strong>{challenge.effect_result==='Reserva disponível'?'Reserva de sementes':status?'Aplicar movimento':'Resolver acontecimento'}</strong>{isCurrentPlayer?<>{mapChoices.length>0&&<button type="button" className={button+' block my-2'} disabled={busy} onClick={onMap}>Selecionar no mapa</button>}{challenge.effect_choices.map((option,index)=>mapChoices.some(t=>t.index===index)?null:<button key={index} className={button+' block my-2'} disabled={busy} onClick={()=>perform(()=>client.rpc('game_choose_effect',{p_room:roomId,p_challenge:challenge.id,p_choice:index}),'validated')}>{option.label}</button>)}</>:<p>Aguardando a escolha de {respondent}.</p>}</section>}
             {status&&!pending&&challenge.effect_result&&<p role="status">{challenge.effect_result}</p>}
-            {submission&&<div className="mt-4 rounded-xl border border-[#6f6e45] bg-[#e6d4a9] p-3 text-sm">
+            {submission&&(!illustratedChallenge||!host)&&<div className="online-answer-submission mt-4 rounded-xl border border-[#6f6e45] bg-[#e6d4a9] p-3 text-sm">
               <p className="font-semibold">Resposta enviada ao mestre</p>
               <p className="mt-1 whitespace-pre-wrap break-words">{chosenText}</p>
             </div>}
-            {!isCurrentPlayer&&!host&&<p className="mt-3 text-sm">A carta está visível para você. O jogador da vez responde; todos podem participar do diálogo.</p>}
-            {card.instructions&&<p className="mt-4 border-t border-[#8b714e] pt-3 text-sm italic">{card.instructions}</p>}
-            {status&&<p role="status" className={'mt-4 rounded-lg border-2 p-3 font-bold '+
+            {!isCurrentPlayer&&!host&&<p className="online-observer-note mt-3 text-sm">{illustratedChallenge?`Aguardando resposta de ${respondent}.`:'A carta está visível para você. O jogador da vez responde; todos podem participar do diálogo.'}</p>}
+            {card.instructions&&!identification&&<p className="mt-4 border-t border-[#8b714e] pt-3 text-sm italic">{card.instructions}</p>}
+            {status&&<p role="status" className={'online-answer-verdict mt-4 rounded-lg border-2 p-3 font-bold '+
               (status==='correct'?'border-[#426e48] bg-[#b6d5a9]':'border-[#924f3a] bg-[#e6ad9b]')}>
               {card.category==='acontecimento'?'Acontecimento resolvido.':status==='correct'?'✓ Resposta validada como correta pelo mestre.':'× Resposta marcada como incorreta pelo mestre.'}
             </p>}
-          </>}
+            </div>
+          </div>}
         </article>
 
         <aside className="flex min-w-0 flex-col gap-3">
-          {host&&challenge&&!pending&&<section className="rounded-xl border border-[#a68655] bg-[#2b2e21] p-3 text-[#efdfbc]">
+          {host&&challenge&&!pending&&<section id="online-card-validator" className="rounded-xl border border-[#a68655] bg-[#2b2e21] p-3 text-[#efdfbc]">
             <h3 className="font-serif text-lg font-semibold">Validador do mestre</h3>
-            <p className="my-2 text-xs text-[#b9c2aa]">O gabarito permanece reservado. O mestre decide após avaliar a resposta e o diálogo.</p>
+            {!illustratedChallenge&&<p className="my-2 text-xs text-[#b9c2aa]">O gabarito permanece reservado. O mestre decide após avaliar a resposta e o diálogo.</p>}
             {key&&<div className="rounded-lg border border-[#b59a6d]/40 bg-[#101a13] p-3 text-sm">
               <p className="mb-1 text-xs font-bold uppercase text-[#d7b777]">Referência reservada</p>
               {key.correct_index!==null&&card&&<p className="mb-2 font-semibold">
@@ -244,26 +268,14 @@ export default function ChallengeCard({
             {submission?<div className="mt-2 rounded-lg border border-[#a99068]/35 p-3 text-sm">
               <p className="font-semibold">Resposta recebida de {respondent}:</p>
               <p className="mt-1 whitespace-pre-wrap break-words">{chosenText}</p>
-            </div>:<p className="mt-3 text-sm text-[#cfbda0]">Nenhuma resposta formal enviada. Você pode avaliar o diálogo em Libras ou por chat.</p>}
-            {!status&&<div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={()=>validate(true)} disabled={busy}
-                className="min-h-12 rounded-xl border border-[#b6e5a5]/40 bg-[#276b46] px-2 font-bold text-white disabled:opacity-50">
-                ✓ Correto
-              </button>
-              <button type="button" onClick={()=>validate(false)} disabled={busy}
-                className="min-h-12 rounded-xl border border-[#e1b7a7]/50 bg-[#914e36] px-2 font-bold text-white disabled:opacity-50">
-                × Incorreto
-              </button>
-            </div>}
+            </div>:<p className="mt-3 text-sm text-[#cfbda0]">{illustratedChallenge?'Aguardando resposta. Você também pode avaliar pelo diálogo.':'Nenhuma resposta formal enviada. Você pode avaliar o diálogo em Libras ou por chat.'}</p>}
             {status&&<p className="mt-3 text-sm font-semibold">Veredito registrado. Agora o turno pode ser encerrado.</p>}
           </section>}
-          {status&&!pending&&(host||isCurrentPlayer)&&<button type="button" onClick={onEndTurn}
-            className={button+' min-h-12 bg-[#d2ad70] text-[#261c11]'}>Encerrar turno e continuar</button>}
 
-          <section className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-[#9a7a4d]/45 bg-[#17251c] text-[#f0e0bb]">
+          <section id="online-card-dialogue" hidden={!chatOpen} className="flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-xl border border-[#9a7a4d]/45 bg-[#17251c] text-[#f0e0bb]">
             <div className="border-b border-[#9a7a4d]/40 px-3 py-3">
               <h3 className="font-serif text-lg font-semibold">Diálogo da expedição</h3>
-              <p className="text-xs text-[#b8c8b2]">Chat compartilhado entre mestre e jogadores. Não há transmissão de vídeo nesta edição.</p>
+              <p className="text-xs text-[#b8c8b2]">Converse com o mestre e os guardiões.</p>
             </div>
             <div className="max-h-[220px] min-h-[100px] flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-3"
               role="log" aria-label="Mensagens da carta" aria-live="polite">
@@ -291,6 +303,12 @@ export default function ChallengeCard({
           </section>
         </aside>
       </div>
-    </section>
-  </div>
+      <footer className="online-chamber-actions" aria-label="Ações da carta compartilhada">
+        <button type="button" className={button+' online-chamber-jump'} onClick={()=>dialogRef.current?.querySelector('#online-card-content')?.scrollIntoView({block:'start'})}>Carta</button>
+        {host&&challenge&&!pending&&<button type="button" className={button+' online-chamber-jump'} onClick={()=>dialogRef.current?.querySelector('#online-card-validator')?.scrollIntoView({block:'start'})}>Gabarito</button>}
+        {canRespond&&<button type="button" className="rounded-xl bg-[#513a23] font-semibold text-[#f9e5bf] disabled:opacity-40" disabled={busy||!submitReady} onClick={sendAnswer}>Enviar resposta ao mestre</button>}
+        {host&&challenge&&!pending&&!status&&<><button type="button" onClick={()=>validate(true)} disabled={busy} className="rounded-xl border border-[#b6e5a5]/40 bg-[#276b46] font-bold text-white disabled:opacity-50">✓ Correto</button><button type="button" onClick={()=>validate(false)} disabled={busy} className="rounded-xl border border-[#e1b7a7]/50 bg-[#914e36] font-bold text-white disabled:opacity-50">× Incorreto</button></>}
+        {status&&!pending&&(host||isCurrentPlayer)&&<button type="button" onClick={onEndTurn} className={button+' bg-[#d2ad70] text-[#261c11]'}>Encerrar turno e continuar</button>}
+      </footer>
+  </dialog>
 }

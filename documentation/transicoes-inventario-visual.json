@@ -1,0 +1,16 @@
+{
+  "inventory-results/inventory.audit.ts-Inventário-detalhes-de-carta-·-1440x900-chromium/biblioteca-informacoes-1440.png": {
+    "ids": [
+      52
+    ],
+    "after": "inventory-results/inventory.audit.ts-Inventário-detalhes-de-carta-·-1440x900-chromium/biblioteca-libras-1440.png",
+    "reason": "Painel Informações removido por aprovação do responsável; novo estado de consulta audiovisual de Libras. Antes e depois são estados substituídos, não equivalentes."
+  },
+  "inventory-results/inventory.audit.ts-Inventário-detalhes-de-carta-·-390x844-chromium/biblioteca-informacoes-390.png": {
+    "ids": [
+      54
+    ],
+    "after": "inventory-results/inventory.audit.ts-Inventário-detalhes-de-carta-·-390x844-chromium/biblioteca-libras-390.png",
+    "reason": "Painel Informações removido por aprovação do responsável; novo estado de consulta audiovisual de Libras. Antes e depois são estados substituídos, não equivalentes."
+  }
+}

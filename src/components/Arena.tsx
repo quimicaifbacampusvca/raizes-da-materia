@@ -1,3 +1,4 @@
+import UiIcon from './UiIcon'
 import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react'
 import art from '../assets/yggdrasil-v2.png'
 import {houses,labels} from '../game/yggdrasilV2'
@@ -59,7 +60,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  useEffect(()=>{if(!dimensions.w||!dimensions.h||!mapBox.w)return;const returning=previousReturn.current!==focusRevision;previousReturn.current=focusRevision;const node=focusNode??(returning?0:undefined);if(node===undefined){focusApplied.current=null;return}const key=node+':'+focusRevision;if(focusApplied.current===key)return;const h=houses[node];if(!h)return;focusApplied.current=key;const c={...live.current,zoom:Math.max(1.65,live.current.zoom),x:0,y:0};const p=projectPoint(mapBox.x+h.x/600*mapBox.w,mapBox.y+h.y/637*mapBox.h,c);apply({...c,x:-p.x,y:-p.y})},[focusNode,focusRevision,dimensions.w,dimensions.h,mapBox])
  const validTargets=[...new Set(targets)].filter(id=>!!houses[id])
  return <section className="arena-room arena-camera-v3" aria-label="Arena de Yggdrasil">
- <header className="arena-heading"><div><span>Expedição · Mesa espacial</span><h2>Arena de Yggdrasil</h2></div><span className="arena-camera-state">{Math.round(camera.pitch)}° · {Math.round(camera.zoom*100)}%</span></header>
+ <header className="arena-heading"><div><span>Expedição · Mesa espacial</span><h2>Arena de Yggdrasil</h2></div><span className="arena-camera-state">{Math.round(camera.pitch)}° · {Math.round(camera.zoom*100)}%</span>{gestureOnly&&<button className="match-icon-control arena-reset-view" type="button" aria-label="Restaurar visualização" title="Restaurar visualização" onClick={reset}><UiIcon name="reset"/></button>}</header>
  <div ref={stageRef} className={'arena-stage'+(dragging?' is-dragging':'')} onDoubleClick={e=>{if(!(e.target as Element).closest('button'))reset()}} tabIndex={0} aria-label={gestureOnly?'Mesa 3D: arraste com um dedo para deslocar, pinça para zoom, torça dois dedos para girar, deslize dois dedos juntos na vertical para inclinar; toque duplo restaura. Teclado: setas, mais, menos e Home.':'Mesa espacial'} onKeyDown={e=>{if(e.target!==e.currentTarget)return;const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(k))return;e.preventDefault();const c=live.current;if(k==='Home')reset();else if(k==='+'||k==='='||k==='-')apply(zoomAt(c,c.zoom+(k==='-'?-.1:.1),{x:0,y:0},view.current));else if(e.shiftKey)patch({x:c.x+(k==='ArrowLeft'?24:k==='ArrowRight'?-24:0),y:c.y+(k==='ArrowUp'?24:k==='ArrowDown'?-24:0)});else if(k==='ArrowLeft'||k==='ArrowRight')patch({yaw:c.yaw+(k==='ArrowLeft'?-15:15)});else patch({pitch:clamp(c.pitch+(k==='ArrowUp'?8:-8),0,60)})}} onPointerDown={e=>{
  if((e.target as Element).closest('button')||e.pointerType==='mouse'&&![0,1,2].includes(e.button)||fingers.current.size>=2)return
  fingers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=pair();if(p){pinch.current={...p,camera:live.current};drag.current=null;tapped.current=null;tap.current=null}else{drag.current={x:e.clientX,y:e.clientY,camera:live.current,pan:e.pointerType!=='mouse'||e.shiftKey||e.button!==0};if(e.pointerType==='touch')tapped.current={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()}}
@@ -74,7 +75,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  }} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
  <div className="arena-world" style={{width:fitted?fitted+'px':undefined,transform:'translate(-50%,-50%) translate3d('+camera.x+'px,'+camera.y+'px,0) scale('+camera.zoom+') rotateX('+camera.pitch+'deg) rotateZ('+camera.yaw+'deg)'}}>
  <div ref={tableRef} className="arena-table">
- <div className="arena-map" ref={mapRef}><img src={art} alt="Mapa de navegação de Yggdrasil" draggable={false}/></div>
+ <div className="arena-map" ref={mapRef}><img src={art} width={600} height={637} loading="eager" alt="Mapa de navegação de Yggdrasil" draggable={false}/></div>
  {!hideDecks&&<SharedDecks spatial counts={counts}/>}
  </div></div>
  <div className="arena-projected-pawns" aria-label="Guardiões no mapa">{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const delta=guardianOffset(p,pawns),pos=project(h.x+delta.x,h.y+delta.y),size=clamp(mapBox.w*camera.zoom*.115,30,92)
@@ -82,6 +83,6 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  <div className="arena-projected-targets" aria-label="Destinos no mapa">{validTargets.map(id=>{const h=houses[id],pos=project(h.x,h.y),inside=dimensions.w>0&&Math.abs(pos.x)<=dimensions.w/2-22&&Math.abs(pos.y)<=dimensions.h/2-22;return <button key={id} className="arena-target" disabled={busy} hidden={!inside} style={{left:'calc(50% + '+pos.x+'px)',top:'calc(50% + '+pos.y+'px)'}} aria-label={'Mover para casa '+(id+1)} title={h.name||labels[h.kind]} onClick={()=>onMove(id)}><span aria-hidden="true"/></button>})}</div>
  </div>
  <p className="arena-hint">Arraste para deslocar; pinça para zoom; torça dois dedos para girar ou deslize-os juntos na vertical para inclinar. Toque duplo restaura a vista. Os destinos iluminados indicam os movimentos permitidos.</p>
- {validTargets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{validTargets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}
+ {validTargets.length>0&&<details className="arena-destination-list"><summary>Destinos disponíveis ({validTargets.length})</summary><div className="board-destinations" role="group" aria-label="Destinos disponíveis">{validTargets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div></details>}
  </section>
 }

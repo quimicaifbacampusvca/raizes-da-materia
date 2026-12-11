@@ -1,6 +1,6 @@
 import BoardViewport from './BoardViewport'
-import {useEffect,useState} from 'react'
-import {renderGuardianToken} from './GuardianModel'
+import UiIcon from './UiIcon'
+import {type ReactNode} from 'react'
 import GuardianBoardTokens from './GuardianBoardTokens'
 import {houses,labels} from '../game/yggdrasilV2'
 import {atoms} from '../game/localAtoms'
@@ -22,34 +22,39 @@ export function Guardian({seat,size=24}:{seat:number;size?:number}){
  const i=seat-1
  return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={guardians[i]}>
    <title>{guardians[i]}</title>
-   <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" style={{clipPath:'circle(48%)'}}/>
-   <circle cx="50" cy="50" r="47" fill="none" stroke={guardianInk(i)} strokeWidth="6"/>
+   <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" preserveAspectRatio="xMidYMid meet" data-portrait-status="official-gold"/>
  </svg>
 }
-export function GuardianPicker({value,onChange,label}:{value:number;onChange:(v:number)=>void;label:string}){
- return <fieldset className="my-3"><legend>{label}</legend><div className="grid grid-cols-2 gap-2">
- {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm" style={{borderColor:value===i+1?guardianInk(i):undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+guardianInk(i):undefined}}>
- <Guardian seat={i+1} size={48}/><span>{name}</span></button>)}</div></fieldset>
+export function GuardianPicker({value,onChange,label,gallery=false}:{value:number;onChange:(v:number)=>void;label:string;gallery?:boolean}){
+ return <fieldset className={'my-3'+(gallery?' profile-guardian-gallery':'')}><legend>{label}</legend><div className="grid grid-cols-2 gap-2">
+ {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm" style={gallery?undefined:{borderColor:value===i+1?guardianInk(i):undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+guardianInk(i):undefined}}>
+ <Guardian seat={i+1} size={gallery?128:48}/><span>{name}</span>{gallery&&value===i+1&&<span className="profile-guardian-selected" aria-hidden="true"><UiIcon name="check"/></span>}</button>)}</div></fieldset>
 }
 export function DomainAvatar({seat}:{seat:number}){
- const [png,setPng]=useState<string|null>(null)
- useEffect(()=>{let alive=true;setPng(null);renderGuardianToken(seat).then(url=>{if(alive)setPng(url)},()=>{});return()=>{alive=false}},[seat])
- return <image key={seat} className="domain-avatar" data-guardian={seat} data-format={png?'png':'webp-fallback'} href={png??import.meta.env.BASE_URL+'peoes/'+portraits[seat-1]+'.webp'} x="3" y="0" width="35" height="35" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
+ return <image className="domain-avatar" data-guardian={seat} data-format="webp" data-portrait-status="official-gold" href={import.meta.env.BASE_URL+'peoes/'+portraits[seat-1]+'.webp'} x="3" y="0" width="35" height="35" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
 }
 // Coordinates measured on the unchanged 1888 × 1335 physical Atlas artwork.
 export function atlasCell(a:(typeof atoms)[number]){
  const f=a.row>=8
  return {x:f?354+(a.col-3)*99:58+(a.col-1)*99,y:f?975+(a.row-8)*52:178+(a.row-1)*109.65,w:97,h:f?50:108}
 }
-export function PhysicalAtlas({marks,filter='all',family='all',activeSeat,protectedSymbols=[],onSelect}:{marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}){
+type PhysicalAtlasArtworkProps={consultation?:boolean;marks:{symbol:string;seat:number}[];filter?:string;family?:string;activeSeat?:number;protectedSymbols?:string[];onSelect?:(z:number)=>void}
+export function PhysicalAtlas({controls,zoomIcons=false,...props}:PhysicalAtlasArtworkProps & {controls?:ReactNode;zoomIcons?:boolean}){
+ return <BoardViewport label="Atlas" width={1600} controls={controls} zoomIcons={zoomIcons}><PhysicalAtlasArtwork {...props}/></BoardViewport>
+}
+// A single current edition for the match, consultation and material previews.
+// The source WebP remains unmodified; its outdated instructions are covered by the shared SVG.
+export function PhysicalAtlasArtwork({marks,filter='all',family='all',activeSeat,protectedSymbols=[],onSelect,consultation=false}:PhysicalAtlasArtworkProps){
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
  const playable=new Set(playableElements.map(e=>e.symbol))
- return <BoardViewport label="Atlas" width={1600}><svg viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
+ return <svg className="atlas-current-art" viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={consultation?'Atlas periódico de consulta': 'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
    <image className="atlas-original-art" data-art-source="original" href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} x="0" y="0" width="1888" height="1335" preserveAspectRatio="xMidYMid meet"/>
    {/* The physical artwork is kept intact as a source. Overlay only obsolete rules and the former multi-owner token wells. */}
+   <rect x="45" y="62" width="1125" height="58" fill="#0c1727"/>
+   <text x="46" y="96" fill="#fffaf0" fontSize="35" fontFamily="Georgia,serif">Atlas periódico de domínios</text>
    <rect x="1200" y="45" width="640" height="66" fill="#0c1727"/>
    <text x="1830" y="70" textAnchor="end" fill="#e8cc90" fontSize="16" fontWeight="bold">118 ELEMENTOS · 50 JOGÁVEIS</text>
-   <text x="1830" y="98" textAnchor="end" fill="#fffaf0" fontSize="17">{owners.size} / 50 conquistados · complete uma família</text>
+   <text x="1830" y="98" textAnchor="end" fill="#fffaf0" fontSize="17">{consultation?'Famílias jogáveis · grupos 1, 2 e 13 a 18':owners.size+' / 50 conquistados · complete uma família'}</text>
    <rect x="269" y="198" width="550" height="191" fill="#f9f6e9"/>
    <text x="277" y="231" fill="#0c1727" fontSize="23" fontFamily="Georgia,serif">Como registrar uma conquista</text>
    <line x1="277" x2="776" y1="245" y2="245" stroke="#bcae8d"/>
@@ -73,5 +78,5 @@ export function PhysicalAtlas({marks,filter='all',family='all',activeSeat,protec
    <rect x="52" y="1110" width="1785" height="125" fill="#f9f6e9"/>
    <text x="54" y="1145" fill="#0c1727" fontSize="24" fontFamily="Georgia,serif">Marcas dos guardiões</text>
    {guardians.map((name,i)=><g key={name} transform={`translate(${58+i*435} 1160)`}><Guardian seat={i+1} size={48}/><text x="60" y="30" fill="#182636" fontSize="20" fontFamily="Georgia,serif">{name}</text></g>)}
- </svg></BoardViewport>
+ </svg>
 }

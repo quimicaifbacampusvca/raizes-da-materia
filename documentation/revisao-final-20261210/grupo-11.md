@@ -1,0 +1,30 @@
+# Homologação visual final — Grupo 11 (151–165)
+
+10/12/2026. Base de produção `c3dbef075483038250c62d82ac0ea06233affa10`. [Workflow 48650436465](https://github.com/quimicaifbacampusvca/raizes-da-materia/actions/runs/48650436465), artefato final-arena-online (16458132464). 15 capturas ready; desktop 1280×720 ou 1440×900, mobile 390×844. Backend simulado, revisão visual e não homologação funcional. Nenhuma alteração na main.
+
+| ID | Interface | Marcador | Caminho original | Observação |
+|---|---|---|---|---|
+| 151 | Efeito — seleção no mapa desktop | [x] Preservar | `responsividade-efeito-conf-535fa--papéis-observam-·-1280x720-chromium/efeito-no-mapa-1280x720.png` | Mapa integral e instrução de seleção disponíveis; preservar. |
+| 152 | Efeito — seleção no mapa mobile | [ ] Microajuste | `responsividade-efeito-conf-3702f-s-papéis-observam-·-390x844-chromium/efeito-no-mapa-390x844.png` | Resumo, aviso e destinos separados; compactar estado sem suprimir alternativas. VF-018. |
+| 153 | Ações online desktop | [x] Preservar | `visual-sala-online-visual-·-desktop-1440-chromium/online-acoes.png` | Painel de dados ao lado do Atlas; espera pela vez e passos 0 claros. |
+| 154 | Ações online mobile | [ ] Microajuste | `visual-sala-online-visual-·-celular-390-chromium/online-acoes.png` | Painel ocupa quase toda a área com dados e mensagem curta; aplicar altura adaptativa em coerência com local. VF-016. |
+| 155 | Arena online desktop | [x] Preservar | `visual-sala-online-visual-·-desktop-1440-chromium/online-arena.png` | Mapa proporcional, trilhos e painel disponíveis. Preservar. |
+| 156 | Arena online mobile | [x] Preservar | `visual-sala-online-visual-·-celular-390-chromium/online-arena.png` | Visão integral proporcional; área residual decorre da perspectiva. Preservar. |
+| 157 | Árvore online desktop | [x] Preservar | `visual-sala-online-visual-·-desktop-1440-chromium/online-arvore.png` | Mapa integral e painel lateral legível. |
+| 158 | Árvore online mobile | [x] Preservar | `visual-sala-online-visual-·-celular-390-chromium/online-arvore.png` | Mapa integral com controles, sem distorção; preservar. |
+| 159 | Atlas online desktop | [x] Preservar | `visual-sala-online-visual-·-desktop-1440-chromium/online-atlas.png` | Tabela e filtros, painel de turno disponível. |
+| 160 | Atlas online mobile | [ ] Microajuste | `visual-sala-online-visual-·-celular-390-chromium/online-atlas.png` | Células pequenas na visão integral; facilitar consulta ampliada via controles existentes, VF-015. |
+| 161 | Investigação B — mestre desktop | [ ] Microajuste | `visual-carta-multiplayer-master-·-desktop-1440-chromium/online-carta-master.png` | Última alternativa parcialmente atrás do rodapé na posição inicial; avaliar distribuição e área de rolagem. Gabarito H coerente com carta, reservado ao mestre. VF-019. |
+| 162 | Investigação B — mestre mobile | [ ] Microajuste | `visual-carta-multiplayer-master-·-celular-390-chromium/online-carta-master.png` | Última alternativa parcialmente abaixo do rodapé; conferir alcance por rolagem e reduzir espaço vertical sem encolher arte ou botões. VF-019. |
+| 163 | Investigação B — diálogo mestre desktop | [ ] Microajuste | `visual-carta-multiplayer-master-·-desktop-1440-chromium/online-carta-master-dialogo.png` | Com diálogo aberto, área de leitura e campo de mensagem disputam espaço vertical com alternativas e rodapé; conferir scroll e aproveitar coluna lateral. VF-019. |
+| 164 | Investigação B — diálogo mestre mobile | [x] Preservar | `visual-carta-multiplayer-master-·-celular-390-chromium/online-carta-master-dialogo.png` | Posição rolada exibe gabarito, diálogo e campo de mensagem; ações fixas disponíveis. Preservar comportamento de navegação e permissões; VF-019 transversal. |
+| 165 | Investigação B — Libras mestre desktop | [ ] Microajuste | `visual-carta-multiplayer-master-·-desktop-1440-chromium/online-carta-master-libras.png` | Vídeo abaixo da carta fica parcialmente fora da área visível inicial; avaliar modo de foco no vídeo ou distribuição em colunas e garantir acesso aos controles via rolagem. VF-019. |
+
+## Marcadores
+
+- [ ] **VF-018 — Complemento (152):** compactar resumo e aviso do efeito pendente no mobile, mantendo destinos alternativos, seleção no mapa e retorno à carta. Mesmo escopo do Grupo 10.
+- [ ] **VF-016 — Complemento online (154):** `src/OnlineRoom.tsx`, `src/onlineWorkspace.css`, `src/arenaWorkspace.css`. Avaliar altura adaptativa do painel de ações online, alinhada à mesa local; preservar dados, legenda, estado de espera, doca, papéis e rolagem de conteúdo longo.
+- [ ] **VF-015 — Complemento online (160):** reutilizar controles de zoom/pan do Atlas da partida, preservando proporção, filtros e marcadores. Não remodelar geometria.
+- [ ] **VF-019 — Câmara online de investigação em Libras (161–163,165), média:** `src/components/ChallengeCard.tsx`, `src/components/OnlineIdentification.tsx`, `src/components/LibrasVideo.tsx`, `src/onlineWorkspace.css`, estilos da Câmara. Revisar altura útil do corpo descontando cabeçalho e rodapé fixo; garantir espaço final e rolagem interna para todas as alternativas, campo de diálogo e controles de vídeo. Em desktop, avaliar uso da coluna lateral e composição de foco para vídeo aberto, evitando reduzir a arte ou duplicar informações. Em mobile, preservar navegação por Carta/Gabarito, controles fixos e acesso a conteúdo rolável; reduzir redundâncias somente quando não remover informação necessária. Capturar estados carta, gabarito, chat e vídeo em ambos os tamanhos e papéis. O recorte na posição inicial não comprova inacessibilidade: medir scroll e alcançabilidade antes de corrigir. Preservar alternativas do modo de identificação, sigilo do gabarito H, resposta/validação conforme papel, aviso de sinal em revisão e comportamento do PR59 para Desafio de resposta livre; não alterar regras, respostas ou RPCs.
+
+**Balanço:** 8 preservadas, 7 com microajustes, nenhuma nova correção conceitual. Um novo marcador VF-019; complementos VF-015, VF-016 e VF-018. Mapas online preservados. Grupo 10 já registrado.

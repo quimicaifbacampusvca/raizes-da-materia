@@ -3,8 +3,9 @@ import * as THREE from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 
-import {guardianIds as ids,guardianColors} from './guardianLayout'
-const metalColors=['#438ac0','#41a77e','#c76d4e','#a17bce']
+import {guardianIds as ids} from './guardianLayout'
+// One antique-gold material for every guardian; identity comes from the silhouette.
+export const guardianFinish={name:'ouro-envelhecido',body:'#a98a49',metalness:.64,roughness:.56} as const
 type Asset=Awaited<ReturnType<GLTFLoader['loadAsync']>>
 const cache=new Map<string,Promise<Asset>>()
 function getModel(id:string){
@@ -12,14 +13,14 @@ function getModel(id:string){
  if(!task){task=new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'guardioes-3d/'+id+'.glb');cache.set(id,task);task.catch(()=>cache.delete(id))}
  return task
 }
-// Use the same normalized, colored miniature in live 3D and the flat-board sprite.
+// Use the same normalized antique-gold miniature in live 3D and the flat-board sprite.
 function lights(scene:THREE.Scene){
  scene.add(new THREE.HemisphereLight(0xfff0da,0x46505a,1.45))
  const key=new THREE.DirectionalLight(0xfff1d9,2.1);key.position.set(3,5,4);scene.add(key)
  const fill=new THREE.DirectionalLight(0xd8e8ff,1.0);fill.position.set(-4,2,-3);scene.add(fill)
  const rim=new THREE.DirectionalLight(0xffffff,0.75);rim.position.set(0,4,-4);scene.add(rim)
 }
-function miniature(asset:Asset,seat:number){
+function miniature(asset:Asset){
  const geometry=clone(asset.scene),pivot=new THREE.Group(),offset=new THREE.Group(),swing=new THREE.Group()
  const materials:THREE.Material[]=[]
  geometry.traverse(o=>{
@@ -28,8 +29,9 @@ function miniature(asset:Asset,seat:number){
   const tint=(source:THREE.Material)=>{
    const mat=source.clone();materials.push(mat)
    if(mat instanceof THREE.MeshStandardMaterial){
-    mat.color.set(metalColors[seat-1]||'#b58f58').lerp(new THREE.Color('#c9a36a'),.22)
-    mat.metalness=.24;mat.roughness=.58;mat.vertexColors=false
+    mat.color.set(guardianFinish.body)
+    mat.map=null;mat.metalnessMap=null;mat.roughnessMap=null
+    mat.metalness=guardianFinish.metalness;mat.roughness=guardianFinish.roughness;mat.vertexColors=false;mat.needsUpdate=true
     mat.emissive.set(0x000000)
    }
    return mat
@@ -43,13 +45,9 @@ function miniature(asset:Asset,seat:number){
  if(!Number.isFinite(extent)||extent<=0)throw Error('Malha sem dimensão')
  pivot.scale.setScalar(1.48/extent)
  offset.position.set(-center.x,-box.min.y,-center.z)
- const baseGeometry=new THREE.CylinderGeometry(.74,.78,.105,48)
- const baseMaterial=new THREE.MeshStandardMaterial({color:guardianColors[seat-1]||'#b9a16b',metalness:.12,roughness:.6})
- const base=new THREE.Mesh(baseGeometry,baseMaterial);base.position.y=-.055
- const rimGeometry=new THREE.TorusGeometry(.73,.025,8,48),rimMaterial=new THREE.MeshStandardMaterial({color:0xd9c293,roughness:.5})
- const rim=new THREE.Mesh(rimGeometry,rimMaterial);rim.rotation.x=-Math.PI/2;rim.position.y=.012
- const group=new THREE.Group();group.add(swing,base,rim)
- return {geometry,group,swing,dispose:()=>{materials.forEach(m=>m.dispose());baseGeometry.dispose();rimGeometry.dispose();baseMaterial.dispose();rimMaterial.dispose()}}
+ // The original guardian silhouette is the miniature: no synthetic pedestal or rim.
+ const group=new THREE.Group();group.add(swing)
+ return {geometry,group,swing,dispose:()=>{materials.forEach(m=>m.dispose())}}
 }
 function configureRenderer(renderer:THREE.WebGLRenderer){
  renderer.setClearColor(0x000000,0)
@@ -73,7 +71,7 @@ export function renderGuardianToken(seat:number):Promise<string>{
   try{
    configureRenderer(renderer);renderer.setPixelRatio(1);renderer.setSize(384,384,false)
    const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1.15,1.15,1.15,-1.15,.01,20)
-   lights(scene);figure=miniature(asset,seat);scene.add(figure.group);pointCamera(camera,0,54)
+   lights(scene);figure=miniature(asset);scene.add(figure.group);pointCamera(camera,0,54)
    const idle=asset.animations.find(c=>/idle|rest|stand/i.test(c.name))
    if(idle){const mixer=new THREE.AnimationMixer(figure.geometry);mixer.clipAction(idle).play();mixer.update(.08);renderer.render(scene,camera);mixer.stopAllAction();mixer.uncacheRoot(figure.geometry)}
    else renderer.render(scene,camera)
@@ -106,7 +104,7 @@ export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}
     el.appendChild(renderer.domElement)
     const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,20)
     lights(scene)
-    const figure=miniature(asset,seat);geometry=figure.geometry;const swing=figure.swing
+    const figure=miniature(asset);geometry=figure.geometry;const swing=figure.swing
     disposeFigure=figure.dispose;scene.add(figure.group)
     // Keep source skeleton and clip names. Only select clips known to be appropriate.
     mixer=new THREE.AnimationMixer(geometry)
@@ -140,5 +138,5 @@ export default function GuardianModel({seat,yaw=0,pitch=40,nodeId,preview=false}
   void init()
   return()=>{cancelled=true;cancelAnimationFrame(frame);observer?.disconnect();detach?.();mixer?.stopAllAction();if(geometry)mixer?.uncacheRoot(geometry);disposeFigure?.();renderer?.dispose();renderer?.domElement.remove()}
  },[id,seat,preview])
- return <span className="guardian-model" data-model={id} data-model-status={status} aria-hidden="true"><img className={status==='ready'?'guardian-model-fallback is-hidden':'guardian-model-fallback'} alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+id+'.webp'}/><span className="guardian-model-canvas" ref={host}/></span>
+ return <span className="guardian-model" data-model={id} data-model-status={status} data-guardian-finish={guardianFinish.name} data-pedestal="none" aria-hidden="true"><img className={status==='ready'?'guardian-model-fallback is-hidden':'guardian-model-fallback'} alt="" draggable={false} src={import.meta.env.BASE_URL+'peoes/'+id+'.webp'}/><span className="guardian-model-canvas" ref={host}/></span>
 }

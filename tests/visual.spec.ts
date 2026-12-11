@@ -1,4 +1,6 @@
+import {expectLocalMovement,portraitWorkspace} from './fixtures/workspace-navigation'
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
+import {readyForCapture} from './visual-media'
 import AxeBuilder from '@axe-core/playwright'
 import {writeFile} from 'node:fs/promises'
 
@@ -108,15 +110,15 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
     else if(path.includes('/rest/v1/game_claims'))data=[]
     else if(path.includes('/rest/v1/game_room_challenges'))data={
       id:'44444444-4444-4444-8444-444444444444',room_id:roomId,
-      turn_index:0,card_id:mode==='choice'?'el_Cu':'des_ligacao',
+      turn_index:0,card_id:mode==='choice'?'el_H':'des_ligacao',
       player_id:playerId,node_id:3,verdict:state.verdict,
     }
     else if(path.includes('/rest/v1/game_cards'))data={
-      id:mode==='choice'?'el_Cu':'des_ligacao',category:'identificacao',
-      title:mode==='choice'?'Símbolo Cu':'Ligação metálica',
-      prompt:mode==='choice'?'Qual elemento químico corresponde ao símbolo Cu?':'Explique como os centros metálicos se unem.',
-      mode,options:mode==='choice'?['Cobre','Sódio','Hélio','Ferro']:[],
-      symbol:mode==='choice'?'Cu':null,instructions:'Dialogue com os colegas.',
+      id:mode==='choice'?'el_H':'des_ligacao',category:'identificacao',
+      title:mode==='choice'?'Símbolo H':'Ligação metálica',
+      prompt:mode==='choice'?'Qual elemento químico corresponde ao símbolo H?':'Explique como os centros metálicos se unem.',
+      mode,options:mode==='choice'?['Hidrogênio','Oxigênio','Cálcio','Telúrio']:[],
+      symbol:mode==='choice'?'H':null,instructions:'Dialogue com os colegas.',
     }
     else if(path.includes('/rest/v1/game_challenge_submissions')){
       data=role==='master'||state.submission?.player_id===uid?state.submission:null
@@ -124,7 +126,7 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
     else if(path.includes('/rest/v1/game_challenge_messages'))data=state.messages
     else if(path.includes('/rest/v1/rpc/game_get_card_key')){
       if(role!=='master'){status=403;data={message:'Apenas mestre'} }
-      else data={correct_index:mode==='choice'?0:null,reference:'O cobre é representado pelo símbolo Cu.'}
+      else data={correct_index:mode==='choice'?0:null,reference:'O hidrogênio é representado pelo símbolo H.'}
     }
     else if(path.includes('/rest/v1/rpc/game_submit_answer')){
       const b=route.request().postDataJSON()
@@ -155,7 +157,12 @@ async function mockVirtualCard(page:Page,role:'master'|'student',state:MockDigit
 
 const routes=['Início','Jogar','Casual','Baralhos','Cartas','Atlas','Libras','Materiais','Regras','Perfil','Configurações','Amigos','Tutorial','História']
 async function capture(page:Page,info:TestInfo,state:string){
- await page.evaluate(async()=>{await document.fonts.ready;await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))})
+ if(state==='rota-Início'){
+  const home=page.getByRole('region',{name:'Expedição de Yggdrasil'})
+  await home.locator('img:visible').evaluateAll(async nodes=>{await Promise.all((nodes as HTMLImageElement[]).map(img=>img.decode()))})
+ }
+ const media=await readyForCapture(page)
+ await writeFile(info.outputPath(state+'.media.json'),JSON.stringify(media))
  const libraryState=state==='rota-Baralhos'||state==='rota-Cartas'
  async function visibleArtReady(){if(!libraryState)return;await expect.poll(()=>page.locator('.library-grid .media-card-art').evaluateAll(nodes=>{const visible=nodes.filter(n=>{const r=n.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0});return visible.length>0&&visible.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)}),{timeout:20000}).toBeTruthy()}
  await visibleArtReady()
@@ -174,6 +181,19 @@ async function capture(page:Page,info:TestInfo,state:string){
    console.log('CAPTURA PARCIAL '+state+' — início, meio e fim; contraste auditado no documento inteiro')
   }finally{await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)}
  }else{
+  if(libraryState){
+   // A full-page capture must not silently skip lazy images between scroll stops.
+   // The application remains lazy; only the complete evidence loads every tile.
+   const images=page.locator('.library-grid .media-card-art img')
+   await images.evaluateAll(async nodes=>{
+    const imgs=nodes as HTMLImageElement[]
+    for(const img of imgs)img.loading='eager'
+    for(let i=0;i<imgs.length;i+=12)await Promise.all(imgs.slice(i,i+12).map(img=>img.decode()))
+   })
+   await expect.poll(()=>page.locator('.library-grid .media-card-art').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.getAttribute('data-media-state')==='ready'&&(n.querySelector('img')?.naturalWidth??0)>0)),{timeout:30000}).toBeTruthy()
+   await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),size.scroll)
+   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  }
   await page.screenshot({path:info.outputPath(state+'.png'),fullPage:true,animations:'disabled'})
  }
  const report=await new AxeBuilder({page}).withRules(['color-contrast']).analyze()
@@ -207,7 +227,8 @@ for(const screen of screens){
    await page.goto('./#'+encodeURIComponent(route))
    await expect(page.locator('main')).toBeVisible()
    if(route==='Início')await expect(page.getByRole('region',{name:'Expedição de Yggdrasil'})).toBeVisible()
-   else await expect(page.getByRole('heading',{name:route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
+   else await expect(page.getByRole('heading',{name:route==='Casual'?'Jogar':route==='Amigos'?'Convites':route==='Baralhos'||route==='Cartas'?'Biblioteca de cartas':route==='Libras'?'Manuário de Libras':route==='História'?'História das expedições':route,exact:true})).toBeVisible()
+   if(route==='Libras')await expect.poll(()=>page.locator('.manual-video video').evaluate((v:HTMLVideoElement)=>v.readyState>=2&&v.videoWidth>0),{timeout:20000}).toBeTruthy()
    await capture(page,info,'rota-'+route)
   })
  }
@@ -260,8 +281,11 @@ for(const screen of screens){
   await capture(page,info,'local-arena')
   await openActions()
   await page.getByRole('button',{name:'Lançar dado numérico'}).click()
-  await expect(page.getByRole('heading',{name:/Movimentação/})).toBeVisible()
+  // The result must settle before opening another workspace. Portrait
+  // returns to the spatial map, while landscape/desktop retain actions.
+  await expectLocalMovement(page,'spatial')
   await capture(page,info,'local-dados-resultado')
+  if(portraitWorkspace(page)){await openActions();await expect(page.getByRole('region',{name:'Ações do turno'}).getByRole('heading',{name:/Movimentação/})).toBeVisible()}
   // Do not dismiss the actions sheet: the view controls must remain reachable.
   const flatControl=page.getByRole('button',{name:'Mapa plano',exact:true})
   if(isMobile)await expect.poll(()=>flatControl.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit))})).toBeTruthy()
@@ -295,6 +319,8 @@ for(const screen of screens){
   await capture(page,info,'online-espera')
   await page.getByRole('button',{name:'Iniciar partida'}).click()
   await expect(page.getByRole('navigation',{name:'Doca de navegação'})).toBeVisible()
+  const mapImage=page.locator('.online-board .arena-map img')
+  await expect.poll(()=>mapImage.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().height>55)).toBeTruthy()
   await capture(page,info,'online-arena')
   await page.getByRole('button',{name:'Ver mapa plano'}).click()
   await capture(page,info,'online-arvore')
@@ -304,7 +330,7 @@ for(const screen of screens){
   await capture(page,info,'online-jogadores')
   await page.getByRole('button',{name:'Ações',exact:true}).click()
   await capture(page,info,'online-acoes')
-  await page.getByRole('button',{name:/Sair da sala/}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
   await expect(page.getByRole('dialog',{name:'Encerrar sala?'})).toBeVisible()
   await capture(page,info,'online-confirmar-saida')
  })
@@ -314,7 +340,56 @@ for(const screen of screens){
    await mockVirtualCard(page,role,mockCardState())
    await page.goto('./')
    await expect(page.getByRole('dialog',{name:'Carta de investigação compartilhada'})).toBeVisible()
+   const investigation=page.getByRole('region',{name:'Investigação em Libras',exact:true})
+   await expect(investigation).toBeVisible()
+   const art=investigation.getByRole('img',{name:'Carta B de investigação em Libras'})
+   await expect(art).toHaveAttribute('src',/cartas\/elementos\/B08\.webp$/)
+   await expect.poll(()=>art.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBeTruthy()
+   const videoToggle=investigation.getByRole('button',{name:'Exibir vídeo',exact:true})
+   await expect(videoToggle).toHaveAttribute('aria-expanded','false')
+   await videoToggle.click()
+   const media=investigation.locator('video')
+   await expect(media).toHaveAttribute('src',/libras\/videos\/S108\.mp4$/)
+   if(info.project.name==='chromium')await expect.poll(()=>media.evaluate((v:HTMLVideoElement)=>v.readyState>=1&&v.videoWidth>0),{timeout:15000}).toBeTruthy()
+   await page.screenshot({path:info.outputPath('online-carta-'+role+'-libras.png'),animations:'disabled'})
+   await investigation.getByRole('button',{name:'Recolher vídeo',exact:true}).click()
+   await expect(media).toHaveCount(0)
+   await expect(investigation.getByText('Três pistas',{exact:true})).toHaveCount(0)
+   await expect(art).toHaveAccessibleDescription(/É o elemento mais leve da tabela/)
+   const transcript=investigation.locator('.online-identification-transcript')
+   await expect(transcript).toHaveAttribute('data-fallback','false')
+   await expect(transcript).toHaveCSS('position','absolute')
+   await expect(transcript).toHaveCSS('width','1px')
+   await expect(page.getByRole('heading',{name:'Símbolo H',exact:true})).toHaveCount(0)
+   if(role==='student')await expect(page.getByText('Referência reservada',{exact:true})).toHaveCount(0)
+   else await expect(page.getByText('Referência reservada',{exact:true})).toBeVisible()
+   const footer=page.locator('.online-chamber-actions')
+   await expect(footer).toBeVisible()
+   if(role==='master')await expect(footer.getByRole('button',{name:'✓ Correto'})).toBeInViewport()
+   else await expect(footer.getByRole('button',{name:'Enviar resposta ao mestre'})).toBeInViewport()
    await capture(page,info,'online-carta-'+role)
+   const alternatives=page.getByRole('radiogroup',{name:'Alternativas da carta'})
+   await expect(alternatives.getByRole('radio')).toHaveCount(4)
+   // Check both the normal and selected palettes, rather than weakening the audit.
+   if(role==='student'){
+    const first=alternatives.getByRole('radio').first()
+    await expect(first).toBeEnabled()
+    await first.check()
+    await expect(first).toBeChecked()
+    const selected=alternatives.locator('.online-answer-option[data-selected=true]')
+    await expect(selected).toHaveCount(1)
+    await expect(selected).toHaveCSS('background-color','rgb(214, 189, 133)')
+    await expect(selected).toHaveCSS('color','rgb(32, 55, 42)')
+    const audit=await new AxeBuilder({page}).include('.online-chamber [role="radiogroup"]').withRules(['color-contrast']).analyze()
+    expect(audit.violations).toEqual([])
+   }
+   const dialog=page.getByRole('dialog',{name:'Carta de investigação compartilhada'})
+   const chat=dialog.getByRole('button',{name:'Diálogo',exact:true})
+   await expect(chat).toHaveAttribute('aria-expanded','false');await chat.click()
+   await expect(chat).toHaveAttribute('aria-expanded','true')
+   const heading=dialog.getByRole('heading',{name:'Diálogo da expedição'})
+   await expect(heading).toBeVisible();await heading.scrollIntoViewIfNeeded();await expect(heading).toBeInViewport()
+   await page.screenshot({path:info.outputPath('online-carta-'+role+'-dialogo.png'),animations:'disabled'})
   })
  }
 }
@@ -330,8 +405,11 @@ test('contraste do painel online com domínios conquistados · celular-320',asyn
  await expect(panel.locator('.online-player-card')).toHaveCount(4)
  await expect(panel.getByRole('heading',{name:'Domínios (4/50)'})).toBeVisible()
  await expect(page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Jogadores',exact:true})).toHaveAttribute('data-dock-active','true')
- await expect(page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Jogadores',exact:true}).locator('span').last()).toHaveCSS('color','rgb(20, 32, 23)')
+ await expect(page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Jogadores',exact:true}).locator('svg.ui-icon')).toHaveCSS('stroke','rgb(20, 32, 23)')
  await capture(page,info,'online-jogadores-com-dominios')
- await panel.getByRole('button',{name:/Guardião 2/}).click()
+ await page.getByRole('navigation',{name:'Doca de navegação'}).getByRole('button',{name:'Progresso',exact:true}).click()
+ const progress=page.getByRole('region',{name:'Painel flutuante: Progresso da expedição'})
+ await expect(progress).toBeVisible()
+ await progress.getByRole('navigation',{name:'Consultar conquistas do jogador'}).getByRole('button').nth(1).click()
  await capture(page,info,'online-jogadores-selecao-alternada')
 })

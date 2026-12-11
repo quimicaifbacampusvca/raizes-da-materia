@@ -1,0 +1,218 @@
+/* P11 only. No shared arena or local/online state changes. */
+.exp-game-menu[data-page="Tutorial"] .exp-content{max-width:1520px;padding:clamp(8px,1.5vw,24px)}
+.tutorial-workspace{width:100%;min-width:0;max-width:1360px;margin-inline:auto;display:grid;gap:12px;color:#f0e7d0}
+.tutorial-top,.tutorial-navigation{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tutorial-top h2{font:clamp(23px,2.8vw,36px)/1.12 Georgia,serif;color:#f5ddb0;margin:4px 0}
+.tutorial-kicker{display:flex;align-items:center;gap:6px;font-size:12px;color:#e5d0a2;letter-spacing:.03em}
+.tutorial-workspace button{min-height:44px;min-width:44px;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 11px;border:1px solid #9a8c66;border-radius:7px;background:#294432;color:#f8eacf;cursor:pointer;white-space:normal;box-sizing:border-box}
+.tutorial-workspace button:focus-visible{outline:3px solid #f8d997;outline-offset:2px}
+.tutorial-workspace button:disabled{opacity:.65;cursor:default}
+.tutorial-progress{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;min-width:0}
+.tutorial-progress button{padding:4px;min-width:0;min-height:44px;flex-direction:column;gap:2px;font-size:10px}
+.tutorial-progress button[aria-current=step],.tutorial-workspace button[aria-pressed=true],.tutorial-workspace .tutorial-next:not(:disabled){background:#e5c88b;color:#192b21;border-color:#f2d99d}
+.tutorial-progress button[data-complete=true]:not([aria-current=step]){background:#395b40;color:#fff0c9}
+.tutorial-stage{display:grid;grid-template-columns:minmax(190px,.7fr) minmax(0,1.8fr);align-items:start;gap:16px}
+.tutorial-coach{min-width:0;position:relative;padding:14px;border:1px solid #c7ab70;border-radius:10px;background:#263c2d;line-height:1.45;box-sizing:border-box}
+.tutorial-coach p{margin:7px 0;font-size:15px}.tutorial-coach small{font-size:11px;color:#ded1b3}
+.tutorial-coach::after{content:"";position:absolute;right:-7px;top:23px;width:12px;height:12px;background:#263c2d;border-top:1px solid #c7ab70;border-right:1px solid #c7ab70;transform:rotate(45deg)}
+.tutorial-exercise{min-width:0;display:grid;gap:10px;justify-items:center;padding:clamp(10px,2vw,20px);border:1px solid #87784f;border-radius:10px;background:#192f23;box-sizing:border-box}
+.tutorial-exercise h3,.tutorial-exercise p{margin:0;line-height:1.4}
+.tutorial-options,.tutorial-guardians,.tutorial-family,.tutorial-sanctuary-map{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;min-width:0}
+.tutorial-options button{flex:1 1 130px}
+.tutorial-guardians button{flex:1 1 calc(50% - 8px);min-width:0;flex-direction:column}
+.tutorial-family button{display:grid;position:relative;justify-items:start;align-content:start;min-width:48px;min-height:58px;background:#f2e6c9;color:#24382a;flex:1 1 48px}
+.tutorial-family button[data-owned=true]{background:#d8c48c;color:#17291f;opacity:1}
+.tutorial-family button .ui-icon{position:absolute;right:3px;bottom:3px;width:16px;height:16px}
+.tutorial-family small{font-size:10px}.tutorial-family b{font-size:20px;font-family:Georgia,serif}
+.tutorial-objective{width:100%;display:grid;justify-items:center;gap:12px}.tutorial-objective>.ui-icon{width:54px;height:54px;color:#e5c88b}
+.tutorial-map{width:100%;display:grid;gap:8px;justify-items:center}.tutorial-map>svg{display:block;width:100%;max-height:48dvh;min-height:120px}
+.tutorial-card{display:block;object-fit:contain;width:min(100%,190px);height:auto;max-height:34dvh}
+.tutorial-pair,.tutorial-card-exercise,.tutorial-conquest,.tutorial-duel{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0}
+.tutorial-pair .tutorial-card{max-width:45%}.tutorial-card-exercise>.tutorial-card{flex:0 1 160px;min-width:0}.tutorial-card-exercise>div,.tutorial-card-exercise>.libras-video-panel{flex:1;min-width:0}
+.tutorial-card-exercise p{font-size:13px;color:#eadcc0}.tutorial-house-options i{width:12px;height:12px;border:1px solid #e9d8ac;border-radius:3px}
+.tutorial-feedback{width:100%;box-sizing:border-box;padding:8px;border-left:3px solid #e5c88b;background:#263e2e;color:#f4e7c9;font-size:13px}
+.tutorial-feedback[data-complete=true]{border-left-color:#a8cb90}
+.tutorial-sanctuary-map span{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #9a8c66;border-radius:6px;font-size:12px}
+.tutorial-sanctuary-map span[data-current=true]{background:#e5c88b;color:#192b21}
+.tutorial-duel>.dice-tray{flex:1;min-width:0}.tutorial-duel .dice-type{font-size:11px}
+.tutorial-navigation{border-top:1px solid #87784f;padding-top:8px}.tutorial-navigation>span{font-size:12px;color:#e3d6b8}
+.tutorial-workspace .arena-match-modal.chamber-modal[open]{display:flex;flex-direction:column;width:min(960px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:0;overflow:hidden;background:#1a3024;color:#f1e5cf;border:1px solid #af9765;border-radius:10px}
+.tutorial-workspace .chamber-modal::backdrop{background:#09130dd9}
+.tutorial-workspace .chamber-modal>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;flex:none}
+.tutorial-workspace .chamber-modal>header h2{margin:0;font-size:20px}
+.tutorial-workspace .chamber-modal>.arena-modal-body{flex:1 1 auto;display:flex;min-height:0;overflow:hidden}
+.tutorial-chamber-hint{display:flex;align-items:center;gap:8px;border:1px solid #c7ab70;background:#263c2d;color:#f4e7c9;padding:7px;border-radius:6px;font-size:13px;flex:none}
+.tutorial-chamber-hint .ui-icon{flex:none}
+@media(max-width:639px){.tutorial-workspace{gap:8px}.tutorial-progress{grid-template-columns:repeat(5,minmax(0,1fr))}.tutorial-stage{grid-template-columns:1fr;gap:10px}.tutorial-coach{padding:9px}.tutorial-coach::after{top:auto;bottom:-7px;right:24px;transform:rotate(135deg)}.tutorial-coach p{font-size:13px}.tutorial-card-exercise{gap:8px}.tutorial-card-exercise>.tutorial-card{flex-basis:88px;max-width:40%}.tutorial-guardians button svg{width:54px;height:54px}.tutorial-navigation>span{font-size:11px}.tutorial-workspace .chamber-modal .chamber-layout{min-height:0;overflow:auto}}
+@media(orientation:landscape) and (max-height:550px){.tutorial-workspace{gap:6px}.tutorial-top h2{font-size:22px}.tutorial-stage{grid-template-columns:minmax(135px,.6fr) minmax(0,1.4fr);gap:8px}.tutorial-coach{padding:8px}.tutorial-coach p{font-size:12px}.tutorial-exercise{padding:8px;gap:6px}.tutorial-progress button{min-height:44px}.tutorial-card{max-height:28dvh}.tutorial-guardians button{flex:1 1 80px;font-size:11px}.tutorial-guardians button svg{width:38px;height:38px}.tutorial-workspace .chamber-modal .encounter-chamber{gap:4px;padding:6px}.tutorial-chamber-hint{font-size:11px;padding:4px}}
+@media(prefers-reduced-motion:reduce){.tutorial-workspace *{scroll-behavior:auto}}
+
+/* P11: one instruction per exercise, shared gold miniature and responsive stage. */
+.tutorial-coach{display:flex;align-items:flex-start;gap:8px;padding:12px}
+.tutorial-coach>.ui-icon{flex:none;width:20px;height:20px;color:#e5c88b}
+.tutorial-coach p{margin:0}
+.tutorial-guardian-preview{position:relative;width:min(100%,220px);height:clamp(96px,22dvh,200px)}
+.tutorial-guardian-preview .guardian-model{position:relative;display:block;width:100%;height:100%}
+.tutorial-guardian-preview .guardian-model-canvas{position:absolute;inset:0;display:block}
+.tutorial-guardian-preview canvas{display:block;width:100%;height:100%}
+.tutorial-guardian-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tutorial-guardian-preview img.is-hidden{visibility:hidden}
+.tutorial-family{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.tutorial-family button{min-width:0;width:100%}
+.tutorial-workspace .arena-match-modal.chamber-modal[open]{position:fixed;inset:0;margin:auto;max-width:calc(100vw - 16px);height:max-content;max-height:calc(100dvh - 16px);box-sizing:border-box}
+@media(min-width:1100px) and (min-height:700px){
+ .tutorial-map>svg{max-height:60dvh}
+ .tutorial-stage{grid-template-columns:minmax(180px,.55fr) minmax(0,2fr)}
+ .tutorial-guardians{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .tutorial-exercise{min-height:clamp(220px,38dvh,420px);align-content:center}
+}
+@media(max-width:639px){.tutorial-family{grid-template-columns:repeat(4,minmax(44px,1fr))}.tutorial-family button{min-height:48px}.tutorial-coach{padding:8px}.tutorial-guardian-preview{height:112px}}
+@media(orientation:landscape) and (max-height:550px){.tutorial-guardian-preview{height:80px}.tutorial-map>svg{max-height:50dvh}.tutorial-coach{padding:6px}}
+
+/* P11 — responsive stage, one normal document scroll, no overlapping fixed header.
+   Keep all interactive targets, captions and the 10-step progression. */
+.exp-game-menu[data-page="Tutorial"] .exp-topbar.game-header-lobby{position:relative;top:auto}
+.exp-game-menu[data-page="Tutorial"] .exp-content{width:100%;max-width:1600px;padding:clamp(8px,1.4vw,20px);box-sizing:border-box;animation:none}
+.tutorial-workspace{max-width:1500px;min-height:calc(100dvh - 110px);grid-template-rows:auto auto minmax(min-content,1fr) auto;gap:clamp(8px,1.2vw,16px)}
+.tutorial-top{justify-content:space-between}
+.tutorial-top h2{margin:2px 0;font-size:clamp(22px,2.4vw,34px)}
+.tutorial-top>div{min-width:0}
+.tutorial-progress{gap:5px}
+.tutorial-progress button{flex-direction:row;min-height:44px;gap:5px}
+.tutorial-stage{min-width:0;min-height:0;align-items:stretch;grid-template-columns:minmax(175px,.55fr) minmax(0,2fr);gap:14px}
+.tutorial-coach{align-self:start}
+.tutorial-exercise{min-height:0;align-content:center;gap:clamp(10px,1.5vw,20px);padding:clamp(10px,2vw,24px)}
+.tutorial-exercise>.tutorial-feedback{grid-column:1/-1;align-self:end}
+.tutorial-navigation{min-height:44px;align-self:end}
+.tutorial-exercise>.tutorial-options,.tutorial-exercise>.tutorial-family,.tutorial-objective{max-width:900px}
+.tutorial-exercise>.dice-tray{width:min(100%,520px);box-sizing:border-box}
+.tutorial-exercise>.dice-tray .dice-scene{--size:clamp(64px,8vw,112px);height:calc(var(--size)*1.45)}
+.tutorial-duel{max-width:850px}
+.tutorial-duel>.dice-tray{box-sizing:border-box}
+.tutorial-map>svg{width:100%;max-height:clamp(210px,56dvh,680px);min-height:0}
+.tutorial-card{width:auto;max-width:100%;max-height:clamp(120px,43dvh,460px)}
+.tutorial-pair{max-width:850px;gap:clamp(12px,2vw,28px)}
+.tutorial-pair .tutorial-card{width:auto;max-width:45%;max-height:clamp(120px,43dvh,460px)}
+.tutorial-card-exercise{max-width:1040px;gap:clamp(10px,2vw,24px)}
+.tutorial-card-exercise>.tutorial-card{flex:0 1 auto;width:min(30%,240px);max-height:clamp(150px,44dvh,460px)}
+.tutorial-card-exercise>.libras-video-panel{flex:1 1 0;margin:0;max-width:760px}
+.tutorial-exercise[data-exercise="6"] .libras-video-panel video{max-height:40dvh}
+.tutorial-exercise[data-exercise="1"]{grid-template-columns:minmax(140px,.85fr) minmax(0,1.15fr);align-items:center}
+.tutorial-guardian-preview{width:100%;height:clamp(160px,34dvh,340px)}
+.tutorial-guardians{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tutorial-guardians button{min-height:110px}
+.tutorial-family{gap:6px}
+.tutorial-family button{min-height:clamp(54px,7dvh,90px)}
+.tutorial-family b{font-size:clamp(20px,2.2vw,30px)}
+.tutorial-workspace .chamber-modal[open]{height:auto;max-height:calc(100dvh - 16px);margin:auto;inset:0}
+.tutorial-workspace .chamber-modal>.arena-modal-body{min-height:0;padding:0}
+.tutorial-workspace .chamber-modal .encounter-chamber{min-height:0;width:100%;box-sizing:border-box}
+.tutorial-workspace .chamber-modal .chamber-layout{min-height:0;overflow:auto;overscroll-behavior:contain}
+.tutorial-workspace .chamber-modal .chamber-actions{display:flex;gap:6px;flex-wrap:wrap}
+.tutorial-workspace .chamber-modal .chamber-actions>button{flex:1 1 100px;min-height:44px}
+@media(min-width:1100px) and (min-height:700px){
+ .tutorial-stage{grid-template-columns:minmax(200px,.5fr) minmax(0,2fr)}
+ .tutorial-exercise{padding:clamp(16px,2vw,30px)}
+ .tutorial-workspace .chamber-modal[open]{width:min(1080px,calc(100vw - 24px))}
+}
+@media(max-width:767px) and (orientation:portrait){
+ .tutorial-workspace{min-height:calc(100dvh - 78px);gap:7px}
+ .tutorial-top h2{font-size:clamp(20px,5.5vw,25px)}
+ .tutorial-progress{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .tutorial-progress button{min-height:44px;padding:3px;gap:3px}
+ .tutorial-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr);gap:8px}
+ .tutorial-coach{padding:8px;line-height:1.3}
+ .tutorial-coach p{font-size:13px}
+ .tutorial-exercise{padding:8px;gap:8px;align-content:center}
+ .tutorial-exercise[data-exercise="1"]{grid-template-columns:minmax(0,1fr)}
+ .tutorial-guardian-preview{height:clamp(98px,18dvh,158px);width:100%}
+ .tutorial-guardians{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .tutorial-guardians button{min-height:64px;flex-direction:row;padding:4px;font-size:11px}
+ .tutorial-guardians button svg{width:42px;height:42px;flex:none}
+ .tutorial-map>svg{max-height:40dvh}
+ .tutorial-card,.tutorial-pair .tutorial-card{max-height:32dvh}
+ .tutorial-card-exercise>.tutorial-card{width:min(34%,120px);max-height:29dvh}
+ .tutorial-exercise[data-exercise="6"] .libras-video-panel video{max-height:30dvh}
+ .tutorial-card-exercise{gap:6px}
+ .tutorial-exercise>.dice-tray .dice-scene{--size:clamp(52px,17vw,80px)}
+ .tutorial-family{grid-template-columns:repeat(4,minmax(44px,1fr));gap:4px}
+ .tutorial-family button{min-height:48px}
+ .tutorial-options button{flex-basis:100px;padding:6px}
+ .tutorial-navigation{padding-top:5px}
+}
+@media(min-width:380px) and (max-width:767px) and (orientation:portrait){
+ .tutorial-family{grid-template-columns:repeat(7,minmax(44px,1fr))}
+ .tutorial-family button{padding:4px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .tutorial-workspace{min-height:calc(100dvh - 72px);gap:5px}
+ .tutorial-top h2{font-size:20px}
+ .tutorial-stage{grid-template-columns:minmax(120px,.48fr) minmax(0,1.52fr);gap:8px}
+ .tutorial-progress{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+ .tutorial-coach{padding:6px;font-size:12px}
+ .tutorial-exercise{padding:7px;gap:6px}
+ .tutorial-exercise[data-exercise="1"]{grid-template-columns:minmax(96px,.65fr) minmax(0,1.35fr)}
+ .tutorial-guardian-preview{height:clamp(82px,30dvh,155px)}
+ .tutorial-guardians{gap:4px}
+ .tutorial-guardians button{min-height:44px;flex-direction:row;padding:3px;font-size:10px}
+ .tutorial-guardians button svg{width:32px;height:32px;flex:none}
+ .tutorial-map{grid-template-columns:minmax(0,1fr) minmax(105px,.45fr);align-items:center}
+ .tutorial-map>svg{max-height:47dvh}
+ .tutorial-map:not(:has(button)){grid-template-columns:minmax(0,1fr)}
+ .tutorial-card,.tutorial-pair .tutorial-card{max-height:40dvh}
+ .tutorial-card-exercise>.tutorial-card{width:min(26%,115px);max-height:42dvh}
+ .tutorial-exercise[data-exercise="6"] .libras-video-panel[data-open=true]{grid-template-columns:minmax(0,1fr)}
+ .tutorial-exercise[data-exercise="6"] .libras-video-panel video{max-height:37dvh}
+ .tutorial-exercise[data-exercise="6"] .libras-video-controls{grid-column:1;max-width:none}
+ .tutorial-exercise>.dice-tray .dice-scene{--size:clamp(44px,13dvh,64px);height:calc(var(--size)*1.2)}
+ .tutorial-duel .dice-scene{--size:44px;height:60px}
+ .tutorial-family button{min-height:48px}
+ .tutorial-workspace .chamber-modal[open]{width:min(760px,calc(100vw - 12px));max-height:calc(100dvh - 12px)}
+ .tutorial-workspace .chamber-modal .encounter-chamber{gap:4px;padding:5px}
+ .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false][data-closed-card=false]:has(.libras-video-panel):not(:has(.libras-video-panel[data-open=true])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:stretch}
+ .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false][data-closed-card=false]>.chamber-art-panel{grid-column:1;grid-row:1}
+ .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false][data-closed-card=false]>.chamber-copy{grid-column:2;grid-row:1;max-width:none;width:100%;align-self:center}
+ .tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false] .chamber-flip,.tutorial-workspace .chamber-modal .chamber-layout[data-enlarged=false] .chamber-back-card{width:min(100%,140px,calc(43dvh * .584));max-width:100%}
+ .tutorial-workspace .chamber-modal .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-copy{grid-column:1/-1}
+}
+/* A settled tutorial result is an authoritative front face. Avoid preserve-3d
+   compositing discrepancies in WebKit; animated cubes elsewhere are untouched. */
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene:not([data-face=""]) .dice-cube{transform:none;transform-style:flat}
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene:not([data-face=""]) .dice-face{display:none}
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene[data-face="1"] .dice-face[data-face-index="1"],
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene[data-face="2"] .dice-face[data-face-index="2"],
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene[data-face="3"] .dice-face[data-face-index="3"],
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene[data-face="4"] .dice-face[data-face-index="4"],
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene[data-face="5"] .dice-face[data-face-index="5"],
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene[data-face="6"] .dice-face[data-face-index="6"]{display:grid;transform:none!important;backface-visibility:visible}
+.tutorial-workspace .dice-tray[data-roll-state="rest"] .dice-scene.direction:not([data-face=""]) .dice-face[style]{align-content:center}
+
+/* PR58: only Tutorial step 9 — preserve all other stage layouts. */
+.tutorial-exercise[data-exercise="8"] .tutorial-sanctuary-map {gap:5px}
+.tutorial-exercise[data-exercise="8"] .tutorial-sanctuary-map span {flex:1 1 auto;justify-content:center;text-align:center}
+.tutorial-sanctuary-scene {display:grid;grid-template-columns:minmax(100px,.65fr) minmax(0,1.35fr);align-items:center;gap:clamp(8px,2vw,20px);width:100%;min-width:0;max-width:1050px}
+.tutorial-sanctuary-art {display:block;width:100%;height:auto;max-height:35dvh;min-width:0;object-fit:contain;background:transparent;border:0}
+.tutorial-sanctuary-content {display:grid;justify-items:center;gap:8px;min-width:0;text-align:center}
+.tutorial-sanctuary-cards,.tutorial-origin-attempts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,480px)}
+.tutorial-origin-attempts {grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,240px)}
+.tutorial-sanctuary-cards button {width:100%;min-width:44px;padding:4px;flex-direction:column;gap:4px}
+.tutorial-sanctuary-cards img,.tutorial-origin-attempts img {display:block;width:100%;height:auto;max-height:27dvh;object-fit:contain}
+.tutorial-sanctuary-duel {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.tutorial-duel-player {display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center;border:1px solid #87784f;border-radius:8px;padding:6px}
+.tutorial-duel-player>svg {width:clamp(44px,9dvh,80px);height:auto;max-width:100%}
+.tutorial-duel-player>strong {font-size:12px;overflow-wrap:anywhere}
+.tutorial-duel-player>.dice-tray {width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:767px) and (orientation:portrait) {
+ .tutorial-sanctuary-scene {grid-template-columns:minmax(0,1fr)}
+ .tutorial-sanctuary-art {max-height:18dvh;width:min(100%,220px);justify-self:center}
+ .tutorial-sanctuary-cards {gap:4px}
+ .tutorial-sanctuary-cards img,.tutorial-origin-attempts img {max-height:20dvh}
+ .tutorial-duel-player {padding:4px}
+}
+@media(orientation:landscape) and (max-height:550px) {
+ .tutorial-sanctuary-scene {grid-template-columns:minmax(80px,.45fr) minmax(0,1.55fr);gap:6px}
+ .tutorial-sanctuary-art {max-height:28dvh}
+ .tutorial-sanctuary-content {gap:5px}
+ .tutorial-sanctuary-cards img,.tutorial-origin-attempts img {max-height:24dvh}
+ .tutorial-duel-player>svg {width:44px}
+}

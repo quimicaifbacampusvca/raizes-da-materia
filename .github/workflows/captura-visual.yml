@@ -1,0 +1,46 @@
+name: Homologação visual individual
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/captura-*.audit.ts'
+      - 'playwright.captura.config.ts'
+      - '.github/workflows/captura-visual.yml'
+permissions:
+  contents: read
+jobs:
+  captura:
+    if: startsWith(github.head_ref, 'review/captura-')
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - name: Validar apenas a captura deste PR
+        env:
+          REVIEW_BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ "$REVIEW_BRANCH" =~ ^review/captura-([0-9]{3})- ]]; then
+            id="${BASH_REMATCH[1]}"
+          else
+            exit 1
+          fi
+          npx playwright test --config=playwright.captura.config.ts "captura-$id.audit.ts" --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captura-${{ matrix.browser }}
+          path: |
+            captura-results/
+            captura-report/
+          retention-days: 30

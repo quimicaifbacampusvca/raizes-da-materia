@@ -1,0 +1,29 @@
+# Homologação visual final — Grupo 08 (106–120)
+
+10/12/2026. Base `c3dbef075483038250c62d82ac0ea06233affa10`. [Workflow 48650436465](https://github.com/quimicaifbacampusvca/raizes-da-materia/actions/runs/48650436465), artefato final-arena-local (16457741218). 13 capturas ready, 2 intentional-animation (112–113). Capturas de cenários independentes; não homologação funcional. Nenhum código de produção alterado.
+
+| ID | Interface | Marcador | Caminho original | Observação |
+|---|---|---|---|---|
+| 106 | Mapa integral desktop | [x] Preservar | `visual-mesa-local-visual-·-desktop-1440-chromium/local-arvore-inteira.png` | Mapa proporcional, trilhos e painel do turno visíveis; preservar. |
+| 107 | Mapa integral mobile | [x] Preservar | `visual-mesa-local-visual-·-celular-390-chromium/local-arvore-inteira.png` | Mapa integral limitado pela largura; preservar proporção e zoom, sem preenchimento vertical artificial. |
+| 108 | Mapa com painel recolhido desktop | [x] Preservar | `visual-mesa-local-visual-·-desktop-1440-chromium/local-arvore-painel-recolhido.png` | Mapa centralizado; altura limita escala, portanto sobras laterais são esperadas. |
+| 109 | Mapa com painel recolhido mobile | [x] Preservar | `visual-mesa-local-visual-·-celular-390-chromium/local-arvore-painel-recolhido.png` | Mapa integral e doca disponíveis; preservar. |
+| 110 | Atlas da partida desktop | [x] Preservar | `visual-mesa-local-visual-·-desktop-1440-chromium/local-atlas.png` | Tabela e filtros íntegros, painel disponível; preservar. |
+| 111 | Atlas da partida mobile | [ ] Microajuste | `visual-mesa-local-visual-·-celular-390-chromium/local-atlas.png` | Leitura reduzida na visão integral; complementar VF-015, sem distorcer ou mudar geometria. |
+| 112 | Lançamento de dados desktop | [x] Preservar | `visual-dados-durante-lançamento-·-desktop-1440-chromium/local-dados-animacao.png` | Captura intencional da animação: dado numérico e indicação de avanço obrigatório na raiz; não interpretar face intermediária como resultado. |
+| 113 | Lançamento de dados mobile | [x] Preservar | `visual-dados-durante-lançamento-·-celular-390-chromium/local-dados-animacao.png` | Animação intencional; modal, legenda e indicação de sentido legíveis. |
+| 114 | Resultado dos dados desktop | [x] Preservar | `visual-mesa-local-visual-·-desktop-1440-chromium/local-dados-resultado.png` | Arena e três destinos disponíveis; seis movimentos e avanço indicados. Preservar; não inferir regra pelo quadro isolado. |
+| 115 | Resultado dos dados mobile | [x] Preservar | `visual-mesa-local-visual-·-celular-390-chromium/local-dados-resultado.png` | Arena e controle expansível de destinos disponíveis; preservar gestos e acesso à doca. Resultado de execução independente do desktop. |
+| 116 | Painel de ações mobile | [ ] Microajuste | `visual-mesa-local-visual-·-celular-390-chromium/local-mobile-acoes.png` | Painel ocupa quase todo viewport com conteúdo concentrado no topo. Avaliar altura adaptativa, preservando acesso e rolagem quando houver mais opções. VF-016. |
+| 117 | Painel de baralhos mobile | [ ] Microajuste | `visual-mesa-local-visual-·-celular-390-chromium/local-mobile-cartas.png` | Rótulos muito próximos das bordas inferiores das cartas e alturas visuais desiguais. Ajustar alinhamento de artes e legendas, distribuição 3+2. VF-017. |
+| 118 | Consulta dos dados mobile | [x] Preservar | `visual-mesa-local-visual-·-celular-390-chromium/local-mobile-dados.png` | Modal centralizado, resultado de duas casas/avanço e legenda dos dados legíveis; preservar. |
+| 119 | Painel de guardiões mobile | [ ] Microajuste | `visual-mesa-local-visual-·-celular-390-chromium/local-mobile-jogadores.png` | Título Guardiões repetido e área ociosa sob dois participantes; remover duplicação, avaliar altura adaptativa. VF-016. |
+| 120 | Painel do mestre mobile | [ ] Microajuste | `visual-mesa-local-visual-·-celular-390-chromium/local-mobile-mestre.png` | Histórico curto e ação Reiniciar no alto de painel quase integral; melhorar altura e hierarquia, preservar acesso e confirmação. VF-016. |
+
+## Marcadores
+
+- [ ] **VF-016 — Docas/painéis locais mobile (116, 119, 120), média:** `src/LocalGame.tsx`, `src/arenaWorkspace.css`, `src/localWorkspace.css`, `src/components/MatchLayers.tsx`. Avaliar altura adaptativa/limitada pelo conteúdo para Ações, Guardiões e Mestre, mantendo área do mapa disponível quando possível, sem reformular a doca aprovada. Eliminar título Guardiões duplicado quando o cabeçalho já identifica o painel. Melhorar hierarquia do histórico e ação Reiniciar, mantendo confirmação de reinício e rolagem para estados longos. Preservar abertura/fechamento, alternância exclusiva dos painéis, estado da partida, acessibilidade, foco, áreas de toque e orientação. Conferir 2–4 jogadores, histórico longo e ações com vários destinos; não inventar dados para preencher espaço.
+- [ ] **VF-017 — Baralhos compartilhados mobile (117), baixa:** `src/components/SharedDecks.tsx`, `src/components/sharedDecks.css`, `src/arenaWorkspace.css`. Ajustar caixa de cada pilha, espaçamento entre arte e legenda, baseline e alinhamento de linhas; preservar proporções originais, cinco baralhos, contagens e identificação por cor. Manter grade 3+2 se adequada; conferir 320/390 px e orientação horizontal. Não alterar artes nem baralhos.
+- [ ] **VF-015 — Complemento (111):** manter a consulta integral como referência; facilitar zoom/pan e leitura das células mediante controles existentes, sem alterar geometria do Atlas.
+
+**Balanço:** 10 preservadas, 5 com microajustes, 0 novas correções conceituais. Dois novos marcadores VF-016/VF-017. Mapas integrais e painéis recolhidos preservados: espaço restante decorrente de proporção não é defeito. Faces dos dados durante animação não correspondem necessariamente ao resultado; valores de capturas independentes não constituem divergência. Grupo 07 já registrado.

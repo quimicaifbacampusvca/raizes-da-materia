@@ -7,6 +7,7 @@ import type {Atom} from '../game/localAtoms'
 import type {Kind} from '../game/yggdrasilV2'
 import './encounterChamber.css'
 import LibrasVideo from './LibrasVideo'
+import ChamberSteps from './ChamberSteps'
 
 type Screen={title:string;detail:string;choices:{label:string;run:()=>void}[];back?:Kind;card?:Card;atom?:Atom;investigating?:boolean;silent?:boolean;revealed?:boolean}
 type Deck='elementosA'|'elementosB'|'C'|'D'|'A'
@@ -22,7 +23,7 @@ const actionPresentation=(label:string):{icon:'flip'|'eye'|'check'|'x'|'archive'
  return {icon:'actions',text:label}
 }
 const backArt=(deck:Deck)=>deck==='elementosA'||deck==='elementosB'?import.meta.env.BASE_URL+'cartas/'+deck+'-back.webp':cardArt(deck+'-back')
-export default function EncounterChamber({screen,round,player,onClose}:{screen:Screen;round:number;player:string;onClose:()=>void}){
+export default function EncounterChamber({screen,round,player,onClose,tutorialHint}:{screen:Screen;round:number;player:string;onClose:()=>void;tutorialHint?:string}){
  const pair=screen.atom?encounterPair(screen.atom):undefined
  const faceDown=!!screen.back||!!screen.atom&&!screen.investigating
  const deck:Deck=screen.atom?(screen.revealed?'elementosA':'elementosB'):(screen.card?.id[0]??screen.back) as Deck
@@ -45,20 +46,21 @@ export default function EncounterChamber({screen,round,player,onClose}:{screen:S
  return <MatchModal title={displayTitle} className="chamber-modal" onClose={onClose}>
   <div ref={contentRef} className="encounter-chamber" data-deck={deck} data-stage={stage}>
    <div className="chamber-context"><span>{player}</span><span title={'Rodada '+round} aria-label={'Rodada '+round}><UiIcon name="dice"/> {round}</span></div>
-   <ol ref={stageRef} tabIndex={-1} className="chamber-steps" aria-label="Etapas do encontro">{['Sorteio','Revelação','Resolução'].map((name,i)=><li key={name} data-complete={i<step} aria-current={i===step?'step':undefined}><UiIcon name={i===0?'layers':i===1?'eye':'check'}/><span>{name}</span></li>)}</ol>
+   <ChamberSteps step={step} stageRef={stageRef}/>
+   {tutorialHint&&<div className="tutorial-chamber-hint" role="status"><UiIcon name="lightbulb"/><span>{tutorialHint}</span></div>}
    <div className="chamber-layout" data-enlarged={zoom} data-closed-card={faceDown}>
     <div className="chamber-art-panel">
      {restricted?<p className="chamber-art-note">Somente datilologia. O mestre apresenta a carta física.</p>:artError||!faceDown&&!front?<p role="status" className="chamber-art-note">Arte indisponível. Consulte a carta física correspondente; a tentativa continua disponível.</p>:<figure className="chamber-figure">
-      {faceDown?<img key={artworkKey} className="chamber-back-card" src={backArt(deck)} alt={'Verso de '+names[deck]} onError={()=>setArtError(true)}/>:<div key={artworkKey} className="chamber-flip">
+      {faceDown?<img key={artworkKey} className="chamber-back-card" width={827} height={1417} src={backArt(deck)} alt={'Verso de '+names[deck]} onError={()=>setArtError(true)}/>:<div key={artworkKey} className="chamber-flip">
        <img className="chamber-flip-back" src={backArt(deck)} alt="" aria-hidden="true"/>
-       <img className="chamber-flip-front" src={front} alt={artworkAlt} aria-describedby={investigationText?'chamber-card-transcript':undefined} onError={()=>setArtError(true)}/>
+       <img className="chamber-flip-front" width={827} height={1417} src={front} alt={artworkAlt} aria-describedby={investigationText?'chamber-card-transcript':undefined} onError={()=>setArtError(true)}/>
       </div>}
      </figure>}
      {!restricted&&!artError&&(faceDown||front)&&<button type="button" className="chamber-zoom chamber-icon-button" aria-label={zoom?'Reduzir carta':'Ampliar carta'} title={zoom?'Reduzir carta':'Ampliar carta'} aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}><UiIcon name={zoom?'minimize':'maximize'}/></button>}
     </div>
     <div className="chamber-copy">
      {!faceDown&&!screen.atom&&<details className="chamber-effect-copy" open={artError||!front||undefined}><summary><UiIcon name="book"/> Instruções</summary><p>{screen.detail}</p></details>}
-     {investigationText&&<p id="chamber-card-transcript" className={missingFront?'chamber-art-fallback':'chamber-sr-only'} aria-hidden={missingFront?undefined:true}>{investigationText}</p>}
+     {investigationText&&<p id="chamber-card-transcript" className={missingFront?'chamber-art-fallback':'chamber-sr-only'}>{investigationText}</p>}
      {screen.atom&&screen.revealed&&<section aria-label="Resposta da carta A"><details className="chamber-answer" open={artError||!front||undefined}><summary><UiIcon name="info"/> Dados do elemento</summary><h3>{pair?.a?.name??screen.atom.symbol} · {screen.atom.symbol}</h3><p>Número atômico {screen.atom.z} · período {screen.atom.period} · {screen.atom.group?'grupo '+screen.atom.group:'bloco f'}</p></details></section>}
      {!faceDown&&!restricted&&screen.atom&&<LibrasVideo key={screen.atom.z+':'+!!screen.revealed} z={screen.atom.z} identified={!!screen.revealed} compact/>}
     </div>

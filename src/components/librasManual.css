@@ -172,7 +172,7 @@
 
 /* Tela 8: compactar apenas a moldura em paisagem; manter vídeo e alvos de 44 px. */
 @media(orientation:landscape) and (max-height:500px) and (min-width:650px){
- .exp-game-menu[data-page="Libras"] .exp-topbar.game-header-lobby{min-height:46px;padding-block:1px;padding-inline:8px;gap:8px}
+ .exp-game-menu[data-page="Libras"] .exp-topbar.game-header-lobby:not(.game-header-unified){min-height:46px;padding-block:1px;padding-inline:8px;gap:8px}
  .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-profile{padding-block:0}
  .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-profile>svg{width:35px;height:35px}
  .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-menu,.exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-settings{padding-block:4px}
@@ -185,7 +185,7 @@
    padding and intrinsic profile height from inflating the 44px touch targets.
    Scaled text can grow naturally; no content is clipped. */
 @media(orientation:landscape) and (max-height:500px) and (min-width:650px){
- .exp-game-menu[data-page="Libras"] .exp-topbar.game-header-lobby{box-sizing:border-box;min-height:46px;height:auto;padding-block:1px;border-top-width:0;border-bottom-width:1px}
+ .exp-game-menu[data-page="Libras"] .exp-topbar.game-header-lobby:not(.game-header-unified){box-sizing:border-box;min-height:46px;height:auto;padding-block:1px;border-top-width:0;border-bottom-width:1px}
  .exp-game-menu[data-page="Libras"] .game-header-leading,.exp-game-menu[data-page="Libras"] .game-header-actions{align-items:center;gap:4px}
  .exp-game-menu[data-page="Libras"] .game-header-lobby :is(.game-header-menu,.game-header-home,.game-header-settings,.game-header-profile,.raizes-access-trigger){box-sizing:border-box;min-height:44px;height:44px;min-width:44px;padding-block:0;margin-block:0;line-height:1.2}
  .exp-game-menu[data-page="Libras"] .game-header-lobby .game-header-profile>span{display:none}
@@ -197,4 +197,11 @@
 }
 @media(orientation:landscape) and (max-height:500px) and (min-width:650px){
  .raizes-text-scaled .exp-game-menu[data-page="Libras"] .game-header-lobby :is(.game-header-menu,.game-header-home,.game-header-settings,.game-header-profile){height:auto;min-height:44px;padding-block:3px}
+}
+
+/* P10: give the element name its own usable column at 320px. */
+@media(max-width:359px) and (orientation:portrait){
+ .manual-main .manual-current{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;align-items:center}
+ .manual-main .manual-current h2{font-size:18px;overflow-wrap:normal;word-break:normal;min-width:0}
+ .manual-main .manual-current .manual-picker-open{grid-column:1/-1;justify-content:center;width:100%;margin:0;min-height:44px}
 }

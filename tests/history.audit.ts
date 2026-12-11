@@ -1,4 +1,10 @@
-import {test,expect} from '@playwright/test'
+import {test,expect,type Page,type TestInfo} from '@playwright/test'
+import {readyForCapture} from './visual-media'
+async function historyCapture(page:Page,info:TestInfo,name:string){
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+ await readyForCapture(page)
+ await page.screenshot({path:info.outputPath(name),fullPage:true,animations:'disabled'})
+}
 import AxeBuilder from '@axe-core/playwright'
 for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('História das expedições · '+width+'x'+height,async({page},info)=>{
  await page.setViewportSize({width,height});await page.goto('./#Hist%C3%B3ria')
@@ -29,7 +35,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('His
  await expect(area.locator('.history-card-description,.history-library-head')).toHaveCount(0)
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
  expect((await new AxeBuilder({page}).include('.history-page').withRules(['color-contrast']).analyze()).violations).toEqual([])
- await page.screenshot({path:info.outputPath('historia-colecoes-'+width+'.png'),fullPage:true,animations:'disabled'})
+ await historyCapture(page,info,'historia-colecoes-'+width+'.png')
  await area.getByRole('button',{name:'Ler história de Yggdrasil'}).click()
  const reader=area.getByRole('region',{name:'História de Yggdrasil'})
  await expect(reader.getByRole('img',{name:'Arte oficial do tabuleiro de Yggdrasil'})).toBeVisible()
@@ -43,7 +49,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('His
   await chapter.locator('summary').click()
   await expect(chapter.locator('.history-chapter-body')).toBeVisible()
   expect((await new AxeBuilder({page}).include('.history-reader').withRules(['color-contrast']).analyze()).violations).toEqual([])
-  if(title==='A raiz')await page.screenshot({path:info.outputPath('historia-capitulo-aberto-'+width+'.png'),fullPage:true,animations:'disabled'})
+  if(title==='A raiz')await historyCapture(page,info,'historia-capitulo-aberto-'+width+'.png')
   await chapter.locator('summary').click()
   await expect(chapter.locator('.history-chapter-body')).toBeHidden()
  }
@@ -57,15 +63,24 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('His
  expect(im!.x+im!.width).toBeLessThanOrEqual(fig!.x+fig!.width+1)
  expect(im!.y+im!.height).toBeLessThanOrEqual(fig!.y+fig!.height+1)
  if(width<=800)expect(fig!.y+fig!.height).toBeLessThanOrEqual(txt!.y+1);else expect(fig!.x+fig!.width).toBeLessThanOrEqual(txt!.x+1)
- await page.screenshot({path:info.outputPath('historia-yggdrasil-'+width+'.png'),fullPage:true,animations:'disabled'})
- await area.getByRole('button',{name:'Voltar',exact:true}).click()
+ await historyCapture(page,info,'historia-yggdrasil-'+width+'.png')
+ // Check the actual sticky header in a viewport after scrolling, independently of fullPage.
+ if(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight+2)){
+  await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}))
+  const bar=page.locator('.game-header-unified')
+  await expect(bar).toBeInViewport()
+  await expect.poll(async()=>Math.abs((await bar.boundingBox())!.y)).toBeLessThanOrEqual(2)
+  await page.screenshot({path:info.outputPath('historia-yggdrasil-rolagem-'+width+'.png'),animations:'disabled'})
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+ }
+ await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
  await expect(area.getByRole('button',{name:'Ler história de Yggdrasil'})).toBeFocused()
  await collections.getByRole('button',{name:/Raízes do Brasil/}).click()
  await expect(area.locator('.history-card')).toHaveCount(5)
  const regionalBoxes=await area.locator('.history-card').evaluateAll(nodes=>nodes.map(e=>({y:e.getBoundingClientRect().y,width:e.getBoundingClientRect().width})))
  if(width>800){expect(Math.abs(regionalBoxes[3].y-regionalBoxes[4].y)).toBeLessThanOrEqual(1);expect(regionalBoxes[4].width).toBeGreaterThan(regionalBoxes[0].width)}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
- await page.screenshot({path:info.outputPath('historia-brasil-'+width+'.png'),fullPage:true,animations:'disabled'})
+ await historyCapture(page,info,'historia-brasil-'+width+'.png')
  for(const name of ['Samaúma','Umbuzeiro','Pequizeiro','Jequitibá-rosa','Erva-mate']){
   await area.getByRole('button',{name:'Ler história de '+name,exact:true}).click()
   const regional=area.getByRole('region',{name:'História de '+name,exact:true})
@@ -73,14 +88,14 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('His
   await expect(regional.locator('.history-guardians')).toHaveCount(0)
   await expect(regional.locator('.history-destinations li')).toHaveCount(3)
   await expect(regional.getByRole('button',{name:/Ir para Jogar/})).toHaveCount(0)
-  if(name==='Samaúma'){await expect(regional.getByText('Belém · PA',{exact:true})).toBeVisible();await page.screenshot({path:info.outputPath('historia-regional-'+width+'.png'),fullPage:true,animations:'disabled'})}
+  if(name==='Samaúma'){await expect(regional.getByText('Belém · PA',{exact:true})).toBeVisible();await historyCapture(page,info,'historia-regional-'+width+'.png')}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
-  await area.getByRole('button',{name:'Voltar',exact:true}).click()
+  await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
  }
  await collections.getByRole('button',{name:/História da Química/}).click()
  await expect(area.getByRole('heading',{name:'Novas crônicas em elaboração'})).toBeVisible()
  await expect(area.locator('.history-card')).toHaveCount(0)
- await page.screenshot({path:info.outputPath('historia-quimica-'+width+'.png'),fullPage:true,animations:'disabled'})
+ await historyCapture(page,info,'historia-quimica-'+width+'.png')
  await collections.getByRole('button',{name:/Mitológica/}).click()
  await area.getByRole('button',{name:'Ler história de Yggdrasil'}).click()
  await area.getByRole('button',{name:/Ir para Jogar/}).click()

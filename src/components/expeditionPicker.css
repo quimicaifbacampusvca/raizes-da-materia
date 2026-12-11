@@ -145,3 +145,8 @@
  .ep-status{font-size:10px}
  .ep-dialog .ep-info-group .ep-guardians{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Avoid a transient low-contrast state while entering the expedition catalog.
+   The inherited exp-enter fades the entire article over a dark background. */
+.exp-game-menu[data-page="Expedição local"] .exp-content,
+.exp-game-menu[data-page="Expedição online"] .exp-content{animation:none;opacity:1}

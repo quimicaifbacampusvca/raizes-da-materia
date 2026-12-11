@@ -1,0 +1,30 @@
+# Homologação visual final — Grupo 03 (031–045)
+
+10/12/2026. Base de produção `c3dbef075483038250c62d82ac0ea06233affa10`. [Workflow 48650436465](https://github.com/quimicaifbacampusvca/raizes-da-materia/actions/runs/48650436465). Artefatos final-rotas (16457202199) e final-complementos (16458520854). As imagens são evidências de interface, não rotas distintas. Desktop 1440×900, mobile 390×844; prontidão registrada como ready em todas as 15. Observações iniciais, não homologação funcional. Nenhum código de produção alterado.
+
+## Quadro de revisão
+
+| ID | Interface | Marcador | Artefato / caminho | Observação |
+|---|---|---|---|---|
+| 031 | Tutorial objetivo desktop | [ ] Microajuste | final-rotas: `visual-rota-Tutorial-·-desktop-1440-chromium/rota-Tutorial.png` | Área ampla em torno da atividade e coluna de orientação pouco ocupada; equilibrar composição sem introduzir texto. |
+| 032 | Tutorial objetivo mobile | [ ] Microajuste | final-rotas: `visual-rota-Tutorial-·-celular-390-chromium/rota-Tutorial.png` | Exercício pequeno frente à área central; valorizar família e ações mantendo navegação e espaço de segurança. |
+| 033 | Acessibilidade desktop | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-a7806-cursos-e-filtros-·-1440x900-chromium/acessibilidade.png` | Painel lateral íntegro, opções agrupadas; preservar. |
+| 034 | Acessibilidade mobile | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-f032e-ecursos-e-filtros-·-390x844-chromium/acessibilidade.png` | Painel ocupa largura útil e controles visíveis; preservar. |
+| 035 | Acontecimento frente desktop | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-7bfa4-al-acontecimento-·-1440x900-chromium/acontecimento-frente.png` | Folha ao vento: arte legível, instruções recolhidas e ação Resolver; preservar. |
+| 036 | Acontecimento frente mobile | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-9ae7d-cal-acontecimento-·-390x844-chromium/acontecimento-frente.png` | Arte integral e ação inferior acessível; preservar. |
+| 037 | Acontecimento verso desktop | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-7bfa4-al-acontecimento-·-1440x900-chromium/acontecimento-verso.png` | Verso roxo, botão Virar, etapas coerentes; preservar. |
+| 038 | Acontecimento verso mobile | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-9ae7d-cal-acontecimento-·-390x844-chromium/acontecimento-verso.png` | Verso completo e ação Virar visível; preservar. |
+| 039 | Biblioteca A desktop | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-a7806-cursos-e-filtros-·-1440x900-chromium/biblioteca-A-Conquista.png` | 50 cartas, filtro ativo e grade de quatro colunas; preservar composição; VF-005 transversal continua. |
+| 040 | Biblioteca A mobile | [ ] Microajuste | final-complementos: `final-extras.audit.ts-Comp-f032e-ecursos-e-filtros-·-390x844-chromium/biblioteca-A-Conquista.png` | Rótulo da categoria vizinha parcialmente visível no trilho horizontal; refinar indicação de continuidade e acesso aos filtros no VF-005. |
+| 041 | Biblioteca Acontecimento desktop | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-a7806-cursos-e-filtros-·-1440x900-chromium/biblioteca-Acontecimento.png` | 12 cartas, categoria selecionada, identidade roxa; preservar. |
+| 042 | Biblioteca Acontecimento mobile | [ ] Microajuste | final-complementos: `final-extras.audit.ts-Comp-f032e-ecursos-e-filtros-·-390x844-chromium/biblioteca-Acontecimento.png` | Trilho deslocado para categoria ativa; início de Cotidiano cortado. VF-005: melhorar navegação entre extremos, sem criar barra adicional. |
+| 043 | Biblioteca B desktop | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-a7806-cursos-e-filtros-·-1440x900-chromium/biblioteca-B-Investigação.png` | 50 cartas, datilologia e pistas preservadas; nomes externos são adequados à consulta, não à investigação em jogo. |
+| 044 | Biblioteca B mobile | [ ] Microajuste | final-complementos: `final-extras.audit.ts-Comp-f032e-ecursos-e-filtros-·-390x844-chromium/biblioteca-B-Investigação.png` | Primeira categoria parcialmente cortada pelo deslocamento horizontal; agrupar no VF-005. |
+| 045 | Biblioteca Cotidiano desktop | [x] Preservar | final-complementos: `final-extras.audit.ts-Comp-a7806-cursos-e-filtros-·-1440x900-chromium/biblioteca-Cotidiano.png` | 12 cartas, identidade verde e seleção coerente. Par mobile no próximo grupo. |
+
+## Marcadores de implementação
+
+- [ ] **VF-008 — Tutorial, composição do objetivo (031–032), baixa:** `src/pages/GuidedTutorial.tsx`, `src/pages/guidedTutorial.css`, `src/pages/tutorialAlignment.css`. Avaliar área útil da etapa 1 e ampliar proporcionalmente o conjunto de elementos e/ou distribuir orientação e exercício de forma mais equilibrada. Manter os dez passos, navegação fixa, botões de resposta, textos curtos e identidade. Não aumentar artificialmente elementos nem refazer tutorial aprovado; conferir as demais etapas antes de decidir mudanças de estilo compartilhado.
+- [ ] **VF-005 — Biblioteca, complemento (040, 042, 044):** acrescentar ao marcador do [Grupo 02](grupo-02.md) as evidências do trilho de filtros em mobile, com categorias vizinhas parcialmente visíveis. Preservar rolagem horizontal, foco e indicação de categoria selecionada, garantir acesso a ambas as extremidades e leitura integral do item ativo. Considerar melhoria de indicação do deslocamento, sem duplicar controles, sem eliminar categorias e sem duplicar a implementação. As grades de cartas em desktop estão visualmente adequadas neste lote; o ajuste transversal de acesso durante rolagem permanece pendente.
+
+**Balanço:** 10 preservadas, 5 com microajustes, 0 críticas. Um novo marcador VF-008 e ampliação de VF-005. Acessibilidade aprovada visualmente neste estado, não confirmação de todos os recursos. Acontecimento frente/verso preservados; não inferir a execução do efeito pela captura. A biblioteca B é consulta pública, não a Câmara de Revelação. Nenhuma alteração de regra, arte ou backend.

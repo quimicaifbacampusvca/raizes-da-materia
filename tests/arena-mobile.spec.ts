@@ -1,5 +1,6 @@
 import {test,expect,type Page} from '@playwright/test'
 import {adjacent,houses,start} from '../src/game/yggdrasilV2'
+import {expectLocalMovement,localDestination} from './fixtures/workspace-navigation'
 
 const dock=(page:Page)=>page.getByRole('navigation',{name:'Doca da arena'})
 const actions=(page:Page)=>page.getByRole('region',{name:'Ações do turno'})
@@ -18,6 +19,10 @@ async function fit(page:Page){
  for(const b of await dock(page).getByRole('button').all()){
   const r=(await b.boundingBox())!
   expect(r.height).toBeGreaterThanOrEqual(44)
+  expect(r.width).toBeGreaterThanOrEqual(44)
+  await expect(b).toHaveAttribute("aria-label",/\S/)
+  await expect(b.locator("svg.ui-icon")).toHaveCount(1)
+  expect((await b.textContent())?.trim()).toBe("")
   expect(r.x).toBeGreaterThanOrEqual(-1)
   expect(r.x+r.width).toBeLessThanOrEqual(width+1)
   expect(r.y+r.height).toBeLessThanOrEqual(height+1)
@@ -43,7 +48,7 @@ async function startGame(page:Page,width:number,height:number){
 }
 test.describe('Arena Mobile V2',()=>{
  test.use({hasTouch:true})
- for(const [width,height] of [[320,640],[360,800],[390,844],[428,926],[667,375],[768,1024],[844,390]]){
+ for(const [width,height] of [[320,640],[360,640],[360,800],[390,844],[428,926],[667,375],[768,1024],[800,600],[844,390]]){
   test('doca, painéis exclusivos e mapas · '+width+'x'+height,async({page},info)=>{
    await startGame(page,width,height)
    await closeSheet(page)
@@ -52,6 +57,16 @@ test.describe('Arena Mobile V2',()=>{
    const tree=page.getByRole('group',{name:/Yggdrasil v2/})
    await expect(tree).toBeVisible()
    await boardFit(page,'árvore')
+   const region=page.getByRole('region',{name:'árvore',exact:true})
+   const map=(await region.boundingBox())!
+   for(const control of await page.locator('.arena-mobile-navigation button,.arena-mobile-dock button,.board-zoom:visible').all()){
+    if(!await control.isVisible())continue
+    const b=(await control.boundingBox())!
+    const controlName=await control.getAttribute('aria-label');expect(b.width,controlName+' largura').toBeGreaterThanOrEqual(44);expect(b.height,controlName+' altura').toBeGreaterThanOrEqual(44)
+    expect(b.x+b.width<=map.x+1||b.x>=map.x+map.width-1||b.y+b.height<=map.y+1||b.y>=map.y+map.height-1).toBeTruthy()
+    await expect(control).toHaveAttribute('aria-label',/\S/)
+   }
+   await expect(region.locator('button.match-icon-control,button.board-zoom')).toHaveCount(0)
    await tabs.getByRole('button',{name:'Atlas periódico'}).tap()
    await expect(tree).toBeHidden()
    await expect(page.getByRole('img',{name:/Atlas periódico, /})).toBeVisible()
@@ -62,10 +77,15 @@ test.describe('Arena Mobile V2',()=>{
    const decks=page.getByRole('complementary',{name:'Baralhos compartilhados'})
    await expect(decks.locator('figure')).toHaveCount(5)
    await expect(decks).toBeVisible()
+   if(height>width)await expect(tree).toBeHidden()
    await panel(page,'Jogadores')
    await expect(decks).toBeHidden()
    await expect(page.getByRole('region',{name:'Guardiões'})).toBeVisible()
    await expect(actions(page)).toBeHidden()
+   // Guard against a later layout rule overriding the exclusive panel display.
+   await expect(page.locator('.arena-workspace-grid')).toHaveAttribute('data-mobile-panel','players')
+   await expect(page.locator('.arena-action-zone')).toHaveCSS('display','none')
+   if(height>width)await expect(tree).toBeHidden()
    await button(page,'Progresso').tap()
    const progress=page.getByRole('complementary',{name:'Progresso da expedição'})
    await expect(progress).toBeVisible()
@@ -85,6 +105,12 @@ test.describe('Arena Mobile V2',()=>{
    await panel(page,'Ações')
    await expect(actions(page)).toBeVisible()
    await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
+   if(width===800&&height===600){
+    const cta=actions(page).getByRole('button',{name:'Lançar dado numérico'})
+    await expect(cta).toBeInViewport({ratio:1})
+    const panelBox=(await page.locator('#lg-turn-sidebar').boundingBox())!,mapBox=(await page.locator('.lg-main-board').boundingBox())!
+    expect(panelBox.x).toBeGreaterThanOrEqual(mapBox.x+mapBox.width-1)
+   }
    await fit(page)
    await page.screenshot({path:info.outputPath('mobile-v2-'+width+'x'+height+'-acoes.png'),animations:'disabled'})
    await closeSheet(page)
@@ -118,9 +144,19 @@ test.describe('Arena Mobile V2',()=>{
   await expect(encounter.locator('.encounter-chamber')).toHaveAttribute('data-stage','validacao')
   const answer=encounter.getByRole('region',{name:'Resposta da carta A'})
   await expect(answer).toBeVisible()
-  await answer.locator('summary').tap()
+  const disclosure=answer.locator('details.chamber-answer')
+  const summary=disclosure.locator('summary')
+  await expect(summary).toBeVisible()
+  // The fallback opens automatically when the card art is absent; test both states.
+  if(await disclosure.evaluate(el=>(el as HTMLDetailsElement).open)){
+   await summary.tap()
+   await expect(disclosure).not.toHaveAttribute('open','')
+  }
+  await summary.tap()
+  await expect(disclosure).toHaveAttribute('open','')
   await expect(answer.getByRole('heading',{level:3})).toBeVisible()
-  await answer.locator('summary').tap()
+  await summary.tap()
+  await expect(disclosure).not.toHaveAttribute('open','')
   await page.screenshot({path:info.outputPath('mobile-v2-carta-resolucao.png'),animations:'disabled'})
   await encounter.getByRole('button',{name:'Acertou',exact:true}).tap()
   await expect(encounter).toHaveCount(0)
@@ -130,7 +166,8 @@ test.describe('Arena Mobile V2',()=>{
   await rig(page,1)
   await actions(page).getByRole('button',{name:'Lançar dado numérico'}).tap()
   await expect(dice).toHaveCount(0)
-  await actions(page).getByRole('button',{name:'Casa '+(neutral+1)+' · Circulação',exact:true}).tap()
+  await expectLocalMovement(page)
+  await localDestination(page,'Casa '+(neutral+1)+' · Circulação').tap()
   await actions(page).getByRole('button',{name:'Próximo jogador'}).tap()
   await expect(actions(page).getByRole('heading',{name:'Turno de Jogador 1'})).toBeVisible()
   await rig(page,6)
@@ -139,7 +176,7 @@ test.describe('Arena Mobile V2',()=>{
   await expect(dice.locator('[data-die="direction"]')).toHaveAttribute('data-direction','0')
   await expect(dice).toHaveCount(0)
   await actions(page).getByRole('button',{name:'↑ Avançar'}).tap()
-  await expect(actions(page).getByRole('heading',{name:/Movimentação/})).toBeVisible()
+  await expectLocalMovement(page)
   const before=await tree.locator('[data-guardian="1"]').getAttribute('data-node-id')
   await page.getByRole('navigation',{name:'Tabuleiros'}).getByRole('button',{name:'Atlas periódico'}).tap()
   await expect(page.getByRole('img',{name:/Atlas periódico, 1 de 50/})).toBeVisible()

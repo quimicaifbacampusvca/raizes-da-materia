@@ -129,3 +129,81 @@
 @media(max-height:500px) and (orientation:landscape){
  .chamber-layout:has(.libras-video-panel[data-open=true]) .chamber-copy{display:block}
 }
+
+.chamber-layout:not(:has(.libras-video-panel)){grid-template-columns:minmax(0,1fr);justify-items:center}
+.chamber-layout:not(:has(.libras-video-panel)) .chamber-copy{width:100%;max-width:54ch}
+
+/* Avoid delayed/double touch activation of the native disclosure. */
+.chamber-answer summary,.chamber-effect-copy summary{touch-action:manipulation}
+.chamber-answer summary .ui-icon,.chamber-effect-copy summary .ui-icon{pointer-events:none}
+
+/* Captura 004 — the original card is the primary content.
+   Do not reserve a second column for collapsed media/details. */
+.chamber-layout{align-content:start}
+.chamber-layout:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)){
+ grid-template-columns:minmax(0,1fr);gap:6px;justify-items:center
+}
+.chamber-layout:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback))>.chamber-art-panel{
+ width:min(100%,560px);justify-self:center
+}
+.chamber-layout:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback))>.chamber-copy{
+ width:min(100%,560px);justify-self:center;box-sizing:border-box;padding:0 5px
+}
+.chamber-layout:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .libras-video-panel.is-compact{margin:0}
+.chamber-layout[data-enlarged=true]{grid-template-columns:minmax(0,1fr);justify-items:center}
+.chamber-layout[data-enlarged=true]>.chamber-art-panel,.chamber-layout[data-enlarged=true]>.chamber-copy{width:100%;max-width:680px}
+.chamber-layout .chamber-art-panel .chamber-zoom{right:5px;top:5px}
+.chamber-layout .chamber-art-panel .chamber-zoom:focus-visible{outline:2px solid #ffe3a6;outline-offset:2px}
+.chamber-layout .chamber-answer summary,.chamber-layout .chamber-effect-copy summary{touch-action:manipulation}
+.chamber-layout .chamber-answer summary .ui-icon,.chamber-layout .chamber-effect-copy summary .ui-icon{pointer-events:none}
+.chamber-layout .chamber-copy [role=status]{font-size:12px;line-height:1.4;color:#e0e6d8}
+.chamber-layout .libras-video-panel[data-media=loading] video{background:#101b15}
+@media(min-width:601px) and (min-height:501px){
+ .chamber-layout[data-enlarged=false][data-closed-card=false]:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;justify-items:stretch}
+}
+@media(max-width:600px){
+ .chamber-layout{grid-template-columns:minmax(0,1fr);align-items:start}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:601px){
+ .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .chamber-flip,
+ .chamber-layout[data-enlarged=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .chamber-back-card{width:min(100%,180px,calc(55dvh * .584))}
+}
+
+/* Preserve the approved compact chamber: the video temporarily replaces the
+   card, which returns immediately when media is collapsed. */
+@media(max-width:600px),(max-height:500px){
+ .chamber-modal .chamber-layout:has(.libras-video-panel[data-open=true]){
+  grid-template-columns:minmax(0,1fr);align-items:start;justify-items:stretch
+ }
+ .chamber-modal .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-art-panel{display:none}
+ .chamber-modal .chamber-layout:has(.libras-video-panel[data-open=true])>.chamber-copy{width:100%;max-width:none;box-sizing:border-box;min-width:0}
+}
+
+/* Closed details use a compact chamber; expanding the video or answer restores the full width. */
+@media(min-width:900px) and (min-height:601px){
+ .local-game dialog.arena-match-modal.chamber-modal[open]:has(.chamber-layout[data-enlarged=false]):not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)){width:min(660px,calc(100vw - 24px))}
+}
+
+/* Closed details stay in reach in 4:3 and short 16:9. Keep art ratio and zoom. */
+@media(orientation:landscape) and (min-width:601px) and (min-height:501px) and (max-height:800px){
+ .chamber-modal .chamber-layout[data-enlarged=false][data-closed-card=false]:not(:has(.libras-video-panel[data-open=true],.chamber-copy details[open],.chamber-art-fallback)) .chamber-flip{width:min(100%,280px,calc(44dvh * .584))}
+ .chamber-modal .encounter-chamber{gap:5px;padding:8px}
+ .chamber-modal .chamber-layout{gap:4px}
+}
+.chamber-modal .chamber-art-panel .chamber-zoom{right:max(5px,calc((100% - min(100%,300px))/2 - 46px));top:5px}
+
+/* Same minimal phase strip for local and shared chambers. */
+.chamber-progress{margin:0;gap:5px;padding:0;flex:none}
+.chamber-progress li{display:flex;align-items:center;justify-content:center;border:0;border-top:3px solid #52694e;background:transparent;border-radius:2px;padding:3px 0;font-size:11px;font-weight:400;color:#bac7b3;min-width:0}
+.chamber-progress li[aria-current=step],.chamber-progress li[data-complete=true]{border-color:#d6bd85;color:#ead5aa}
+.chamber-progress li[aria-current=step]{font-weight:700}
+.online-chamber>.chamber-progress{margin:5px 10px 0}
+.online-chamber .online-chamber-tools{display:flex;gap:4px;align-items:center;flex:none}
+.online-chamber .online-chamber-tools button{position:relative;width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid #96825a;border-radius:7px;background:#263e2d;color:#f1e6cf}
+.online-chamber .online-chat-count{position:absolute;right:1px;top:0;color:#1a3024;background:#d6bd85;border-radius:6px;padding:0 3px;font-size:9px}
+.online-chamber #online-card-dialogue[hidden]{display:none!important}
+.online-chamber .online-chamber-body[data-host=false][data-chat-open=false]{grid-template-columns:minmax(0,1fr)}
+.online-chamber .online-chamber-body[data-host=false][data-chat-open=false]>aside{display:none}
+.online-chamber .online-conquest-result{margin:0 auto 8px;display:grid;justify-items:center;gap:4px}
+.online-chamber .online-conquest-result img{width:min(100%,250px,calc(48dvh * 827 / 1417));height:auto;aspect-ratio:827/1417;object-fit:contain;border-radius:7px}
+.online-chamber .online-card-prompt{font-size:16px;line-height:1.25;margin:5px 0 8px}
