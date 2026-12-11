@@ -49,7 +49,7 @@ export function PhysicalAtlasArtwork({marks,filter='all',family='all',activeSeat
  return <svg className="atlas-current-art" viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={consultation?'Atlas periódico de consulta': 'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>
    <image className="atlas-original-art" data-art-source="original" href={import.meta.env.BASE_URL+'atlas-conquistas.webp'} x="0" y="0" width="1888" height="1335" preserveAspectRatio="xMidYMid meet"/>
    {/* The physical artwork is kept intact as a source. Overlay only obsolete rules and the former multi-owner token wells. */}
-   <rect x="45" y="62" width="1125" height="45" fill="#0c1727"/>
+   <rect x="45" y="62" width="1125" height="58" fill="#0c1727"/>
    <text x="46" y="96" fill="#fffaf0" fontSize="35" fontFamily="Georgia,serif">Atlas periódico de domínios</text>
    <rect x="1200" y="45" width="640" height="66" fill="#0c1727"/>
    <text x="1830" y="70" textAnchor="end" fill="#e8cc90" fontSize="16" fontWeight="bold">118 ELEMENTOS · 50 JOGÁVEIS</text>

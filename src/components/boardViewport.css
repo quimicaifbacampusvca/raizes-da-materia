@@ -6,3 +6,37 @@
 .board-window:not(.expanded) .board-paper>svg{max-height:78dvh}
 .board-destinations{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
 @media(min-width:801px) and (min-height:501px){.board-destinations{display:none}}
+
+/* VF-011 — consultation dialogs share a centered, responsive viewer; match boards are unchanged. */
+.board-reference-dialog[open]{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;
+ width:min(calc(100vw - 16px),1240px);max-width:calc(100vw - 16px);
+ max-height:calc(100dvh - 16px);height:fit-content;overflow:auto;
+ padding:clamp(8px,1.2vw,14px);border:1px solid #b6a172;border-radius:10px;
+ background:#20382a;color:#f7e6c4;overscroll-behavior:contain;
+}
+.board-reference-dialog[data-board="tree"][open]{width:min(calc(100vw - 16px),850px)}
+.board-reference-dialog::backdrop{background:#000b}
+.board-reference-dialog .board-reference-title{margin:0 0 6px;text-align:center;font:600 clamp(16px,2vw,20px)/1.25 Georgia,serif;color:#f7e6c4}
+.board-reference-dialog .atlas-study-board,.board-reference-dialog .material-preview-scroll{min-width:0;margin:0}
+.board-reference-dialog .board-tools{
+ display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+ margin:0 0 8px;min-width:0
+}
+.board-reference-dialog .board-tools>button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:44px;min-width:44px;margin:0;padding:6px 10px;box-sizing:border-box;
+ border:1px solid #b6a172;border-radius:7px;background:#263e2e;color:#f7e6c4;
+ line-height:1.25;max-width:100%;white-space:normal
+}
+.board-reference-dialog .board-tools>button svg{width:20px;height:20px;flex:none}
+.board-reference-dialog .board-tools>button:focus-visible{outline:3px solid #ffe3a6;outline-offset:2px}
+.board-reference-dialog .board-window:not(.expanded) .board-paper>svg,
+.board-reference-dialog .board-window:not(.expanded) .board-paper>img{
+ display:block;width:100%;height:auto;max-height:calc(100dvh - 132px);
+ margin:0 auto;object-fit:contain;
+}
+.board-reference-dialog .board-window.expanded{max-height:calc(100dvh - 132px);overflow:auto}
+.board-reference-dialog .board-window.expanded .board-paper>img{
+ display:block;width:100%;height:auto;max-height:none;max-width:none;margin:0
+}
