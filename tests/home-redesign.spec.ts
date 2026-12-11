@@ -30,7 +30,8 @@ for(const width of [320,390,442,768,1280,1366,1440,1649,1920]){
   await cards.nth(2).click();await expect(cards.nth(2)).toHaveAttribute('aria-pressed','true')
   expect(await cards.evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('data-deck'),n.getAttribute('data-slot')]))).toEqual(slots)
   await expect(section.getByRole('button',{name:/Pausar|Reproduzir|Carta anterior|Próxima carta/})).toHaveCount(0)
-  const opener=section.getByRole('button',{name:/Baralhos —/})
+  const opener=width<=800?section.locator('.mobile-deck-row').getByRole('button',{name:/Baralhos.*136 cartas/}):section.getByRole('button',{name:/Baralhos —/})
+  if(width<=800)await expect(section.locator('.deck-library-entry')).toBeHidden()
   if(width>=801){
    await expect.poll(async()=>fan.evaluate(el=>{
     const r=el.getBoundingClientRect(),buttons=Array.from(el.querySelectorAll('button[data-slot]')).map(i=>i.getBoundingClientRect())
@@ -38,14 +39,13 @@ for(const width of [320,390,442,768,1280,1366,1440,1649,1920]){
    })).toBeGreaterThan(.78)
   }
   await expect(section.locator('.deck-free-open')).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
-  await expect(opener).toContainText('Ver todas as cartas')
+  if(width>=801)await expect(opener).toContainText('Ver todas as cartas')
   await expect(opener).toContainText('136 cartas')
   await expect(section.locator('.deck-free-open')).toHaveCSS('border-top-width','0px')
   await expect(section.locator('.deck-preview-info')).toBeVisible()
   const fanBox=(await fan.boundingBox())!,centerBox=(await cards.nth(2).boundingBox())!
   expect(Math.abs((fanBox.x+fanBox.width/2)-(centerBox.x+centerBox.width/2))).toBeLessThan(5)
-  for(const name of [/Jogar —/,/Baralhos —/]){
-   const btn=stage.getByRole('button',{name})
+  for(const btn of [stage.getByRole('button',{name:/Jogar —/}),opener]){
    await expect(btn).toBeVisible()
    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
@@ -173,15 +173,23 @@ for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]
    await expect(toggle).toHaveAttribute('aria-expanded','false')
    await expect(toggle.locator('[data-ui-icon="chevron-down"]')).toBeVisible()
    const r=(await toggle.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44)
-   if(height>width)expect((await compact.locator('img').boundingBox())!.height).toBeGreaterThanOrEqual(52)
+   if(height>width)await expect(compact.locator('img')).toHaveCSS('height','42px')
+   await expect(compact).toHaveCSS('box-sizing','border-box')
+   await expect(compact.locator('button').first()).toHaveCSS('border-top-width','0px')
+   await expect(toggle).toHaveCSS('width','45px')
+   const library=compact.getByRole('button',{name:/Baralhos.*136 cartas/})
+   await expect(library).toBeVisible()
    await expect(fan).toBeHidden()
    await page.screenshot({path:info.outputPath('pr62-inicio-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
    await toggle.click();await expect(fan.locator('button[data-slot]')).toHaveCount(5)
    await expect(fan).toBeVisible()
+   await expect(library).toBeVisible()
+   await expect(stage.locator('.deck-library-entry')).toBeHidden()
    await expect(compact.getByRole('button',{name:'Recolher',exact:true}).locator('[data-ui-icon="chevron-up"]')).toBeVisible()
    await page.screenshot({path:info.outputPath('pr62-inicio-previa-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
    await compact.getByRole('button',{name:'Recolher',exact:true}).click();await expect(fan).toBeHidden()
   }else{
+   await expect(compact).toBeHidden();await expect(stage.locator('.deck-library-entry')).toBeVisible()
    await expect(fan).toBeVisible();await page.screenshot({path:info.outputPath('pr62-inicio-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
