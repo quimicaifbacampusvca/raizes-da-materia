@@ -19,8 +19,7 @@ export default function LibraryFilters({categories,selected,onSelect}:Props){
   if(!nav||!active)return
   if(nav.scrollWidth>nav.clientWidth+2){
    const box=nav.getBoundingClientRect(),item=active.getBoundingClientRect()
-   if(item.left<box.left+4)nav.scrollLeft+=item.left-box.left-4
-   else if(item.right>box.right-4)nav.scrollLeft+=item.right-box.right+4
+   nav.scrollLeft+=item.left-box.left-nav.clientLeft-parseFloat(getComputedStyle(nav).paddingLeft||'0')
   }
   measure()
  }
@@ -35,9 +34,9 @@ export default function LibraryFilters({categories,selected,onSelect}:Props){
   const nav=rail.current;if(!nav)return
   const box=nav.getBoundingClientRect()
   const items=Array.from(nav.querySelectorAll('button')).map(el=>el.getBoundingClientRect())
-  const target=direction===1?items.find(r=>r.right>box.right-4+2):items.slice().reverse().find(r=>r.left<box.left+4-2)
-  if(target)nav.scrollLeft+=direction===1?target.right-box.right+4:target.left-box.left-4
-  else nav.scrollLeft=direction===1?nav.scrollWidth:0
+  const positions=items.map(r=>nav.scrollLeft+r.left-box.left-nav.clientLeft-parseFloat(getComputedStyle(nav).paddingLeft||'0'))
+  const target=direction===1?positions.find(x=>x>nav.scrollLeft+2):positions.slice().reverse().find(x=>x<nav.scrollLeft-2)
+  nav.scrollLeft=target??(direction===1?nav.scrollWidth:0)
   measure()
  }
  return <div className="library-filter-rail">
