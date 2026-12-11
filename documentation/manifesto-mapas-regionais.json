@@ -9,7 +9,9 @@
       "width": 1216,
       "height": 1294,
       "output": "public/mapas/regionais/samauma.webp",
-      "status": "segments_available"
+      "status": "preview_imported",
+      "webp_sha256": "028d6a4bd31bcd75a7712b5cf3d31d42b3c965c1cf48213d7ea3939023cd843c",
+      "webp_bytes": 904384
     },
     {
       "id": "umbuzeiro",
@@ -19,7 +21,9 @@
       "width": 1217,
       "height": 1292,
       "output": "public/mapas/regionais/umbuzeiro.webp",
-      "status": "segments_available"
+      "status": "preview_imported",
+      "webp_sha256": "67c27bd00f60c02b16d0cf8e9fd4ea050331e243ef7492611ea9cbf171703115",
+      "webp_bytes": 1025518
     },
     {
       "id": "pequizeiro",
