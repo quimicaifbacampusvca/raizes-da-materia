@@ -1,0 +1,962 @@
+{
+  "map": "umbuzeiro",
+  "status": "rascunho-de-digitalizacao-nao-habilitado",
+  "asset": "public/mapas/regionais/umbuzeiro.webp",
+  "asset_sha256": "67c27bd00f60c02b16d0cf8e9fd4ea050331e243ef7492611ea9cbf171703115",
+  "width": 1217,
+  "height": 1292,
+  "coordinate_system": "pixel, origem canto superior esquerdo; u=x/width, v=y/height. Centros aproximados por inspeção visual; IDs técnicos provisórios, não renderizar.",
+  "counts": {
+    "inicio": 1,
+    "estrela-roxa": 4,
+    "circulacao": 39,
+    "espadas": 7,
+    "lupa-azul": 3,
+    "santuario": 3,
+    "livro-verde": 5
+  },
+  "notes": [
+    "A placa INÍCIO e três medalhões dos santuários são posições semânticas; confirmar se contam como passos distintos.",
+    "Ícones são descrições visuais, não tipos de regra homologados. Arestas candidatas não direcionadas; não representam ainda a política de retorno ou movimentação.",
+    "Não habilitar partidas antes da revisão da sobreposição e validação das junções."
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "sector": "inicio",
+      "x": 590,
+      "y": 1216,
+      "u": 0.484799,
+      "v": 0.941176,
+      "icon": "inicio"
+    },
+    {
+      "id": 2,
+      "sector": "inicio",
+      "x": 578,
+      "y": 1154,
+      "u": 0.474938,
+      "v": 0.893189,
+      "icon": "estrela-roxa"
+    },
+    {
+      "id": 3,
+      "sector": "inicio",
+      "x": 558,
+      "y": 1096,
+      "u": 0.458505,
+      "v": 0.848297,
+      "icon": "circulacao"
+    },
+    {
+      "id": 4,
+      "sector": "inicio",
+      "x": 550,
+      "y": 1034,
+      "u": 0.451931,
+      "v": 0.80031,
+      "icon": "circulacao"
+    },
+    {
+      "id": 5,
+      "sector": "inicio",
+      "x": 570,
+      "y": 975,
+      "u": 0.468365,
+      "v": 0.754644,
+      "icon": "circulacao"
+    },
+    {
+      "id": 6,
+      "sector": "inicio",
+      "x": 590,
+      "y": 916,
+      "u": 0.484799,
+      "v": 0.708978,
+      "icon": "circulacao"
+    },
+    {
+      "id": 7,
+      "sector": "tronco-olinda",
+      "x": 610,
+      "y": 861,
+      "u": 0.501233,
+      "v": 0.666409,
+      "icon": "circulacao"
+    },
+    {
+      "id": 8,
+      "sector": "tronco-olinda",
+      "x": 623,
+      "y": 803,
+      "u": 0.511915,
+      "v": 0.621517,
+      "icon": "espadas"
+    },
+    {
+      "id": 9,
+      "sector": "tronco-olinda",
+      "x": 614,
+      "y": 745,
+      "u": 0.504519,
+      "v": 0.576625,
+      "icon": "lupa-azul"
+    },
+    {
+      "id": 10,
+      "sector": "tronco-olinda",
+      "x": 623,
+      "y": 680,
+      "u": 0.511915,
+      "v": 0.526316,
+      "icon": "estrela-roxa"
+    },
+    {
+      "id": 11,
+      "sector": "tronco-olinda",
+      "x": 614,
+      "y": 615,
+      "u": 0.504519,
+      "v": 0.476006,
+      "icon": "lupa-azul"
+    },
+    {
+      "id": 12,
+      "sector": "tronco-olinda",
+      "x": 570,
+      "y": 571,
+      "u": 0.468365,
+      "v": 0.44195,
+      "icon": "circulacao"
+    },
+    {
+      "id": 13,
+      "sector": "tronco-olinda",
+      "x": 543,
+      "y": 518,
+      "u": 0.446179,
+      "v": 0.400929,
+      "icon": "circulacao"
+    },
+    {
+      "id": 14,
+      "sector": "tronco-olinda",
+      "x": 561,
+      "y": 458,
+      "u": 0.46097,
+      "v": 0.354489,
+      "icon": "circulacao"
+    },
+    {
+      "id": 15,
+      "sector": "tronco-olinda",
+      "x": 584,
+      "y": 397,
+      "u": 0.479869,
+      "v": 0.307276,
+      "icon": "estrela-roxa"
+    },
+    {
+      "id": 16,
+      "sector": "tronco-olinda",
+      "x": 613,
+      "y": 347,
+      "u": 0.503698,
+      "v": 0.268576,
+      "icon": "circulacao"
+    },
+    {
+      "id": 17,
+      "sector": "tronco-olinda",
+      "x": 631,
+      "y": 293,
+      "u": 0.518488,
+      "v": 0.22678,
+      "icon": "circulacao"
+    },
+    {
+      "id": 18,
+      "sector": "tronco-olinda",
+      "x": 625,
+      "y": 151,
+      "u": 0.513558,
+      "v": 0.116873,
+      "icon": "santuario"
+    },
+    {
+      "id": 19,
+      "sector": "lateral-oeste",
+      "x": 508,
+      "y": 876,
+      "u": 0.41742,
+      "v": 0.678019,
+      "icon": "circulacao"
+    },
+    {
+      "id": 20,
+      "sector": "lateral-oeste",
+      "x": 425,
+      "y": 839,
+      "u": 0.349219,
+      "v": 0.649381,
+      "icon": "circulacao"
+    },
+    {
+      "id": 21,
+      "sector": "lateral-oeste",
+      "x": 338,
+      "y": 823,
+      "u": 0.277732,
+      "v": 0.636997,
+      "icon": "circulacao"
+    },
+    {
+      "id": 22,
+      "sector": "lateral-oeste",
+      "x": 261,
+      "y": 793,
+      "u": 0.214462,
+      "v": 0.613777,
+      "icon": "espadas"
+    },
+    {
+      "id": 23,
+      "sector": "lateral-oeste",
+      "x": 200,
+      "y": 732,
+      "u": 0.164339,
+      "v": 0.566563,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 24,
+      "sector": "lateral-oeste",
+      "x": 245,
+      "y": 663,
+      "u": 0.201315,
+      "v": 0.513158,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 25,
+      "sector": "lateral-oeste",
+      "x": 316,
+      "y": 611,
+      "u": 0.259655,
+      "v": 0.47291,
+      "icon": "espadas"
+    },
+    {
+      "id": 26,
+      "sector": "lateral-oeste",
+      "x": 402,
+      "y": 620,
+      "u": 0.33032,
+      "v": 0.479876,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 27,
+      "sector": "lateral-oeste",
+      "x": 447,
+      "y": 608,
+      "u": 0.367297,
+      "v": 0.470588,
+      "icon": "circulacao"
+    },
+    {
+      "id": 28,
+      "sector": "lateral-oeste",
+      "x": 513,
+      "y": 641,
+      "u": 0.421528,
+      "v": 0.49613,
+      "icon": "circulacao"
+    },
+    {
+      "id": 29,
+      "sector": "lateral-oeste",
+      "x": 568,
+      "y": 688,
+      "u": 0.466721,
+      "v": 0.532508,
+      "icon": "circulacao"
+    },
+    {
+      "id": 30,
+      "sector": "salvador",
+      "x": 409,
+      "y": 548,
+      "u": 0.336072,
+      "v": 0.424149,
+      "icon": "espadas"
+    },
+    {
+      "id": 31,
+      "sector": "salvador",
+      "x": 357,
+      "y": 509,
+      "u": 0.293344,
+      "v": 0.393963,
+      "icon": "circulacao"
+    },
+    {
+      "id": 32,
+      "sector": "salvador",
+      "x": 321,
+      "y": 463,
+      "u": 0.263763,
+      "v": 0.358359,
+      "icon": "circulacao"
+    },
+    {
+      "id": 33,
+      "sector": "salvador",
+      "x": 266,
+      "y": 431,
+      "u": 0.21857,
+      "v": 0.333591,
+      "icon": "circulacao"
+    },
+    {
+      "id": 34,
+      "sector": "salvador",
+      "x": 238,
+      "y": 380,
+      "u": 0.195563,
+      "v": 0.294118,
+      "icon": "circulacao"
+    },
+    {
+      "id": 35,
+      "sector": "salvador",
+      "x": 230,
+      "y": 328,
+      "u": 0.188989,
+      "v": 0.25387,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 36,
+      "sector": "salvador",
+      "x": 195,
+      "y": 183,
+      "u": 0.16023,
+      "v": 0.141641,
+      "icon": "santuario"
+    },
+    {
+      "id": 37,
+      "sector": "oeste-olinda",
+      "x": 399,
+      "y": 489,
+      "u": 0.327855,
+      "v": 0.378483,
+      "icon": "espadas"
+    },
+    {
+      "id": 38,
+      "sector": "oeste-olinda",
+      "x": 428,
+      "y": 440,
+      "u": 0.351684,
+      "v": 0.340557,
+      "icon": "circulacao"
+    },
+    {
+      "id": 39,
+      "sector": "oeste-olinda",
+      "x": 475,
+      "y": 422,
+      "u": 0.390304,
+      "v": 0.326625,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 40,
+      "sector": "oeste-olinda",
+      "x": 530,
+      "y": 420,
+      "u": 0.435497,
+      "v": 0.325077,
+      "icon": "circulacao"
+    },
+    {
+      "id": 41,
+      "sector": "lateral-leste",
+      "x": 670,
+      "y": 873,
+      "u": 0.550534,
+      "v": 0.675697,
+      "icon": "circulacao"
+    },
+    {
+      "id": 42,
+      "sector": "lateral-leste",
+      "x": 752,
+      "y": 836,
+      "u": 0.617913,
+      "v": 0.647059,
+      "icon": "circulacao"
+    },
+    {
+      "id": 43,
+      "sector": "lateral-leste",
+      "x": 838,
+      "y": 842,
+      "u": 0.688578,
+      "v": 0.651703,
+      "icon": "circulacao"
+    },
+    {
+      "id": 44,
+      "sector": "lateral-leste",
+      "x": 910,
+      "y": 794,
+      "u": 0.74774,
+      "v": 0.614551,
+      "icon": "circulacao"
+    },
+    {
+      "id": 45,
+      "sector": "lateral-leste",
+      "x": 990,
+      "y": 781,
+      "u": 0.813476,
+      "v": 0.604489,
+      "icon": "estrela-roxa"
+    },
+    {
+      "id": 46,
+      "sector": "lateral-leste",
+      "x": 982,
+      "y": 709,
+      "u": 0.806902,
+      "v": 0.548762,
+      "icon": "circulacao"
+    },
+    {
+      "id": 47,
+      "sector": "lateral-leste",
+      "x": 899,
+      "y": 682,
+      "u": 0.738702,
+      "v": 0.527864,
+      "icon": "circulacao"
+    },
+    {
+      "id": 48,
+      "sector": "lateral-leste",
+      "x": 865,
+      "y": 604,
+      "u": 0.710764,
+      "v": 0.467492,
+      "icon": "circulacao"
+    },
+    {
+      "id": 49,
+      "sector": "sao-luis",
+      "x": 678,
+      "y": 696,
+      "u": 0.557108,
+      "v": 0.5387,
+      "icon": "circulacao"
+    },
+    {
+      "id": 50,
+      "sector": "sao-luis",
+      "x": 748,
+      "y": 654,
+      "u": 0.614626,
+      "v": 0.506192,
+      "icon": "circulacao"
+    },
+    {
+      "id": 51,
+      "sector": "sao-luis",
+      "x": 800,
+      "y": 595,
+      "u": 0.657354,
+      "v": 0.460526,
+      "icon": "circulacao"
+    },
+    {
+      "id": 52,
+      "sector": "sao-luis",
+      "x": 833,
+      "y": 519,
+      "u": 0.68447,
+      "v": 0.401703,
+      "icon": "lupa-azul"
+    },
+    {
+      "id": 53,
+      "sector": "sao-luis",
+      "x": 880,
+      "y": 491,
+      "u": 0.72309,
+      "v": 0.380031,
+      "icon": "circulacao"
+    },
+    {
+      "id": 54,
+      "sector": "sao-luis",
+      "x": 931,
+      "y": 469,
+      "u": 0.764996,
+      "v": 0.363003,
+      "icon": "circulacao"
+    },
+    {
+      "id": 55,
+      "sector": "sao-luis",
+      "x": 952,
+      "y": 419,
+      "u": 0.782251,
+      "v": 0.324303,
+      "icon": "circulacao"
+    },
+    {
+      "id": 56,
+      "sector": "sao-luis",
+      "x": 984,
+      "y": 375,
+      "u": 0.808546,
+      "v": 0.290248,
+      "icon": "circulacao"
+    },
+    {
+      "id": 57,
+      "sector": "sao-luis",
+      "x": 1012,
+      "y": 326,
+      "u": 0.831553,
+      "v": 0.252322,
+      "icon": "espadas"
+    },
+    {
+      "id": 58,
+      "sector": "sao-luis",
+      "x": 1032,
+      "y": 189,
+      "u": 0.847987,
+      "v": 0.146285,
+      "icon": "santuario"
+    },
+    {
+      "id": 59,
+      "sector": "leste-olinda",
+      "x": 832,
+      "y": 451,
+      "u": 0.683648,
+      "v": 0.349071,
+      "icon": "espadas"
+    },
+    {
+      "id": 60,
+      "sector": "leste-olinda",
+      "x": 778,
+      "y": 414,
+      "u": 0.639277,
+      "v": 0.320433,
+      "icon": "circulacao"
+    },
+    {
+      "id": 61,
+      "sector": "leste-olinda",
+      "x": 707,
+      "y": 412,
+      "u": 0.580937,
+      "v": 0.318885,
+      "icon": "circulacao"
+    },
+    {
+      "id": 62,
+      "sector": "leste-olinda",
+      "x": 649,
+      "y": 391,
+      "u": 0.533279,
+      "v": 0.302632,
+      "icon": "circulacao"
+    }
+  ],
+  "paths": {
+    "inicio": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tronco-olinda": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "lateral-oeste": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "salvador": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "oeste-olinda": [
+      37,
+      38,
+      39,
+      40
+    ],
+    "lateral-leste": [
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "sao-luis": [
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58
+    ],
+    "leste-olinda": [
+      59,
+      60,
+      61,
+      62
+    ]
+  },
+  "candidate_edges": [
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      14
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      15,
+      16
+    ],
+    [
+      16,
+      17
+    ],
+    [
+      17,
+      18
+    ],
+    [
+      6,
+      19
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      20,
+      21
+    ],
+    [
+      21,
+      22
+    ],
+    [
+      22,
+      23
+    ],
+    [
+      23,
+      24
+    ],
+    [
+      24,
+      25
+    ],
+    [
+      25,
+      26
+    ],
+    [
+      26,
+      27
+    ],
+    [
+      27,
+      28
+    ],
+    [
+      28,
+      29
+    ],
+    [
+      29,
+      9
+    ],
+    [
+      27,
+      30
+    ],
+    [
+      30,
+      31
+    ],
+    [
+      31,
+      32
+    ],
+    [
+      32,
+      33
+    ],
+    [
+      33,
+      34
+    ],
+    [
+      34,
+      35
+    ],
+    [
+      35,
+      36
+    ],
+    [
+      30,
+      37
+    ],
+    [
+      37,
+      38
+    ],
+    [
+      38,
+      39
+    ],
+    [
+      39,
+      40
+    ],
+    [
+      40,
+      15
+    ],
+    [
+      6,
+      41
+    ],
+    [
+      41,
+      42
+    ],
+    [
+      42,
+      43
+    ],
+    [
+      43,
+      44
+    ],
+    [
+      44,
+      45
+    ],
+    [
+      45,
+      46
+    ],
+    [
+      46,
+      47
+    ],
+    [
+      47,
+      48
+    ],
+    [
+      48,
+      52
+    ],
+    [
+      10,
+      49
+    ],
+    [
+      49,
+      50
+    ],
+    [
+      50,
+      51
+    ],
+    [
+      51,
+      52
+    ],
+    [
+      52,
+      53
+    ],
+    [
+      53,
+      54
+    ],
+    [
+      54,
+      55
+    ],
+    [
+      55,
+      56
+    ],
+    [
+      56,
+      57
+    ],
+    [
+      57,
+      58
+    ],
+    [
+      52,
+      59
+    ],
+    [
+      59,
+      60
+    ],
+    [
+      60,
+      61
+    ],
+    [
+      61,
+      62
+    ],
+    [
+      62,
+      15
+    ]
+  ],
+  "review": {
+    "junctions_to_confirm": [
+      {
+        "edge": [
+          29,
+          9
+        ],
+        "reason": "Conexão inferior do galho oeste ao tronco junto à lupa azul; conferir traçado em ampliação."
+      },
+      {
+        "edge": [
+          10,
+          49
+        ],
+        "reason": "Junção do tronco central ao galho direito."
+      },
+      {
+        "edge": [
+          48,
+          52
+        ],
+        "reason": "Junção do galho inferior direito com lupa azul."
+      },
+      {
+        "edge": [
+          27,
+          30
+        ],
+        "reason": "Entrada no galho Salvador a partir da casa neutra."
+      }
+    ],
+    "sanctuaries": {
+      "salvador": 36,
+      "olinda": 18,
+      "sao-luis": 58
+    }
+  }
+}
