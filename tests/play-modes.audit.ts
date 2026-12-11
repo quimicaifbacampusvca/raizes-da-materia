@@ -57,6 +57,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('Sel
  await expect(details).toBeVisible()
  await expect(details.getByRole('button',{name:'Expedição em desenvolvimento',exact:true})).toBeDisabled()
  await expect(details.getByText('Belém · PA',{exact:true})).toBeVisible()
+ const regionalArt=details.getByRole('img',{name:'Tabuleiro oficial de Samaúma'});await expect(regionalArt).toBeVisible();await expect.poll(()=>regionalArt.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBeTruthy()
  await expect(details.getByText('Dáinn · cervo',{exact:true})).toHaveCount(0)
  expect((await new AxeBuilder({page}).include(compact?'.ep-dialog':'.ep-detail').withRules(['color-contrast']).analyze()).violations).toEqual([])
  await page.screenshot({path:info.outputPath('expedicao-regional-'+width+'.png'),fullPage:!compact,animations:'disabled'})

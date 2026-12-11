@@ -88,6 +88,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[1440,900]])test('His
   await expect(regional.locator('.history-guardians')).toHaveCount(0)
   await expect(regional.locator('.history-destinations li')).toHaveCount(3)
   await expect(regional.getByRole('button',{name:/Ir para Jogar/})).toHaveCount(0)
+  if(['Samaúma','Umbuzeiro'].includes(name)){const art=regional.getByRole('img',{name:'Arte oficial do tabuleiro de '+name});await expect(art).toBeVisible();await expect.poll(()=>art.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBeTruthy()}
   if(name==='Samaúma'){await expect(regional.getByText('Belém · PA',{exact:true})).toBeVisible();await historyCapture(page,info,'historia-regional-'+width+'.png')}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   await page.locator('.game-header-unified').getByRole('button',{name:'Voltar',exact:true}).click()
