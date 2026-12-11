@@ -1,0 +1,930 @@
+{
+  "map": "samauma",
+  "status": "rascunho-de-digitalizacao-nao-habilitado",
+  "asset": "public/mapas/regionais/samauma.webp",
+  "asset_sha256": "028d6a4bd31bcd75a7712b5cf3d31d42b3c965c1cf48213d7ea3939023cd843c",
+  "width": 1216,
+  "height": 1294,
+  "coordinate_system": "pixel, origem canto superior esquerdo; u=x/width, v=y/height. Centros aproximados por inspeção visual; IDs técnicos provisórios, não renderizar.",
+  "counts": {
+    "inicio": 1,
+    "circulacao": 41,
+    "livro-verde": 5,
+    "espadas": 6,
+    "lupa-azul": 3,
+    "estrela-roxa": 2,
+    "santuario": 3,
+    "lupa-roxa": 1
+  },
+  "notes": [
+    "A placa INÍCIO e os três medalhões de santuário foram incluídos como posições semânticas; confirmar se são casas distintas para contagem de movimento.",
+    "Ícones são descrições da arte, não tipos de regra homologados; lupa roxa requer conferência.",
+    "Arestas representam trilhas candidatas sem direção definida; verificar os quatro terminais laterais, a ligação dos medalhões às casas finais e a política de retorno antes de usar no motor.",
+    "Não implementar atalhos sem evidência visual, não habilitar partidas."
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "sector": "inicio",
+      "x": 594,
+      "y": 1227,
+      "u": 0.488487,
+      "v": 0.948223,
+      "icon": "inicio"
+    },
+    {
+      "id": 2,
+      "sector": "inicio",
+      "x": 594,
+      "y": 1127,
+      "u": 0.488487,
+      "v": 0.870943,
+      "icon": "circulacao"
+    },
+    {
+      "id": 3,
+      "sector": "raiz-oeste",
+      "x": 493,
+      "y": 1056,
+      "u": 0.405428,
+      "v": 0.816074,
+      "icon": "circulacao"
+    },
+    {
+      "id": 4,
+      "sector": "raiz-oeste",
+      "x": 406,
+      "y": 1002,
+      "u": 0.333882,
+      "v": 0.774343,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 5,
+      "sector": "raiz-oeste",
+      "x": 312,
+      "y": 968,
+      "u": 0.256579,
+      "v": 0.748068,
+      "icon": "circulacao"
+    },
+    {
+      "id": 6,
+      "sector": "raiz-oeste",
+      "x": 300,
+      "y": 878,
+      "u": 0.246711,
+      "v": 0.678516,
+      "icon": "espadas"
+    },
+    {
+      "id": 7,
+      "sector": "raiz-oeste",
+      "x": 426,
+      "y": 840,
+      "u": 0.350329,
+      "v": 0.64915,
+      "icon": "circulacao"
+    },
+    {
+      "id": 8,
+      "sector": "raiz-oeste",
+      "x": 515,
+      "y": 790,
+      "u": 0.42352,
+      "v": 0.61051,
+      "icon": "circulacao"
+    },
+    {
+      "id": 9,
+      "sector": "raiz-leste",
+      "x": 680,
+      "y": 1060,
+      "u": 0.559211,
+      "v": 0.819165,
+      "icon": "circulacao"
+    },
+    {
+      "id": 10,
+      "sector": "raiz-leste",
+      "x": 772,
+      "y": 1015,
+      "u": 0.634868,
+      "v": 0.784389,
+      "icon": "lupa-azul"
+    },
+    {
+      "id": 11,
+      "sector": "raiz-leste",
+      "x": 861,
+      "y": 984,
+      "u": 0.708059,
+      "v": 0.760433,
+      "icon": "circulacao"
+    },
+    {
+      "id": 12,
+      "sector": "raiz-leste",
+      "x": 905,
+      "y": 909,
+      "u": 0.744243,
+      "v": 0.702473,
+      "icon": "espadas"
+    },
+    {
+      "id": 13,
+      "sector": "raiz-leste",
+      "x": 822,
+      "y": 856,
+      "u": 0.675987,
+      "v": 0.661515,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 14,
+      "sector": "raiz-leste",
+      "x": 739,
+      "y": 869,
+      "u": 0.60773,
+      "v": 0.671561,
+      "icon": "circulacao"
+    },
+    {
+      "id": 15,
+      "sector": "raiz-leste",
+      "x": 706,
+      "y": 791,
+      "u": 0.580592,
+      "v": 0.611283,
+      "icon": "circulacao"
+    },
+    {
+      "id": 16,
+      "sector": "tronco",
+      "x": 611,
+      "y": 732,
+      "u": 0.502467,
+      "v": 0.565688,
+      "icon": "circulacao"
+    },
+    {
+      "id": 17,
+      "sector": "tronco",
+      "x": 615,
+      "y": 652,
+      "u": 0.505757,
+      "v": 0.503864,
+      "icon": "circulacao"
+    },
+    {
+      "id": 18,
+      "sector": "tronco",
+      "x": 616,
+      "y": 584,
+      "u": 0.506579,
+      "v": 0.451314,
+      "icon": "estrela-roxa"
+    },
+    {
+      "id": 19,
+      "sector": "lateral-oeste",
+      "x": 532,
+      "y": 670,
+      "u": 0.4375,
+      "v": 0.517774,
+      "icon": "circulacao"
+    },
+    {
+      "id": 20,
+      "sector": "lateral-oeste",
+      "x": 469,
+      "y": 650,
+      "u": 0.385691,
+      "v": 0.502318,
+      "icon": "circulacao"
+    },
+    {
+      "id": 21,
+      "sector": "lateral-oeste",
+      "x": 412,
+      "y": 616,
+      "u": 0.338816,
+      "v": 0.476043,
+      "icon": "circulacao"
+    },
+    {
+      "id": 22,
+      "sector": "lateral-oeste",
+      "x": 331,
+      "y": 600,
+      "u": 0.272204,
+      "v": 0.463679,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 23,
+      "sector": "lateral-oeste",
+      "x": 255,
+      "y": 609,
+      "u": 0.209704,
+      "v": 0.470634,
+      "icon": "circulacao"
+    },
+    {
+      "id": 24,
+      "sector": "lateral-oeste",
+      "x": 130,
+      "y": 614,
+      "u": 0.106908,
+      "v": 0.474498,
+      "icon": "estrela-roxa"
+    },
+    {
+      "id": 25,
+      "sector": "lateral-oeste",
+      "x": 151,
+      "y": 549,
+      "u": 0.124178,
+      "v": 0.424266,
+      "icon": "circulacao"
+    },
+    {
+      "id": 26,
+      "sector": "lateral-oeste",
+      "x": 135,
+      "y": 677,
+      "u": 0.11102,
+      "v": 0.523184,
+      "icon": "circulacao"
+    },
+    {
+      "id": 27,
+      "sector": "lateral-oeste",
+      "x": 207,
+      "y": 716,
+      "u": 0.17023,
+      "v": 0.553323,
+      "icon": "espadas"
+    },
+    {
+      "id": 28,
+      "sector": "lateral-oeste",
+      "x": 285,
+      "y": 730,
+      "u": 0.234375,
+      "v": 0.564142,
+      "icon": "circulacao"
+    },
+    {
+      "id": 29,
+      "sector": "lateral-oeste",
+      "x": 358,
+      "y": 707,
+      "u": 0.294408,
+      "v": 0.546368,
+      "icon": "circulacao"
+    },
+    {
+      "id": 30,
+      "sector": "lateral-leste",
+      "x": 691,
+      "y": 678,
+      "u": 0.568257,
+      "v": 0.523957,
+      "icon": "circulacao"
+    },
+    {
+      "id": 31,
+      "sector": "lateral-leste",
+      "x": 746,
+      "y": 653,
+      "u": 0.613487,
+      "v": 0.504637,
+      "icon": "circulacao"
+    },
+    {
+      "id": 32,
+      "sector": "lateral-leste",
+      "x": 819,
+      "y": 637,
+      "u": 0.67352,
+      "v": 0.492272,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 33,
+      "sector": "lateral-leste",
+      "x": 895,
+      "y": 633,
+      "u": 0.73602,
+      "v": 0.489181,
+      "icon": "circulacao"
+    },
+    {
+      "id": 34,
+      "sector": "lateral-leste",
+      "x": 947,
+      "y": 610,
+      "u": 0.778783,
+      "v": 0.471406,
+      "icon": "circulacao"
+    },
+    {
+      "id": 35,
+      "sector": "lateral-leste",
+      "x": 1071,
+      "y": 611,
+      "u": 0.880757,
+      "v": 0.472179,
+      "icon": "espadas"
+    },
+    {
+      "id": 36,
+      "sector": "lateral-leste",
+      "x": 1067,
+      "y": 550,
+      "u": 0.877467,
+      "v": 0.425039,
+      "icon": "circulacao"
+    },
+    {
+      "id": 37,
+      "sector": "lateral-leste",
+      "x": 1091,
+      "y": 676,
+      "u": 0.897204,
+      "v": 0.522411,
+      "icon": "circulacao"
+    },
+    {
+      "id": 38,
+      "sector": "lateral-leste",
+      "x": 1054,
+      "y": 716,
+      "u": 0.866776,
+      "v": 0.553323,
+      "icon": "circulacao"
+    },
+    {
+      "id": 39,
+      "sector": "lateral-leste",
+      "x": 993,
+      "y": 731,
+      "u": 0.816612,
+      "v": 0.564915,
+      "icon": "lupa-azul"
+    },
+    {
+      "id": 40,
+      "sector": "lateral-leste",
+      "x": 904,
+      "y": 728,
+      "u": 0.743421,
+      "v": 0.562597,
+      "icon": "circulacao"
+    },
+    {
+      "id": 41,
+      "sector": "belem",
+      "x": 545,
+      "y": 525,
+      "u": 0.448191,
+      "v": 0.405719,
+      "icon": "circulacao"
+    },
+    {
+      "id": 42,
+      "sector": "belem",
+      "x": 484,
+      "y": 510,
+      "u": 0.398026,
+      "v": 0.394127,
+      "icon": "espadas"
+    },
+    {
+      "id": 43,
+      "sector": "belem",
+      "x": 417,
+      "y": 455,
+      "u": 0.342928,
+      "v": 0.351623,
+      "icon": "circulacao"
+    },
+    {
+      "id": 44,
+      "sector": "belem",
+      "x": 397,
+      "y": 396,
+      "u": 0.32648,
+      "v": 0.306028,
+      "icon": "circulacao"
+    },
+    {
+      "id": 45,
+      "sector": "belem",
+      "x": 331,
+      "y": 372,
+      "u": 0.272204,
+      "v": 0.287481,
+      "icon": "lupa-azul"
+    },
+    {
+      "id": 46,
+      "sector": "belem",
+      "x": 267,
+      "y": 350,
+      "u": 0.219572,
+      "v": 0.270479,
+      "icon": "circulacao"
+    },
+    {
+      "id": 47,
+      "sector": "belem",
+      "x": 207,
+      "y": 325,
+      "u": 0.17023,
+      "v": 0.251159,
+      "icon": "circulacao"
+    },
+    {
+      "id": 48,
+      "sector": "belem",
+      "x": 195,
+      "y": 178,
+      "u": 0.160362,
+      "v": 0.137558,
+      "icon": "santuario"
+    },
+    {
+      "id": 49,
+      "sector": "manaus",
+      "x": 617,
+      "y": 512,
+      "u": 0.507401,
+      "v": 0.395672,
+      "icon": "circulacao"
+    },
+    {
+      "id": 50,
+      "sector": "manaus",
+      "x": 615,
+      "y": 448,
+      "u": 0.505757,
+      "v": 0.346213,
+      "icon": "circulacao"
+    },
+    {
+      "id": 51,
+      "sector": "manaus",
+      "x": 573,
+      "y": 387,
+      "u": 0.471217,
+      "v": 0.299073,
+      "icon": "livro-verde"
+    },
+    {
+      "id": 52,
+      "sector": "manaus",
+      "x": 566,
+      "y": 336,
+      "u": 0.465461,
+      "v": 0.25966,
+      "icon": "circulacao"
+    },
+    {
+      "id": 53,
+      "sector": "manaus",
+      "x": 609,
+      "y": 309,
+      "u": 0.500822,
+      "v": 0.238794,
+      "icon": "circulacao"
+    },
+    {
+      "id": 54,
+      "sector": "manaus",
+      "x": 607,
+      "y": 171,
+      "u": 0.499178,
+      "v": 0.132148,
+      "icon": "santuario"
+    },
+    {
+      "id": 55,
+      "sector": "natividade",
+      "x": 685,
+      "y": 527,
+      "u": 0.563322,
+      "v": 0.407264,
+      "icon": "circulacao"
+    },
+    {
+      "id": 56,
+      "sector": "natividade",
+      "x": 744,
+      "y": 506,
+      "u": 0.611842,
+      "v": 0.391036,
+      "icon": "circulacao"
+    },
+    {
+      "id": 57,
+      "sector": "natividade",
+      "x": 793,
+      "y": 461,
+      "u": 0.652138,
+      "v": 0.35626,
+      "icon": "lupa-roxa"
+    },
+    {
+      "id": 58,
+      "sector": "natividade",
+      "x": 816,
+      "y": 396,
+      "u": 0.671053,
+      "v": 0.306028,
+      "icon": "circulacao"
+    },
+    {
+      "id": 59,
+      "sector": "natividade",
+      "x": 892,
+      "y": 373,
+      "u": 0.733553,
+      "v": 0.288253,
+      "icon": "espadas"
+    },
+    {
+      "id": 60,
+      "sector": "natividade",
+      "x": 951,
+      "y": 351,
+      "u": 0.782072,
+      "v": 0.271252,
+      "icon": "circulacao"
+    },
+    {
+      "id": 61,
+      "sector": "natividade",
+      "x": 1009,
+      "y": 325,
+      "u": 0.82977,
+      "v": 0.251159,
+      "icon": "circulacao"
+    },
+    {
+      "id": 62,
+      "sector": "natividade",
+      "x": 1024,
+      "y": 177,
+      "u": 0.842105,
+      "v": 0.136785,
+      "icon": "santuario"
+    }
+  ],
+  "paths": {
+    "inicio": [
+      1,
+      2
+    ],
+    "raiz-oeste": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "raiz-leste": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "tronco": [
+      16,
+      17,
+      18
+    ],
+    "lateral-oeste": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "lateral-leste": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
+    ],
+    "belem": [
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "manaus": [
+      49,
+      50,
+      51,
+      52,
+      53,
+      54
+    ],
+    "natividade": [
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62
+    ]
+  },
+  "candidate_edges": [
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      8,
+      16
+    ],
+    [
+      2,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      14
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      15,
+      16
+    ],
+    [
+      16,
+      17
+    ],
+    [
+      17,
+      18
+    ],
+    [
+      16,
+      19
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      20,
+      21
+    ],
+    [
+      21,
+      22
+    ],
+    [
+      22,
+      23
+    ],
+    [
+      23,
+      24
+    ],
+    [
+      24,
+      25
+    ],
+    [
+      24,
+      26
+    ],
+    [
+      26,
+      27
+    ],
+    [
+      27,
+      28
+    ],
+    [
+      28,
+      29
+    ],
+    [
+      16,
+      30
+    ],
+    [
+      30,
+      31
+    ],
+    [
+      31,
+      32
+    ],
+    [
+      32,
+      33
+    ],
+    [
+      33,
+      34
+    ],
+    [
+      34,
+      35
+    ],
+    [
+      35,
+      36
+    ],
+    [
+      35,
+      37
+    ],
+    [
+      37,
+      38
+    ],
+    [
+      38,
+      39
+    ],
+    [
+      39,
+      40
+    ],
+    [
+      18,
+      41
+    ],
+    [
+      41,
+      42
+    ],
+    [
+      42,
+      43
+    ],
+    [
+      43,
+      44
+    ],
+    [
+      44,
+      45
+    ],
+    [
+      45,
+      46
+    ],
+    [
+      46,
+      47
+    ],
+    [
+      47,
+      48
+    ],
+    [
+      18,
+      49
+    ],
+    [
+      49,
+      50
+    ],
+    [
+      50,
+      51
+    ],
+    [
+      51,
+      52
+    ],
+    [
+      52,
+      53
+    ],
+    [
+      53,
+      54
+    ],
+    [
+      18,
+      55
+    ],
+    [
+      55,
+      56
+    ],
+    [
+      56,
+      57
+    ],
+    [
+      57,
+      58
+    ],
+    [
+      58,
+      59
+    ],
+    [
+      59,
+      60
+    ],
+    [
+      60,
+      61
+    ],
+    [
+      61,
+      62
+    ]
+  ],
+  "review": {
+    "lateral_terminals": [
+      25,
+      29,
+      36,
+      40
+    ],
+    "sanctuaries": {
+      "belem": 48,
+      "manaus": 54,
+      "natividade": 62
+    }
+  }
+}
