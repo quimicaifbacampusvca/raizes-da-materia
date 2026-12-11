@@ -1,0 +1,80 @@
+name: Importação experimental de guardiões regionais CC0
+on:
+  push:
+    branches: [feat/grupo-d-mapas-regionais]
+    paths:
+      - '.github/workflows/import-regional-guardians.yml'
+permissions:
+  contents: write
+concurrency:
+  group: regional-guardian-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/grupo-d-mapas-regionais
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Baixar modelos originais e validar estrutura GLB
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, re, struct, urllib.request
+          p=pathlib.Path('documentation/mapas/guardioes-regionais.selecao.json')
+          manifest=json.loads(p.read_text())
+          assert len(manifest['models'])==20
+          for m in manifest['models']:
+              url=m['download']
+              assert re.fullmatch(r'https://cdn\.mint\.gg/owned-artifacts/[0-9a-f]{64}',url)
+              target=pathlib.Path(m['original'])
+              assert re.fullmatch(r'public/guardioes-3d/regionais/[a-z-]+/[a-z-]+\.glb',str(target))
+              if m['status']=='original_imported' and target.exists():
+                  assert hashlib.sha256(target.read_bytes()).hexdigest()==m['source_sha256']
+                  continue
+              req=urllib.request.Request(url,headers={'User-Agent':'Raizes-da-Materia asset preparation/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as res:
+                  raw=res.read(20_000_001)
+              assert 20<=len(raw)<=20_000_000 and raw[:4]==b'glTF',m['id']
+              _,version,length=struct.unpack_from('<4sII',raw)
+              assert version==2 and length==len(raw),m['id']
+              size,tag=struct.unpack_from('<I4s',raw,12)
+              assert tag==b'JSON' and size%4==0 and size+20<=len(raw)
+              doc=json.loads(raw[20:20+size])
+              assert doc.get('meshes') and doc.get('nodes')
+              assert all(not b.get('uri') for b in doc.get('buffers',[]))
+              assert all(not i.get('uri') for i in doc.get('images',[]))
+              off=20+size
+              while off<len(raw):
+                  n,typ=struct.unpack_from('<I4s',raw,off)
+                  assert n%4==0 and off+8+n<=len(raw)
+                  off+=8+n
+              assert off==len(raw)
+              triangles=0
+              for mesh in doc['meshes']:
+                  for prim in mesh['primitives']:
+                      assert prim.get('mode',4)==4,'Non-triangle primitive'
+                      accessor=prim.get('indices',prim['attributes']['POSITION'])
+                      count=doc['accessors'][accessor]['count']
+                      assert count%3==0
+                      triangles+=count//3
+              assert triangles==m['published_triangles'],(m['id'],triangles,m['published_triangles'])
+              target.parent.mkdir(parents=True,exist_ok=True)
+              target.write_bytes(raw)
+              m.update(status='original_imported',source_sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw),triangles=triangles,meshes=len(doc['meshes']),skins=len(doc.get('skins',[])),clips=[a.get('name','') for a in doc.get('animations',[])])
+              print(m['map'],m['id'],triangles,m['source_sha256'],flush=True)
+          manifest['status']='originals_imported_pending_gold_render_and_visual_validation'
+          p.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - name: Registrar somente originais e manifesto na expansão
+        run: |
+          git add public/guardioes-3d/regionais documentation/mapas/guardioes-regionais.selecao.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: importar 20 GLBs regionais CC0 com hashes e contagem verificados"
+            git push origin HEAD:refs/heads/feat/grupo-d-mapas-regionais
+          fi
