@@ -1,7 +1,7 @@
 import UiIcon from './UiIcon'
 import {useLayoutEffect,useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react'
-import art from '../assets/yggdrasil-v2.png'
-import {houses,labels} from '../game/yggdrasilV2'
+import {labels} from '../game/yggdrasilV2'
+import {pilotBoard,type BoardDefinition} from '../game/boardDefinitions'
 import {guardians,pigments} from './PhysicalBoards'
 import './arena.css'
 import SharedDecks from './SharedDecks'
@@ -12,16 +12,17 @@ import {fitWidth,normalizeCamera,zoomAt,projectPoint,type Camera} from '../game/
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 const initial:Camera={yaw:0,pitch:40,zoom:1,x:0,y:0}
 type Pawn={seat:number;nodeId:number;nickname:string}
-export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=false,hideDecks=false,focusNode,focusRevision=0}:{pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean;counts?:{C:number;D:number;A:number};gestureOnly?:boolean;hideDecks?:boolean;focusNode?:number;focusRevision?:number}){
+export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=false,hideDecks=false,focusNode,focusRevision=0,definition=pilotBoard}:{definition?:BoardDefinition;pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean;counts?:{C:number;D:number;A:number};gestureOnly?:boolean;hideDecks?:boolean;focusNode?:number;focusRevision?:number}){
+ const {houses,art,width,height,name,start}=definition
  const [camera,setCamera]=useState<Camera>(initial),live=useRef(initial)
  const [dragging,setDragging]=useState(false)
  const stageRef=useRef<HTMLDivElement>(null),tableRef=useRef<HTMLDivElement>(null),mapRef=useRef<HTMLDivElement>(null)
- const [dimensions,setDimensions]=useState({w:0,h:0,ratio:637/600})
+ const [dimensions,setDimensions]=useState({w:0,h:0,ratio:height/width})
  const [mapBox,setMapBox]=useState({x:0,y:0,w:0,h:0})
  const view=useRef(dimensions);view.current=dimensions
  useLayoutEffect(()=>{
   const stage=stageRef.current,table=tableRef.current,map=mapRef.current;if(!stage||!table||!map)return
-  const measure=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const ratio=table.offsetWidth?table.offsetHeight/table.offsetWidth:637/600
+  const measure=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const ratio=table.offsetWidth?table.offsetHeight/table.offsetWidth:height/width
    setDimensions(prev=>prev.w===w&&prev.h===h&&Math.abs(prev.ratio-ratio)<.005?prev:{w,h,ratio})
    const box={x:map.offsetLeft-table.offsetWidth/2,y:map.offsetTop-table.offsetHeight/2,w:map.offsetWidth,h:map.offsetHeight}
    setMapBox(prev=>prev.x===box.x&&prev.y===box.y&&prev.w===box.w&&prev.h===box.h?prev:box)
@@ -54,13 +55,13 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
   setDragging(!!remaining)
  }
  useEffect(()=>{const stage=stageRef.current;if(!stage)return;const wheel=(e:WheelEvent)=>{e.preventDefault();apply(zoomAt(live.current,live.current.zoom*Math.exp(-e.deltaY*.0015),relative(e.clientX,e.clientY),view.current))};const menu=(e:MouseEvent)=>e.preventDefault();stage.addEventListener('wheel',wheel,{passive:false});stage.addEventListener('contextmenu',menu);return()=>{stage.removeEventListener('wheel',wheel);stage.removeEventListener('contextmenu',menu)}},[])
- const project=(x:number,y:number)=>projectPoint(mapBox.x+x/600*mapBox.w,mapBox.y+y/637*mapBox.h,camera)
+ const project=(x:number,y:number)=>projectPoint(mapBox.x+x/width*mapBox.w,mapBox.y+y/height*mapBox.h,camera)
  const focusApplied=useRef<string|null>(null)
  const previousReturn=useRef(focusRevision)
- useEffect(()=>{if(!dimensions.w||!dimensions.h||!mapBox.w)return;const returning=previousReturn.current!==focusRevision;previousReturn.current=focusRevision;const node=focusNode??(returning?0:undefined);if(node===undefined){focusApplied.current=null;return}const key=node+':'+focusRevision;if(focusApplied.current===key)return;const h=houses[node];if(!h)return;focusApplied.current=key;const c={...live.current,zoom:Math.max(1.65,live.current.zoom),x:0,y:0};const p=projectPoint(mapBox.x+h.x/600*mapBox.w,mapBox.y+h.y/637*mapBox.h,c);apply({...c,x:-p.x,y:-p.y})},[focusNode,focusRevision,dimensions.w,dimensions.h,mapBox])
+ useEffect(()=>{if(!dimensions.w||!dimensions.h||!mapBox.w)return;const returning=previousReturn.current!==focusRevision;previousReturn.current=focusRevision;const node=focusNode??(returning?start:undefined);if(node===undefined){focusApplied.current=null;return}const key=node+':'+focusRevision;if(focusApplied.current===key)return;const h=houses[node];if(!h)return;focusApplied.current=key;const c={...live.current,zoom:Math.max(1.65,live.current.zoom),x:0,y:0};const p=projectPoint(mapBox.x+h.x/width*mapBox.w,mapBox.y+h.y/height*mapBox.h,c);apply({...c,x:-p.x,y:-p.y})},[focusNode,focusRevision,dimensions.w,dimensions.h,mapBox])
  const validTargets=[...new Set(targets)].filter(id=>!!houses[id])
- return <section className="arena-room arena-camera-v3" aria-label="Arena de Yggdrasil">
- <header className="arena-heading"><div><span>Expedição · Mesa espacial</span><h2>Arena de Yggdrasil</h2></div><span className="arena-camera-state">{Math.round(camera.pitch)}° · {Math.round(camera.zoom*100)}%</span>{gestureOnly&&<button className="match-icon-control arena-reset-view" type="button" aria-label="Restaurar visualização" title="Restaurar visualização" onClick={reset}><UiIcon name="reset"/></button>}</header>
+ return <section className="arena-room arena-camera-v3" aria-label={'Arena de '+name}>
+ <header className="arena-heading"><div><span>Expedição · Mesa espacial</span><h2>Arena de {name}</h2></div><span className="arena-camera-state">{Math.round(camera.pitch)}° · {Math.round(camera.zoom*100)}%</span>{gestureOnly&&<button className="match-icon-control arena-reset-view" type="button" aria-label="Restaurar visualização" title="Restaurar visualização" onClick={reset}><UiIcon name="reset"/></button>}</header>
  <div ref={stageRef} className={'arena-stage'+(dragging?' is-dragging':'')} onDoubleClick={e=>{if(!(e.target as Element).closest('button'))reset()}} tabIndex={0} aria-label={gestureOnly?'Mesa 3D: arraste com um dedo para deslocar, pinça para zoom, torça dois dedos para girar, deslize dois dedos juntos na vertical para inclinar; toque duplo restaura. Teclado: setas, mais, menos e Home.':'Mesa espacial'} onKeyDown={e=>{if(e.target!==e.currentTarget)return;const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(k))return;e.preventDefault();const c=live.current;if(k==='Home')reset();else if(k==='+'||k==='='||k==='-')apply(zoomAt(c,c.zoom+(k==='-'?-.1:.1),{x:0,y:0},view.current));else if(e.shiftKey)patch({x:c.x+(k==='ArrowLeft'?24:k==='ArrowRight'?-24:0),y:c.y+(k==='ArrowUp'?24:k==='ArrowDown'?-24:0)});else if(k==='ArrowLeft'||k==='ArrowRight')patch({yaw:c.yaw+(k==='ArrowLeft'?-15:15)});else patch({pitch:clamp(c.pitch+(k==='ArrowUp'?8:-8),0,60)})}} onPointerDown={e=>{
  if((e.target as Element).closest('button')||e.pointerType==='mouse'&&![0,1,2].includes(e.button)||fingers.current.size>=2)return
  fingers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=pair();if(p){pinch.current={...p,camera:live.current};drag.current=null;tapped.current=null;tap.current=null}else{drag.current={x:e.clientX,y:e.clientY,camera:live.current,pan:e.pointerType!=='mouse'||e.shiftKey||e.button!==0};if(e.pointerType==='touch')tapped.current={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()}}
@@ -75,7 +76,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  }} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
  <div className="arena-world" style={{width:fitted?fitted+'px':undefined,transform:'translate(-50%,-50%) translate3d('+camera.x+'px,'+camera.y+'px,0) scale('+camera.zoom+') rotateX('+camera.pitch+'deg) rotateZ('+camera.yaw+'deg)'}}>
  <div ref={tableRef} className="arena-table">
- <div className="arena-map" ref={mapRef}><img src={art} width={600} height={637} loading="eager" alt="Mapa de navegação de Yggdrasil" draggable={false}/></div>
+ <div className="arena-map" ref={mapRef} style={{aspectRatio:width+' / '+height}}><img src={art} width={width} height={height} loading="eager" alt={'Mapa de navegação de '+name} draggable={false}/></div>
  {!hideDecks&&<SharedDecks spatial counts={counts}/>}
  </div></div>
  <div className="arena-projected-pawns" aria-label="Guardiões no mapa">{pawns.map(p=>{const h=houses[p.nodeId];if(!h)return null;const delta=guardianOffset(p,pawns),pos=project(h.x+delta.x,h.y+delta.y),size=clamp(mapBox.w*camera.zoom*.115,30,92)
