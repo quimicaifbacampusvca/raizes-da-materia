@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: /(?:responsividade|local-game|home-redesign|guardians|arena-mobile|encounter-chamber|domain-atlas|periodic-atlas|guided-tutorial|accessibility)\.spec\.ts/,
+  testMatch: /(?:responsividade|local-game|home-redesign|guardians|guardians-regional|arena-mobile|encounter-chamber|domain-atlas|periodic-atlas|guided-tutorial|accessibility)\.spec\.ts/,
   timeout: 30_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
@@ -16,7 +16,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: {args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']} } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],

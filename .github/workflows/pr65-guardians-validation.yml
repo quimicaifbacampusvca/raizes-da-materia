@@ -1,0 +1,28 @@
+name: PR65 — guardiões regionais e regressão piloto
+on:
+  push:
+    branches: [desenvolvimento-interface/pr65-guardioes-regionais]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Regressão e inspeções regionais
+        run: npx playwright test tests/guardians.spec.ts tests/guardians-regional.spec.ts --project=chromium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr65-guardioes-regionais
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: warn
