@@ -33,7 +33,9 @@
       "width": 1217,
       "height": 1292,
       "output": "public/mapas/regionais/pequizeiro.webp",
-      "status": "recovered_transfer_pending"
+      "status": "preview_imported",
+      "webp_sha256": "cb9d33237bf97391ca324230f9165bd443709484cd4c4517606100f1d84ac0d5",
+      "webp_bytes": 1001860
     },
     {
       "id": "jequitiba",
@@ -43,7 +45,9 @@
       "width": 1116,
       "height": 1410,
       "output": "public/mapas/regionais/jequitiba.webp",
-      "status": "recovered_transfer_pending"
+      "status": "preview_imported",
+      "webp_sha256": "7726e2913899b5364edcf01b37276163d292cbe778df577a3e1f98d1df5199b6",
+      "webp_bytes": 1018558
     },
     {
       "id": "erva-mate",
@@ -53,7 +57,9 @@
       "width": 1217,
       "height": 1292,
       "output": "public/mapas/regionais/erva-mate.webp",
-      "status": "recovered_transfer_pending"
+      "status": "preview_imported",
+      "webp_sha256": "3ef6b483b42406a3c171a6dd9beb592fb0a935711a8d83cbb183cab2d9d6cca3",
+      "webp_bytes": 1033170
     }
   ]
 }
