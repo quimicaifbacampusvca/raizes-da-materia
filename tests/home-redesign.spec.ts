@@ -194,6 +194,7 @@ for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   await page.goto('./#Perfil')
+  await page.emulateMedia({reducedMotion:'reduce'})
   const profile=page.locator('.profile-workspace'),gallery=profile.locator('.profile-guardian-gallery'),choices=gallery.getByRole('button'),name=profile.locator('#profile-name')
   await expect(profile.getByRole('heading',{name:'Identidade',exact:true})).toBeVisible()
   await expect(profile.getByRole('heading',{name:'Meus guardiões',exact:true})).toBeVisible()
@@ -220,7 +221,34 @@ for(const [width,height] of [[1440,900],[1280,720],[390,844],[320,568],[667,375]
   await page.reload()
   await expect(name).toHaveValue('Explorador de teste');await expect(choices.nth(2)).toHaveAttribute('aria-pressed','true')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
+  // A sticky header must be captured at the top, not at a restored scroll offset.
+  const header=page.locator('.game-header-unified')
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0)
+  await expect.poll(async()=>Math.abs((await header.boundingBox())!.y)).toBeLessThanOrEqual(1)
+  const headerBox=(await header.boundingBox())!,profileBox=(await profile.boundingBox())!
+  expect(profileBox.y).toBeGreaterThanOrEqual(headerBox.y+headerBox.height-1)
+  const metricLabel=profile.locator('.profile-metrics dt').filter({hasText:'Identificações'})
+  await expect(metricLabel).toHaveText('Identificações')
+  if(width===320){
+   const textLines=await metricLabel.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getClientRects().length})
+   expect(textLines).toBe(1)
+  }
   await page.screenshot({path:info.outputPath('pr62-perfil-'+width+'x'+height+'.png'),fullPage:true,animations:'disabled'})
+  await page.screenshot({path:info.outputPath('pr62-perfil-topo-'+width+'x'+height+'.png'),animations:'disabled'})
+  const maxScroll=await page.evaluate(()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight))
+  if(maxScroll>8){
+   await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}))
+   await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(0)
+   await expect.poll(async()=>Math.abs((await header.boundingBox())!.y)).toBeLessThanOrEqual(1)
+   await expect(header.getByRole('button',{name:'Voltar',exact:true})).toBeInViewport()
+   await expect(header.getByRole('button',{name:'Menu',exact:true})).toBeInViewport()
+   const end=profile.getByRole('region',{name:'Minha trajetória'})
+   await expect(end).toBeInViewport()
+   await page.screenshot({path:info.outputPath('pr62-perfil-rolagem-'+width+'x'+height+'.png'),animations:'disabled'})
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+   await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0)
+  }
   await name.fill('ABCDEFGHIJKLMNOPQRSTUVWXYZ123456')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2)
   await name.fill('Explorador de teste')
