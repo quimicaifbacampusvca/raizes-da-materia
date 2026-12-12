@@ -19,9 +19,9 @@ jobs:
       - name: Confirmar a base de produção e preservar arquivos de jogo
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin ffed9df6692a39f6976caf85605acfa266cdfe83
-          test "$(git rev-parse FETCH_HEAD)" = "ffed9df6692a39f6976caf85605acfa266cdfe83"
-          git diff --exit-code "ffed9df6692a39f6976caf85605acfa266cdfe83" HEAD -- src public database package.json
+          git fetch --no-tags --depth=1 origin fec19ced945fe4d9eca43bb5bfb63f5fe5256395
+          test "$(git rev-parse FETCH_HEAD)" = "fec19ced945fe4d9eca43bb5bfb63f5fe5256395"
+          git diff --exit-code "fec19ced945fe4d9eca43bb5bfb63f5fe5256395" HEAD -- src public database package.json
           git log -1 --format='%H %s'
       - uses: ./.github/actions/interface-suite
       - name: Configurar Chromium com WebGL e incluir testes regionais
