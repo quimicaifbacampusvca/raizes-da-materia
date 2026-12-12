@@ -1,0 +1,187 @@
+name: PR65 — conferência tela a tela integrada
+on:
+  push:
+    branches: [desenvolvimento-interface/pr65-conferencia-visual]
+permissions:
+  contents: read
+concurrency:
+  group: pr65-conferencia-integrada
+  cancel-in-progress: true
+env:
+  VITE_SUPABASE_URL: https://mock.supabase.co
+  VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_web_only
+  BASE_SHA: 03e6d63e327fda01274ade810a1b14a43d82eb7c
+  HEAD_SHA: ffed9df6692a39f6976caf85605acfa266cdfe83
+
+jobs:
+  inventory:
+    name: Inventário · ${{ matrix.revision }} · ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [antes, depois]
+        suite: [rotas, subtelas]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revision == 'antes' && env.BASE_SHA || env.HEAD_SHA }}
+      - uses: ./.github/actions/interface-suite
+      # Both revisions receive the same test-only capture instrumentation.
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b045d0645f5ac063645a446e02d09a2ccd45806
+          path: capture-method
+          sparse-checkout: |
+            tests/capture-settled.ts
+            scripts/instrument-captures.py
+          sparse-checkout-cone-mode: false
+      - name: Instalar método comum de prontidão visual
+        run: |
+          cp capture-method/tests/capture-settled.ts tests/capture-settled.ts
+          python3 capture-method/scripts/instrument-captures.py
+          rm -rf capture-method
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Rotas e mesas nas quatro resoluções do inventário
+        if: matrix.suite == 'rotas'
+        run: npx playwright test --config=playwright.visual.config.ts --project=chromium --grep 'celular-320|celular-390|paisagem-667|desktop-1440'
+      - name: Estados internos e subtelas
+        if: matrix.suite == 'subtelas'
+        run: npx playwright test --config=playwright.inventory.config.ts --project=chromium
+      - name: Preservar caminhos relativos do manifesto
+        if: always()
+        run: |
+          mkdir -p evidencias
+          for folder in visual-results inventory-results; do
+            if [ -d "$folder" ]; then
+              find "$folder" -type f \( -name '*.png' -o -name '*.json' \) -exec cp --parents -t evidencias {} +
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imagens-${{ matrix.revision }}-${{ matrix.suite }}
+          path: evidencias/
+          if-no-files-found: error
+          retention-days: 30
+
+  geometry:
+    name: Geometria, mídia e interação · ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HEAD_SHA }}
+      - uses: ./.github/actions/interface-suite
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npx playwright test --config=playwright.review.config.ts --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: medidas-${{ matrix.browser }}
+          path: review-results/
+          if-no-files-found: error
+          retention-days: 30
+
+  regional:
+    name: Novas expedições · quatro resoluções
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirmar código de produção idêntico ao PR65
+        run: |
+          git fetch --no-tags --depth=1 origin "$HEAD_SHA"
+          git diff --exit-code "$HEAD_SHA" HEAD -- src public database package.json
+      - uses: ./.github/actions/interface-suite
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config=playwright.regional-review.config.ts --project=chromium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: novas-expedicoes-pr65
+          path: |
+            regional-results/
+            regional-report/
+          if-no-files-found: error
+          retention-days: 30
+
+  compare:
+    name: Galeria de comparação · blocos de 24
+    if: ${{ !cancelled() }}
+    needs: [inventory, geometry, regional]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e0250e4f536b7af5b1d14cbecebc2e580079af4
+          path: proposta
+          sparse-checkout: documentation
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: imagens-antes-*
+          merge-multiple: true
+          path: antes
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: imagens-depois-*
+          merge-multiple: true
+          path: depois
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: medidas-*
+          path: medidas
+      - uses: actions/download-artifact@v4
+        with:
+          name: novas-expedicoes-pr65
+          path: regionais
+      - name: Relacionar cada par aos critérios da proposta
+        run: |
+          transition_args=()
+          if [ -f documentation/transicoes-inventario-visual.json ]; then
+            transition_args=(--transitions documentation/transicoes-inventario-visual.json)
+          fi
+          python3 scripts/compare-pr65-screens.py --before antes --after depois --extras medidas --regional regionais --proposal proposta/documentation --output conferencia --base-sha "$BASE_SHA" --head-sha "$HEAD_SHA" "${transition_args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conferencia-tela-a-tela-pr65
+          path: conferencia/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Cobertura desta revisão
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          coverage=json.loads(Path("conferencia/cobertura.json").read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+              print(f'**{coverage["pares"]}/295 pares** · {coverage["registros"]} registros. Abra index.html no artefato conferencia-tela-a-tela.',file=out)
+              print(f'Estados substituídos explicitamente: {coverage.get("transicoes",0)}; pares do mesmo estado: {coverage.get("pares_mesmo_estado",coverage["pares"])}',file=out)
+              print(f'Prontidão: {coverage["prontidao"]}',file=out)
+              print(f'**{coverage["regionais"]}/80 novas capturas regionais** · {coverage["blocos"]} blocos de até 24 · ausentes: {coverage["regionais_ausentes"]}',file=out)
+          PY
