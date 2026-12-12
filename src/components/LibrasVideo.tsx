@@ -2,14 +2,14 @@ import {useState,useRef} from 'react'
 import UiIcon from './UiIcon'
 import {clipForAtomicNumber} from '../game/librasClips'
 import './librasVideo.css'
-export default function LibrasVideo({z,identified=false,compact=false,initiallyOpen=false}:{z:number;identified?:boolean;compact?:boolean;initiallyOpen?:boolean}){
+export default function LibrasVideo({z,identified=false,compact=false,initiallyOpen=false,embedded=false}:{z:number;identified?:boolean;compact?:boolean;initiallyOpen?:boolean;embedded?:boolean}){
  const clip=clipForAtomicNumber(z),video=useRef<HTMLVideoElement>(null)
  const [open,setOpen]=useState(initiallyOpen),[failed,setFailed]=useState(false),[rate,setRate]=useState(1),[playing,setPlaying]=useState(false),[ready,setReady]=useState(false)
  if(!clip)return null
  const title=identified?'Sinalização em Libras · '+clip.name:'Sinalização em Libras'
  function play(){const v=video.current;if(v){v.currentTime=0;void v.play().catch(()=>setPlaying(false))}}
  return <section className={"libras-video-panel"+(compact?" is-compact":"")} aria-label={title} data-open={open} data-media={failed?"error":!open?"closed":ready?"ready":"loading"}>
-  <div className="libras-video-heading"><h3>{compact?'Libras':title}</h3><button type="button" aria-label={open?'Recolher vídeo':'Exibir vídeo'} title={open?'Recolher vídeo':'Exibir vídeo'} aria-expanded={open} onClick={()=>{if(open){video.current?.pause();setPlaying(false);setReady(false)}setOpen(v=>!v)}}>{compact?<UiIcon name={open?'chevron-down':'play'}/>:open?'Recolher vídeo':'Exibir vídeo'}</button></div>
+  {!embedded&&<div className="libras-video-heading"><h3>{compact?'Libras':title}</h3><button type="button" aria-label={open?'Recolher vídeo':'Exibir vídeo'} title={open?'Recolher vídeo':'Exibir vídeo'} aria-expanded={open} onClick={()=>{if(open){video.current?.pause();setPlaying(false);setReady(false)}setOpen(v=>!v)}}>{compact?<UiIcon name={open?'chevron-down':'play'}/>:open?'Recolher vídeo':'Exibir vídeo'}</button></div>}
   {open&&<>{compact?<p className="libras-video-note">Recorte em revisão · sinal-termo não homologado.</p>:<p className="libras-video-note">Recorte preliminar não classificado: pode conter datilologia, sinal-termo ou ambos. Não é uma referência de sinal-termo homologada.</p>}
    {failed?<p role="status">Vídeo ainda não disponível nesta versão. Continue com a carta.</p>:<>
     {compact&&!ready&&<p role="status">Carregando vídeo…</p>}

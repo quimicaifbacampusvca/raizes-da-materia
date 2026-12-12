@@ -16,6 +16,7 @@ on:
       - 'tests/visual.spec.ts'
       - 'tests/fixtures/**'
       - '.github/workflows/visual.yml'
+      - '.github/actions/interface-suite/**'
   push:
     branches: [main]
     paths:
@@ -32,6 +33,7 @@ on:
       - 'tests/visual.spec.ts'
       - 'tests/fixtures/**'
       - '.github/workflows/visual.yml'
+      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,6 +49,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/interface-suite
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

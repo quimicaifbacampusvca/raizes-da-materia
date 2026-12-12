@@ -223,3 +223,124 @@
  .exp-game-menu .library-v2 .library-filters button{min-height:44px;white-space:nowrap}
  .exp-game-menu .library-v2 .library-grid[data-layout="auto"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* VF-005 — use the existing toolbar and filters as persistent controls.
+   Offsets follow the measured global header and search height, not a guessed
+   browser-specific value. Scope all additions to the official library. */
+.library-v2{--library-header:58px;--library-search-height:44px;--library-controls-gap:8px}
+.exp-game-menu .library-v2 .library-toolbar{
+ position:sticky;top:var(--library-header);z-index:12;
+ background:#172b20;padding-block:4px;box-sizing:border-box;
+}
+.exp-game-menu .library-v2 .library-filter-rail{
+ top:calc(var(--library-header) + var(--library-search-height) + var(--library-controls-gap));
+ z-index:11;align-self:start;max-width:100%;
+}
+.library-v2 .library-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.library-v2 .library-search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.library-v2 .library-search input::-ms-clear{display:none}
+.library-v2 .library-grid button{scroll-margin-top:calc(var(--library-header) + var(--library-search-height) + 16px);scroll-margin-bottom:8px}
+@media(max-width:800px){
+ .exp-game-menu .library-v2 .library-filter-rail{
+  position:sticky;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+  gap:4px;align-items:center;background:#172b20;padding-block:4px;
+  top:calc(var(--library-header) + var(--library-search-height));
+ }
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters{
+  grid-column:2;grid-row:1;min-width:0;max-width:100%;scroll-padding-inline:4px;
+  overscroll-behavior-x:contain;scrollbar-width:thin;
+ }
+ .exp-game-menu .library-v2 .library-filter-previous{grid-column:1;grid-row:1}
+ .exp-game-menu .library-v2 .library-filter-next{grid-column:3;grid-row:1}
+ .exp-game-menu .library-v2 .library-filter-more:disabled{opacity:.35}
+ .library-v2 .library-grid button{scroll-margin-top:calc(var(--library-header) + var(--library-search-height) + 76px)}
+}
+@media(max-height:420px) and (min-width:801px){
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters{
+  max-height:calc(100dvh - var(--library-header) - var(--library-search-height) - 20px);
+  overflow-y:auto;
+ }
+}
+/* VF-021 — separate the scrolling stage from the controls on compact phones.
+   Preserve the integral artwork size, zoom and desktop layout. */
+@media(max-width:540px){
+ .exp-game-menu .library-viewer[open]{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  max-height:calc(100dvh - 16px);overflow:hidden;
+ }
+ .library-viewer .library-detail-head,.library-viewer .library-detail-nav{position:static}
+ .library-viewer .library-viewer-stage{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px 12px;padding-bottom:12px}
+ .library-viewer .library-viewer-panel{margin-bottom:4px}
+}
+@media(max-height:500px) and (min-width:541px){
+ .library-viewer .library-viewer-stage{scroll-padding-block:8px 12px;padding-bottom:12px}
+ .library-viewer .library-viewer-panel{margin-bottom:4px}
+}
+
+/* PR63 final: complete category tiles, compact landscape controls and one
+   icon-only card toolbar. No artwork, search data or other screens changed. */
+@media(max-width:800px){
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters{
+  scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px;
+ }
+ .exp-game-menu .library-v2 .library-filters::-webkit-scrollbar{display:none}
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters button{
+  flex:0 0 100%;width:100%;box-sizing:border-box;scroll-snap-align:start;
+  justify-content:space-between;white-space:normal;text-align:left;
+ }
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters button span{min-width:0;overflow-wrap:anywhere}
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters button small{flex:none}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:541px) and (max-width:800px){
+ .exp-game-menu .library-v2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .exp-game-menu .library-v2 .library-workspace{display:contents}
+ .exp-game-menu .library-v2 .library-toolbar{
+  grid-column:1;grid-row:1;align-self:start;top:var(--library-header);padding:4px 0;
+ }
+ .exp-game-menu .library-v2 .library-filter-rail{
+  grid-column:2;grid-row:1;top:var(--library-header);padding:4px 0;align-self:start;
+ }
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters{padding:0;border-color:transparent}
+ .exp-game-menu .library-v2 .library-gallery{grid-column:1/-1;grid-row:2}
+ .library-v2 .library-grid button{scroll-margin-top:calc(var(--library-header) + var(--library-search-height) + 12px)}
+ .library-v2 .library-empty{padding:8px}
+}
+/* Stable controls: separate zoom-in and reset-to-integral, no redundant info panel. */
+.exp-game-menu .library-viewer[open]{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ max-height:calc(100dvh - 16px);overflow:hidden;
+}
+.library-viewer .library-detail-head,.library-viewer .library-detail-nav{position:static}
+.library-viewer .library-viewer-stage{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px 12px;padding-bottom:8px}
+.library-viewer .library-viewer-artwork{grid-template-columns:minmax(0,1fr);align-items:center}
+.exp-game-menu .library-viewer .library-detail-nav button{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;flex:none}
+.library-viewer .library-detail-nav{flex-wrap:nowrap;gap:5px;padding:6px}
+.library-viewer .library-viewer-libras{padding:6px;align-self:center;min-width:0}
+.library-viewer .library-viewer-libras .libras-video-panel{border:0;background:transparent;margin:0;padding:0;gap:6px}
+.library-viewer .library-viewer-libras .libras-video-panel video{width:100%;max-height:52dvh;aspect-ratio:auto;object-fit:contain}
+@media(max-width:540px){
+ .library-viewer[data-video=true] .library-viewer-artwork{display:none}
+ .exp-game-menu .library-viewer[data-video=true] .library-detail-nav .library-zoom-control{display:none}
+ .library-viewer[data-video=true] .library-viewer-stage{grid-template-columns:minmax(0,1fr);align-content:start}
+ .library-viewer .library-viewer-libras .libras-video-panel video{max-height:56dvh}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:541px){
+ .exp-game-menu .library-viewer[open]{grid-template-columns:minmax(0,1fr) 58px;grid-template-rows:auto minmax(0,1fr);height:min(calc(100dvh - 16px),500px);width:min(940px,calc(100vw - 16px))}
+ .library-viewer .library-detail-nav{padding:4px;gap:4px;align-items:center;justify-content:flex-start;overflow-y:auto}
+ .library-viewer[data-video=true] .library-viewer-stage{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start}
+ .library-viewer .library-viewer-libras .libras-video-panel.is-compact[data-open=true]{grid-template-columns:minmax(0,1fr);align-items:start}
+ .library-viewer .library-viewer-libras .libras-video-panel.is-compact[data-open=true] video{grid-column:1;max-height:39dvh}
+ .library-viewer .library-viewer-libras .libras-video-panel.is-compact[data-open=true] .libras-video-controls{grid-column:1;max-width:none}
+}
+
+/* C05: enlarge only the open audiovisual state on wide screens; leave the
+   integral-card modal and the approved portrait/landscape compositions intact. */
+@media(min-width:1000px) and (min-height:501px){
+ .exp-game-menu .library-viewer[data-video=true][open]{width:min(1100px,calc(100vw - 32px))}
+ .library-viewer[data-video=true] .library-viewer-stage{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:16px;padding:12px}
+ .library-viewer .library-viewer-libras .libras-video-panel video{max-height:56dvh}
+}
+/* Match snapport insets to the true tile footprint (including WebKit). */
+@media(max-width:800px){
+ .exp-game-menu .library-v2 .library-filter-rail .library-filters{padding:0;scroll-padding-inline:0}
+}

@@ -14,3 +14,10 @@ dist/
 /blob-report/
 /coverage/
 *.log
+
+# Suítes hidratadas pelo CI a partir da branch de desenvolvimento de interface.
+/tests/
+/playwright*.config.ts
+/scripts/compare-screens.py
+/scripts/instrument-captures.py
+/documentation/transicoes-inventario-visual.json
