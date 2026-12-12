@@ -1,0 +1,62 @@
+name: PR65 — integração com main após PR64 e PR63
+on:
+  push:
+    branches: [desenvolvimento-interface/pr65-base-main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [regional, local-library, arena-atlas]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Confirmar a base de produção e preservar arquivos de jogo
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin ffed9df6692a39f6976caf85605acfa266cdfe83
+          test "$(git rev-parse FETCH_HEAD)" = "ffed9df6692a39f6976caf85605acfa266cdfe83"
+          git diff --exit-code "ffed9df6692a39f6976caf85605acfa266cdfe83" HEAD -- src public database package.json
+          git log -1 --format='%H %s'
+      - uses: ./.github/actions/interface-suite
+      - name: Configurar Chromium com WebGL e incluir testes regionais
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('playwright.config.ts')
+          s=p.read_text()
+          assert 'home-redesign|guardians|' in s
+          s=s.replace('home-redesign|guardians|','home-redesign|guardians|guardians-regional|')
+          s=s.replace("...devices['Desktop Chrome']", "...devices['Desktop Chrome'], launchOptions: {args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}")
+          p.write_text(s)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Executar regressão integrada
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          case "$SUITE" in
+            regional) npx playwright test tests/guardians.spec.ts tests/guardians-regional.spec.ts --project=chromium ;;
+            local-library) npx playwright test tests/local-game.spec.ts tests/home-redesign.spec.ts --project=chromium ;;
+            arena-atlas) npx playwright test tests/arena-mobile.spec.ts tests/domain-atlas.spec.ts tests/encounter-chamber.spec.ts tests/periodic-atlas.spec.ts --project=chromium ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr65-base-main-${{ matrix.suite }}
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: warn
