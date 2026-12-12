@@ -4,6 +4,16 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const manifest=JSON.parse(readFileSync('documentation/mapas/guardioes-regionais.selecao.json','utf8'))
 const groups=['samauma','umbuzeiro','pequizeiro','jequitiba','erva-mate']
+test('expedições regionais exigem ativação experimental explícita',async({page})=>{
+ await page.goto('./#Local')
+ const selection=page.getByLabel('Expedição',{exact:true})
+ await expect(selection).toHaveValue('yggdrasil')
+ for(const map of groups)await expect(selection.locator('option[value="'+map+'"]')).toBeDisabled()
+ await page.goto('./?mapas-teste=1#Local')
+ await expect(selection).toHaveValue('yggdrasil')
+ for(const map of groups)await expect(selection.locator('option[value="'+map+'"]')).toBeEnabled()
+})
+
 test('20 GLBs íntegros e hashes conferidos',async({request})=>{
  expect(manifest.models).toHaveLength(20)
  for(const m of manifest.models){

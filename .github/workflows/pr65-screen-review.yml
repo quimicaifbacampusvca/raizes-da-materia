@@ -11,7 +11,7 @@ env:
   VITE_SUPABASE_URL: https://mock.supabase.co
   VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_web_only
   BASE_SHA: 03e6d63e327fda01274ade810a1b14a43d82eb7c
-  HEAD_SHA: ffed9df6692a39f6976caf85605acfa266cdfe83
+  HEAD_SHA: fec19ced945fe4d9eca43bb5bfb63f5fe5256395
 
 jobs:
   inventory:
