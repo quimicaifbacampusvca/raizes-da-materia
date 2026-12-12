@@ -67,6 +67,7 @@ function route(){
 }
 function go(page:string){location.hash=encodeURIComponent(page)}
 export default function App(){
+ const [localMap,setLocalMap]=useState('yggdrasil')
  const [page,setPage]=useState(route),[deck,setDeck]=useState('todos'),[libraryOrigin,setLibraryOrigin]=useState('Início'),[selected,inspect]=useState(''),[search,filter]=useState('')
  const [libraryLayout,setLibraryLayout]=useState('auto')
  const isLibrary=page==='Baralhos'||page==='Cartas'
@@ -98,7 +99,7 @@ export default function App(){
  const [invite,setInvite]=useState(''),[inviteError,setInviteError]=useState(''),[step,setStep]=useState(0)
  useEffect(()=>{const change=()=>{setPage(route());inspect('');filter('');setStep(0);setMenuOpen(false)};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[])
  function open(id:string){inspect(id)}
- if(page==='Local')return <LocalGame onExit={()=>go('Jogar')}/>
+ if(page==='Local')return <LocalGame initialMap={localMap} onExit={()=>go('Jogar')}/>
  if(page==='Online')return <OnlineRoom onHome={()=>go('Jogar')} onChooseExpedition={()=>go('Expedição online')}/>
  const card=catalog.find(c=>c.id===selected)
  function chooseGuardian(id:number){pick(id);localStorage.setItem('raizes-guardian',String(id))}
@@ -123,7 +124,7 @@ export default function App(){
  <DeckShowcase cards={previewCards} total={catalog.length} onOpen={()=>chooseDeck('todos')} onInspect={id=>{setDeck('todos');filter('');inspect(id)}}/>
  <nav className="home-quick-v3 home-shortcuts-v4" aria-label="Acessos rápidos">{[['Atlas','periodic','118 elementos'],['Libras','hand','Datilologia e identificação'],['Materiais','boardkit','Componentes do jogo'],['Regras','rulebook','Aprenda a jogar']].map(([name,icon,detail])=><LivingCard key={name} className={'living-quick home-shortcut-'+icon} onClick={()=>go(name)}><span className="home-shortcut-art" aria-hidden="true">{name==='Atlas'?<PhysicalAtlasArtwork marks={[]} consultation/>:name==='Libras'?<img className="home-shortcut-libras" src={import.meta.env.BASE_URL+elements.find(e=>e.deck==='elementosB')!.art} alt=""/>:name==='Materiais'?<><img src={tree} alt=""/><span className="home-material-guardians"><Guardian seat={1} size={35}/><Guardian seat={2} size={35}/></span></>:<span className="home-rule-art"><NavIcon name="rulebook"/></span>}<span className="home-quick-icon"><NavIcon name={icon}/></span></span><span className="home-quick-copy"><strong>{name}</strong><small>{detail}</small></span><span className="home-shortcut-arrow"><NavIcon name="arrow"/></span></LivingCard>)}</nav>
  </section>}
- {isExpeditionPicker&&<ExpeditionPicker mode={page==='Expedição local'?'local':'online'} onContinue={()=>go(page==='Expedição local'?'Local':'Online')} onJoin={()=>{location.hash='Online?entrar'}}/>}
+ {isExpeditionPicker&&<ExpeditionPicker mode={page==='Expedição local'?'local':'online'} onContinue={id=>{if(page==='Expedição local'){setLocalMap(id);go('Local')}else go('Online')}} onJoin={()=>{location.hash='Online?entrar'}}/>}
  {page==='Jogar'&&<section className="journey-mode-section play-modes-v2" aria-label="Escolher modalidade"><div className="play-mode-head"><p>Escolha como deseja participar da expedição.</p></div><div className="journey-mode-grid">{[
  {id:'Local',icon:'table',name:'Mesa local',label:'Partida · mesmo aparelho',detail:'2 a 4 jogadores e um mestre no mesmo dispositivo.',action:'Preparar mesa',tone:'forest',tag:'2–4 jogadores'},
  {id:'Online',icon:'network',name:'Mesa online',label:'Partida · por convite',detail:'Crie uma sala ou entre por convite, em dispositivos separados.',action:'Abrir sala',tone:'water',tag:'Multiplayer'},
