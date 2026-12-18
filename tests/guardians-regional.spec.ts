@@ -43,11 +43,17 @@ for(const map of groups)for(const width of [390,1440]){
    const raster=await token.locator('image').evaluate(async el=>{const im=new Image();im.src=el.getAttribute('href')!;await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d')!;ctx.drawImage(im,0,0);const d=ctx.getImageData(0,0,c.width,c.height).data;let opaque=0,clear=0;for(let i=3;i<d.length;i+=4){if(d[i]>200)opaque++;if(d[i]===0)clear++}return {w:c.width,h:c.height,opaque,clear}})
    expect(raster.w).toBe(512);expect(raster.h).toBe(512);expect(raster.opaque).toBeGreaterThan(500);expect(raster.clear).toBeGreaterThan(500)
   }
-  if(map==='pequizeiro'){
-   const slots=await tokens.evaluateAll(els=>els.map(el=>({x:Number(el.getAttribute('data-offset-x')),y:Number(el.getAttribute('data-offset-y')),scale:Number(el.getAttribute('data-board-scale')),size:Number(el.querySelector('image')?.getAttribute('width'))})))
-   expect(slots).toEqual([{x:-55,y:-14,scale:.7,size:42},{x:-55,y:-64,scale:.7,size:42},{x:65,y:-64,scale:.7,size:42},{x:65,y:-14,scale:.7,size:42}])
-   // On the 600-unit board, the first three houses sit inside the central corridor (x offsets 0..12).
-   for(const slot of slots)expect(slot.x+slot.size/2 < -15 || slot.x-slot.size/2 > 27).toBeTruthy()
+  {
+   const pieces=page.locator('.board-model-token image')
+   await expect(pieces).toHaveCount(4)
+   await expect(pieces.first()).toBeVisible()
+   const boxes=await pieces.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
+   for(const [i,a] of boxes.entries()){
+    expect(a.width).toBeGreaterThan(0)
+    for(const b of boxes.slice(i+1))expect(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top).toBeTruthy()
+   }
+   const slots=await page.locator('.board-model-token').evaluateAll(els=>els.map(el=>Number(el.getAttribute('data-offset-x'))))
+   for(const x of slots)expect(x+21 < -15 || x-21 > 27).toBeTruthy()
   }
   await page.screenshot({path:info.outputPath(map+'-'+width+'-2d.png'),fullPage:true,animations:'disabled'})
   await page.getByRole('button',{name:'Mesa 3D',exact:true}).click()
@@ -58,9 +64,17 @@ for(const map of groups)for(const width of [390,1440]){
    if(id.endsWith('/sucuri'))await expect(model).toHaveAttribute('data-pose','upright')
    await expect(model.locator('canvas')).toBeVisible()
   }
-  if(map==='pequizeiro'){
-   const slots=await page.locator('.arena-pawn[data-board-scale]').evaluateAll(els=>els.map(el=>({x:Number(el.getAttribute('data-offset-x')),y:Number(el.getAttribute('data-offset-y')),scale:Number(el.getAttribute('data-board-scale'))})).sort((a,b)=>a.x-b.x||a.y-b.y))
-   expect(slots).toEqual([{x:-55,y:-64,scale:.7},{x:-55,y:-14,scale:.7},{x:65,y:-64,scale:.7},{x:65,y:-14,scale:.7}])
+  {
+   const pieces=page.locator('.arena-pawn')
+   await expect(pieces).toHaveCount(4)
+   await expect(pieces.first()).toBeVisible()
+   const boxes=await pieces.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
+   for(const [i,a] of boxes.entries()){
+    expect(a.width).toBeGreaterThan(0)
+    for(const b of boxes.slice(i+1))expect(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top).toBeTruthy()
+   }
+   const slots=await page.locator('.arena-pawn').evaluateAll(els=>els.map(el=>Number(el.getAttribute('data-offset-x'))))
+   for(const x of slots)expect(x+21 < -15 || x-21 > 27).toBeTruthy()
   }
   await page.screenshot({path:info.outputPath(map+'-'+width+'-3d.png'),fullPage:true,animations:'disabled'})
  })
