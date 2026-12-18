@@ -34,7 +34,7 @@ permissions:
 
 concurrency:
   group: pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -48,6 +48,8 @@ jobs:
           node-version: '22'
       - name: Instalar dependências
         run: npm install --no-audit --no-fund
+      - name: Validar os vídeos de Libras na origem
+        run: python3 scripts/validate_libras.py
       - name: Compilar
         env:
           VITE_SUPABASE_URL: https://imnvwsdmflkcpzukhols.supabase.co
