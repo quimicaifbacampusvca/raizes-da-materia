@@ -15,7 +15,8 @@ const initial:Camera={yaw:0,pitch:40,zoom:1,x:0,y:0}
 type Pawn={seat:number;nodeId:number;nickname:string}
 export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=false,hideDecks=false,focusNode,focusRevision=0,definition=pilotBoard}:{definition?:BoardDefinition;pawns:Pawn[];targets:number[];onMove:(id:number)=>void;busy:boolean;counts?:{C:number;D:number;A:number};gestureOnly?:boolean;hideDecks?:boolean;focusNode?:number;focusRevision?:number}){
  const {houses,art,width,height,name,start}=definition
- const [camera,setCamera]=useState<Camera>(initial),live=useRef(initial)
+ const defaultCamera=():Camera=>definition.id!=='yggdrasil'&&typeof window!=='undefined'&&window.matchMedia('(max-width: 767px)').matches?{...initial,pitch:25}:initial
+ const [camera,setCamera]=useState<Camera>(defaultCamera),live=useRef(camera)
  const [dragging,setDragging]=useState(false)
  const stageRef=useRef<HTMLDivElement>(null),tableRef=useRef<HTMLDivElement>(null),mapRef=useRef<HTMLDivElement>(null)
  const [dimensions,setDimensions]=useState({w:0,h:0,ratio:height/width})
@@ -32,7 +33,7 @@ export default function Arena({pawns,targets,onMove,busy,counts,gestureOnly=fals
  const fitted=dimensions.w&&dimensions.h?fitWidth(dimensions,camera):undefined
  const apply=(c:Camera)=>{const next=normalizeCamera(c,view.current);live.current=next;setCamera(next)}
  const patch=(p:Partial<Camera>)=>apply({...live.current,...p})
- const reset=()=>apply(initial)
+ const reset=()=>apply(defaultCamera())
  useEffect(()=>{if(dimensions.w&&dimensions.h){const next=normalizeCamera(live.current,dimensions);if(next.x!==live.current.x||next.y!==live.current.y){live.current=next;setCamera(next)}}},[dimensions])
  const drag=useRef<{x:number;y:number;camera:Camera;pan:boolean}|null>(null)
  const fingers=useRef(new Map<number,{x:number;y:number}>())
