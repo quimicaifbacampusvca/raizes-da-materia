@@ -26,6 +26,10 @@ export function guardianOffset(pawn:BoardPawn,pawns:BoardPawn[],regionalStart=fa
  const index=group.findIndex(p=>p.seat===pawn.seat)
  if(regionalStart){
   // Split the group across the trunk. Leave the start label and first step visible.
+  if(mapId==='samauma'){
+   const side=index<2?82:128
+   return {x:index%2===0?-side:side,y:index<2?-6:-62}
+  }
   const side=mapId==='pequizeiro'?62:64
   return {x:index%2===0?-side:side,y:index<2?-10:-76}
  }
