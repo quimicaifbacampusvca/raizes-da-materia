@@ -1,0 +1,1477 @@
+{
+  "schema_version": 2,
+  "map": "erva-mate",
+  "status": "inventario-completo-rotas-candidatas-nao-habilitado",
+  "asset": "public/mapas/regionais/erva-mate.webp",
+  "asset_sha256": "3ef6b483b42406a3c171a6dd9beb592fb0a935711a8d83cbb183cab2d9d6cca3",
+  "width": 1217,
+  "height": 1292,
+  "rule_reference": "main:src/game/yggdrasilV2.ts",
+  "coordinate_system": "pixel, origem canto superior esquerdo; u=x/width, v=y/height. Centros aproximados por inspeção visual; IDs técnicos provisórios, não renderizar.",
+  "counts": {
+    "inicio": 1,
+    "circulacao": 38,
+    "lupa-azul": 4,
+    "livro-verde": 6,
+    "espadas": 7,
+    "estrela-roxa": 3,
+    "santuario": 3
+  },
+  "notes": [
+    "62 posições visuais: 58 círculos + início + três medalhões. Contagem de passos e acionamento dos santuários pendentes.",
+    "Funções candidatas segundo Kind/labels/tones da Yggdrasil. Papéis dos santuários pendentes.",
+    "Arestas não direcionadas; duas junções requerem revisão de sobreposição. Não considerar grafo homologado.",
+    "Não alterar arte nem habilitar mapa. IDs de documentação 1..62; motor 0-based."
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "code": "ERV-01",
+      "sector": "inicio",
+      "x": 562,
+      "y": 1220,
+      "u": 0.461791,
+      "v": 0.944272,
+      "icon": "inicio",
+      "kind_candidate": "S",
+      "game_function": "inicio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        2
+      ],
+      "position_type": "semantic-marker"
+    },
+    {
+      "id": 2,
+      "code": "ERV-02",
+      "sector": "inicio",
+      "x": 550,
+      "y": 1168,
+      "u": 0.451931,
+      "v": 0.904025,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "code": "ERV-03",
+      "sector": "inicio",
+      "x": 550,
+      "y": 1113,
+      "u": 0.451931,
+      "v": 0.861455,
+      "icon": "lupa-azul",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": 4,
+      "code": "ERV-04",
+      "sector": "inicio",
+      "x": 554,
+      "y": 1059,
+      "u": 0.455218,
+      "v": 0.819659,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": 5,
+      "code": "ERV-05",
+      "sector": "inicio",
+      "x": 565,
+      "y": 1005,
+      "u": 0.464256,
+      "v": 0.777864,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        4,
+        6,
+        21,
+        42
+      ]
+    },
+    {
+      "id": 6,
+      "code": "ERV-06",
+      "sector": "tronco-laguna",
+      "x": 550,
+      "y": 961,
+      "u": 0.451931,
+      "v": 0.743808,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": 7,
+      "code": "ERV-07",
+      "sector": "tronco-laguna",
+      "x": 537,
+      "y": 916,
+      "u": 0.441249,
+      "v": 0.708978,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": 8,
+      "code": "ERV-08",
+      "sector": "tronco-laguna",
+      "x": 530,
+      "y": 868,
+      "u": 0.435497,
+      "v": 0.671827,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": 9,
+      "code": "ERV-09",
+      "sector": "tronco-laguna",
+      "x": 541,
+      "y": 824,
+      "u": 0.444536,
+      "v": 0.637771,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": 10,
+      "code": "ERV-10",
+      "sector": "tronco-laguna",
+      "x": 557,
+      "y": 779,
+      "u": 0.457683,
+      "v": 0.602941,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        9,
+        11
+      ]
+    },
+    {
+      "id": 11,
+      "code": "ERV-11",
+      "sector": "tronco-laguna",
+      "x": 589,
+      "y": 748,
+      "u": 0.483977,
+      "v": 0.578947,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        10,
+        12
+      ]
+    },
+    {
+      "id": 12,
+      "code": "ERV-12",
+      "sector": "tronco-laguna",
+      "x": 608,
+      "y": 704,
+      "u": 0.499589,
+      "v": 0.544892,
+      "icon": "lupa-azul",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        11,
+        13
+      ]
+    },
+    {
+      "id": 13,
+      "code": "ERV-13",
+      "sector": "tronco-laguna",
+      "x": 628,
+      "y": 656,
+      "u": 0.516023,
+      "v": 0.50774,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        12,
+        14,
+        62
+      ],
+      "note": "Junção candidata pendente de revisão visual."
+    },
+    {
+      "id": 14,
+      "code": "ERV-14",
+      "sector": "tronco-laguna",
+      "x": 602,
+      "y": 613,
+      "u": 0.494659,
+      "v": 0.474458,
+      "icon": "estrela-roxa",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        13,
+        15
+      ]
+    },
+    {
+      "id": 15,
+      "code": "ERV-15",
+      "sector": "tronco-laguna",
+      "x": 575,
+      "y": 570,
+      "u": 0.472473,
+      "v": 0.441176,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        14,
+        16
+      ]
+    },
+    {
+      "id": 16,
+      "code": "ERV-16",
+      "sector": "tronco-laguna",
+      "x": 537,
+      "y": 510,
+      "u": 0.441249,
+      "v": 0.394737,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        15,
+        17,
+        41
+      ],
+      "note": "Junção candidata pendente de revisão visual."
+    },
+    {
+      "id": 17,
+      "code": "ERV-17",
+      "sector": "tronco-laguna",
+      "x": 527,
+      "y": 446,
+      "u": 0.433032,
+      "v": 0.345201,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        16,
+        18
+      ]
+    },
+    {
+      "id": 18,
+      "code": "ERV-18",
+      "sector": "tronco-laguna",
+      "x": 586,
+      "y": 410,
+      "u": 0.481512,
+      "v": 0.317337,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        17,
+        19
+      ]
+    },
+    {
+      "id": 19,
+      "code": "ERV-19",
+      "sector": "tronco-laguna",
+      "x": 630,
+      "y": 360,
+      "u": 0.517666,
+      "v": 0.278638,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        18,
+        20
+      ]
+    },
+    {
+      "id": 20,
+      "code": "ERV-20",
+      "sector": "tronco-laguna",
+      "x": 604,
+      "y": 190,
+      "u": 0.496302,
+      "v": 0.147059,
+      "icon": "santuario",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        19
+      ],
+      "destination": "Laguna · SC",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
+    },
+    {
+      "id": 21,
+      "code": "ERV-21",
+      "sector": "paranagua",
+      "x": 521,
+      "y": 987,
+      "u": 0.428102,
+      "v": 0.763932,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        5,
+        22
+      ]
+    },
+    {
+      "id": 22,
+      "code": "ERV-22",
+      "sector": "paranagua",
+      "x": 479,
+      "y": 966,
+      "u": 0.393591,
+      "v": 0.747678,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        21,
+        23
+      ]
+    },
+    {
+      "id": 23,
+      "code": "ERV-23",
+      "sector": "paranagua",
+      "x": 458,
+      "y": 927,
+      "u": 0.376335,
+      "v": 0.717492,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        22,
+        24
+      ]
+    },
+    {
+      "id": 24,
+      "code": "ERV-24",
+      "sector": "paranagua",
+      "x": 423,
+      "y": 896,
+      "u": 0.347576,
+      "v": 0.693498,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        23,
+        25
+      ]
+    },
+    {
+      "id": 25,
+      "code": "ERV-25",
+      "sector": "paranagua",
+      "x": 389,
+      "y": 864,
+      "u": 0.319638,
+      "v": 0.668731,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        24,
+        26
+      ]
+    },
+    {
+      "id": 26,
+      "code": "ERV-26",
+      "sector": "paranagua",
+      "x": 361,
+      "y": 830,
+      "u": 0.296631,
+      "v": 0.642415,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        25,
+        27
+      ]
+    },
+    {
+      "id": 27,
+      "code": "ERV-27",
+      "sector": "paranagua",
+      "x": 332,
+      "y": 792,
+      "u": 0.272802,
+      "v": 0.613003,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        26,
+        28,
+        36
+      ]
+    },
+    {
+      "id": 28,
+      "code": "ERV-28",
+      "sector": "paranagua",
+      "x": 267,
+      "y": 753,
+      "u": 0.219392,
+      "v": 0.582817,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        27,
+        29
+      ]
+    },
+    {
+      "id": 29,
+      "code": "ERV-29",
+      "sector": "paranagua",
+      "x": 197,
+      "y": 722,
+      "u": 0.161873,
+      "v": 0.558824,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        28,
+        30
+      ]
+    },
+    {
+      "id": 30,
+      "code": "ERV-30",
+      "sector": "paranagua",
+      "x": 162,
+      "y": 660,
+      "u": 0.133114,
+      "v": 0.510836,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        29,
+        31
+      ]
+    },
+    {
+      "id": 31,
+      "code": "ERV-31",
+      "sector": "paranagua",
+      "x": 181,
+      "y": 587,
+      "u": 0.148726,
+      "v": 0.454334,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        30,
+        32
+      ]
+    },
+    {
+      "id": 32,
+      "code": "ERV-32",
+      "sector": "paranagua",
+      "x": 175,
+      "y": 516,
+      "u": 0.143796,
+      "v": 0.399381,
+      "icon": "estrela-roxa",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        31,
+        33
+      ]
+    },
+    {
+      "id": 33,
+      "code": "ERV-33",
+      "sector": "paranagua",
+      "x": 212,
+      "y": 457,
+      "u": 0.174199,
+      "v": 0.353715,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        32,
+        34
+      ]
+    },
+    {
+      "id": 34,
+      "code": "ERV-34",
+      "sector": "paranagua",
+      "x": 199,
+      "y": 383,
+      "u": 0.163517,
+      "v": 0.29644,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        33,
+        35
+      ]
+    },
+    {
+      "id": 35,
+      "code": "ERV-35",
+      "sector": "paranagua",
+      "x": 216,
+      "y": 207,
+      "u": 0.177486,
+      "v": 0.160217,
+      "icon": "santuario",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        34
+      ],
+      "destination": "Paranaguá · PR",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
+    },
+    {
+      "id": 36,
+      "code": "ERV-36",
+      "sector": "oeste-laguna",
+      "x": 329,
+      "y": 740,
+      "u": 0.270337,
+      "v": 0.572755,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        27,
+        37
+      ]
+    },
+    {
+      "id": 37,
+      "code": "ERV-37",
+      "sector": "oeste-laguna",
+      "x": 354,
+      "y": 693,
+      "u": 0.290879,
+      "v": 0.536378,
+      "icon": "lupa-azul",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        36,
+        38
+      ]
+    },
+    {
+      "id": 38,
+      "code": "ERV-38",
+      "sector": "oeste-laguna",
+      "x": 395,
+      "y": 659,
+      "u": 0.324569,
+      "v": 0.510062,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        37,
+        39
+      ]
+    },
+    {
+      "id": 39,
+      "code": "ERV-39",
+      "sector": "oeste-laguna",
+      "x": 438,
+      "y": 625,
+      "u": 0.359901,
+      "v": 0.483746,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        38,
+        40
+      ]
+    },
+    {
+      "id": 40,
+      "code": "ERV-40",
+      "sector": "oeste-laguna",
+      "x": 484,
+      "y": 596,
+      "u": 0.397699,
+      "v": 0.4613,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        39,
+        41
+      ]
+    },
+    {
+      "id": 41,
+      "code": "ERV-41",
+      "sector": "oeste-laguna",
+      "x": 529,
+      "y": 565,
+      "u": 0.434675,
+      "v": 0.437307,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        16,
+        40
+      ],
+      "note": "Junção candidata pendente de revisão visual."
+    },
+    {
+      "id": 42,
+      "code": "ERV-42",
+      "sector": "antonio-prado",
+      "x": 608,
+      "y": 973,
+      "u": 0.499589,
+      "v": 0.753096,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        5,
+        43
+      ]
+    },
+    {
+      "id": 43,
+      "code": "ERV-43",
+      "sector": "antonio-prado",
+      "x": 651,
+      "y": 942,
+      "u": 0.534922,
+      "v": 0.729102,
+      "icon": "estrela-roxa",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        42,
+        44
+      ]
+    },
+    {
+      "id": 44,
+      "code": "ERV-44",
+      "sector": "antonio-prado",
+      "x": 702,
+      "y": 920,
+      "u": 0.576828,
+      "v": 0.712074,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        43,
+        45
+      ]
+    },
+    {
+      "id": 45,
+      "code": "ERV-45",
+      "sector": "antonio-prado",
+      "x": 747,
+      "y": 889,
+      "u": 0.613804,
+      "v": 0.68808,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        44,
+        46
+      ]
+    },
+    {
+      "id": 46,
+      "code": "ERV-46",
+      "sector": "antonio-prado",
+      "x": 794,
+      "y": 865,
+      "u": 0.652424,
+      "v": 0.669505,
+      "icon": "lupa-azul",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        45,
+        47
+      ]
+    },
+    {
+      "id": 47,
+      "code": "ERV-47",
+      "sector": "antonio-prado",
+      "x": 845,
+      "y": 846,
+      "u": 0.69433,
+      "v": 0.654799,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        46,
+        48
+      ]
+    },
+    {
+      "id": 48,
+      "code": "ERV-48",
+      "sector": "antonio-prado",
+      "x": 882,
+      "y": 807,
+      "u": 0.724733,
+      "v": 0.624613,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        47,
+        49
+      ]
+    },
+    {
+      "id": 49,
+      "code": "ERV-49",
+      "sector": "antonio-prado",
+      "x": 916,
+      "y": 766,
+      "u": 0.752671,
+      "v": 0.592879,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        48,
+        50,
+        57
+      ]
+    },
+    {
+      "id": 50,
+      "code": "ERV-50",
+      "sector": "antonio-prado",
+      "x": 965,
+      "y": 710,
+      "u": 0.792933,
+      "v": 0.549536,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        49,
+        51
+      ]
+    },
+    {
+      "id": 51,
+      "code": "ERV-51",
+      "sector": "antonio-prado",
+      "x": 972,
+      "y": 638,
+      "u": 0.798685,
+      "v": 0.493808,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        50,
+        52
+      ]
+    },
+    {
+      "id": 52,
+      "code": "ERV-52",
+      "sector": "antonio-prado",
+      "x": 1008,
+      "y": 582,
+      "u": 0.828266,
+      "v": 0.450464,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        51,
+        53
+      ]
+    },
+    {
+      "id": 53,
+      "code": "ERV-53",
+      "sector": "antonio-prado",
+      "x": 1042,
+      "y": 518,
+      "u": 0.856204,
+      "v": 0.400929,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        52,
+        54
+      ]
+    },
+    {
+      "id": 54,
+      "code": "ERV-54",
+      "sector": "antonio-prado",
+      "x": 1016,
+      "y": 453,
+      "u": 0.83484,
+      "v": 0.350619,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        53,
+        55
+      ]
+    },
+    {
+      "id": 55,
+      "code": "ERV-55",
+      "sector": "antonio-prado",
+      "x": 1003,
+      "y": 383,
+      "u": 0.824158,
+      "v": 0.29644,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        54,
+        56
+      ]
+    },
+    {
+      "id": 56,
+      "code": "ERV-56",
+      "sector": "antonio-prado",
+      "x": 1000,
+      "y": 210,
+      "u": 0.821693,
+      "v": 0.162539,
+      "icon": "santuario",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        55
+      ],
+      "destination": "Antônio Prado · RS",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
+    },
+    {
+      "id": 57,
+      "code": "ERV-57",
+      "sector": "leste-laguna",
+      "x": 884,
+      "y": 714,
+      "u": 0.726376,
+      "v": 0.552632,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        49,
+        58
+      ]
+    },
+    {
+      "id": 58,
+      "code": "ERV-58",
+      "sector": "leste-laguna",
+      "x": 832,
+      "y": 679,
+      "u": 0.683648,
+      "v": 0.525542,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        57,
+        59
+      ]
+    },
+    {
+      "id": 59,
+      "code": "ERV-59",
+      "sector": "leste-laguna",
+      "x": 785,
+      "y": 643,
+      "u": 0.645029,
+      "v": 0.497678,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        58,
+        60
+      ]
+    },
+    {
+      "id": 60,
+      "code": "ERV-60",
+      "sector": "leste-laguna",
+      "x": 738,
+      "y": 611,
+      "u": 0.606409,
+      "v": 0.47291,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        59,
+        61
+      ]
+    },
+    {
+      "id": 61,
+      "code": "ERV-61",
+      "sector": "leste-laguna",
+      "x": 704,
+      "y": 646,
+      "u": 0.578472,
+      "v": 0.5,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        60,
+        62
+      ]
+    },
+    {
+      "id": 62,
+      "code": "ERV-62",
+      "sector": "leste-laguna",
+      "x": 668,
+      "y": 686,
+      "u": 0.548891,
+      "v": 0.53096,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        13,
+        61
+      ],
+      "note": "Junção candidata pendente de revisão visual."
+    }
+  ],
+  "paths": {
+    "inicio": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "tronco-laguna": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "paranagua": [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "oeste-laguna": [
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+    ],
+    "antonio-prado": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+    ],
+    "leste-laguna": [
+      57,
+      58,
+      59,
+      60,
+      61,
+      62
+    ]
+  },
+  "candidate_edges": [
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      14
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      15,
+      16
+    ],
+    [
+      16,
+      17
+    ],
+    [
+      17,
+      18
+    ],
+    [
+      18,
+      19
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      5,
+      21
+    ],
+    [
+      21,
+      22
+    ],
+    [
+      22,
+      23
+    ],
+    [
+      23,
+      24
+    ],
+    [
+      24,
+      25
+    ],
+    [
+      25,
+      26
+    ],
+    [
+      26,
+      27
+    ],
+    [
+      27,
+      28
+    ],
+    [
+      28,
+      29
+    ],
+    [
+      29,
+      30
+    ],
+    [
+      30,
+      31
+    ],
+    [
+      31,
+      32
+    ],
+    [
+      32,
+      33
+    ],
+    [
+      33,
+      34
+    ],
+    [
+      34,
+      35
+    ],
+    [
+      27,
+      36
+    ],
+    [
+      36,
+      37
+    ],
+    [
+      37,
+      38
+    ],
+    [
+      38,
+      39
+    ],
+    [
+      39,
+      40
+    ],
+    [
+      40,
+      41
+    ],
+    [
+      41,
+      16
+    ],
+    [
+      5,
+      42
+    ],
+    [
+      42,
+      43
+    ],
+    [
+      43,
+      44
+    ],
+    [
+      44,
+      45
+    ],
+    [
+      45,
+      46
+    ],
+    [
+      46,
+      47
+    ],
+    [
+      47,
+      48
+    ],
+    [
+      48,
+      49
+    ],
+    [
+      49,
+      50
+    ],
+    [
+      50,
+      51
+    ],
+    [
+      51,
+      52
+    ],
+    [
+      52,
+      53
+    ],
+    [
+      53,
+      54
+    ],
+    [
+      54,
+      55
+    ],
+    [
+      55,
+      56
+    ],
+    [
+      49,
+      57
+    ],
+    [
+      57,
+      58
+    ],
+    [
+      58,
+      59
+    ],
+    [
+      59,
+      60
+    ],
+    [
+      60,
+      61
+    ],
+    [
+      61,
+      62
+    ],
+    [
+      62,
+      13
+    ]
+  ],
+  "review": {
+    "junctions_to_confirm": [
+      {
+        "edge": [
+          41,
+          16
+        ],
+        "reason": "Conferir se a transversal oeste se une à casa 16 ou 15 no galho de Laguna; não presumir atalho."
+      },
+      {
+        "edge": [
+          62,
+          13
+        ],
+        "reason": "Conferir junção da transversal leste com a circulação 13 ou identificação 12."
+      }
+    ],
+    "sanctuaries": {
+      "laguna": 20,
+      "paranagua": 35,
+      "antonio-prado": 56
+    },
+    "sanctuary_edges_pending": [
+      [
+        19,
+        20
+      ],
+      [
+        34,
+        35
+      ],
+      [
+        55,
+        56
+      ]
+    ],
+    "movement_direction": "pending",
+    "return_policy": "pending",
+    "sanctuary_roles": "pending"
+  },
+  "validation": {
+    "nodes": 62,
+    "unique_codes": 62,
+    "edges": 63,
+    "reachable_undirected": 62,
+    "cycles_undirected": 2,
+    "directed_movement_validated": false,
+    "visual_overlay_approved": false
+  }
+}

@@ -1,0 +1,1475 @@
+{
+  "schema_version": 2,
+  "map": "jequitiba",
+  "status": "inventario-completo-rotas-candidatas-nao-habilitado",
+  "asset": "public/mapas/regionais/jequitiba.webp",
+  "asset_sha256": "7726e2913899b5364edcf01b37276163d292cbe778df577a3e1f98d1df5199b6",
+  "width": 1116,
+  "height": 1410,
+  "rule_reference": "main:src/game/yggdrasilV2.ts",
+  "coordinate_system": "pixel, origem canto superior esquerdo; u=x/width, v=y/height. Centros aproximados por inspeção visual; IDs técnicos provisórios, não renderizar.",
+  "counts": {
+    "inicio": 1,
+    "circulacao": 37,
+    "lupa-azul": 4,
+    "livro-verde": 6,
+    "espadas": 7,
+    "estrela-roxa": 4,
+    "santuario": 3
+  },
+  "notes": [
+    "62 posições visuais: 58 círculos + início + três medalhões. Contagem de passos e acionamento dos santuários pendentes.",
+    "Funções candidatas segundo Kind/labels/tones da Yggdrasil. Papéis dos santuários pendentes.",
+    "Arestas não direcionadas; duas junções requerem revisão de sobreposição. Não considerar grafo homologado.",
+    "Não alterar arte nem habilitar mapa. IDs de documentação 1..62; motor 0-based."
+  ],
+  "nodes": [
+    {
+      "id": 1,
+      "code": "JEQ-01",
+      "sector": "inicio-tronco",
+      "x": 550,
+      "y": 1341,
+      "u": 0.492832,
+      "v": 0.951064,
+      "icon": "inicio",
+      "kind_candidate": "S",
+      "game_function": "inicio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        2
+      ],
+      "position_type": "semantic-marker"
+    },
+    {
+      "id": 2,
+      "code": "JEQ-02",
+      "sector": "inicio-tronco",
+      "x": 540,
+      "y": 1279,
+      "u": 0.483871,
+      "v": 0.907092,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "code": "JEQ-03",
+      "sector": "inicio-tronco",
+      "x": 545,
+      "y": 1216,
+      "u": 0.488351,
+      "v": 0.862411,
+      "icon": "lupa-azul",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": 4,
+      "code": "JEQ-04",
+      "sector": "inicio-tronco",
+      "x": 555,
+      "y": 1153,
+      "u": 0.497312,
+      "v": 0.81773,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": 5,
+      "code": "JEQ-05",
+      "sector": "inicio-tronco",
+      "x": 553,
+      "y": 1091,
+      "u": 0.49552,
+      "v": 0.773759,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": 6,
+      "code": "JEQ-06",
+      "sector": "inicio-tronco",
+      "x": 545,
+      "y": 1027,
+      "u": 0.488351,
+      "v": 0.728369,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        5,
+        7
+      ]
+    },
+    {
+      "id": 7,
+      "code": "JEQ-07",
+      "sector": "inicio-tronco",
+      "x": 546,
+      "y": 964,
+      "u": 0.489247,
+      "v": 0.683688,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": 8,
+      "code": "JEQ-08",
+      "sector": "inicio-tronco",
+      "x": 547,
+      "y": 899,
+      "u": 0.490143,
+      "v": 0.637589,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        7,
+        9,
+        22,
+        40
+      ]
+    },
+    {
+      "id": 9,
+      "code": "JEQ-09",
+      "sector": "inicio-tronco",
+      "x": 550,
+      "y": 843,
+      "u": 0.492832,
+      "v": 0.597872,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        8,
+        10
+      ]
+    },
+    {
+      "id": 10,
+      "code": "JEQ-10",
+      "sector": "inicio-tronco",
+      "x": 548,
+      "y": 788,
+      "u": 0.491039,
+      "v": 0.558865,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        9,
+        11
+      ]
+    },
+    {
+      "id": 11,
+      "code": "JEQ-11",
+      "sector": "inicio-tronco",
+      "x": 544,
+      "y": 734,
+      "u": 0.487455,
+      "v": 0.520567,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        10,
+        12
+      ]
+    },
+    {
+      "id": 12,
+      "code": "JEQ-12",
+      "sector": "inicio-tronco",
+      "x": 546,
+      "y": 676,
+      "u": 0.489247,
+      "v": 0.479433,
+      "icon": "lupa-azul",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        11,
+        13,
+        33,
+        56
+      ],
+      "note": "Junção candidata pendente de revisão visual."
+    },
+    {
+      "id": 13,
+      "code": "JEQ-13",
+      "sector": "inicio-tronco",
+      "x": 550,
+      "y": 637,
+      "u": 0.492832,
+      "v": 0.451773,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        12,
+        14
+      ]
+    },
+    {
+      "id": 14,
+      "code": "JEQ-14",
+      "sector": "inicio-tronco",
+      "x": 548,
+      "y": 594,
+      "u": 0.491039,
+      "v": 0.421277,
+      "icon": "estrela-roxa",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        13,
+        15
+      ]
+    },
+    {
+      "id": 15,
+      "code": "JEQ-15",
+      "sector": "inicio-tronco",
+      "x": 544,
+      "y": 554,
+      "u": 0.487455,
+      "v": 0.392908,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        14,
+        16
+      ]
+    },
+    {
+      "id": 16,
+      "code": "JEQ-16",
+      "sector": "inicio-tronco",
+      "x": 547,
+      "y": 513,
+      "u": 0.490143,
+      "v": 0.36383,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        15,
+        17,
+        34
+      ],
+      "note": "Junção candidata pendente de revisão visual."
+    },
+    {
+      "id": 17,
+      "code": "JEQ-17",
+      "sector": "inicio-tronco",
+      "x": 538,
+      "y": 473,
+      "u": 0.482079,
+      "v": 0.335461,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        16,
+        18
+      ]
+    },
+    {
+      "id": 18,
+      "code": "JEQ-18",
+      "sector": "inicio-tronco",
+      "x": 538,
+      "y": 435,
+      "u": 0.482079,
+      "v": 0.308511,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        17,
+        19
+      ]
+    },
+    {
+      "id": 19,
+      "code": "JEQ-19",
+      "sector": "inicio-tronco",
+      "x": 548,
+      "y": 396,
+      "u": 0.491039,
+      "v": 0.280851,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        18,
+        20
+      ]
+    },
+    {
+      "id": 20,
+      "code": "JEQ-20",
+      "sector": "inicio-tronco",
+      "x": 557,
+      "y": 358,
+      "u": 0.499104,
+      "v": 0.253901,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        19,
+        21
+      ]
+    },
+    {
+      "id": 21,
+      "code": "JEQ-21",
+      "sector": "inicio-tronco",
+      "x": 552,
+      "y": 200,
+      "u": 0.494624,
+      "v": 0.141844,
+      "icon": "santuario",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        20
+      ],
+      "destination": "Paraty · RJ",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
+    },
+    {
+      "id": 22,
+      "code": "JEQ-22",
+      "sector": "galho-oeste",
+      "x": 503,
+      "y": 882,
+      "u": 0.450717,
+      "v": 0.625532,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        8,
+        23
+      ]
+    },
+    {
+      "id": 23,
+      "code": "JEQ-23",
+      "sector": "galho-oeste",
+      "x": 459,
+      "y": 863,
+      "u": 0.41129,
+      "v": 0.612057,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        22,
+        24
+      ]
+    },
+    {
+      "id": 24,
+      "code": "JEQ-24",
+      "sector": "galho-oeste",
+      "x": 414,
+      "y": 847,
+      "u": 0.370968,
+      "v": 0.600709,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        23,
+        25
+      ]
+    },
+    {
+      "id": 25,
+      "code": "JEQ-25",
+      "sector": "galho-oeste",
+      "x": 369,
+      "y": 833,
+      "u": 0.330645,
+      "v": 0.59078,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        24,
+        26
+      ]
+    },
+    {
+      "id": 26,
+      "code": "JEQ-26",
+      "sector": "galho-oeste",
+      "x": 330,
+      "y": 807,
+      "u": 0.295699,
+      "v": 0.57234,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        25,
+        27
+      ]
+    },
+    {
+      "id": 27,
+      "code": "JEQ-27",
+      "sector": "galho-oeste",
+      "x": 288,
+      "y": 787,
+      "u": 0.258065,
+      "v": 0.558156,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        26,
+        28
+      ]
+    },
+    {
+      "id": 28,
+      "code": "JEQ-28",
+      "sector": "galho-oeste",
+      "x": 243,
+      "y": 769,
+      "u": 0.217742,
+      "v": 0.54539,
+      "icon": "estrela-roxa",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        27,
+        29
+      ]
+    },
+    {
+      "id": 29,
+      "code": "JEQ-29",
+      "sector": "galho-oeste",
+      "x": 179,
+      "y": 716,
+      "u": 0.160394,
+      "v": 0.507801,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        28,
+        30
+      ]
+    },
+    {
+      "id": 30,
+      "code": "JEQ-30",
+      "sector": "galho-oeste",
+      "x": 215,
+      "y": 671,
+      "u": 0.192652,
+      "v": 0.475887,
+      "icon": "lupa-azul",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        29,
+        31
+      ]
+    },
+    {
+      "id": 31,
+      "code": "JEQ-31",
+      "sector": "galho-oeste",
+      "x": 298,
+      "y": 656,
+      "u": 0.267025,
+      "v": 0.465248,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        30,
+        32
+      ]
+    },
+    {
+      "id": 32,
+      "code": "JEQ-32",
+      "sector": "galho-oeste",
+      "x": 382,
+      "y": 642,
+      "u": 0.342294,
+      "v": 0.455319,
+      "icon": "estrela-roxa",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        31,
+        33
+      ]
+    },
+    {
+      "id": 33,
+      "code": "JEQ-33",
+      "sector": "galho-oeste",
+      "x": 464,
+      "y": 659,
+      "u": 0.415771,
+      "v": 0.467376,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        12,
+        32
+      ]
+    },
+    {
+      "id": 34,
+      "code": "JEQ-34",
+      "sector": "ouro-preto",
+      "x": 485,
+      "y": 481,
+      "u": 0.434588,
+      "v": 0.341135,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        16,
+        35
+      ],
+      "note": "Junção candidata pendente de revisão visual."
+    },
+    {
+      "id": 35,
+      "code": "JEQ-35",
+      "sector": "ouro-preto",
+      "x": 458,
+      "y": 418,
+      "u": 0.410394,
+      "v": 0.296454,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        34,
+        36
+      ]
+    },
+    {
+      "id": 36,
+      "code": "JEQ-36",
+      "sector": "ouro-preto",
+      "x": 390,
+      "y": 406,
+      "u": 0.349462,
+      "v": 0.287943,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        35,
+        37
+      ]
+    },
+    {
+      "id": 37,
+      "code": "JEQ-37",
+      "sector": "ouro-preto",
+      "x": 325,
+      "y": 381,
+      "u": 0.291219,
+      "v": 0.270213,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        36,
+        38
+      ]
+    },
+    {
+      "id": 38,
+      "code": "JEQ-38",
+      "sector": "ouro-preto",
+      "x": 258,
+      "y": 368,
+      "u": 0.231183,
+      "v": 0.260993,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        37,
+        39
+      ]
+    },
+    {
+      "id": 39,
+      "code": "JEQ-39",
+      "sector": "ouro-preto",
+      "x": 204,
+      "y": 205,
+      "u": 0.182796,
+      "v": 0.14539,
+      "icon": "santuario",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        38
+      ],
+      "destination": "Ouro Preto · MG",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
+    },
+    {
+      "id": 40,
+      "code": "JEQ-40",
+      "sector": "galho-leste",
+      "x": 587,
+      "y": 882,
+      "u": 0.525986,
+      "v": 0.625532,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        8,
+        41
+      ]
+    },
+    {
+      "id": 41,
+      "code": "JEQ-41",
+      "sector": "galho-leste",
+      "x": 624,
+      "y": 864,
+      "u": 0.55914,
+      "v": 0.612766,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        40,
+        42
+      ]
+    },
+    {
+      "id": 42,
+      "code": "JEQ-42",
+      "sector": "galho-leste",
+      "x": 660,
+      "y": 841,
+      "u": 0.591398,
+      "v": 0.596454,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        41,
+        43
+      ]
+    },
+    {
+      "id": 43,
+      "code": "JEQ-43",
+      "sector": "galho-leste",
+      "x": 701,
+      "y": 829,
+      "u": 0.628136,
+      "v": 0.587943,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        42,
+        44
+      ]
+    },
+    {
+      "id": 44,
+      "code": "JEQ-44",
+      "sector": "galho-leste",
+      "x": 743,
+      "y": 820,
+      "u": 0.665771,
+      "v": 0.58156,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        43,
+        45
+      ]
+    },
+    {
+      "id": 45,
+      "code": "JEQ-45",
+      "sector": "galho-leste",
+      "x": 783,
+      "y": 806,
+      "u": 0.701613,
+      "v": 0.571631,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        44,
+        46
+      ]
+    },
+    {
+      "id": 46,
+      "code": "JEQ-46",
+      "sector": "galho-leste",
+      "x": 821,
+      "y": 787,
+      "u": 0.735663,
+      "v": 0.558156,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        45,
+        47
+      ]
+    },
+    {
+      "id": 47,
+      "code": "JEQ-47",
+      "sector": "galho-leste",
+      "x": 856,
+      "y": 731,
+      "u": 0.767025,
+      "v": 0.51844,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        46,
+        48
+      ]
+    },
+    {
+      "id": 48,
+      "code": "JEQ-48",
+      "sector": "galho-leste",
+      "x": 918,
+      "y": 707,
+      "u": 0.822581,
+      "v": 0.501418,
+      "icon": "estrela-roxa",
+      "kind_candidate": "A",
+      "game_function": "acontecimento",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        47,
+        49
+      ]
+    },
+    {
+      "id": 49,
+      "code": "JEQ-49",
+      "sector": "galho-leste",
+      "x": 979,
+      "y": 677,
+      "u": 0.87724,
+      "v": 0.480142,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        48,
+        50
+      ]
+    },
+    {
+      "id": 50,
+      "code": "JEQ-50",
+      "sector": "galho-leste",
+      "x": 961,
+      "y": 623,
+      "u": 0.861111,
+      "v": 0.441844,
+      "icon": "lupa-azul",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        49,
+        51
+      ]
+    },
+    {
+      "id": 51,
+      "code": "JEQ-51",
+      "sector": "galho-leste",
+      "x": 904,
+      "y": 591,
+      "u": 0.810036,
+      "v": 0.419149,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        50,
+        52
+      ]
+    },
+    {
+      "id": 52,
+      "code": "JEQ-52",
+      "sector": "galho-leste",
+      "x": 842,
+      "y": 566,
+      "u": 0.75448,
+      "v": 0.401418,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        51,
+        53,
+        57
+      ]
+    },
+    {
+      "id": 53,
+      "code": "JEQ-53",
+      "sector": "galho-leste",
+      "x": 778,
+      "y": 570,
+      "u": 0.697133,
+      "v": 0.404255,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        52,
+        54
+      ]
+    },
+    {
+      "id": 54,
+      "code": "JEQ-54",
+      "sector": "galho-leste",
+      "x": 720,
+      "y": 597,
+      "u": 0.645161,
+      "v": 0.423404,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        53,
+        55
+      ]
+    },
+    {
+      "id": 55,
+      "code": "JEQ-55",
+      "sector": "galho-leste",
+      "x": 658,
+      "y": 613,
+      "u": 0.589606,
+      "v": 0.434752,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        54,
+        56
+      ]
+    },
+    {
+      "id": 56,
+      "code": "JEQ-56",
+      "sector": "galho-leste",
+      "x": 601,
+      "y": 642,
+      "u": 0.53853,
+      "v": 0.455319,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        12,
+        55
+      ],
+      "note": "Junção candidata pendente de revisão visual."
+    },
+    {
+      "id": 57,
+      "code": "JEQ-57",
+      "sector": "diamantina",
+      "x": 865,
+      "y": 525,
+      "u": 0.77509,
+      "v": 0.37234,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        52,
+        58
+      ]
+    },
+    {
+      "id": 58,
+      "code": "JEQ-58",
+      "sector": "diamantina",
+      "x": 882,
+      "y": 487,
+      "u": 0.790323,
+      "v": 0.34539,
+      "icon": "espadas",
+      "kind_candidate": "D",
+      "game_function": "desafio",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        57,
+        59
+      ]
+    },
+    {
+      "id": 59,
+      "code": "JEQ-59",
+      "sector": "diamantina",
+      "x": 853,
+      "y": 453,
+      "u": 0.764337,
+      "v": 0.321277,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        58,
+        60
+      ]
+    },
+    {
+      "id": 60,
+      "code": "JEQ-60",
+      "sector": "diamantina",
+      "x": 871,
+      "y": 411,
+      "u": 0.780466,
+      "v": 0.291489,
+      "icon": "livro-verde",
+      "kind_candidate": "C",
+      "game_function": "cotidiano",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        59,
+        61
+      ]
+    },
+    {
+      "id": 61,
+      "code": "JEQ-61",
+      "sector": "diamantina",
+      "x": 894,
+      "y": 367,
+      "u": 0.801075,
+      "v": 0.260284,
+      "icon": "circulacao",
+      "kind_candidate": "N",
+      "game_function": "circulacao",
+      "function_status": "mapped-by-yggdrasil-convention",
+      "neighbors": [
+        60,
+        62
+      ]
+    },
+    {
+      "id": 62,
+      "code": "JEQ-62",
+      "sector": "diamantina",
+      "x": 908,
+      "y": 206,
+      "u": 0.81362,
+      "v": 0.146099,
+      "icon": "santuario",
+      "kind_candidate": "T",
+      "game_function": "santuario",
+      "function_status": "sanctuary-role-pending",
+      "neighbors": [
+        61
+      ],
+      "destination": "Diamantina · MG",
+      "position_type": "semantic-marker",
+      "sanctuary_role": null
+    }
+  ],
+  "paths": {
+    "inicio-tronco": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "galho-oeste": [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+    ],
+    "ouro-preto": [
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "galho-leste": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+    ],
+    "diamantina": [
+      57,
+      58,
+      59,
+      60,
+      61,
+      62
+    ]
+  },
+  "candidate_edges": [
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      14
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      15,
+      16
+    ],
+    [
+      16,
+      17
+    ],
+    [
+      17,
+      18
+    ],
+    [
+      18,
+      19
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      20,
+      21
+    ],
+    [
+      8,
+      22
+    ],
+    [
+      22,
+      23
+    ],
+    [
+      23,
+      24
+    ],
+    [
+      24,
+      25
+    ],
+    [
+      25,
+      26
+    ],
+    [
+      26,
+      27
+    ],
+    [
+      27,
+      28
+    ],
+    [
+      28,
+      29
+    ],
+    [
+      29,
+      30
+    ],
+    [
+      30,
+      31
+    ],
+    [
+      31,
+      32
+    ],
+    [
+      32,
+      33
+    ],
+    [
+      33,
+      12
+    ],
+    [
+      16,
+      34
+    ],
+    [
+      34,
+      35
+    ],
+    [
+      35,
+      36
+    ],
+    [
+      36,
+      37
+    ],
+    [
+      37,
+      38
+    ],
+    [
+      38,
+      39
+    ],
+    [
+      8,
+      40
+    ],
+    [
+      40,
+      41
+    ],
+    [
+      41,
+      42
+    ],
+    [
+      42,
+      43
+    ],
+    [
+      43,
+      44
+    ],
+    [
+      44,
+      45
+    ],
+    [
+      45,
+      46
+    ],
+    [
+      46,
+      47
+    ],
+    [
+      47,
+      48
+    ],
+    [
+      48,
+      49
+    ],
+    [
+      49,
+      50
+    ],
+    [
+      50,
+      51
+    ],
+    [
+      51,
+      52
+    ],
+    [
+      52,
+      53
+    ],
+    [
+      53,
+      54
+    ],
+    [
+      54,
+      55
+    ],
+    [
+      55,
+      56
+    ],
+    [
+      56,
+      12
+    ],
+    [
+      52,
+      57
+    ],
+    [
+      57,
+      58
+    ],
+    [
+      58,
+      59
+    ],
+    [
+      59,
+      60
+    ],
+    [
+      60,
+      61
+    ],
+    [
+      61,
+      62
+    ]
+  ],
+  "review": {
+    "junctions_to_confirm": [
+      {
+        "edge": [
+          16,
+          34
+        ],
+        "reason": "Junção de Ouro Preto ao tronco: conferir se a trilha diagonal se conecta à casa 16 ou à 17."
+      },
+      {
+        "edge": [
+          56,
+          12
+        ],
+        "reason": "Retorno do galho direito: conferir conexão com 12 (lupa) ou 13 (circulação)."
+      }
+    ],
+    "sanctuaries": {
+      "paraty": 21,
+      "ouro-preto": 39,
+      "diamantina": 62
+    },
+    "sanctuary_edges_pending": [
+      [
+        20,
+        21
+      ],
+      [
+        38,
+        39
+      ],
+      [
+        61,
+        62
+      ]
+    ],
+    "movement_direction": "pending",
+    "return_policy": "pending",
+    "sanctuary_roles": "pending"
+  },
+  "validation": {
+    "nodes": 62,
+    "unique_codes": 62,
+    "edges": 63,
+    "reachable_undirected": 62,
+    "cycles_undirected": 2,
+    "directed_movement_validated": false,
+    "visual_overlay_approved": false
+  }
+}

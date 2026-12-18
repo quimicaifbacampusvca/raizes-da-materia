@@ -1,6 +1,8 @@
 import BoardViewport from './BoardViewport'
 import UiIcon from './UiIcon'
-import {type ReactNode} from 'react'
+import {useEffect,useState,type ReactNode} from 'react'
+import {guardianFor,useGuardianMap,useGuardianNames,pilotPortrait} from './GuardianContext'
+import {renderGuardianToken} from './GuardianModel'
 import GuardianBoardTokens from './GuardianBoardTokens'
 import {houses,labels} from '../game/yggdrasilV2'
 import {atoms} from '../game/localAtoms'
@@ -17,21 +19,24 @@ export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId}:{pawns:{s
  return <g key={h.id} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={'Casa '+(h.id+1)+' · '+(h.name||labels[h.kind])} onClick={()=>active&&onMove(h.id)} onKeyDown={e=>{if(active&&['Enter',' '].includes(e.key)){e.preventDefault();onMove(h.id)}}} style={{cursor:active?'pointer':undefined}}><title>{h.id+1} · {h.name||labels[h.kind]}</title><circle cx={h.x} cy={h.y} r={active?15:11} fill={active?'#fff5b644':'transparent'} stroke={active?'#175544':'none'} strokeWidth="3"/></g>
  })}<GuardianBoardTokens pawns={pawns}/></svg></BoardViewport>{targets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{targets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}</section>
 }
-const portraits=['dainn','vedrfolnir','ratatoskr','nidhoggr']
-export function Guardian({seat,size=24}:{seat:number;size?:number}){
- const i=seat-1
- return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={guardians[i]}>
-   <title>{guardians[i]}</title>
-   <image href={import.meta.env.BASE_URL+'peoes/'+portraits[i]+'.webp'} width="100" height="100" preserveAspectRatio="xMidYMid meet" data-portrait-status="official-gold"/>
+export function Guardian({seat,size=24,mapId}:{seat:number;size?:number;mapId?:string}){
+ const context=useGuardianMap(),map=mapId??context,identity=guardianFor(map,seat)
+ const [art,setArt]=useState<string|null>(null)
+ useEffect(()=>{let live=true;setArt(null);if(map!=='yggdrasil'&&identity)renderGuardianToken(seat,map).then(v=>{if(live)setArt(v)},()=>{});return()=>{live=false}},[map,seat,identity])
+ const href=map==='yggdrasil'&&identity?pilotPortrait(identity.id):art
+ return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={identity?.name??'Guardião'} data-model={identity?.id}>
+   <title>{identity?.name??'Guardião'}</title>
+   {href?<image href={href} width="100" height="100" preserveAspectRatio="xMidYMid meet" data-portrait-status={map==='yggdrasil'?'official-gold':'model-render'}/>:<path d="M50 15L85 50L50 85L15 50Z" fill="#a98a49" stroke="#584222"/>}
  </svg>
 }
 export function GuardianPicker({value,onChange,label,gallery=false}:{value:number;onChange:(v:number)=>void;label:string;gallery?:boolean}){
+ const guardians=useGuardianNames()
  return <fieldset className={'my-3'+(gallery?' profile-guardian-gallery':'')}><legend>{label}</legend><div className="grid grid-cols-2 gap-2">
  {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm" style={gallery?undefined:{borderColor:value===i+1?guardianInk(i):undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+guardianInk(i):undefined}}>
  <Guardian seat={i+1} size={gallery?128:48}/><span>{name}</span>{gallery&&value===i+1&&<span className="profile-guardian-selected" aria-hidden="true"><UiIcon name="check"/></span>}</button>)}</div></fieldset>
 }
 export function DomainAvatar({seat}:{seat:number}){
- return <image className="domain-avatar" data-guardian={seat} data-format="webp" data-portrait-status="official-gold" href={import.meta.env.BASE_URL+'peoes/'+portraits[seat-1]+'.webp'} x="3" y="0" width="35" height="35" preserveAspectRatio="xMidYMid meet" pointerEvents="none"/>
+ return <svg className="domain-avatar" data-guardian={seat} x="3" y="0" width="35" height="35" pointerEvents="none"><Guardian seat={seat} size={35}/></svg>
 }
 // Coordinates measured on the unchanged 1888 × 1335 physical Atlas artwork.
 export function atlasCell(a:(typeof atoms)[number]){
@@ -45,6 +50,7 @@ export function PhysicalAtlas({controls,zoomIcons=false,...props}:PhysicalAtlasA
 // A single current edition for the match, consultation and material previews.
 // The source WebP remains unmodified; its outdated instructions are covered by the shared SVG.
 export function PhysicalAtlasArtwork({marks,filter='all',family='all',activeSeat,protectedSymbols=[],onSelect,consultation=false}:PhysicalAtlasArtworkProps){
+ const guardians=useGuardianNames()
  const owners=new Map(marks.map(m=>[m.symbol,m.seat]))
  const playable=new Set(playableElements.map(e=>e.symbol))
  return <svg className="atlas-current-art" viewBox="0 0 1888 1335" preserveAspectRatio="xMidYMid meet" role="img" aria-label={consultation?'Atlas periódico de consulta': 'Atlas periódico, '+owners.size+' de 50 elementos conquistados'}>

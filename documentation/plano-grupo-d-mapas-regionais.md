@@ -1,0 +1,6 @@
+# Grupo D — integração regional, etapa de recuperação das artes
+Os cinco PNGs finais da pasta Mapas regionais do Brasil — 62 posições foram recuperados pelos IDs históricos do Drive. Conferência visual: títulos e destinos coincidem com o catálogo; dimensões e SHA-256 registrados no manifesto. Não afirmar quantidade de casas verificadas por imagem: grafo ainda não mapeado.
+- Samaúma e Umbuzeiro: segmentos transferidos para o arquivo 4bb09fc03cb73315a79216d363b6e54b9e0af1ab; workflow de importação restrito à branch de expansão verifica hashes e converte em WebP de qualidade 94, sem redimensionar/recortar, antes de registrar arquivos públicos. O workflow não deve permanecer na main após a importação.
+- Pequizeiro, Jequitibá-rosa e Erva-mate: arquivos originais recuperados e WebPs locais preparados; transferência interrompida. Não referenciar caminhos ausentes.
+- O catálogo História e seletor de expedições reutilizam o campo art para prévias dos dois primeiros mapas. Mantêm disponível=false e guardiões pendentes: prévia não equivale a partida jogável.
+- Próximos passos: confirmar importação, importar demais artes, mapear e validar casas/rotas e santuários, adaptar movimentação local/online e 2D/3D para identidade de mapa, testar cada expedição antes de habilitar. Preservar Yggdrasil e regras vigentes. PR63 independente.

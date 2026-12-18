@@ -1,0 +1,214 @@
+{
+  "status": "proposta-nao-aprovada",
+  "guidelines": {
+    "per_map": 4,
+    "slots": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "exclusive_to_map": true,
+    "portrait": "WebP transparente, gravura em ouro envelhecido, sem medalhão/base circular, silhueta de leitura clara",
+    "model": "GLB dourado, sem pedestal, mesma escala visual e acabamento do piloto; verificar licença e origem antes de importar",
+    "gameplay": "cosméticos, sem novos poderes ou vantagens; manter cores de assento e regras existentes",
+    "release": "não habilitar seleção regional pública enquanto artes, modelos e identidade por mapa não forem homologados"
+  },
+  "maps": [
+    {
+      "id": "samauma",
+      "name": "Samaúma",
+      "region": "Norte",
+      "guardians": [
+        {
+          "slot": 1,
+          "id": "samauma:onca-pintada",
+          "animal": "Onça-pintada",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 2,
+          "id": "samauma:harpia",
+          "animal": "Harpia",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 3,
+          "id": "samauma:boto-cor-de-rosa",
+          "animal": "Boto-cor-de-rosa",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 4,
+          "id": "samauma:uacari-vermelho",
+          "animal": "Uacari-vermelho",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        }
+      ]
+    },
+    {
+      "id": "umbuzeiro",
+      "name": "Umbuzeiro",
+      "region": "Nordeste",
+      "guardians": [
+        {
+          "slot": 1,
+          "id": "umbuzeiro:tatu-bola",
+          "animal": "Tatu-bola",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 2,
+          "id": "umbuzeiro:ararinha-azul",
+          "animal": "Ararinha-azul",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 3,
+          "id": "umbuzeiro:moco",
+          "animal": "Mocó",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 4,
+          "id": "umbuzeiro:asa-branca",
+          "animal": "Asa-branca",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        }
+      ]
+    },
+    {
+      "id": "pequizeiro",
+      "name": "Pequizeiro",
+      "region": "Centro-Oeste",
+      "guardians": [
+        {
+          "slot": 1,
+          "id": "pequizeiro:lobo-guara",
+          "animal": "Lobo-guará",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 2,
+          "id": "pequizeiro:tamandua-bandeira",
+          "animal": "Tamanduá-bandeira",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 3,
+          "id": "pequizeiro:ema",
+          "animal": "Ema",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 4,
+          "id": "pequizeiro:seriema",
+          "animal": "Seriema",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        }
+      ]
+    },
+    {
+      "id": "jequitiba",
+      "name": "Jequitibá-rosa",
+      "region": "Sudeste",
+      "guardians": [
+        {
+          "slot": 1,
+          "id": "jequitiba:mico-leao-dourado",
+          "animal": "Mico-leão-dourado",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 2,
+          "id": "jequitiba:muriqui-do-sul",
+          "animal": "Muriqui-do-sul",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 3,
+          "id": "jequitiba:jacutinga",
+          "animal": "Jacutinga",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 4,
+          "id": "jequitiba:preguica-de-coleira",
+          "animal": "Preguiça-de-coleira",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        }
+      ]
+    },
+    {
+      "id": "erva-mate",
+      "name": "Erva-mate",
+      "region": "Sul",
+      "guardians": [
+        {
+          "slot": 1,
+          "id": "erva-mate:graxaim-do-mato",
+          "animal": "Graxaim-do-mato",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 2,
+          "id": "erva-mate:gralha-azul",
+          "animal": "Gralha-azul",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 3,
+          "id": "erva-mate:papagaio-charao",
+          "animal": "Papagaio-charão",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        },
+        {
+          "slot": 4,
+          "id": "erva-mate:bugio-ruivo",
+          "animal": "Bugio-ruivo",
+          "status": "candidate",
+          "portrait": null,
+          "model": null
+        }
+      ]
+    }
+  ]
+}

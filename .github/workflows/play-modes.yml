@@ -19,6 +19,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: play-modes-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   navigation:
     runs-on: ubuntu-24.04

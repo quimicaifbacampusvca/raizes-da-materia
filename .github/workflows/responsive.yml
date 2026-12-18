@@ -12,33 +12,6 @@ on:
       - 'tsconfig*.json'
       - 'index.html'
       - 'playwright.config.ts'
-      - '!src/components/librasManual.css'
-      - 'tests/responsividade.spec.ts'
-      - 'tests/local-game.spec.ts'
-      - 'tests/home-redesign.spec.ts'
-      - 'tests/guardians.spec.ts'
-      - 'tests/arena-mobile.spec.ts'
-      - 'tests/encounter-chamber.spec.ts'
-      - 'tests/domain-atlas.spec.ts'
-      - 'tests/periodic-atlas.spec.ts'
-      - 'tests/guided-tutorial.spec.ts'
-      - 'tests/accessibility.spec.ts'
-      - 'tests/fixtures/**'
-      - 'tests/sql/**'
-      - '.github/workflows/responsive.yml'
-      - '.github/actions/interface-suite/**'
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'public/**'
-      - 'database/**'
-      - 'package*.json'
-      - 'vite.config.ts'
-      - 'tsconfig*.json'
-      - 'index.html'
-      - 'playwright.config.ts'
-      - '!src/components/librasManual.css'
       - 'tests/responsividade.spec.ts'
       - 'tests/local-game.spec.ts'
       - 'tests/home-redesign.spec.ts'
@@ -58,15 +31,20 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: responsive-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   interface:
-    name: Playwright — ${{ matrix.browser }}
+    name: Playwright — ${{ matrix.browser }} (${{ matrix.shard }}/2)
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/interface-suite
@@ -77,77 +55,16 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Instalar navegadores Playwright
         run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Compilar aplicativo
-        run: npm run build
-      - name: Testar dimensões, doca e painéis
-        run: npx playwright test --grep-invert 'Atlas de consulta ·|Tutorial guiado ·' --project=${{ matrix.browser }}
+      # A configuração padrão inicia o Vite em modo dev. Pages verifica o build.
+      - name: Executar a suíte completa em duas partes sem sobreposição
+        run: npx playwright test --shard=${{ matrix.shard }}/2 --project=${{ matrix.browser }}
       - name: Preservar evidências e capturas
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: responsive-${{ matrix.browser }}
+          name: responsive-${{ matrix.browser }}-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           if-no-files-found: ignore
-          retention-days: 7
-
-  atlas:
-    name: Atlas Periódico — ${{ matrix.browser }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/interface-suite
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run build
-      - name: Validar Atlas e fluxo Regras → Atlas → Libras
-        run: npx playwright test tests/periodic-atlas.spec.ts tests/local-game.spec.ts --grep 'Atlas de consulta ·|objetivo, atlas e prática de Libras' --project=${{ matrix.browser }}
-      - name: Preservar capturas e relatório do Atlas
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: atlas-periodico-${{ matrix.browser }}
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: error
-          retention-days: 7
-
-  tutorial:
-    name: Tutorial P11 — ${{ matrix.browser }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/interface-suite
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run build
-      - name: Validar exercícios e isolamento do Tutorial
-        run: npx playwright test tests/guided-tutorial.spec.ts --project=${{ matrix.browser }}
-      - name: Preservar evidências do P11
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tutorial-p11-${{ matrix.browser }}
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: error
           retention-days: 7

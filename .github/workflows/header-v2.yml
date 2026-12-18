@@ -5,13 +5,10 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'src/components/GameHeader.tsx'
-      - 'src/components/gameHeaderUnified.css'
-      - 'src/App.tsx'
-      - 'src/LocalGame.tsx'
-      - 'src/OnlineRoom.tsx'
-      - 'src/pages/History.tsx'
-      - 'src/components/librasManual.css'
-      - 'tests/history.audit.ts'
+      - 'src/components/gameHeader*.css'
+      - 'src/components/MatchHeader.tsx'
+      - 'src/components/NavigationDrawer.tsx'
+      - 'src/components/navigationDrawer.css'
       - 'tests/header.audit.ts'
       - 'playwright.header.config.ts'
       - '.github/workflows/header-v2.yml'
