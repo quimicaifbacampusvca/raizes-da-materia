@@ -1,7 +1,23 @@
-# Integração regional — protótipo local (PR65)
-- Cinco grafos da documentação adaptados à interface BoardDefinition; o piloto permanece padrão, com suas mesmas casas e rotas.
-- Acesso experimental local em desenvolvimento ou com ?mapas-teste=1. Seletor e preparação escolhem o mesmo tabuleiro; online e catálogo público mantêm bloqueio de produção.
-- Reutiliza createGame, dados, encontros, baralhos, domínio, retorno, câmera, fichas e diálogo de santuário. Usa guardiões do piloto provisoriamente, não inventa guardiões regionais.
-- Decisões experimentais: origem/oeste, conhecimento/centro, transformação/leste; lupa roxa da Samaúma como identificação pelo símbolo; direções conforme ordem dos percursos candidatos. Não são homologações. Terminais sem avanço utilizam a regra existente de retorno obrigatório. Coordenadas e ligações pendentes precisam de revisão visual.
-- Online ainda depende de identidade de mapa persistida por sala e RPCs/SQL baseados no grafo correto (não trocar só o cliente). Manter compatibilidade com salas antigas.
-- Aceitação antes de liberar: typecheck/build, teste local em cada mapa, todos os destinos e tipos de casa, bifurcações e retorno, santuários/efeitos, 2D/3D mobile/desktop, homologar guardiões e rotas, sincronização online. Nenhum teste executado por este commit.
+# Partida local experimental dos mapas regionais (PR #65)
+
+Em desenvolvimento ou pelo endereço `?mapas-teste=1#Local`, o jogador pode escolher uma das cinco expedições regionais e seus guardiões. Yggdrasil continua como mapa padrão, com 75 casas. Cada expedição regional usa as casas da própria arte.
+
+| Mapa | Casas alcançáveis a partir do início | Conexões dirigidas |
+| --- | ---: | ---: |
+| Samaúma | 62 | 62 |
+| Umbuzeiro | 62 | 65 |
+| Pequizeiro | 62 | 64 |
+| Jequitibá-rosa | 62 | 63 |
+| Erva-mate | 62 | 63 |
+
+Contagem conferida em `src/game/boardDefinitions.ts` na revisão `24c523b`. Cada mapa tem quatro modelos de guardião em `public/guardioes-3d/regionais/`. As quatro pontas secundárias da Samaúma exigem retorno pelo galho.
+
+## Convenções em avaliação
+
+O protótipo interpreta a lupa roxa da Samaúma como casa de identificação. Os três santuários seguem a disposição oeste (Origem), centro (Conhecimento) e leste (Transformação). Essas duas convenções aguardam decisão de desenho do jogo.
+
+## Evidências e publicação
+
+O [PR #65](https://github.com/quimicaifbacampusvca/raizes-da-materia/pull/65) registra os testes de movimento, as chegadas aos 15 santuários e a comparação com consultas SQL. A [inspeção em 390 e 1440 px](https://github.com/quimicaifbacampusvca/raizes-da-materia/actions/runs/50191389023) cobre os guardiões regionais e o piloto.
+
+Artes e modelos usados em partida ficam em `public/`. Levantamentos, propostas e SQL experimental ficam em `documentation/`. A abertura de salas regionais tem [escopo próprio](integracao-online-regional.md), incluindo persistência da identidade e revisão do mapa, reconexão e compatibilidade com salas antigas.
