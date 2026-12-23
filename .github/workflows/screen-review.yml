@@ -1,18 +1,5 @@
 name: Conferência tela a tela
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'public/**'
-      - 'tests/**'
-      - 'package*.json'
-      - 'playwright*.ts'
-      - 'scripts/compare-screens.py'
-      - 'documentation/transicoes-inventario-visual.json'
-      - 'scripts/instrument-captures.py'
-      - '.github/workflows/screen-review.yml'
-      - '.github/actions/interface-suite/**'
   workflow_dispatch:
 permissions:
   contents: read

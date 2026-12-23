@@ -1,0 +1,65 @@
+{
+  "source_commit": "4bb09fc03cb73315a79216d363b6e54b9e0af1ab",
+  "maps": [
+    {
+      "id": "samauma",
+      "drive_file_id": "1AiiexC_rjF8wja25FKFS70FIacHjQyns",
+      "source_name": "01 - Norte - Samaúma.png",
+      "source_sha256": "b5a0b2f30f9cc915dd6988c8f583f997a3082e2907068e236feec056d885a3bb",
+      "width": 1216,
+      "height": 1294,
+      "output": "public/mapas/regionais/samauma.webp",
+      "status": "preview_imported",
+      "webp_sha256": "028d6a4bd31bcd75a7712b5cf3d31d42b3c965c1cf48213d7ea3939023cd843c",
+      "webp_bytes": 904384
+    },
+    {
+      "id": "umbuzeiro",
+      "drive_file_id": "1-DIdqyj1NCZudYKHf4kc2SvopQdOkRIC",
+      "source_name": "02 - Nordeste - Umbuzeiro.png",
+      "source_sha256": "2fa6f4eb7f1603c10f90f7658eaab8bc028224b48eb14ac9532c163fe54af90c",
+      "width": 1217,
+      "height": 1292,
+      "output": "public/mapas/regionais/umbuzeiro.webp",
+      "status": "preview_imported",
+      "webp_sha256": "67c27bd00f60c02b16d0cf8e9fd4ea050331e243ef7492611ea9cbf171703115",
+      "webp_bytes": 1025518
+    },
+    {
+      "id": "pequizeiro",
+      "drive_file_id": "1JHVygC3RuwBwrqLYut1IWsrI6ftIFuWg",
+      "source_name": "03 - Centro-Oeste - Pequizeiro.png",
+      "source_sha256": "eee2864935012d0c60224eb9b9c1dfb8c84990c0bfce91ddc95cd074e20654ae",
+      "width": 1217,
+      "height": 1292,
+      "output": "public/mapas/regionais/pequizeiro.webp",
+      "status": "preview_imported",
+      "webp_sha256": "cb9d33237bf97391ca324230f9165bd443709484cd4c4517606100f1d84ac0d5",
+      "webp_bytes": 1001860
+    },
+    {
+      "id": "jequitiba",
+      "drive_file_id": "1WMvDl48vRCxzGNtbrOSobnSM7PlXpR6W",
+      "source_name": "04 - Sudeste - Jequitibá-rosa.png",
+      "source_sha256": "f91823d935150d9ad2e4ed1d558141e6645bef3ea5f10424823887040c1af12c",
+      "width": 1116,
+      "height": 1410,
+      "output": "public/mapas/regionais/jequitiba.webp",
+      "status": "preview_imported",
+      "webp_sha256": "7726e2913899b5364edcf01b37276163d292cbe778df577a3e1f98d1df5199b6",
+      "webp_bytes": 1018558
+    },
+    {
+      "id": "erva-mate",
+      "drive_file_id": "1WctN7QxCtk2l3h9AI8z4Qzt894z244IH",
+      "source_name": "05 - Sul - Erva-mate.png",
+      "source_sha256": "44716e64927fd5d59d763b8c5dd61cf25809e7beeedabecb07f098d8ba80e501",
+      "width": 1217,
+      "height": 1292,
+      "output": "public/mapas/regionais/erva-mate.webp",
+      "status": "preview_imported",
+      "webp_sha256": "3ef6b483b42406a3c171a6dd9beb592fb0a935711a8d83cbb183cab2d9d6cca3",
+      "webp_bytes": 1033170
+    }
+  ]
+}
