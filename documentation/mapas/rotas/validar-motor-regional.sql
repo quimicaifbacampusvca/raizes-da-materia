@@ -35,6 +35,8 @@ begin
      update public.game_players set node_id=prev where room_id=h.id and user_id=actor;
      update public.game_rooms set phase='moving',current_seat=1,travel_dir=1,remaining_steps=4,turn_index=100,
        shrine_stage=null,sanctuary=null,shrine_options=null,shrine_choosing=false,shrine_attempts=0,game_round=1,reserve_owner=null where id=h.id;
+     -- A transição ready -> moving roda o dado direcional; fixar a direção depois do gatilho na fixture.
+     update public.game_rooms set travel_dir=1 where id=h.id;
      perform set_config('request.jwt.claim.sub',actor::text,true);
      if i=1 then
        if public.game_move_pawn(h.id,h.node_id)<>0 then raise exception 'Santuário não interrompe dado'; end if;
@@ -116,6 +118,7 @@ do $$ declare rid uuid; prev int; dst int; role_name text; begin
  delete from public.game_room_challenges where room_id=rid;
  update public.game_players set node_id=prev where room_id=rid and seat=1;
  update public.game_rooms set current_seat=1,phase='moving',travel_dir=1,remaining_steps=4,turn_index=200 where id=rid;
+ update public.game_rooms set travel_dir=1 where id=rid;
  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
  if public.game_move_pawn(rid,dst)<>0 then raise exception 'Galho terminal não interrompeu';end if;
  update public.game_rooms set phase='ready',current_seat=1 where id=rid;
