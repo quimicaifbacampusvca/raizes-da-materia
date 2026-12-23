@@ -1,0 +1,28 @@
+name: PR65 — Interface multiplayer regional
+on:
+  push:
+    branches: [test/pr65-interface-multiplayer-regional]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Typecheck e build
+        run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Cenários online isolados
+        run: npx playwright test --config=playwright.online-regional.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interface-regional
+          path: test-results/
+          if-no-files-found: ignore
