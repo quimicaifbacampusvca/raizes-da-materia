@@ -15,3 +15,11 @@ RLS nos dados internos, sem acesso direto de anon/authenticated; funções exist
 
 ## Estado
 Sem alteração de banco em produção; seed apenas rascunho; RPCs e cliente online ainda não adaptados. Guardiões GLB disponíveis para teste local; integração online pendente.
+
+## Etapa 1 — contrato de identidade (23/12/2026)
+
+Auditoria de leitura: Postgres 17; existem salas do motor 1 e do motor 2. O piloto direcional possui 75 casas e 80 arestas. As salas existentes recebem `map_id='yggdrasil'` e `map_revision=board_version` (1 ou 2); a revisão de turno `revision` não muda. Os mapas regionais têm revisão própria 1, separada de `board_version=2`.
+
+O candidato [online-regional.room-contract.rascunho.sql](online-regional.room-contract.rascunho.sql) cria o catálogo privado versionado, casas e arestas por identidade, garante integridade referencial e imutabilidade por sala, e adiciona `game_create_room_for_map(p_name,p_map_id,p_map_revision)`. O RPC antigo continua disponível. Só o piloto V2 pode ser criado pelo novo RPC; nenhum mapa regional é habilitado. O acesso direto às tabelas de catálogo é revogado; o RPC valida autenticação e disponibilidade, e as políticas de leitura das salas existentes são preservadas.
+
+Este candidato substitui a carga SQL experimental anterior para o futuro motor online, mas ainda não deve ser aplicado em produção. A revisão legada continua usando `board_edges`, sem duplicar seu grafo. A fase seguinte adapta as consultas de movimento/efeitos, papéis dos santuários, validação das casas (hoje limitada a 0..74 em jogadores e desafios), convites/reconexão e interface; só então liberar as expedições. A fixture e o teste SQL são exclusivos de banco descartável, não usam dados reais, e não executam chamadas contra o Supabase de produção.
