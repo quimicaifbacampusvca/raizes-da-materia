@@ -16,8 +16,8 @@
     "livro-verde": 5
   },
   "notes": [
-    "62 posições visuais: 58 círculos + início + 3 medalhões. Contagem de passos e ponto de acionamento dos santuários pendentes.",
-    "Funções candidatas derivadas das convenções de Kind/labels/tones em src/game/yggdrasilV2.ts. Papéis dos santuários não atribuídos.",
+    "62 posições visuais: 58 círculos + início + 3 medalhões. Quantidade de casas homologada em 17/12/2026; contagem de passos e ponto de acionamento dos santuários permanecem em avaliação experimental.",
+    "Funções derivadas de Kind/labels/tones da Yggdrasil. Homologação de 23/12/2026: toda lupa é identificação, independentemente da cor; santuários da esquerda para a direita: Origem, Conhecimento, Transformação.",
     "Arestas não direcionadas são candidatas; validar direção e retorno antes de usar no motor.",
     "Quatro junções requerem confirmação em sobreposição de alta resolução; não considerar o grafo homologado.",
     "IDs 1..62 são de documentação. O motor utiliza índices 0-based; converter explicitamente na futura integração. Não habilitar mapa."
@@ -172,7 +172,7 @@
       "code": "UMB-09",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         8,
         10,
@@ -210,7 +210,7 @@
       "code": "UMB-11",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         10,
         12
@@ -331,13 +331,13 @@
       "code": "UMB-18",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         17
       ],
       "destination": "Olinda · PE",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "knowledge"
     },
     {
       "id": 19,
@@ -644,13 +644,13 @@
       "code": "UMB-36",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         35
       ],
       "destination": "Salvador · BA",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "origin"
     },
     {
       "id": 37,
@@ -920,7 +920,7 @@
       "code": "UMB-52",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         48,
         51,
@@ -1025,13 +1025,13 @@
       "code": "UMB-58",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         57
       ],
       "destination": "São Luís · MA",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "transformation"
     },
     {
       "id": 59,
@@ -1496,7 +1496,8 @@
     ],
     "movement_direction": "pending",
     "return_policy": "pending",
-    "sanctuary_roles": "pending"
+    "sanctuary_roles": "homologados-2026-12-23",
+    "icon_semantics": "lupa-de-qualquer-cor-identificacao"
   },
   "schema_version": 2,
   "rule_reference": "main:src/game/yggdrasilV2.ts",

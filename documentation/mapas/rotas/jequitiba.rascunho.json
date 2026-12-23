@@ -19,7 +19,7 @@
   },
   "notes": [
     "62 posições visuais: 58 círculos + início + três medalhões. Contagem de passos e acionamento dos santuários pendentes.",
-    "Funções candidatas segundo Kind/labels/tones da Yggdrasil. Papéis dos santuários pendentes.",
+    "Funções derivadas de Kind/labels/tones da Yggdrasil. Homologação de 23/12/2026: toda lupa é identificação, independentemente da cor; santuários da esquerda para a direita: Origem, Conhecimento, Transformação.",
     "Arestas não direcionadas; duas junções requerem revisão de sobreposição. Não considerar grafo homologado.",
     "Não alterar arte nem habilitar mapa. IDs de documentação 1..62; motor 0-based."
   ],
@@ -69,7 +69,7 @@
       "icon": "lupa-azul",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         2,
         4
@@ -224,7 +224,7 @@
       "icon": "lupa-azul",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         11,
         13,
@@ -382,13 +382,13 @@
       "icon": "santuario",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         20
       ],
       "destination": "Paraty · RJ",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "knowledge"
     },
     {
       "id": 22,
@@ -537,7 +537,7 @@
       "icon": "lupa-azul",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         29,
         31
@@ -691,13 +691,13 @@
       "icon": "santuario",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         38
       ],
       "destination": "Ouro Preto · MG",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "origin"
     },
     {
       "id": 40,
@@ -880,7 +880,7 @@
       "icon": "lupa-azul",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         49,
         51
@@ -1086,13 +1086,13 @@
       "icon": "santuario",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         61
       ],
       "destination": "Diamantina · MG",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "transformation"
     }
   ],
   "paths": {
@@ -1461,7 +1461,8 @@
     ],
     "movement_direction": "pending",
     "return_policy": "pending",
-    "sanctuary_roles": "pending"
+    "sanctuary_roles": "homologados-2026-12-23",
+    "icon_semantics": "lupa-de-qualquer-cor-identificacao"
   },
   "validation": {
     "nodes": 62,

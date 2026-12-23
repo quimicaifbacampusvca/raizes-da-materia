@@ -17,8 +17,8 @@
     "lupa-roxa": 1
   },
   "notes": [
-    "62 posições visuais: 58 círculos + início + 3 medalhões. A contagem de passos e o ponto de acionamento dos santuários não estão homologados.",
-    "Funções candidatas derivadas das convenções de Kind/labels/tones em src/game/yggdrasilV2.ts. Lupa roxa permanece sem função; papéis dos santuários não atribuídos.",
+    "62 posições visuais: 58 círculos + início + 3 medalhões. A quantidade de casas foi homologada em 17/12/2026; a contagem de passos e o ponto de acionamento dos santuários permanecem no inventário experimental.",
+    "Funções derivadas de Kind/labels/tones da Yggdrasil. Homologação de 23/12/2026: toda lupa é identificação, independentemente da cor; santuários da esquerda para a direita: Origem, Conhecimento, Transformação.",
     "Arestas registradas como candidatas não direcionadas. O motor atual usa arestas direcionadas para avanço e retorno; orientação e retorno precisam ser homologados antes da implementação.",
     "As quatro extremidades laterais não apresentam ligação dourada inequívoca; não acrescentar pontes sem aprovação.",
     "IDs 1..62 são de documentação. O motor usa índices 0-based; converter explicitamente na futura integração. Não habilitar mapa."
@@ -189,7 +189,7 @@
       "code": "SMA-10",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         9,
         11
@@ -689,7 +689,7 @@
       "code": "SMA-39",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         38,
         40
@@ -791,7 +791,7 @@
       "code": "SMA-45",
       "kind_candidate": "I",
       "game_function": "identificacao",
-      "function_status": "mapped-by-yggdrasil-convention",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         44,
         46
@@ -842,13 +842,13 @@
       "code": "SMA-48",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         47
       ],
       "destination": "Belém · PA",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "origin"
     },
     {
       "id": 49,
@@ -946,13 +946,13 @@
       "code": "SMA-54",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         53
       ],
       "destination": "Manaus · AM",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "knowledge"
     },
     {
       "id": 55,
@@ -997,14 +997,14 @@
       "v": 0.35626,
       "icon": "lupa-roxa",
       "code": "SMA-57",
-      "kind_candidate": null,
-      "game_function": "pendente-homologacao",
-      "function_status": "ambiguous-icon",
+      "kind_candidate": "I",
+      "game_function": "identificacao",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         56,
         58
       ],
-      "note": "Lupa de fundo roxo. Yggdrasil usa A em posição superior direita análoga, mas a iconografia é ambígua; não atribuir função até homologação."
+      "note": "Identificação pelo símbolo da lupa, independentemente da cor (homologação de 23/12/2026)."
     },
     {
       "id": 58,
@@ -1085,13 +1085,13 @@
       "code": "SMA-62",
       "kind_candidate": "T",
       "game_function": "santuario",
-      "function_status": "sanctuary-role-pending",
+      "function_status": "homologado-2026-12-23",
       "neighbors": [
         61
       ],
       "destination": "Natividade · TO",
       "position_type": "semantic-marker",
-      "sanctuary_role": null
+      "sanctuary_role": "transformation"
     }
   ],
   "paths": {
@@ -1438,9 +1438,6 @@
       "manaus": 54,
       "natividade": 62
     },
-    "ambiguous_action_nodes": [
-      57
-    ],
     "sanctuary_edges_pending": [
       [
         47,
@@ -1468,7 +1465,11 @@
     "bridge_policy": "not-in-graph; artwork shows branches but no unequivocal continuous golden trail",
     "movement_direction": "pending",
     "return_policy": "pending",
-    "sanctuary_roles": "pending"
+    "sanctuary_roles": "homologados-2026-12-23",
+    "resolved_action_nodes": [
+      57
+    ],
+    "icon_semantics": "lupa-de-qualquer-cor-identificacao"
   },
   "schema_version": 2,
   "rule_reference": "main:src/game/yggdrasilV2.ts",

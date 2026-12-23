@@ -1,5 +1,7 @@
 -- RASCUNHO PARA AMBIENTE DE TESTES. NÃO APLICAR EM PRODUÇÃO.
--- Fonte: inventários schema_version 2; direção e papéis provisórios iguais ao protótipo local.
+-- Fonte: inventários schema_version 2; direção experimental igual ao protótipo local.
+-- Papéis dos santuários e função de toda lupa homologados em 23/12/2026.
+-- Cada mapa usa sua contagem física; não pressupor 62 casas em futuras expedições.
 -- As RPCs existentes ainda não consultam estas tabelas. Não habilita mapas online.
 begin;
 create table if not exists game_private.regional_maps (
@@ -9,7 +11,7 @@ create table if not exists game_private.regional_maps (
 );
 create table if not exists game_private.regional_houses (
  map_id text not null references game_private.regional_maps(id),
- node_id integer not null check(node_id between 0 and 61),
+ node_id integer not null check(node_id >= 0),
  kind text not null check(kind in ('S','N','I','C','D','A','T')),
  category text check(category in ('identificacao','cotidiano','desafio','acontecimento')),
  shrine_role text check(shrine_role in ('origin','knowledge','transformation')),
