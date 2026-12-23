@@ -53,7 +53,7 @@ begin
    terminals:=terminals||array(select n from unnest(next_nodes) n where game_private.room_shrine_role(r,n) is not null);
  end if;
  front:=next_nodes;seen:=seen||front;
- select array_agg(node_id order by node_id) into hits from game_private.expedition_houses where map_id='yggdrasil' and map_revision=2 and node_id=any(front) and ((kind is null and depth=abs(steps)) or category=kind);
+ select array_agg(node_id order by node_id) into hits from game_private.expedition_houses where map_id='yggdrasil' and map_revision=2 and node_id=any(front) and (($4 is null and depth=abs(steps)) or category=$4);
  exit when hits is not null;
  end loop;
  return (select jsonb_agg(jsonb_build_object('node',n,'label','Casa '||(n+1),'deck',case when hits is not null then kind end) order by n) from (select distinct unnest(coalesce(hits,front)||terminals) n) destinations);
@@ -81,7 +81,7 @@ begin
      exit when next_nodes is null;
      front:=next_nodes; seen:=seen||front;
      select array_agg(h.node_id order by h.node_id) into hits from game_private.expedition_houses h
-       where (h.map_id,h.map_revision)=(rm.map_id,rm.map_revision) and h.node_id=any(front) and h.category=kind;
+       where (h.map_id,h.map_revision)=(rm.map_id,rm.map_revision) and h.node_id=any(front) and h.category=$4;
      exit when hits is not null;
    end loop;
    return coalesce((select jsonb_agg(jsonb_build_object('node',n,'label','Casa '||(n+1),'deck',kind) order by n) from unnest(hits) n),'[]'::jsonb);

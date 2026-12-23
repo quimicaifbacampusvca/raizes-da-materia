@@ -26,7 +26,7 @@ end $$;
 do $$
 declare h record; r public.game_rooms%rowtype; prev int; ch uuid; opt int; i int; actor constant uuid:='00000000-0000-0000-0000-000000000002'; defender constant uuid:='00000000-0000-0000-0000-000000000003'; host constant uuid:='00000000-0000-0000-0000-000000000001';
 begin
- for h in select rr.id,h.map_id,h.map_revision,h.node_id,h.shrine_role from regional_rooms rr join game_private.expedition_houses h using(map_id) where h.shrine_role is not null order by h.map_id,h.shrine_role loop
+ for h in select rr.id,house.map_id,house.map_revision,house.node_id,house.shrine_role from regional_rooms rr join game_private.expedition_houses house using(map_id) where house.shrine_role is not null order by house.map_id,house.shrine_role loop
    select a into strict prev from game_private.expedition_paths where map_id=h.map_id and map_revision=h.map_revision and b=h.node_id;
    for i in 1..2 loop
      delete from public.game_room_challenges where room_id=h.id;
