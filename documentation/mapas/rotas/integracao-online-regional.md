@@ -35,3 +35,13 @@ O catálogo permanece desabilitado em produção. Validação focalizada em Post
 ### Resultado da homologação focalizada
 
 [Execução aprovada em PostgreSQL 17](https://github.com/quimicaifbacampusvca/raizes-da-materia/actions/runs/51455506697) na branch `test/pr65-motor-regional`: 450 efeitos da Yggdrasil V2 sem regressão; 1.860 destinos regionais iguais à referência local; 30 sequências completas nos 15 santuários (dado e carta A02), incluindo tentativas, três cartas ocultas, duelo e retorno; pontas secundárias da Samaúma, direção obrigatória, isolamento entre mapas e turno/posições inválidos rejeitados. O teste utiliza fixture sintética com as funções vigentes lidas do servidor. A pré-verificação em produção foi somente de leitura: zero jogadores e zero desafios com posição incompatível com o respectivo motor.
+
+## Etapa 3 — interface multiplayer (candidata)
+
+A seleção do mapa passa de ExpeditionPicker/App para OnlineRoom, Preparação e a prévia desktop. O contrato `onlineMap.ts` reconhece somente Yggdrasil legado (motor 1/revisão 1), Yggdrasil atual (motor 2/revisão 2) e os cinco mapas regionais (motor 2/revisão 1). A identidade da sala vem do servidor, nunca do convite ou da seleção local; incompatibilidade, mudança de identidade, posição ativa inválida ou santuário inválido bloqueiam a interface sem encerrar a sala.
+
+A criação usa `game_create_room_for_map` e confirma seu retorno; somente a Yggdrasil aceita a RPC legada se o novo endpoint não existir. A leitura também é compatível com o banco anterior à migração, exclusivamente em erro de coluna de mapa inexistente. O código da sala salva a reconexão por convite; não reutiliza uma sala diferente. Não há fallback silencioso para mapas explicitamente desconhecidos.
+
+O motor de interface deriva destinos, direção, início, câmera, arte, títulos, posição dos guardiões e função do santuário da definição da sala. As cartas de efeito mantêm os índices do servidor e não exibem casas de outra expedição como destinos. O contexto visual dos guardiões usa o mapa confirmado pela sala. O catálogo ainda bloqueia a criação regional; a URL experimental local não altera a disponibilidade online. A escolha regional de personagem **antes** da entrada, a homologação completa de guardiões/slots e a implantação em Supabase são etapas seguintes; a prévia e escolha anterior ao convite continuam provisórias.
+
+A homologação focalizada utiliza respostas sintéticas de API e não cria salas em produção.

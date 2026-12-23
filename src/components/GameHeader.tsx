@@ -1,5 +1,6 @@
 import {useRef,useState,type ReactNode,type Ref} from 'react'
-import {Guardian,guardians} from './PhysicalBoards'
+import {Guardian} from './PhysicalBoards'
+import {useGuardianNames} from './GuardianContext'
 import {AccessibilityButton} from './Accessibility'
 import UiIcon from './UiIcon'
 import './gameHeaderUnified.css'
@@ -16,6 +17,7 @@ export default function GameHeader({className='',title,heading=false,guardian,pr
 }
 type MatchProps=Omit<Props,'onProfile'|'onMenu'|'menuRef'|'menuOpen'|'menuControls'>&{status:string;onExit?:()=>void;settings?:ReactNode}
 export function MatchHeader({status,onExit,settings,...props}:MatchProps){
+ const guardians=useGuardianNames()
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLElement|null>(null)
  const [view,setView]=useState<'menu'|'profile'|'invite'>('menu'),[opened,setOpened]=useState(false)
  const codeRef=useRef<HTMLElement>(null)

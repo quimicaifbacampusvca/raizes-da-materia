@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {expeditions,type Expedition} from '../game/expeditions'
 import {canPlayLocalMap} from '../game/boardDefinitions'
+import {canCreateOnlineMap} from '../game/onlineMap'
 import {Guardian} from './PhysicalBoards'
 import UiIcon from './UiIcon'
 import tree from '../assets/yggdrasil-v2.png'
@@ -8,7 +9,7 @@ import './expeditionPicker.css'
 
 const compactQuery='(max-width:800px), (max-width:1100px) and (max-height:550px)'
 function ExpeditionDetails({selected,onContinue,mode,modal,onClose}:{selected:Expedition;onContinue:(id:string)=>void;mode:'local'|'online';modal?:boolean;onClose?:()=>void}){
- const playable=selected.available||(mode==='local'&&canPlayLocalMap(selected.id))
+ const playable=mode==='local'?canPlayLocalMap(selected.id):canCreateOnlineMap(selected.id)
  return <>
   <div className="ep-detail-head"><span className="ep-kicker">{selected.collection}{selected.region?' · '+selected.region:''}</span><h2 id={modal?'ep-modal-title':undefined}>{selected.name}</h2>{modal&&<button type="button" className="ep-close" aria-label="Fechar detalhes da expedição" title="Fechar" onClick={onClose}><UiIcon name="x"/></button>}<span className="ep-availability">{selected.available?'Disponível para jogar':playable?'Teste local experimental':'Em desenvolvimento'}</span></div>
   <div className="ep-detail-body">

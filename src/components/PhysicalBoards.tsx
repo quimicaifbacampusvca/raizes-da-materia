@@ -4,20 +4,22 @@ import {useEffect,useState,type ReactNode} from 'react'
 import {guardianFor,useGuardianMap,useGuardianNames,pilotPortrait} from './GuardianContext'
 import {renderGuardianToken} from './GuardianModel'
 import GuardianBoardTokens from './GuardianBoardTokens'
-import {houses,labels} from '../game/yggdrasilV2'
+import {labels} from '../game/yggdrasilV2'
+import {pilotBoard,type BoardDefinition} from '../game/boardDefinitions'
 import {atoms} from '../game/localAtoms'
 import {playableElements} from '../game/board'
-import art from '../assets/yggdrasil-v2.png'
 
 export const guardians=['Dáinn · cervo','Veðrfölnir · falcão','Ratatoskr · esquilo','Níðhöggr · serpente']
 export const pigments=['#226da5','#288164','#c35345','#7957a6']
 const guardianInk=(index:number)=>'var(--raizes-guardian-'+(index+1)+','+pigments[index]+')'
-export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId}:{pawns:{seat:number;nodeId:number}[];targets:number[];onMove:(id:number)=>void;busy:boolean;focusedNodeId:number}){
- const node=houses[focusedNodeId]??houses[0]
- return <section><BoardViewport label="árvore" width={960} focus={{x:node.x/600,y:node.y/637}}><svg role="group" viewBox="0 0 600 637" preserveAspectRatio="xMidYMid meet" aria-label="Tabuleiro de exploração Yggdrasil"><image href={art} width="600" height="637"/>{houses.map(h=>{
- const active=!busy&&targets.includes(h.id)
+export function PhysicalTree({pawns,targets,onMove,busy,focusedNodeId,definition=pilotBoard}:{pawns:{seat:number;nodeId:number;nickname?:string}[];targets:number[];onMove:(id:number)=>void;busy:boolean;focusedNodeId:number;definition?:BoardDefinition}){
+ const {houses,art,width,height,start,name}=definition
+ const node=houses[focusedNodeId]??houses[start]
+ const validTargets=[...new Set(targets)].filter(id=>houses[id]?.id===id)
+ return <section><BoardViewport label="árvore" width={960} focus={{x:node.x/width,y:node.y/height}}><svg role="group" data-expedition={definition.id} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" aria-label={'Tabuleiro de exploração '+name}><image href={art} width={width} height={height}/>{houses.map(h=>{
+ const active=!busy&&validTargets.includes(h.id)
  return <g key={h.id} role={active?'button':undefined} tabIndex={active?0:undefined} aria-label={'Casa '+(h.id+1)+' · '+(h.name||labels[h.kind])} onClick={()=>active&&onMove(h.id)} onKeyDown={e=>{if(active&&['Enter',' '].includes(e.key)){e.preventDefault();onMove(h.id)}}} style={{cursor:active?'pointer':undefined}}><title>{h.id+1} · {h.name||labels[h.kind]}</title><circle cx={h.x} cy={h.y} r={active?15:11} fill={active?'#fff5b644':'transparent'} stroke={active?'#175544':'none'} strokeWidth="3"/></g>
- })}<GuardianBoardTokens pawns={pawns}/></svg></BoardViewport>{targets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{targets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}</section>
+ })}<GuardianBoardTokens pawns={pawns} definition={definition}/></svg></BoardViewport>{validTargets.length>0&&<div className="board-destinations" role="group" aria-label="Destinos disponíveis">{validTargets.map(id=><button key={id} disabled={busy} onClick={()=>onMove(id)}>Casa {id+1} · {houses[id].name||labels[houses[id].kind]}</button>)}</div>}</section>
 }
 export function Guardian({seat,size=24,mapId}:{seat:number;size?:number;mapId?:string}){
  const context=useGuardianMap(),map=mapId??context,identity=guardianFor(map,seat)
