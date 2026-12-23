@@ -55,7 +55,7 @@ for(const [map,name,start,targets,shrine,role,stage] of cases)test('Mapa '+name+
  const buttons=board.getByRole('button')
  await expect(buttons).toHaveCount(targets.length)
  for(const target of targets)await expect(board.getByRole('button',{name:new RegExp('^Casa '+(target+1)+' ·')})).toBeVisible()
- const dest=page.getByRole('group',{name:'Destinos disponíveis',exact:true}).getByRole('button',{name:new RegExp('^Casa '+(targets[0]+1)+' ·')})
+ const dest=board.getByRole('button',{name:new RegExp('^Casa '+(targets[0]+1)+' ·')})
  await dest.click()
  await expect.poll(()=>remote.requests.find(r=>r.name==='game_move_pawn')?.body.p_node).toBe(targets[0])
  await page.getByRole('button',{name:'Ver mesa 3D',exact:true}).click()
@@ -83,7 +83,7 @@ test('Efeito regional usa destino físico e índice original do servidor',async(
  await page.goto('./#Online')
  const map=page.getByRole('group',{name:'Tabuleiro de exploração Samaúma',exact:true})
  await expect(map.getByRole('button',{name:'Casa 48 · Origem'})).toBeVisible()
- await page.getByRole('group',{name:'Destinos disponíveis',exact:true}).getByRole('button',{name:'Casa 48 · Origem'}).click()
+ await map.getByRole('button',{name:'Casa 48 · Origem'}).click()
  await expect.poll(()=>remote.requests.find(r=>r.name==='game_choose_effect')?.body.p_choice).toBe(0)
 })
 for(const old of [false,true])test('Criar Yggdrasil '+(old?'no servidor anterior':'com identidade explícita'),async({page})=>{
