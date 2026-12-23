@@ -1,0 +1,32 @@
+name: PR65 — Motor regional PostgreSQL
+on:
+  push:
+    branches: [test/pr65-motor-regional]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar referência do motor local
+        run: node documentation/mapas/rotas/gerar-cenarios-motor-regional.mjs
+      - name: Validar em banco isolado
+        run: psql -h localhost -U postgres -d teste -v ON_ERROR_STOP=1 -f documentation/mapas/rotas/fixture-motor-regional.sql -f documentation/mapas/rotas/validar-motor-regional.sql
