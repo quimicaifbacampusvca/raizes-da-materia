@@ -4,8 +4,7 @@ import OnlineEntryDesktop from './components/OnlineEntryDesktop'
 import Arena from './components/Arena'
 import {PreparationIntro,PreparationPreviewHeader,CompactGuardianPicker} from './components/PreparationLayout'
 import {labels,tones,type Kind} from './game/yggdrasilV2'
-import {pilotBoard} from './game/boardDefinitions'
-import {GuardianMapContext} from './components/GuardianContext'
+import {GuardianMapContext,guardianFor} from './components/GuardianContext'
 import {canCreateOnlineMap,onlineMapForCreation,resolveOnlineMap,sameOnlineMap,isOnlineNode,onlineMovementTargets,onlineShrineName,missingMapColumns,missingMapCreationRpc,OnlineMapError} from './game/onlineMap'
 import FamilyProgress from './components/FamilyProgress'
 import './preparation.css'
@@ -13,6 +12,7 @@ import './onlineWorkspace.css'
 import SharedDecks from './components/SharedDecks'
 import AtlasFilters from './components/AtlasFilters'
 import {roomCodeFrom} from './game/roomInvite'
+import {parseGuardianInvite,missingGuardianPreviewRpc,reservedGuardian,inviteMessage,validGuardian,type InviteState} from './game/onlineGuardianInvite'
 import {createRoomSnapshotGate} from './game/roomSnapshotGate'
 import {effectDestinations,effectMapOnly,effectPhaseLabel,type PendingEffect} from './game/effectMovement'
 import {cardArt} from './game/effectCards'
@@ -68,6 +68,10 @@ export default function OnlineRoom({onLocal,onHome,onChooseExpedition,initialMap
   const [guardian,setGuardian]=useState(Number(localStorage.getItem("raizes-guardian"))||0)
   const [userId,setUserId]=useState<string|null>(null)
   const [code,setCode]=useState(inviteCode)
+  const normalizedCode=roomCodeFrom(code)
+  const [invite,setInvite]=useState<InviteState|null>(null)
+  const [inviteRefresh,setInviteRefresh]=useState(0)
+  const [inviteChoice,setInviteChoice]=useState<{code:string;map:string;revision:number;slot:number}|null>(null)
   const [name,setName]=useState(()=>localStorage.getItem('raizes-profile-name')||'Pesquisador')
   const [title,setTitle]=useState('Expedição da Matéria')
   const [roomId,setRoomId]=useState<string|null>(resumeRoomId)
@@ -156,6 +160,43 @@ export default function OnlineRoom({onLocal,onHome,onChooseExpedition,initialMap
   const [authError,setAuthError]=useState<string|null>(null)
   const supabase=useMemo(getSupabaseClient,[])
   const configured=isSupabaseConfigured()
+  const currentInvite=invite?.code===normalizedCode&&entry==='join'?invite:null
+  const confirmedInvite=currentInvite?.kind==='ready'?currentInvite.preview:null
+  const legacyInvite=currentInvite?.kind==='legacy'
+  const joinIdentity=confirmedInvite?.identity??(legacyInvite?onlineMapForCreation('yggdrasil'):null)
+  const occupied=confirmedInvite?.occupied??[]
+  const lockedGuardian=confirmedInvite?reservedGuardian(confirmedInvite):0
+  const explicitGuardian=confirmedInvite&&inviteChoice?.code===normalizedCode&&inviteChoice.map===confirmedInvite.identity.id&&inviteChoice.revision===confirmedInvite.identity.revision&&!occupied.includes(inviteChoice.slot)?inviteChoice.slot:0
+  const chosenGuardian=legacyInvite?guardian:lockedGuardian||explicitGuardian
+  const showInviteGuardians=!!(legacyInvite||(confirmedInvite&&confirmedInvite.canJoin&&!confirmedInvite.isHost))
+  const canJoinInvite=!!userId&&!busy&&!!normalizedCode&&name.trim().length>=2&&
+    (legacyInvite||(!!confirmedInvite&&confirmedInvite.canJoin&&(confirmedInvite.isHost||validGuardian(chosenGuardian))))
+  const selectInviteGuardian=(slot:number)=>{
+    if(busy||!validGuardian(slot)||occupied.includes(slot)||lockedGuardian)return
+    if(legacyInvite)setGuardian(slot)
+    else if(confirmedInvite?.canJoin&&!confirmedInvite.isHost)setInviteChoice({code:normalizedCode,map:confirmedInvite.identity.id,revision:confirmedInvite.identity.revision,slot})
+  }
+  useEffect(()=>{
+    if(!supabase||!userId||room||roomId||entry!=='join'||!normalizedCode){setInvite(null);return}
+    let cancelled=false,timer:number|undefined
+    const client=supabase
+    setInvite(old=>old?.code===normalizedCode&&old.kind==='ready'?old:{code:normalizedCode,kind:'checking'})
+    async function lookup(){
+      try{
+        const {data,error}=await client.rpc('game_room_guardian_preview',{p_code:normalizedCode})
+        if(cancelled)return
+        if(missingGuardianPreviewRpc(error)){setInvite({code:normalizedCode,kind:'legacy'});return}
+        if(error)throw error
+        const preview=parseGuardianInvite(data,normalizedCode)
+        setInvite({code:normalizedCode,kind:'ready',preview})
+      }catch(e){
+        if(!cancelled)setInvite({code:normalizedCode,kind:'error',message:errorText(e)})
+      }
+      if(!cancelled)timer=window.setTimeout(lookup,6000)
+    }
+    timer=window.setTimeout(lookup,250)
+    return()=>{cancelled=true;window.clearTimeout(timer)}
+  },[supabase,userId,room,roomId,entry,normalizedCode,inviteRefresh])
 
   useEffect(()=>{
     if(!supabase) return
@@ -201,6 +242,10 @@ export default function OnlineRoom({onLocal,onHome,onChooseExpedition,initialMap
       const previous=snapshotGate.current.current(id)?.room
       if(previous&&!sameOnlineMap(resolveOnlineMap(previous),identity))throw new OnlineMapError('A identidade do mapa mudou durante a partida. Reconecte com uma versão compatível do jogo.')
       if(next.players.some(player=>player.active&&!isOnlineNode(identity,player.node_id)))throw new OnlineMapError('A sala contém uma posição que não pertence ao mapa informado.')
+      if(identity.id!=='yggdrasil'){
+        const slots=next.players.filter(player=>player.active).map(player=>player.guardian)
+        if(!slots.every(validGuardian)||new Set(slots).size!==slots.length)throw new OnlineMapError('A sala contém guardiões incompatíveis com a expedição.')
+      }
       if(next.room.shrine_choosing&&!onlineShrineName(identity,next.room.sanctuary))throw new OnlineMapError('O santuário informado não pertence ao mapa da sala.')
       next.room={...next.room,map_id:identity.id,map_revision:identity.revision,board_version:identity.boardVersion}
     }catch(e){
@@ -348,17 +393,31 @@ export default function OnlineRoom({onLocal,onHome,onChooseExpedition,initialMap
     },'Sala criada. Compartilhe o convite com os jogadores.')
   }
   function joinRoom(){
-    if(!supabase||!userId)return
-    const normalized=roomCodeFrom(code)
-    if(!normalized)return
+    if(!supabase||!userId||!canJoinInvite)return
+    const normalized=normalizedCode
+    const client=supabase
+    const expected=confirmedInvite
     void execute(async()=>{
-      const own=await supabase.from('game_rooms').select('id').eq('code',normalized).eq('host_id',userId).maybeSingle()
+      if(expected){
+        const result=await client.rpc('game_join_with_map_guardian',{p_code:normalized,p_nickname:name.trim(),p_map_id:expected.identity.id,p_map_revision:expected.identity.revision,p_guardian:expected.isHost?null:chosenGuardian})
+        if(!result.error){
+          const joined=result.data as {id?:string;code?:string;kind?:string;map_id?:string;map_revision?:number;board_version?:number;guardian?:number}|null
+          if(!joined?.id||joined.code!==normalized||joined.map_id!==expected.identity.id||joined.map_revision!==expected.identity.revision||joined.board_version!==expected.identity.boardVersion||
+            (expected.isHost?joined.kind!=='host':joined.kind==='host'||!validGuardian(joined.guardian)))throw new OnlineMapError('O servidor não confirmou a expedição e o guardião da entrada.')
+        }
+        return result
+      }
+      // Compatibilidade estrita: apenas se o servidor não tem o novo RPC.
+      // Após a migração, o servidor rejeita o caminho antigo em salas regionais.
+      const own=await client.from('game_rooms').select('id').eq('code',normalized).eq('host_id',userId).maybeSingle()
       if(own.error)return{data:null,error:own.error}
       if(own.data)return{data:{id:own.data.id,kind:'host'},error:null}
-      return supabase.rpc('game_join_with_guardian',{p_code:normalized,p_nickname:name.trim(),p_guardian:guardian||null})
+      return client.rpc('game_join_with_guardian',{p_code:normalized,p_nickname:name.trim(),p_guardian:guardian||null})
     },data=>{
       const isHost=!!data&&typeof data==='object'&&'kind' in data&&data.kind==='host'
       return isHost?'Sala recuperada: você é o mestre. Para testar como jogador, use outra sessão.':'Você entrou na sala!'
+    }).finally(()=>{
+      if(expected){setInvite(null);setInviteRefresh(n=>n+1)}
     })
   }
   async function rollDie(){
@@ -438,13 +497,13 @@ export default function OnlineRoom({onLocal,onHome,onChooseExpedition,initialMap
 
   if(mapError)return <main className="min-h-dvh prep-theme p-4 text-[#eee0c2]"><section className={skin.card+" mx-auto max-w-2xl"} role="alert"><h2>Mapa incompatível</h2><p>{mapError}</p><p>A sala não foi encerrada. Atualize o jogo ou retorne à entrada neste dispositivo.</p><button className={skin.secondary} onClick={()=>{sessionStorage.removeItem('raizes-room-id');sessionStorage.removeItem('raizes-room-code');snapshotGate.current.reset(null);incompatibleRoom.current=null;setMapError(null);setRoomId(null);setRoom(null);setPlayers([]);setClaims([]);setPendingEffect(null);setPanel(null);setDiceEvent(null);setNotice('');switchEntry('join')}}>Voltar à entrada</button></section></main>
 
-  return <GuardianMapContext.Provider value={room?roomIdentity.id:'yggdrasil'}><main data-expedition={room?roomIdentity.id:draftMap} data-map-revision={room?roomIdentity.revision:draftIdentity.revision} data-desktop-expanded={desktopExpanded} data-central-panel={panel??"none"} className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"online-match bg-[#0b1712]")}>
+  return <GuardianMapContext.Provider value={room?roomIdentity.id:joinIdentity?.id??'yggdrasil'}><main data-expedition={room?roomIdentity.id:draftMap} data-map-revision={room?roomIdentity.revision:draftIdentity.revision} data-desktop-expanded={desktopExpanded} data-central-panel={panel??"none"} className={"min-h-dvh min-w-0 text-[#eee0c2] "+(!room||room.phase==='lobby'?"prep-theme pb-6":"online-match bg-[#0b1712]")}>
     {diceEvent&&<DiceRollOverlay result={diceEvent.result} pending={!diceEvent.result} player={diceEvent.player} showDirection={diceEvent.showDirection}/>}
     {room&&receipt&&<div key={receipt.text} className="holding-receipt" role="status">
       {receipt.reserve?<img src={cardArt('A04')} alt="Carta de Acontecimento"/>:<ConquestReceiptArt symbol={receipt.symbol}/>}
       <span>{receipt.text}</span>
     </div>}
-    <MatchHeader headerRef={headerRef} className="game-header-match game-header-online sticky top-0 z-[60]" title="Mesa online" guardian={self?.guardian||guardian||1} profileName={self?.nickname||localStorage.getItem('raizes-profile-name')||'Explorador'} status={room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')} roomCode={room?.code} roomCodeCompact={room?.phase==='lobby'} onCopyRoom={copyInvite} onBack={room?()=>setExitConfirm(true):onHome} onExit={room?()=>setExitConfirm(true):undefined} settings={<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir árvore em perspectiva</label>}/>
+    <MatchHeader headerRef={headerRef} className="game-header-match game-header-online sticky top-0 z-[60]" title="Mesa online" guardian={self?.guardian||(entry==='join'?chosenGuardian:guardian)||1} profileName={self?.nickname||localStorage.getItem('raizes-profile-name')||'Explorador'} status={room?(host?'Mestre':'Jogador'):(userId?'Conectado':'Conectando')} roomCode={room?.code} roomCodeCompact={room?.phase==='lobby'} onCopyRoom={copyInvite} onBack={room?()=>setExitConfirm(true):onHome} onExit={room?()=>setExitConfirm(true):undefined} settings={<label><input type="checkbox" checked={arena} onChange={e=>{setArena(e.target.checked);localStorage.setItem('raizes-arena',e.target.checked?'arena':'flat')}}/> Abrir árvore em perspectiva</label>}/>
 
     {room&&room.phase!=='lobby'&&splitNavigation&&<nav className="online-map-navigation" aria-label="Tabuleiros"><button type="button" className="match-icon-control" aria-label="Árvore" title="Árvore" aria-pressed={board==='arvore'&&panel===null} onClick={()=>clickDock('arvore')}><UiIcon name="tree"/></button><button type="button" className="match-icon-control" aria-label="Tabela" title="Tabela" aria-pressed={board==='tabela'&&panel===null} onClick={()=>clickDock('tabela')}><UiIcon name="atlas"/></button>{board==='arvore'&&room.board_version===2&&<button type="button" className="match-icon-control" aria-label={arena?'Ver mapa plano':'Ver mesa 3D'} title={arena?'Ver mapa plano':'Ver mesa 3D'} aria-pressed={arena} onClick={()=>{setPanel(null);localStorage.setItem('raizes-arena',arena?'flat':'arena');setArena(!arena)}}><UiIcon name={arena?'map':'orbit'}/></button>}</nav>}
     <div className={"online-content mx-auto w-full max-w-[1680px] px-2 py-3 sm:px-4"+(!room?" prep-online-content":"")}>
@@ -466,17 +525,17 @@ export default function OnlineRoom({onLocal,onHome,onChooseExpedition,initialMap
       {!room&&<>
       {!desktopEntry&&<PreparationIntro mode="online"/>}
       {onLocal&&<div className="prep-entry-actions"><button className={skin.secondary} onClick={onLocal}>Partida local</button></div>}
-      {configured&&desktopEntry&&<OnlineEntryDesktop definition={draftIdentity.definition} entry={entry} onEntry={switchEntry} title={title} onTitle={setTitle} code={code} onCode={setCode} name={name} onName={setName} guardian={guardian} onGuardian={setGuardian} preview3D={entryPreview3D} onPreview3D={setEntryPreview3D} onChooseExpedition={onChooseExpedition??(()=>{location.hash=encodeURIComponent('Expedição online')})} onCreate={createRoom} onJoin={joinRoom} busy={busy} createDisabled={!userId||busy||!canCreateOnlineMap(draftMap)||title.trim().length<2} joinDisabled={!userId||busy||!roomCodeFrom(code)||name.trim().length<2}/>}
+      {configured&&desktopEntry&&<OnlineEntryDesktop definition={draftIdentity.definition} joinDefinition={joinIdentity?.definition} inviteMessage={inviteMessage(currentInvite)} showGuardians={showInviteGuardians} occupied={occupied} guardianLocked={!!lockedGuardian} entry={entry} onEntry={switchEntry} title={title} onTitle={setTitle} code={code} onCode={setCode} name={name} onName={setName} guardian={chosenGuardian} onGuardian={selectInviteGuardian} preview3D={entryPreview3D} onPreview3D={setEntryPreview3D} onChooseExpedition={onChooseExpedition??(()=>{location.hash=encodeURIComponent('Expedição online')})} onCreate={createRoom} onJoin={joinRoom} busy={busy} createDisabled={!userId||busy||!canCreateOnlineMap(draftMap)||title.trim().length<2} joinDisabled={!canJoinInvite}/>}
       {configured&&!desktopEntry&&<div className="prep-setup-grid prep-online-setup">
-        <section className="prep-setup-panel prep-setup-preview" data-preview-open={entryPreviewOpen}>
-          <PreparationPreviewHeader mapId={entry==='join'?'yggdrasil':draftMap} onMapChange={changeDraftMap} open={entryPreviewOpen} controls="online-preview-content" locked={entry==='join'} onToggle={()=>setEntryPreviewOpen(v=>!v)}/>
+        {(entry==='create'||joinIdentity)&&<section className="prep-setup-panel prep-setup-preview" data-preview-open={entryPreviewOpen}>
+          <PreparationPreviewHeader mapId={entry==='join'?joinIdentity!.id:draftMap} onMapChange={changeDraftMap} open={entryPreviewOpen} controls="online-preview-content" locked={entry==='join'} onToggle={()=>setEntryPreviewOpen(v=>!v)}/>
           <div id="online-preview-content" className="prep-preview-content" hidden={!entryPreviewOpen}>
             <nav className="prep-view-controls" aria-label="Visualização da mesa"><button type="button" className="match-icon-control" aria-label="Mapa plano" title="Mapa plano" aria-pressed={!entryPreview3D} onClick={()=>setEntryPreview3D(false)}><UiIcon name="map"/></button><button type="button" className="match-icon-control" aria-label="Mesa 3D" title="Mesa 3D" aria-pressed={entryPreview3D} onClick={()=>setEntryPreview3D(true)}><UiIcon name="orbit"/></button></nav>
-            {entryPreview3D?<Arena key={entry==='join'?'join':draftMap} definition={entry==='join'?pilotBoard:draftIdentity.definition} pawns={[]} targets={[]} onMove={()=>{}} busy={false} gestureOnly hideDecks/>:<PhysicalTree key={entry==='join'?'join':draftMap} definition={entry==='join'?pilotBoard:draftIdentity.definition} pawns={[]} targets={[]} onMove={()=>{}} busy={false} focusedNodeId={draftIdentity.definition.start}/>}
+            {entryPreview3D?<Arena key={entry==='join'?joinIdentity!.id:draftMap} definition={entry==='join'?joinIdentity!.definition:draftIdentity.definition} pawns={[]} targets={[]} onMove={()=>{}} busy={false} gestureOnly hideDecks/>:<PhysicalTree key={entry==='join'?joinIdentity!.id:draftMap} definition={entry==='join'?joinIdentity!.definition:draftIdentity.definition} pawns={[]} targets={[]} onMove={()=>{}} busy={false} focusedNodeId={(entry==='join'?joinIdentity!.definition:draftIdentity.definition).start}/>}
             <div className="prep-map-legend">{Object.entries(labels).map(([k,v])=><span key={k}><i style={{background:tones[k as Kind]}}/>{v}</span>)}</div>
-            <small>{entry==='join'?'Prévia de Yggdrasil; o mapa da sala será confirmado ao entrar.':draftIdentity.definition.houses.length+' casas · Prévia do percurso dos guardiões.'}</small>
+            <small>{entry==='join'?(joinIdentity!.boardVersion===1?'48 casas · Motor legado; arte de referência da Yggdrasil.':joinIdentity!.definition.houses.length+' casas · Expedição do convite.'):draftIdentity.definition.houses.length+' casas · Prévia do percurso dos guardiões.'}</small>
           </div>
-        </section>
+        </section>}
         <section className="prep-setup-panel prep-setup-config prep-entry" aria-label="Preparação da partida">
           <span className="prep-kicker">Configuração</span><h2>Configurar partida</h2>
           <div className="prep-entry-grid" data-entry={entry} data-entry-layout={compactEntry?'compact':'wide'}>
@@ -487,11 +546,11 @@ export default function OnlineRoom({onLocal,onHome,onChooseExpedition,initialMap
               <button type="button" className={skin.gold+' w-full'} disabled={!userId||busy||!canCreateOnlineMap(draftMap)||title.trim().length<2} onClick={createRoom}>Criar sala multiplayer</button>
             </section>
             <section className="prep-entry-card prep-seat" data-form="join" hidden={entry!=='join'}>
-              <span className="prep-kicker">Guardião · Entrar por convite</span><h3>Entrar na árvore</h3><p>Informe o código recebido do mestre. A expedição será confirmada ao entrar.</p>
-              <label className="prep-field" htmlFor="invite-code">Código da sala<input id="invite-code" className={skin.field} value={code} maxLength={12} autoCapitalize="characters" autoComplete="off" onChange={e=>setCode(e.target.value.toUpperCase())}/></label>
-              <div className="prep-seat-heading">{guardian>0?<Guardian seat={guardian} size={54}/>:<span className="prep-unselected-guardian" aria-hidden="true"><UiIcon name="users"/></span>}<div><label className="prep-field" htmlFor="nickname">Apelido<input id="nickname" className={skin.field} value={name} maxLength={32} onChange={e=>setName(e.target.value)}/></label></div></div>
-              <CompactGuardianPicker label="Seu personagem" value={guardian} onChange={setGuardian}/>
-              <button type="button" className={skin.gold+' w-full'} disabled={!userId||busy||!roomCodeFrom(code)||name.trim().length<2} onClick={joinRoom}>Entrar na sala</button>
+              <span className="prep-kicker">Guardião · Entrar por convite</span><h3>Entrar na árvore</h3><p>Informe o código recebido do mestre. A expedição será confirmada pelo código.</p>
+              <label className="prep-field" htmlFor="invite-code">Código da sala<input id="invite-code" className={skin.field} value={code} disabled={busy} maxLength={12} autoCapitalize="characters" autoComplete="off" onChange={e=>setCode(e.target.value.toUpperCase())}/></label>
+              <div className="prep-seat-heading">{showInviteGuardians&&chosenGuardian>0?<Guardian seat={chosenGuardian} size={54}/>:<span className="prep-unselected-guardian" aria-hidden="true"><UiIcon name="users"/></span>}<div><label className="prep-field" htmlFor="nickname">Apelido<input id="nickname" className={skin.field} value={name} maxLength={32} onChange={e=>setName(e.target.value)}/></label></div></div>
+              <p role="status">{inviteMessage(currentInvite)}</p>{showInviteGuardians&&<CompactGuardianPicker label="Seu personagem" value={chosenGuardian} onChange={selectInviteGuardian} occupied={occupied} locked={busy||!!lockedGuardian}/> }
+              <button type="button" className={skin.gold+' w-full'} disabled={!canJoinInvite} onClick={joinRoom}>Entrar na sala</button>
             </section>
           </div>
           <p className="prep-setup-note">A partida é compartilhada em tempo real. O mestre conduz os encontros e valida as respostas.</p>
@@ -502,7 +561,7 @@ export default function OnlineRoom({onLocal,onHome,onChooseExpedition,initialMap
         <span className="prep-kicker">Preparação · Multiplayer</span><h2>Sala de espera</h2><p>{host?'Compartilhe o convite e inicie quando todos estiverem prontos.':'Você está conectado. Aguarde o mestre iniciar a expedição.'}</p>
         <ol className="prep-steps"><li>1. Criar ou entrar</li><li aria-current="step">2. Sala de espera</li><li>3. Exploração</li></ol>
         <div className="prep-wait-grid"><section className="prep-room-info"><span className="prep-kicker">Expedição</span><h3>{room.name}</h3><p>{definition.name}</p><span className="prep-kicker">Código de convite</span><strong className="prep-room-code">{room.code}</strong><button className={skin.secondary} onClick={copyInvite}>Copiar convite</button><p>{activePlayers.length}/4 jogadores · Mestre {host?'(você)':'conectado'}</p>{host?<button className={skin.gold} disabled={busy||activePlayers.length===0} onClick={()=>act('game_start_room')}>Iniciar partida</button>:<p role="status">Aguardando o mestre iniciar a partida.</p>}</section>
-        <div className="prep-slots" aria-label="Vagas dos guardiões">{[1,2,3,4].map(seat=>{const p=activePlayers.find(x=>x.seat===seat);return <div key={seat} className={'prep-slot'+(p?'':' prep-slot-empty')}>{p?<><Guardian seat={p.guardian??p.seat} size={68}/><strong>{p.nickname}</strong><small>{p.user_id===userId?'Você · ':''}Guardião {seat}</small></>:<><span className="prep-slot-placeholder" aria-hidden="true">+</span><strong>Vaga {seat}</strong><small>Aguardando jogador</small></>}</div>})}</div></div>
+        <div className="prep-slots" aria-label="Vagas dos guardiões">{[1,2,3,4].map(seat=>{const p=activePlayers.find(x=>x.seat===seat);return <div key={seat} className={'prep-slot'+(p?'':' prep-slot-empty')}>{p?<><Guardian seat={p.guardian??p.seat} size={68}/><strong>{p.nickname}</strong><small>{p.user_id===userId?'Você · ':''}{guardianFor(roomIdentity.id,p.guardian??p.seat)?.name??'Guardião'}</small></>:<><span className="prep-slot-placeholder" aria-hidden="true">+</span><strong>Vaga {seat}</strong><small>Aguardando jogador</small></>}</div>})}</div></div>
         <div className="prep-wait-note">Objetivo da expedição: identificar elementos disponíveis e completar uma família química. O mestre conduz os encontros e valida as respostas.</div>
       </section>}
 

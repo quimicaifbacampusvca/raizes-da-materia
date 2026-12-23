@@ -31,11 +31,11 @@ export function Guardian({seat,size=24,mapId}:{seat:number;size?:number;mapId?:s
    {href?<image href={href} width="100" height="100" preserveAspectRatio="xMidYMid meet" data-portrait-status={map==='yggdrasil'?'official-gold':'model-render'}/>:<path d="M50 15L85 50L50 85L15 50Z" fill="#a98a49" stroke="#584222"/>}
  </svg>
 }
-export function GuardianPicker({value,onChange,label,gallery=false}:{value:number;onChange:(v:number)=>void;label:string;gallery?:boolean}){
+export function GuardianPicker({value,onChange,label,gallery=false,occupied=[],locked=false}:{value:number;onChange:(v:number)=>void;label:string;gallery?:boolean;occupied?:readonly number[];locked?:boolean}){
  const guardians=useGuardianNames()
  return <fieldset className={'my-3'+(gallery?' profile-guardian-gallery':'')}><legend>{label}</legend><div className="grid grid-cols-2 gap-2">
- {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm" style={gallery?undefined:{borderColor:value===i+1?guardianInk(i):undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+guardianInk(i):undefined}}>
- <Guardian seat={i+1} size={gallery?128:48}/><span>{name}</span>{gallery&&value===i+1&&<span className="profile-guardian-selected" aria-hidden="true"><UiIcon name="check"/></span>}</button>)}</div></fieldset>
+ {guardians.map((name,i)=><button type="button" key={name} aria-pressed={value===i+1} disabled={locked||occupied.includes(i+1)} onClick={()=>onChange(i+1)} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm disabled:opacity-45" style={gallery?undefined:{borderColor:value===i+1?guardianInk(i):undefined,boxShadow:value===i+1?'inset 0 0 0 2px '+guardianInk(i):undefined}}>
+ <Guardian seat={i+1} size={gallery?128:48}/><span>{name}{occupied.includes(i+1)&&<small className="block">Ocupado</small>}</span>{gallery&&value===i+1&&<span className="profile-guardian-selected" aria-hidden="true"><UiIcon name="check"/></span>}</button>)}</div></fieldset>
 }
 export function DomainAvatar({seat}:{seat:number}){
  return <svg className="domain-avatar" data-guardian={seat} x="3" y="0" width="35" height="35" pointerEvents="none"><Guardian seat={seat} size={35}/></svg>

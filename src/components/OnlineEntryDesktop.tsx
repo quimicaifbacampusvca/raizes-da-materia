@@ -1,19 +1,20 @@
 import Arena from './Arena'
 import UiIcon from './UiIcon'
-import {Guardian,PhysicalTree,guardians} from './PhysicalBoards'
+import {Guardian,PhysicalTree} from './PhysicalBoards'
 import {pilotBoard,type BoardDefinition} from '../game/boardDefinitions'
+import {guardiansFor} from './GuardianContext'
 import './onlineEntryDesktop.css'
 
 type Entry='create'|'join'
 type Props={
- definition?:BoardDefinition;entry:Entry;onEntry:(entry:Entry)=>void;title:string;onTitle:(value:string)=>void;
+ definition?:BoardDefinition;joinDefinition?:BoardDefinition;inviteMessage:string;showGuardians:boolean;occupied:readonly number[];guardianLocked:boolean;entry:Entry;onEntry:(entry:Entry)=>void;title:string;onTitle:(value:string)=>void;
  code:string;onCode:(value:string)=>void;name:string;onName:(value:string)=>void;
  guardian:number;onGuardian:(value:number)=>void;preview3D:boolean;onPreview3D:(value:boolean)=>void;
  onChooseExpedition:()=>void;onCreate:()=>void;onJoin:()=>void;createDisabled:boolean;joinDisabled:boolean;busy:boolean;
 }
 
 // Pure presentation: OnlineRoom retains authentication, draft state and RPCs.
-export default function OnlineEntryDesktop({definition=pilotBoard,entry,onEntry,title,onTitle,code,onCode,name,onName,guardian,onGuardian,preview3D,onPreview3D,onChooseExpedition,onCreate,onJoin,createDisabled,joinDisabled,busy}:Props){
+export default function OnlineEntryDesktop({definition=pilotBoard,joinDefinition,inviteMessage,showGuardians,occupied,guardianLocked,entry,onEntry,title,onTitle,code,onCode,name,onName,guardian,onGuardian,preview3D,onPreview3D,onChooseExpedition,onCreate,onJoin,createDisabled,joinDisabled,busy}:Props){
  return <section className="online-entry-desktop" aria-label="Preparação da partida">
   <div className="prep-entry-grid" data-entry={entry} data-entry-layout="wide">
    <nav className="entry-mode" aria-label="Acesso à sala">
@@ -36,14 +37,14 @@ export default function OnlineEntryDesktop({definition=pilotBoard,entry,onEntry,
     </section>
    </div>:<div className="oed-layout oed-join" data-form="join">
     <section className="oed-panel oed-config" aria-label="Acesso à partida">
-     <span className="prep-kicker">Guardião</span><h2>Entrar na partida</h2><p>Utilize o convite recebido do mestre. O mapa será confirmado ao entrar.</p>
-     <label className="prep-field" htmlFor="invite-code">Código da sala<input id="invite-code" value={code} maxLength={12} autoCapitalize="characters" autoComplete="off" onChange={e=>onCode(e.target.value.toUpperCase())}/></label>
+     <span className="prep-kicker">Guardião</span><h2>Entrar na partida</h2><p>Utilize o convite recebido do mestre. A expedição e os guardiões serão confirmados pelo código.</p>
+     <label className="prep-field" htmlFor="invite-code">Código da sala<input id="invite-code" value={code} disabled={busy} maxLength={12} autoCapitalize="characters" autoComplete="off" onChange={e=>onCode(e.target.value.toUpperCase())}/></label>
      <label className="prep-field" htmlFor="nickname">Apelido<input id="nickname" value={name} maxLength={32} onChange={e=>onName(e.target.value)}/></label>
      <button type="button" className="oed-primary" disabled={joinDisabled} onClick={onJoin}>Entrar na sala</button>
     </section>
     <section className="oed-panel oed-guardians" aria-label="Seu guardião">
-     <h2>Seu guardião</h2><p>Escolha seu personagem.</p>
-     <div className="oed-guardian-grid" role="group" aria-label="Seu personagem">{guardians.map((label,i)=><button key={label} type="button" aria-pressed={guardian===i+1} disabled={busy} onClick={()=>onGuardian(i+1)}><Guardian seat={i+1} size={112}/><strong>{label.split(' · ')[0]}</strong><small>{label.split(' · ')[1]}</small></button>)}</div>
+     <h2>{joinDefinition?.name??'Seu guardião'}</h2><p role="status">{inviteMessage}</p>
+     {showGuardians&&joinDefinition&&<div className="oed-guardian-grid" role="group" aria-label="Seu personagem">{guardiansFor(joinDefinition.id).map(({name:label},i)=><button key={label} type="button" aria-pressed={guardian===i+1} disabled={busy||guardianLocked||occupied.includes(i+1)} onClick={()=>onGuardian(i+1)}><Guardian seat={i+1} size={112}/><strong>{label.split(' · ')[0]}</strong><small>{occupied.includes(i+1)?'Ocupado':label.split(' · ')[1]}</small></button>)}</div>}
     </section>
    </div>}
   </div>
