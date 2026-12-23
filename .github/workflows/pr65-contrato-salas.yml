@@ -1,0 +1,45 @@
+name: PR65 — contrato de identidade das salas em PostgreSQL
+on:
+  push:
+    branches: [test/pr65-contrato-salas]
+permissions:
+  contents: read
+jobs:
+  sql-room-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: raizes_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_test_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d raizes_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: raizes_test
+      PGUSER: postgres
+      PGPASSWORD: local_test_only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirmar Postgres isolado
+        run: psql -X -v ON_ERROR_STOP=1 -c 'select current_database(),version()'
+      - name: Criar fixture sintética e carregar somente o grafo piloto
+        run: |
+          set -euo pipefail
+          psql -X -v ON_ERROR_STOP=1 -f documentation/mapas/rotas/fixture-contrato-sala.sql
+          awk '/^create table game_private.map_(houses|paths) / || /^insert into game_private.map_(houses|paths) values /' database/physical_boards.sql > "$RUNNER_TEMP/pilot.sql"
+          test "$(wc -l < "$RUNNER_TEMP/pilot.sql")" -eq 4
+          psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/pilot.sql"
+      - name: Aplicar contrato candidato somente no serviço local
+        run: psql -X -v ON_ERROR_STOP=1 -f documentation/mapas/rotas/online-regional.room-contract.rascunho.sql
+      - name: Verificar matriz de compatibilidade, isolamento, autorização e grafo
+        run: psql -X -v ON_ERROR_STOP=1 -f documentation/mapas/rotas/validar-contrato-sala.sql
