@@ -413,19 +413,19 @@ end $function$
 
 -- A validação por mapa não permite que um ID válido em outro tabuleiro vaze para a sala.
 -- A auditoria prévia rejeita dados históricos incoerentes em vez de alterá-los.
-do $ begin
+do $preflight$ begin
  if exists(select from public.game_players p where not game_private.room_has_node(p.room_id,p.node_id))
  or exists(select from public.game_room_challenges c where not game_private.room_has_node(c.room_id,c.node_id))
  then raise exception 'Há posições históricas fora do mapa; revisar antes de migrar'; end if;
-end $;
+end $preflight$;
 create or replace function game_private.enforce_room_node() returns trigger
-language plpgsql security definer set search_path='' as $
+language plpgsql security definer set search_path='' as $guard$
 begin
  if not game_private.room_has_node(new.room_id,new.node_id) then
  raise exception 'Casa indisponível no mapa da sala';
  end if;
  return new;
-end $;
+end $guard$;
 revoke all on function game_private.enforce_room_node() from public,anon,authenticated;
 alter table public.game_players drop constraint game_players_node_id_check;
 alter table public.game_room_challenges drop constraint game_room_challenges_node_id_check;
