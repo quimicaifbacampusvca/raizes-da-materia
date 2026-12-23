@@ -33,6 +33,10 @@ export async function mockBackend(page:Page, loadRoom:boolean, initialPhase:'rea
       response={access_token:token,refresh_token:'mock-refresh',token_type:'bearer',expires_in:3600,user}
     }else if(path.includes('/auth/v1/user')){
       response=user
+    }else if(path.includes('/rest/v1/rpc/game_room_guardian_preview')){
+      // Convite sintético: consulta antes de escolher o personagem.
+      const body=route.request().postDataJSON()
+      response={code:body.p_code,map_id:'yggdrasil',map_revision:version===1?1:2,board_version:version===1?1:2,phase:'lobby',occupied_guardians:[],own_guardian:null,own_active:false,can_join:true,is_host:false}
     }else if(path.includes('/rest/v1/game_rooms')){
       response={
         id:roomId,code:'1A2B3C4D5E',name:'Expedição dos Metais',host_id:masterId,
